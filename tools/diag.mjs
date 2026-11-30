@@ -1,8 +1,9 @@
 // One-off diagnosis: Anime weather slide at several times of day; prints problems, box sizes and small JPEG screenshots (base64) to the log.
 import { webkit } from 'playwright';
 const URL = process.argv[2] || 'http://localhost:8080/index.html';
-const TIMES = (process.env.TIMES || '16:30,18:15').split(',');
-const SIZES = [['p', 396, 859]];
+const TIMES = (process.env.TIMES || '06:30,16:30,18:15').split(',');
+const SIZES = [['p', 396, 859], ['pf', 396, 859]];
+const FIX = `@media (max-aspect-ratio: 13/10){ .wx2 .wx-top{grid-template-columns:minmax(0,1fr)} .wx2 .wx-main>div{min-width:0;flex:1 1 auto} .wx2 .wx-icon{font-size:clamp(40px,min(20vh,22vw),104px)} body.anime .wx2 .wx-temp{font-size:min(clamp(44px,22vh,112px),23vw)} }`;
 const b = await webkit.launch();
 for (const [sz, w, h] of SIZES) for (const t of TIMES) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, timezoneId: 'Asia/Kolkata' });
@@ -15,6 +16,7 @@ for (const [sz, w, h] of SIZES) for (const t of TIMES) {
     const k = slides.findIndex(s => s.dataset.wx);
     if (k < 0) return { err: 'no weather slide' }; show(k); clearInterval(timer); return { k, title: slides[k].dataset.title, cls: document.body.className };
   });
+  if (sz === 'pf') await pg.addStyleTag({ content: FIX });
   await pg.waitForTimeout(1200);
   const meas = await pg.evaluate(() => {
     const sl = document.querySelector('.slide.active'), out = [];
