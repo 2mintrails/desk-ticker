@@ -14,6 +14,7 @@ const problems = [], known = [];
 // problems already known and parked (reported, but they don't fail the check). Remove a line once it's fixed.
 const KNOWN = [
   { look: 'anime', sz: 'x', slide: /Aligarh|Bengaluru|Karnataka|Uttar Pradesh|weather/i, why: 'Anime weather card too tall at some times of day (older issue; Shivam chose to fix it later, 27 Nov 2026)' },
+  { look: /ambient|xsnow|xmarket/, sz: '859x396', slide: /Nifty 50/, why: 'Nifty mood line cut off in landscape on long-summary days (Shivam: not a priority, 30 Nov 2026)' },
 ];
 for (const eng of ENGINES) {
   const b = await (eng === 'webkit' ? webkit : chromium).launch();
@@ -46,7 +47,7 @@ for (const eng of ENGINES) {
       });
       const f = `shots/${eng}-${look}-${sz}-${String(k).padStart(2, '0')}.png`;
       await pg.screenshot({ path: f });
-      if (bad.length) { const kn = KNOWN.find(x => x.look === look && sz.includes(x.sz) && x.slide.test(title));
+      if (bad.length) { const kn = KNOWN.find(x => (x.look instanceof RegExp ? x.look.test(look) : x.look === look) && sz.includes(x.sz) && x.slide.test(title));
         (kn ? known : problems).push({ eng, look, sz, slide: title, bad, shot: f, why: kn && kn.why }); }
     }
     if (errs.length) problems.push({ eng, look, sz, slide: '(page)', bad: errs.slice(0, 5).map(e => 'script error: ' + e) });
