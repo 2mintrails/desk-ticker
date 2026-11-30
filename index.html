@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v23.5-2026-11-30">
+<meta name="ticker-version" content="v23.6-2026-11-30">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1312,6 +1312,9 @@
   body.anime .fxc, body.anime .fxc.up, body.anime .fxc.down{border-color:var(--edge)}
   /* weather */
   body.anime .wx2{background-image:linear-gradient(115deg,transparent 64%,var(--band) 64%)!important}
+  /* phone held upright: the big temperature + icon were wider than the card, pushing its right side off the screen (Anime by day, 30 Nov 2026) */
+  @media (max-aspect-ratio: 13/10){ .wx2 .wx-top{grid-template-columns:minmax(0,1fr)} .wx2 .wx-main>div{min-width:0;flex:1 1 auto}
+    .wx2 .wx-icon{font-size:clamp(40px,min(20vh,22vw),104px)} body.anime .wx2 .wx-temp{font-size:min(clamp(44px,22vh,112px),23vw)} }
   body.anime .stat, body.anime .hr{background:rgba(255,255,255,.55);border:2.5px solid var(--ink);border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
   body.anime.anidark .stat, body.anime.anidark .hr{background:rgba(255,255,255,.06);border-color:rgba(255,111,181,.7)}
   body.anime .hr .rn{color:#2f7fe0} body.anime.anidark .hr .rn{color:#7ff3ff}
