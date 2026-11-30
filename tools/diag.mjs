@@ -1,8 +1,8 @@
 // One-off diagnosis: Anime weather slide at several times of day; prints problems, box sizes and small JPEG screenshots (base64) to the log.
 import { webkit } from 'playwright';
 const URL = process.argv[2] || 'http://localhost:8080/index.html';
-const TIMES = (process.env.TIMES || '06:30,09:00,12:30,16:30,18:15,19:30,21:30').split(',');
-const SIZES = [['p', 396, 859], ['l', 859, 396]];
+const TIMES = (process.env.TIMES || '16:30,18:15').split(',');
+const SIZES = [['p', 396, 859]];
 const b = await webkit.launch();
 for (const [sz, w, h] of SIZES) for (const t of TIMES) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, timezoneId: 'Asia/Kolkata' });
@@ -18,8 +18,8 @@ for (const [sz, w, h] of SIZES) for (const t of TIMES) {
   await pg.waitForTimeout(1200);
   const meas = await pg.evaluate(() => {
     const sl = document.querySelector('.slide.active'), out = [];
-    const walk = (el, d) => { if (d > 4) return; for (const c of el.children) { const r = c.getBoundingClientRect(); const cs = getComputedStyle(c); if (cs.display === 'none' || !r.height) continue;
-      out.push(`${'  '.repeat(d)}${c.tagName.toLowerCase()}.${[...c.classList].join('.')} h=${Math.round(r.height)} top=${Math.round(r.top)} sh=${c.scrollHeight} ch=${c.clientHeight} ov=${cs.overflow}`); walk(c, d + 1); } };
+    const walk = (el, d) => { if (d > 3) return; for (const c of el.children) { const r = c.getBoundingClientRect(); const cs = getComputedStyle(c); if (cs.display === 'none' || !r.height) continue;
+      out.push(`${'  '.repeat(d)}${c.tagName.toLowerCase()}.${[...c.classList].join('.')} h=${Math.round(r.height)} top=${Math.round(r.top)} L=${Math.round(r.left)} R=${Math.round(r.right)} sw=${c.scrollWidth} cw=${c.clientWidth} gtc=${cs.gridTemplateColumns||''} fs=${cs.fontSize} sh=${c.scrollHeight} ch=${c.clientHeight} ov=${cs.overflow}`); walk(c, d + 1); } };
     walk(sl, 0); return out.slice(0, 70);
   });
   const bad = await pg.evaluate(() => { const out = [], sl = document.querySelector('.slide.active');
