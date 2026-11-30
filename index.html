@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v23.4-2026-11-28">
+<meta name="ticker-version" content="v23.5-2026-11-30">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -24,6 +24,7 @@
     --silver1:#ffffff; --silver2:#c9d1dc; --silver3:#7d8796;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  html{touch-action:manipulation}   /* no double-tap zoom */
   html,body{height:100%;background:var(--bg);color:var(--fg);overflow:hidden;
     font-family:"Space Grotesk",-apple-system,"Segoe UI",Roboto,sans-serif;
     -webkit-font-smoothing:antialiased}
@@ -1565,6 +1566,12 @@
 </div>
 
 <script>
+/* ---------- NO ZOOM (30 Nov 2026): pinch-zooming in and out made iOS run out of memory and kill the page
+   ("A problem repeatedly occurred"). The ticker has nothing to zoom, so pinch and double-tap zoom are blocked. ---------- */
+(function () { const stop = e => e.preventDefault();
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, stop, { passive: false }));
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+})();
 /* ---------- CRASH GUARD (28 Nov 2026): if the app fails to finish starting twice in a row (iOS runs out of memory on a heavy theme
    and shows a white screen), the next start switches this phone to Ambient with effects off, so it always opens again. ---------- */
 var SAFE_START = false;
