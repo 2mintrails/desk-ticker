@@ -12,7 +12,7 @@ for (const [sz, w, h] of SIZES) for (const t of TIMES) {
   await pg.goto(URL + '?_=' + Date.now()); await pg.waitForTimeout(6000);
   const info = await pg.evaluate(() => {
     clearInterval(timer);
-    const k = slides.findIndex(s => /weather|Bengaluru|Karnataka|Aligarh/i.test(s.dataset.title || '') || s.querySelector('.wx-temp'));
+    const k = slides.findIndex(s => s.dataset.wx);
     if (k < 0) return { err: 'no weather slide' }; show(k); clearInterval(timer); return { k, title: slides[k].dataset.title, cls: document.body.className };
   });
   await pg.waitForTimeout(1200);
