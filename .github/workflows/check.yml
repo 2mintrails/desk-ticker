@@ -7,6 +7,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - name: Live app version
+        run: curl -s "https://2mintrails.github.io/desk-ticker/?v=$RANDOM" | grep -o 'ticker-version" content="[^"]*'
       - name: Portfolio news slides
         run: |
           curl -s https://desk-ticker.twominutetrails.workers.dev/v2/feed > f.json
