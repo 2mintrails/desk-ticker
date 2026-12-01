@@ -141,6 +141,20 @@ async function yahooQuotes(syms) {
       out[s] = { price: m.regularMarketPrice ?? o.price, prev: pc != null && m.regularMarketPrice != null ? pc : o.prev, at: m.regularMarketTime || null, line };
     } catch (e) { errs.push(String(e.message || e)); }
   }
+  // Currencies: Yahoo's DAILY FX closes can be bad prints (30 Nov 2026: EUR/INR "closed" at 98.78, below anything it traded at
+  // that day, so the app showed ▲ ₹1.78 while the euro had fallen). Use 15-minute prices instead: now = the latest one,
+  // yesterday = the last one before midnight (India time).
+  await Promise.all(syms.filter(s => /=X$/.test(s)).map(async s => {
+    try {
+      const r = (await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(s) + '?range=5d&interval=15m', { json: true })).chart.result[0];
+      const ts = r.timestamp || [], cl = ((r.indicators || {}).quote || [{}])[0].close || [];
+      const bars = ts.map((t, k) => [t, cl[k]]).filter(([, v]) => v != null && isFinite(v));
+      if (bars.length < 2) return;
+      const [tLast, vLast] = bars[bars.length - 1], pc = prevBefore(bars, tLast, 'Asia/Kolkata');
+      if (pc == null) return;
+      out[s] = { price: (r.meta && r.meta.regularMarketPrice) ?? vLast, prev: pc, at: tLast };
+    } catch (e) { errs.push(s + ': ' + String(e.message || e)); }
+  }));
   Object.values(out).forEach(x => delete x.bars);   // only needed above
   return { out, errs };
 }
