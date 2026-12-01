@@ -9,6 +9,20 @@ jobs:
     steps:
       - name: Live app version
         run: curl -s "https://2mintrails.github.io/desk-ticker/?v=$RANDOM" | grep -o 'ticker-version" content="[^"]*'
+      - name: Currencies
+        run: |
+          curl -s https://desk-ticker.twominutetrails.workers.dev/v2/feed > fx.json
+          python3 -c "
+          import json; f=json.load(open('fx.json')); q=f.get('quotes',{})
+          [print('FEED', k, q[k]) for k in q if k.startswith('CURRENCY')]"
+          for s in EURINR=X USDINR=X AEDINR=X; do
+            curl -s -A "Mozilla/5.0" "https://query1.finance.yahoo.com/v8/finance/spark?symbols=$s&range=5d&interval=1d" | python3 -c "
+          import json,sys,datetime as D; j=json.load(sys.stdin)
+          for k,x in j.items(): print('SPARK',k,[(D.datetime.utcfromtimestamp(t).isoformat(),c) for t,c in zip(x['timestamp'],x['close'])])"
+            curl -s -A "Mozilla/5.0" "https://query1.finance.yahoo.com/v8/finance/chart/$s?range=1d&interval=5m" | python3 -c "
+          import json,sys,datetime as D; m=json.load(sys.stdin)['chart']['result'][0]['meta']
+          print('META',m.get('symbol'),'price',m.get('regularMarketPrice'),'chartPrev',m.get('chartPreviousClose'),'prev',m.get('previousClose'),'time',D.datetime.utcfromtimestamp(m.get('regularMarketTime',0)).isoformat())"
+          done
       - name: Portfolio news slides
         run: |
           curl -s https://desk-ticker.twominutetrails.workers.dev/v2/feed > f.json
