@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v23.6-2026-11-30">
+<meta name="ticker-version" content="v23.7-2026-12-02">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -750,7 +750,13 @@
   .spx-s{font-size:clamp(10px,3vh,13px);opacity:.65;margin-top:1vh}
   .ix-sub.spx-s{opacity:.6;line-height:1.35;max-width:36ch}
   body.night .viewsel{display:none}
-  body.locked #lockIc::before{content:"🔒";margin-right:6px;font-size:.95em}
+  /* the slide name is the pin button (2 Dec 2026): 📌 + outline; pinned = thicker outline and a light fill */
+  body #pill{border:1px solid color-mix(in srgb, currentColor 35%, transparent)!important;border-radius:999px!important;padding:4px 10px!important;gap:6px}
+  body #pill i{display:none}
+  #lockIc::before{content:"📌";font-size:.9em;opacity:.75}
+  body.locked #pill{border:2px solid currentColor!important;background:color-mix(in srgb, currentColor 16%, transparent)!important}
+  body.locked #lockIc::before{opacity:1}
+  body.retro #pill::before{content:none}
   body.locked footer span.on b{animation:none!important;width:100%;opacity:.45}
   .toast{position:fixed;left:50%;bottom:4.5vh;transform:translate(-50%,10px);opacity:0;pointer-events:none;z-index:5;
     padding:8px 16px;border-radius:999px;background:rgba(20,22,26,.92);border:1px solid rgba(255,255,255,.12);
@@ -1632,8 +1638,8 @@ if (XMAS_ON) { const b0 = document.querySelector('#viewMenu button[data-look]');
 // Screen modes (IST, 24-hour). Day: Indian stocks. Evening: US stocks. Night: dim clock only.
 // Tap the screen at night to peek at the normal slides for a minute.
 const MODES = { day: '06:00', evening: '18:30', night: '23:30' };
-// Pin a slide: double-tap anywhere (or tap the slide name, top-right). Tap again to move between slides while pinned.
-// The pin lifts by itself after this many minutes (0 = stay pinned until you double-tap again).
+// Pin a slide: tap the slide name (top-right, with the 📌). Tap the screen to move between slides while pinned.
+// Double-tap no longer pins (2 Dec 2026): it kept landing on tiles and charts. The pin lifts by itself after this many minutes (0 = never).
 const LOCK_MINUTES = 30;
 const HOME = { lat: 12.97, lon: 77.59, name: 'Home' };
 const AWAY_KM = 20;   // further than this from home (by the phone's location) = show local weather instead of HAL
@@ -3401,7 +3407,7 @@ function setLock(on, quiet) {
   if (on && LOCK_MINUTES > 0) lockTimer = setTimeout(() => setLock(false), LOCK_MINUTES * 60 * 1000);
   if (slides.length) show(idx);
   start();
-  if (!quiet) toast(on ? 'Pinned · double-tap to resume' : 'Rotation resumed');
+  if (!quiet) toast(on ? 'Pinned · tap the name to resume' : 'Rotation resumed');
 }
 function applyMode(force, fresh) {
   const m = modeNow(); if (m === mode && !force) return;
@@ -3444,10 +3450,7 @@ document.body.addEventListener('click', e => {
   if (mode === 'night' && focusOn()) { focusHint(); return; }
   if (mode === 'night') { peekUntil = Date.now() + 60 * 1000; applyMode(true); return; }
   flashNav();
-  const now = Date.now(), x = e.clientX;
-  if (now - lastTap < 350) { clearTimeout(tapTimer); lastTap = 0; setLock(!locked); return; }   // double-tap: pin / unpin
-  lastTap = now;
-  tapTimer = setTimeout(() => goManual(x < innerWidth / 2 ? -1 : 1), 350);                      // tap left half: back · right half: forward
+  goManual(e.clientX < innerWidth / 2 ? -1 : 1);   // tap left half: back · right half: forward (no double-tap wait any more)
 });
 // swipe left / right
 let tx = 0, ty = 0, txChart = false;

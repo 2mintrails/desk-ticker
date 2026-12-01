@@ -12,4 +12,4 @@ jobs:
         with: { path: ~/.cache/ms-playwright, key: pw-webkit-1.49.1 }
       - run: npm i playwright@1.49.1 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1
       - run: (python3 -m http.server 8080 >/dev/null 2>&1 &) && sleep 2
-      - run: node tools/diag.mjs http://localhost:8080/index.html
+      - run: node tools/diag.mjs http://localhost:8080/index.html && LOCK=1 node tools/diag.mjs http://localhost:8080/index.html | sed "s/^IMG \([a-z_]*\)/IMG L\1/"
