@@ -2279,6 +2279,9 @@ function buildGridSlides(list, title, accent, mode, per, view) {
 }
 /* ---------- PORTFOLIO LIST / RANGE LADDER (2 Dec 2026): 16 stocks a slide, A–Z; the style is a "This screen only" setting ---------- */
 const PL_PER = 16;
+// released theme by theme: themes listed here keep the old tile and sector slides until they pass the UI check
+const PL_HOLD = ['ambient', 'swiss', 'xmarket'];
+const plOn = () => !PL_HOLD.includes(LOOK);
 function plStyle() { return DEV.plist === 'ladder' ? 'ladder' : 'list'; }
 function buildPortfolioList(list, title, accent, view) {
   const slot = document.getElementById('stockSlot'), n = Math.max(1, Math.ceil(list.length / PL_PER));
@@ -2369,11 +2372,12 @@ const W_IN = WATCH ? enrich(oneIn(WATCH)) : oneIn({ in: IN_STOCKS, large: LARGE_
 const W_US = WATCH ? enrich(WATCH.us).concat(US_STOCKS.filter(x => /^INDEX/.test(x.sym))) : US_STOCKS;
 const W_SIG = WATCH ? watchSig(WATCH) : watchSig({ in: IN_STOCKS, large: LARGE_CAPS, us: US_STOCKS.filter(x => !/^INDEX/.test(x.sym)) });
 buildWatchSummary();
-buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in');   // Indian stock mode only (list or range ladder, 16 a slide)
-buildSectorSlide();
+if (plOn()) { buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in'); buildSectorSlide(); }   // Indian stock mode only (list or range ladder, 16 a slide)
+else { buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-only'); buildGridSlides(SECTORS, 'Sectors · India', '#ffb347', '', 4, 'in-only'); }
 buildMoodSlide();
 buildSpxSlide();
-buildPortfolioList(byName(W_US), 'Portfolio · US', '#7aa2ff', 'us');   // US stock mode only
+if (plOn()) buildPortfolioList(byName(W_US), 'Portfolio · US', '#7aa2ff', 'us');   // US stock mode only
+else buildGridSlides(byName(W_US), 'Portfolio · US', '#7aa2ff', '', 4, 'us-only');
 if (!LIVE) {   // no sheet yet: Sensex 1-month chart from TradingView
   const c = document.getElementById('idxCard'); c.className = 'card tv'; c.innerHTML = '';
   c.closest('.slide').dataset.title = 'Sensex · 1 month';
@@ -3993,8 +3997,8 @@ function renderSettings() {
       chk('data-dev', 'loc', 'Follow my location', DEV.loc, 'Weather and local news for where this device is') +
       chk('data-dev', 'fx', 'Anime effects', DEV.fx, 'Rain, petals and scanlines in the Anime 90s theme') +
       (XMAS_ON ? chk('data-dev', 'still', 'Calm winter scenery', !!DEV.still, 'Winter themes: keep the scenery, stop the movement') : '') +
-      '<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><span class="seg">' +
-      [['list', '☰ List'], ['ladder', '▭ Range ladder']].map(([v, l]) => '<button data-act="plist" data-v="' + v + '" class="' + (plStyle() === v ? 'on' : '') + '">' + l + '</button>').join('') + '</span></div>') +
+      (!plOn() ? '' : '<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><span class="seg">' +
+      [['list', '☰ List'], ['ladder', '▭ Range ladder']].map(([v, l]) => '<button data-act="plist" data-v="' + v + '" class="' + (plStyle() === v ? 'on' : '') + '">' + l + '</button>').join('') + '</span></div>')) +
     sec_('data', 'Data', (() => { const xs = RUN.map(([k]) => runs[k]).filter(Boolean), bad = xs.filter(x => !x.ok).length;
         return !FEED ? 'No data yet' : feedSavedAt ? '<span class="bad">Server unreachable</span>' : bad ? '<span class="bad">' + bad + ' failing</span>' : '<span class="ok">All updating</span>'; })(), ' wide',
       '<div class="runs">' +
