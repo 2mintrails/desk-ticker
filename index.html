@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v23.8-2026-12-02">
+<meta name="ticker-version" content="v24.0-2026-12-02">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -463,7 +463,7 @@
   #dsheet .wtl{grid-column:1/-1} #dsheet .wtl svg{width:100%;height:9vh;display:block}
   #dsheet .nudge{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap} #dsheet .nudge div{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 12px;font-size:13px}
   #sparkSvg, #spxSvg{touch-action:none;cursor:crosshair} .idx:not(.scrub) .scr, .idx.scrub .ix-p:not(.scr), .idx.scrub .chg.big:not(.scr){display:none!important}
-  .grid6 .tile, .ws-r, #wxCard, .slide .card:has(#sparkSvg), .slide .card:has(#spxSvg){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .grid6 .tile, .ws-r, .pl-r, .sr-r, #wxCard, .slide .card:has(#sparkSvg), .slide .card:has(#spxSvg){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   .holdring{position:fixed;z-index:70;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;pointer-events:none;
     background:conic-gradient(#3b82f6 var(--p), rgba(128,128,128,.35) 0);filter:drop-shadow(0 0 3px rgba(0,0,0,.35));-webkit-mask:radial-gradient(circle,transparent 21px,#000 22px);mask:radial-gradient(circle,transparent 21px,#000 22px);
     animation:holdFill .5s linear forwards;opacity:.9}
@@ -507,6 +507,37 @@
   .ws-r.up .t i{background:var(--up)} .ws-r.dn .t i{background:var(--down)}
   .ws-r .v{font-size:clamp(11px,3vh,16px);font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--dim)}
   .ws-r.up .v{color:var(--up)} .ws-r.dn .v{color:var(--down)}
+  /* ---------- portfolio list / range ladder (2 Dec 2026): replaces the 6-per-slide tiles; 16 stocks a slide (2 columns of 8 when wide) ---------- */
+  .pl-rows{flex:1;min-height:0;display:grid;grid-auto-flow:column;gap:0 3vw}
+  .pl-r{display:grid;grid-template-columns:auto minmax(0,1fr) 9% auto 4.9em;align-items:center;gap:8px;min-height:0;overflow:hidden;border-top:1px solid var(--line)}
+  .pl-r.lad{grid-template-columns:auto minmax(0,1fr)}
+  .pl-lg{position:relative;width:clamp(18px,4.4vh,26px);height:clamp(18px,4.4vh,26px);flex:none}
+  .pl-lg img, .pl-lg .b{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff;display:flex;align-items:center;justify-content:center;font-size:.6em;font-weight:700;color:#334155}
+  .pl-lg .b.emo{background:transparent;font-size:1em}
+  .pl-lg i{position:absolute;left:-3px;bottom:-2px;width:9px;height:9px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:rgba(128,128,128,.6)}
+  .pl-lg i.good{background:var(--up)} .pl-lg i.weak{background:#60a5fa} .pl-lg i.hot{background:#fb923c} .pl-lg i.high{background:#a78bfa} .pl-lg i.pricey{background:#f5b84a}
+  .pl-n{min-width:0;line-height:1.15} .pl-n b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,2.6vh,15px)}
+  .pl-n small{display:block;font-size:clamp(9px,1.9vh,11.5px);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-n small em{font-style:normal;font-weight:600} .pl-n small em.good{color:var(--up)} .pl-n small em.weak{color:#60a5fa} .pl-n small em.hot{color:#fb923c} .pl-n small em.high{color:#a78bfa} .pl-n small em.pricey{color:#f5b84a}
+  .pl-52{position:relative;height:4px;border-radius:2px;background:rgba(128,128,128,.25)} .pl-52 i{position:absolute;top:-3px;width:3px;height:10px;border-radius:2px;background:var(--fg);transform:translateX(-50%)}
+  .pl-px{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:clamp(11px,2.5vh,14.5px)}
+  .pl-ch{font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;font-size:clamp(10px,2.3vh,13px);font-weight:700;border-radius:6px;padding:2px 0;color:var(--dim);background:rgba(128,128,128,.14)}
+  .pl-ch.up{color:var(--up);background:color-mix(in srgb, var(--up) 16%, transparent)} .pl-ch.dn{color:var(--down);background:color-mix(in srgb, var(--down) 16%, transparent)}
+  .pl-top{display:flex;align-items:baseline;gap:8px;min-width:0} .pl-top b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,2.6vh,15px)}
+  .pl-top span{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:clamp(10.5px,2.4vh,14px)} .pl-top span.up{color:var(--up)} .pl-top span.dn{color:var(--down)}
+  .pl-rg{position:relative;height:8px;border-radius:4px;background:rgba(128,128,128,.22);margin-top:.5vh}
+  .pl-rg .z{position:absolute;left:0;top:0;bottom:0;border-radius:4px 0 0 4px;background:color-mix(in srgb, var(--up) 38%, transparent)}
+  .pl-rg i{position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;background:var(--fg);transform:translateX(-50%)}
+  /* sectors: one slide, ranked green / red bars */
+  .sr-r{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto 28% 4.8em;align-items:center;gap:8px;min-height:0;overflow:hidden;border-top:1px solid var(--line)}
+  .sr-r .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,2.8vh,16px)} .sr-r .l{font-variant-numeric:tabular-nums;color:var(--dim);font-size:clamp(10px,2.4vh,14px);text-align:right}
+  .sr-r .t{height:12px;border-radius:4px;background:rgba(128,128,128,.16);position:relative;overflow:hidden} .sr-r .t i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:rgba(128,128,128,.7)}
+  .sr-r.up .t i{background:var(--up)} .sr-r.dn .t i{background:var(--down)}
+  .sr-r .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;color:var(--dim);font-size:clamp(11px,2.8vh,16px)} .sr-r.up .v{color:var(--up)} .sr-r.dn .v{color:var(--down)}
+  @media (orientation:portrait) and (max-aspect-ratio: 4/5){
+    .pl-n b, .pl-top b{font-size:clamp(12px,3.7vw,15px)} .pl-n small{font-size:clamp(9.5px,2.8vw,11.5px)} .pl-px{font-size:clamp(11px,3.4vw,14px)} .pl-ch{font-size:clamp(10px,3.1vw,13px)}
+    .pl-lg{width:clamp(20px,6.4vw,26px);height:clamp(20px,6.4vw,26px)} .sr-r .n, .sr-r .v{font-size:clamp(13px,3.9vw,16px)} .sr-r .l{font-size:clamp(11px,3.3vw,14px)}
+  }
   @media (orientation:portrait) and (max-aspect-ratio: 4/5){
     .ws{padding:1.6vh 4.5vw 1.4vh} .ws-h{font-size:clamp(17px,5.2vw,23px)} .ws-r .n, .ws-r .v{font-size:clamp(14px,4.1vw,18px)} .ws-r .t{max-height:18px}
   }
@@ -673,6 +704,7 @@
   .setbox h3{font-size:11px;font-weight:700;letter-spacing:1.5px!important;text-transform:uppercase!important;opacity:.6;margin:0 0 6px}
   .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;min-height:30px}
   .setrow small{display:block;opacity:.55;font-size:11px}
+  .plset .seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(128,128,128,.18);flex:none} .plset .seg button{font:inherit;font-size:12.5px;border:0;border-radius:8px;padding:6px 10px;background:none;color:inherit;cursor:pointer;white-space:nowrap} .plset .seg button.on{background:rgba(128,128,128,.45);font-weight:700}
   .setpanel select, .setpanel input[type=time], .setpanel button{font-size:13px;color:#eef1f6;background:#262b36;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 8px}
   .setpanel button{cursor:pointer} .setpanel button.pri{background:#3b82f6;border-color:#3b82f6;font-weight:700}
   .setpanel input[type=checkbox]{width:20px;height:20px;accent-color:#3b82f6;flex:none}
@@ -1843,6 +1875,7 @@ function renderSignals() {
       (an ? '<em class="anb ' + an.cls + '">★ ' + an.label + (an.tm ? ' · target ' + an.cur + (an.tm >= 100 ? Math.round(an.tm).toLocaleString(an.cur === '₹' ? 'en-IN' : 'en-US') : an.tm.toFixed(2)) : '') + '</em>' : '');   // analysts' average target price
   });
   fitTiles();
+  try { renderPortfolioLists(); } catch (e) {}
   if (XM) xPops();
 }
 // every tile checks it fits its box: first the tag drops its reason, then the price gets a little smaller (fonts differ from screen to screen)
@@ -2184,7 +2217,7 @@ function dsTargetOf(t) {
   if (mode === 'night' || !t || !t.closest) return null;
   if (t.closest('#dsheet, #setWrap, #viewMenu, .viewsel, #gearBtn, footer, #bars, .navbtn, .nlist')) return null;
   const sl = t.closest('.slide'); if (!sl || !sl.classList.contains('active')) return null;
-  const tile = t.closest('.grid6 .tile'), row = t.closest('.ws-r');
+  const tile = t.closest('.grid6 .tile'), row = t.closest('.ws-r, .pl-r, .sr-r');
   if (tile) { const p = tile.querySelector('.p[data-sym]'); return p ? { sym: p.dataset.sym } : null; }
   if (row) return row.dataset.wsym ? { sym: row.dataset.wsym } : null;
   if (t.closest('#wxCard')) return { wx: true };
@@ -2224,7 +2257,7 @@ document.addEventListener('pointermove', e => { if (HOLD.timer && Math.hypot(e.c
 }, true));
 document.addEventListener('click', e => { if (HOLD.fired) { HOLD.fired = false; e.stopPropagation(); e.preventDefault(); } }, true);   // the release after a hold is not a tap
 document.addEventListener('contextmenu', e => { if (dsTargetOf(e.target)) e.preventDefault(); }, true);
-addEventListener('resize', () => { const p = wsPortrait(); if (p !== wsWasPortrait) { wsWasPortrait = p; renderWatchSummary(); } });
+addEventListener('resize', () => { const p = wsPortrait(); if (p !== wsWasPortrait) { wsWasPortrait = p; renderWatchSummary(); try { renderPortfolioLists(); } catch (e) {} } });
 function buildGridSlides(list, title, accent, mode, per, view) {
   const slot = document.getElementById('stockSlot');
   const n = Math.ceil(list.length / per);                    // balanced slides: sizes differ by at most one (13 → 4, 3, 3, 3)
@@ -2241,6 +2274,74 @@ function buildGridSlides(list, title, accent, mode, per, view) {
     note.textContent = LIVE ? 'Waiting for prices…' : '';
     sec.append(g, note); slot.before(sec);
   }
+}
+/* ---------- PORTFOLIO LIST / RANGE LADDER (2 Dec 2026): 16 stocks a slide, A–Z; the style is a "This screen only" setting ---------- */
+const PL_PER = 16;
+function plStyle() { return DEV.plist === 'ladder' ? 'ladder' : 'list'; }
+function buildPortfolioList(list, title, accent, view) {
+  const slot = document.getElementById('stockSlot'), n = Math.max(1, Math.ceil(list.length / PL_PER));
+  for (let k = 0, i = 0; k < n; k++) {
+    const size = Math.floor(list.length / n) + (k < list.length % n ? 1 : 0), part = list.slice(i, i + size); i += size;
+    const sec = document.createElement('section'); sec.className = 'slide';
+    const ab = n > 1 ? ' · ' + part[0].name[0].toUpperCase() + '–' + part[part.length - 1].name[0].toUpperCase() : '';
+    sec.dataset.title = title + ab; sec.dataset.accent = accent; sec.dataset.views = view; sec.dataset.only = '1';
+    sec.innerHTML = '<div class="card ws pl"><div class="ws-h"><span class="ws-t"></span><em class="ws-pg">' + (n > 1 ? (k + 1) + ' / ' + n : '') + '</em></div><div class="pl-rows"></div></div>' +
+      '<div class="mnote stock-note" data-mkt="' + view + '"></div>';
+    sec.querySelector('.ws-t').textContent = title + ab;
+    sec._pl = part; slot.before(sec);
+  }
+}
+function plLogo(st, cls) {
+  const lg = st.icon ? '<span class="b emo">' + esc(st.icon) + '</span>'
+    : '<img alt="" src="https://www.google.com/s2/favicons?domain=' + esc(st.dom || '') + '&sz=64" onerror="this.outerHTML=\'<span class=b>' + esc(st.name.slice(0, 2).toUpperCase()).replace(/'/g, '') + '</span>\'">';
+  return '<span class="pl-lg">' + lg + '<i class="' + (cls || '') + '"></i></span>';
+}
+function renderPortfolioLists(data) {
+  data = data || wsData; if (!data) return;
+  const lad = plStyle() === 'ladder';
+  document.querySelectorAll('section.slide').forEach(sec => {
+    if (!sec._pl) return;
+    const rows = sec.querySelector('.pl-rows'), port = wsPortrait();
+    rows.style.gridTemplateColumns = port ? '1fr' : 'repeat(2,minmax(0,1fr))';
+    rows.style.gridTemplateRows = 'repeat(' + (port ? sec._pl.length : Math.ceil(sec._pl.length / 2)) + ',minmax(0,1fr))';
+    rows.innerHTML = sec._pl.map(st => {
+      const d = data[st.sym] || {}, g = typeof timingFor === 'function' ? timingFor(st.sym) : null, an = typeof analystOf === 'function' ? analystOf(st.sym) : null;
+      const cur = mktOf(st.sym) === 'in' ? '₹' : '$', pc = d.pct != null && isFinite(d.pct) ? d.pct : null, cc = pc == null || Math.abs(pc) < 0.05 ? '' : pc > 0 ? 'up' : 'dn';
+      const px = d.price != null ? cur + Number(d.price).toLocaleString(cur === '₹' ? 'en-IN' : 'en-US', { minimumFractionDigits: d.price >= 1000 ? 0 : 2, maximumFractionDigits: d.price >= 1000 ? 0 : 2 }) : '--';
+      const pcs = pc == null ? '--' : (pc > 0 ? '+' : pc < 0 ? '−' : '') + Math.abs(pc).toFixed(1) + '%';
+      const tagc = g ? g.cls : '', hi = d.hi52, lo = d.lo52, pos = hi && lo && d.price != null && hi > lo ? Math.max(0, Math.min(100, (d.price - lo) / (hi - lo) * 100)) : null;
+      const head = plLogo(st, tagc);
+      if (lad) {
+        const t = ((FEED && FEED.tech) || {})[sigKey(st.sym)], need = dipNeed(mktOf(st.sym), t && t.f);
+        const z = hi && lo && hi > lo ? Math.max(0, Math.min(100, (hi * (1 - need / 100) - lo) / (hi - lo) * 100)) : 0;
+        return '<div class="pl-r lad" data-wsym="' + esc(st.sym) + '">' + head + '<div style="min-width:0"><div class="pl-top"><b>' + esc(st.name) + '</b><span>' + px + '</span><span class="' + cc + '">' + pcs + '</span></div>' +
+          '<div class="pl-rg"><span class="z" style="width:' + z.toFixed(1) + '%"></span>' + (pos != null ? '<i style="left:' + pos.toFixed(1) + '%"></i>' : '') + '</div></div></div>';
+      }
+      const sub = (g && g.cls !== 'mid' ? '<em class="' + g.cls + '">' + esc(g.label) + '</em>' + (an ? ' · ' : '') : '') +
+        (an ? '★ ' + an.label + (an.tm ? ' ' + an.cur + (an.tm >= 100 ? Math.round(an.tm).toLocaleString(an.cur === '₹' ? 'en-IN' : 'en-US') : an.tm.toFixed(2)) : '') : (g ? '' : esc(st.tick || '')));
+      return '<div class="pl-r" data-wsym="' + esc(st.sym) + '">' + head + '<div class="pl-n"><b>' + esc(st.name) + '</b><small>' + (sub || '&nbsp;') + '</small></div>' +
+        '<div class="pl-52">' + (pos != null ? '<i style="left:' + pos.toFixed(1) + '%"></i>' : '') + '</div><span class="pl-px">' + px + '</span><span class="pl-ch ' + cc + '">' + pcs + '</span></div>';
+    }).join('');
+  });
+}
+/* ---------- SECTORS (2 Dec 2026): all on one slide, ranked best to worst, with the index level ---------- */
+function buildSectorSlide() {
+  const sec = document.createElement('section'); sec.className = 'slide'; sec.id = 'secSlide';
+  sec.dataset.title = 'Sectors · India'; sec.dataset.accent = '#ffb347'; sec.dataset.views = 'in'; sec.dataset.only = '1';
+  sec.innerHTML = '<div class="card ws"><div class="ws-h"><span class="ws-t">Sectors · India</span><small class="ws-c"></small></div><div class="ws-rows sr-rows"></div></div><div class="mnote stock-note" data-mkt="in"></div>';
+  document.getElementById('stockSlot').before(sec);
+}
+function renderSectors(data) {
+  data = data || wsData; const sec = document.getElementById('secSlide'); if (!sec || !data) return;
+  const all = SECTORS.map(x => { const d = data[x.sym] || {}; return { x, p: d.pct != null && isFinite(d.pct) ? d.pct : null, lvl: x.basket ? null : d.price }; });
+  const have = all.filter(r => r.p != null).sort((a, b) => b.p - a.p), rest = all.filter(r => r.p == null);
+  const up = have.filter(r => r.p > 0).length, dn = have.filter(r => r.p < 0).length, max = Math.max(0.5, ...have.map(r => Math.abs(r.p)));
+  sec.querySelector('.ws-c').innerHTML = have.length ? '<span class="up">▲ ' + up + '</span><span class="dn">▼ ' + dn + '</span>' : '';
+  const g = sec.querySelector('.sr-rows'); g.style.gridTemplateColumns = '1fr'; g.style.gridTemplateRows = 'repeat(' + all.length + ',minmax(0,1fr))';
+  g.innerHTML = have.concat(rest).map(r => '<div class="sr-r ' + (r.p == null ? '' : r.p > 0 ? 'up' : r.p < 0 ? 'dn' : '') + '"' + (r.x.basket ? '' : ' data-wsym="' + esc(r.x.sym) + '"') + '><span>' + r.x.icon + '</span>' +
+    '<span class="n">' + esc(r.x.name.replace(/^Nifty /, '')) + '</span><span class="l">' + (r.lvl != null ? Math.round(r.lvl).toLocaleString('en-IN') : r.x.basket ? 'avg of 4' : '') + '</span>' +
+    '<span class="t"><i style="width:' + (r.p == null ? 0 : Math.max(3, Math.abs(r.p) / max * 100)).toFixed(1) + '%"></i></span>' +
+    '<span class="v">' + (r.p == null ? '--' : (r.p > 0 ? '+' : r.p < 0 ? '−' : '') + Math.abs(r.p).toFixed(2) + '%') + '</span></div>').join('');
 }
 // Indian stock mode: NSE sector indices (4 per slide) and a market-wide slide. Defence has no index in Google Finance,
 // so it is the average move of HAL, BEL, Bharat Dynamics and Mazagon Dock.
@@ -2264,11 +2365,11 @@ const W_IN = WATCH ? enrich(oneIn(WATCH)) : oneIn({ in: IN_STOCKS, large: LARGE_
 const W_US = WATCH ? enrich(WATCH.us).concat(US_STOCKS.filter(x => /^INDEX/.test(x.sym))) : US_STOCKS;
 const W_SIG = WATCH ? watchSig(WATCH) : watchSig({ in: IN_STOCKS, large: LARGE_CAPS, us: US_STOCKS.filter(x => !/^INDEX/.test(x.sym)) });
 buildWatchSummary();
-buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-only');   // Indian stock mode only
-buildGridSlides(SECTORS, 'Sectors · India', '#ffb347', '', 4, 'in-only');
+buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in');   // Indian stock mode only (list or range ladder, 16 a slide)
+buildSectorSlide();
 buildMoodSlide();
 buildSpxSlide();
-buildGridSlides(byName(W_US), 'Portfolio · US', '#7aa2ff', '', 4, 'us-only');   // US stock mode only
+buildPortfolioList(byName(W_US), 'Portfolio · US', '#7aa2ff', 'us');   // US stock mode only
 if (!LIVE) {   // no sheet yet: Sensex 1-month chart from TradingView
   const c = document.getElementById('idxCard'); c.className = 'card tv'; c.innerHTML = '';
   c.closest('.slide').dataset.title = 'Sensex · 1 month';
@@ -2816,6 +2917,7 @@ function renderPrices(f) {
     if (data['INDEXNSE:INDIA_VIX']) setVixGauge(data['INDEXNSE:INDIA_VIX'].price);
     tapeData = data; try { buildTape(); } catch (e) {}
     try { renderWatchSummary(data); } catch (e) {}
+    try { renderPortfolioLists(data); renderSectors(data); } catch (e) {}
     // 52-week markers on stock tiles: at (within 1%) or near (within 3%) the 52-week high or low
     document.querySelectorAll('.w52[data-w52]').forEach(el => {
       const d = data[el.dataset.w52]; let txt = '', cls = '';
@@ -3886,7 +3988,9 @@ function renderSettings() {
       chk('data-dev', 'auto', 'Auto stock mode', DEV.auto, 'Switch to Indian / US stock slides when that market opens') +
       chk('data-dev', 'loc', 'Follow my location', DEV.loc, 'Weather and local news for where this device is') +
       chk('data-dev', 'fx', 'Anime effects', DEV.fx, 'Rain, petals and scanlines in the Anime 90s theme') +
-      (XMAS_ON ? chk('data-dev', 'still', 'Calm winter scenery', !!DEV.still, 'Winter themes: keep the scenery, stop the movement') : '')) +
+      (XMAS_ON ? chk('data-dev', 'still', 'Calm winter scenery', !!DEV.still, 'Winter themes: keep the scenery, stop the movement') : '') +
+      '<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><span class="seg">' +
+      [['list', '☰ List'], ['ladder', '▭ Range ladder']].map(([v, l]) => '<button data-act="plist" data-v="' + v + '" class="' + (plStyle() === v ? 'on' : '') + '">' + l + '</button>').join('') + '</span></div>') +
     sec_('data', 'Data', (() => { const xs = RUN.map(([k]) => runs[k]).filter(Boolean), bad = xs.filter(x => !x.ok).length;
         return !FEED ? 'No data yet' : feedSavedAt ? '<span class="bad">Server unreachable</span>' : bad ? '<span class="bad">' + bad + ' failing</span>' : '<span class="ok">All updating</span>'; })(), ' wide',
       '<div class="runs">' +
@@ -3930,6 +4034,8 @@ function renderSettings() {
   panel.addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'), act = b && b.dataset.act; if (!act) return;
     if (act === 'close') close();
+    else if (act === 'plist') { DEV.plist = b.dataset.v; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {}
+      panel.querySelectorAll('[data-act="plist"]').forEach(x => x.classList.toggle('on', x === b)); renderPortfolioLists(); }
     else if (act === 'pincancel') { pinWait = null; if (FEED) { sheetMap = FEED.settings || sheetMap; applyEff(); } renderSettings(); setMsg('Not saved.'); }
     else if (act === 'pin') {
       const v = (document.getElementById('pinIn').value || '').trim();
