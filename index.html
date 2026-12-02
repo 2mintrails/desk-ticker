@@ -2280,7 +2280,7 @@ function buildGridSlides(list, title, accent, mode, per, view) {
 /* ---------- PORTFOLIO LIST / RANGE LADDER (2 Dec 2026): 16 stocks a slide, A–Z; the style is a "This screen only" setting ---------- */
 const PL_PER = 16;
 // released theme by theme: themes listed here keep the old tile and sector slides until they pass the UI check
-const PL_HOLD = ['ambient', 'swiss', 'xmarket'];
+const PL_HOLD = [];
 const plOn = () => !PL_HOLD.includes(LOOK);
 function plStyle() { return DEV.plist === 'ladder' ? 'ladder' : 'list'; }
 function buildPortfolioList(list, title, accent, view) {
