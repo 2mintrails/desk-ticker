@@ -2,7 +2,7 @@
 import { webkit } from 'playwright';
 const URL = process.argv[2];
 const b = await webkit.launch();
-const runs = [['ambient', 'list', 'in', 396, 859], ['ambient', 'ladder', 'in', 396, 859], ['swiss', 'list', 'in', 396, 859], ['anime', 'list', 'in', 396, 859], ['ambient', 'list', 'in', 859, 396], ['ambient', 'list', 'us', 396, 859]];
+const runs = [['ambient', 'list', 'in', 396, 859], ['ambient', 'list', 'in', 859, 396]];
 for (const [look, sty, v, w, h] of runs) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, timezoneId: 'Asia/Kolkata' });
   await ctx.addInitScript(([look, sty, v]) => { try { localStorage.setItem('deskTickerLook', look); localStorage.setItem('deskTickerView', v); localStorage.setItem('deskTickerDev', JSON.stringify({ plist: sty })); } catch (e) {} }, [look, sty, v]);
