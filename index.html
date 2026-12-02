@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v24.2-2026-12-03">
+<meta name="ticker-version" content="v24.3-2026-12-03">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -536,6 +536,7 @@
   .sr-r .t{height:12px;border-radius:4px;background:rgba(128,128,128,.16);position:relative;overflow:hidden} .sr-r .t i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:rgba(128,128,128,.7)}
   .sr-r.up .t i{background:var(--up)} .sr-r.dn .t i{background:var(--down)}
   .sr-r .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;color:var(--dim);font-size:clamp(11px,2.8vh,16px)} .sr-r.up .v{color:var(--up)} .sr-r.dn .v{color:var(--down)}
+  @media (orientation:landscape){ .ws .sr-rows{width:74%;margin-left:auto;margin-right:0} .sr-rows .sr-r{grid-template-columns:1.6em minmax(0,11em) 4.6em 1fr 4.8em} }   /* sideways: names sit in the centre, no gap (3 Dec 2026) */
   @media (orientation:portrait) and (max-aspect-ratio: 4/5){
     .pl-n b, .pl-top b{font-size:clamp(13px,4.2vw,17px)} .pl-n small{font-size:clamp(10px,3.1vw,12.5px)} .pl-px{font-size:clamp(12px,3.8vw,16px)} .pl-ch{font-size:clamp(11px,3.4vw,14px)}
     .pl-lg{width:clamp(22px,7.6vw,32px);height:clamp(22px,7.6vw,32px)} .sr-r .n, .sr-r .v{font-size:clamp(13px,3.9vw,16px)} .sr-r .l{font-size:clamp(11px,3.3vw,14px)}
