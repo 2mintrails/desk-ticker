@@ -519,6 +519,8 @@
   .pl-n{min-width:0;line-height:1.15} .pl-n b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,2.6vh,15px)}
   .pl-n small{display:block;font-size:clamp(9px,1.9vh,11.5px);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pl-n small em{font-style:normal;font-weight:600} .pl-n small em.good{color:var(--up)} .pl-n small em.weak{color:#60a5fa} .pl-n small em.hot{color:#fb923c} .pl-n small em.high{color:#a78bfa} .pl-n small em.pricey{color:#f5b84a}
+  .pl-n small .st.g{color:var(--up)} .pl-n small .st.a{color:#f5b84a} .pl-n small .st.r{color:var(--down)}
+  @media (orientation:landscape){ .pl-n b, .pl-top b{font-size:clamp(11px,max(2.6vh,1.45vw),15px)} .pl-n small{font-size:clamp(9px,max(1.9vh,1.05vw),11.5px)} .pl-px, .pl-top span{font-size:clamp(11px,max(2.5vh,1.4vw),14.5px)} .pl-ch{font-size:clamp(10px,max(2.3vh,1.3vw),13px)} .pl-lg{width:clamp(18px,max(4.4vh,2.4vw),26px);height:clamp(18px,max(4.4vh,2.4vw),26px)} }
   .pl-52{position:relative;height:4px;border-radius:2px;background:rgba(128,128,128,.25)} .pl-52 i{position:absolute;top:-3px;width:3px;height:10px;border-radius:2px;background:var(--fg);transform:translateX(-50%)}
   .pl-px{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:clamp(11px,2.5vh,14.5px)}
   .pl-ch{font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;font-size:clamp(10px,2.3vh,13px);font-weight:700;border-radius:6px;padding:2px 0;color:var(--dim);background:rgba(128,128,128,.14)}
@@ -2317,8 +2319,10 @@ function renderPortfolioLists(data) {
         return '<div class="pl-r lad" data-wsym="' + esc(st.sym) + '">' + head + '<div style="min-width:0"><div class="pl-top"><b>' + esc(st.name) + '</b><span>' + px + '</span><span class="' + cc + '">' + pcs + '</span></div>' +
           '<div class="pl-rg"><span class="z" style="width:' + z.toFixed(1) + '%"></span>' + (pos != null ? '<i style="left:' + pos.toFixed(1) + '%"></i>' : '') + '</div></div></div>';
       }
-      const sub = (g && g.cls !== 'mid' ? '<em class="' + g.cls + '">' + esc(g.label) + '</em>' + (an ? ' · ' : '') : '') +
-        (an ? '★ ' + an.label + (an.tm ? ' ' + an.cur + (an.tm >= 100 ? Math.round(an.tm).toLocaleString(an.cur === '₹' ? 'en-IN' : 'en-US') : an.tm.toFixed(2)) : '') : (g ? '' : esc(st.tick || '')));
+      const tagged = g && g.cls !== 'mid', tgt = an && an.tm ? an.cur + (an.tm >= 100 ? Math.round(an.tm).toLocaleString(an.cur === '₹' ? 'en-IN' : 'en-US') : an.tm.toFixed(2)) : '';
+      // with a tag there's room only for the target: the star's colour gives the analysts' view (green buy, amber hold, red sell)
+      const sub = (tagged ? '<em class="' + g.cls + '">' + esc(g.label) + '</em>' + (an ? ' · ' : '') : '') +
+        (an ? '<span class="st ' + an.cls + '">★</span> ' + (tagged ? '' : an.label + ' ') + tgt : (g ? '' : esc(st.tick || '')));
       return '<div class="pl-r" data-wsym="' + esc(st.sym) + '">' + head + '<div class="pl-n"><b>' + esc(st.name) + '</b><small>' + (sub || '&nbsp;') + '</small></div>' +
         '<div class="pl-52">' + (pos != null ? '<i style="left:' + pos.toFixed(1) + '%"></i>' : '') + '</div><span class="pl-px">' + px + '</span><span class="pl-ch ' + cc + '">' + pcs + '</span></div>';
     }).join('');
