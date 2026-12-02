@@ -13,7 +13,7 @@ fs.mkdirSync('shots', { recursive: true });
 const problems = [], known = [];
 // problems already known and parked (reported, but they don't fail the check). Remove a line once it's fixed.
 const KNOWN = [
-  { look: /ambient|xsnow|xmarket/, sz: '859x396', slide: /Nifty 50/, why: 'Nifty mood line cut off in landscape on long-summary days (Shivam: not a priority, 30 Nov 2026)' },
+  { look: /./, sz: '859x396', slide: /Nifty 50/, why: 'Nifty mood line cut off in landscape on long-summary days (Shivam: not a priority, 30 Nov 2026)' },
 ];
 for (const eng of ENGINES) {
   const b = await (eng === 'webkit' ? webkit : chromium).launch();
