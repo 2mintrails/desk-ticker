@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v23.7-2026-12-02">
+<meta name="ticker-version" content="v23.8-2026-12-02">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -323,6 +323,12 @@
   .n-time{font-family:"JetBrains Mono",monospace;font-weight:500;font-size:clamp(56px,34vh,180px);letter-spacing:-4px;line-height:1}
   .n-date{font-size:clamp(13px,5vh,22px);margin-top:1.5vh;letter-spacing:1px}
   .n-info{font-size:clamp(11px,4vh,17px);margin-top:1.2vh;opacity:.8}
+  /* screen off (2 Dec 2026): the night screen on demand; shows the clock, plus the open market's day line in the same dim colour */
+  .n-idx{display:none;width:min(78vw,420px);margin:4vh auto 0;opacity:.8}
+  body.soff .n-idx.on{display:block} body.soff #nInfo, body.soff #nSky, body.soff .n-scene, body.soff .n-border, body.soff .n-hint{display:none}
+  .n-idx .h{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(11px,3.6vh,15px);letter-spacing:1.5px}
+  .n-idx .h b{font-weight:400;letter-spacing:0;font-size:clamp(14px,5vh,22px)} .n-idx svg{display:block;width:100%;height:clamp(50px,16vh,110px);margin-top:1vh}
+  .n-idx .c{text-align:right;font-size:clamp(11px,3.6vh,15px)} .n-off{font-size:11px;opacity:.5;margin-top:3vh;display:none} body.soff .n-off{display:block}
   /* ---------- the dark screen takes the theme's look (late-night clock and focus) ---------- */
   .n-box{position:relative;z-index:2}
   .n-scene{position:absolute;inset:0;pointer-events:none;display:none}
@@ -1430,7 +1436,7 @@
       <div class="mkt" id="mkt"></div>
       <div class="pill" id="pill"><i></i><span id="lockIc"></span><span id="title">Nifty 50</span></div>
       <div class="viewsel"><button class="viewbtn" id="viewBtn">All ▾</button>
-        <div class="viewmenu" id="viewMenu"><div class="mh">Slides</div><button data-v="all">All</button><button data-v="in">🇮🇳 Indian stock mode</button><button data-v="us">🇺🇸 US stock mode</button><div class="sep"></div><div class="mh">Focus</div><div class="looks"><button data-focus="15">🎯 15 min</button><button data-focus="30">🎯 30 min</button><button data-focus="45">🎯 45 min</button></div><div class="sep"></div><div class="mh" id="lookName">Theme</div><div class="swatches"><button data-look="ambient" title="✨ Ambient" aria-label="✨ Ambient" style="--sw:linear-gradient(135deg,#7fb4e6,#c7a7f0)"></button><button data-look="swiss" title="📄 E-ink" aria-label="📄 E-ink" style="--sw:linear-gradient(135deg,#ecebe6 55%,#111 55%)"></button><button data-look="retro" title="📟 Retro" aria-label="📟 Retro" style="--sw:radial-gradient(circle,#39ff6a 30%,#0a0a0a 34%)"></button><button data-look="calm" title="🌑 Calm dark" aria-label="🌑 Calm dark" style="--sw:linear-gradient(135deg,#2a3142,#10131a)"></button><button data-look="anime" title="🌸 Anime 90s" aria-label="🌸 Anime 90s" style="--sw:linear-gradient(135deg,#ff9ad0,#8ec5ff)"></button></div><div class="dataline" id="dataLine"></div><div class="diag" id="diag"></div></div></div>
+        <div class="viewmenu" id="viewMenu"><div class="mh">Slides</div><button data-v="all">All</button><button data-v="in">🇮🇳 Indian stock mode</button><button data-v="us">🇺🇸 US stock mode</button><div class="sep"></div><div class="mh">Focus</div><div class="looks"><button data-focus="15">🎯 15 min</button><button data-focus="30">🎯 30 min</button><button data-focus="45">🎯 45 min</button><button data-off="1">🌙 Screen off</button></div><div class="sep"></div><div class="mh" id="lookName">Theme</div><div class="swatches"><button data-look="ambient" title="✨ Ambient" aria-label="✨ Ambient" style="--sw:linear-gradient(135deg,#7fb4e6,#c7a7f0)"></button><button data-look="swiss" title="📄 E-ink" aria-label="📄 E-ink" style="--sw:linear-gradient(135deg,#ecebe6 55%,#111 55%)"></button><button data-look="retro" title="📟 Retro" aria-label="📟 Retro" style="--sw:radial-gradient(circle,#39ff6a 30%,#0a0a0a 34%)"></button><button data-look="calm" title="🌑 Calm dark" aria-label="🌑 Calm dark" style="--sw:linear-gradient(135deg,#2a3142,#10131a)"></button><button data-look="anime" title="🌸 Anime 90s" aria-label="🌸 Anime 90s" style="--sw:linear-gradient(135deg,#ff9ad0,#8ec5ff)"></button></div><div class="dataline" id="dataLine"></div><div class="diag" id="diag"></div></div></div>
     </div>
   </header>
 
@@ -1571,6 +1577,8 @@
     <div class="n-date" id="nDate"></div>
     <div class="n-info" id="nInfo"></div>
     <div class="n-info" id="nSky"></div>
+    <div class="n-idx" id="nIdx"></div>
+    <div class="n-off">Screen off · tap to turn the ticker back on</div>
   </div>
 </div>
 
@@ -3325,6 +3333,7 @@ function modeNow() {
   const d = hm(MODES.day), e = hm(MODES.evening), n = hm(MODES.night);
   const isNight = n > d ? (m >= n || m < d) : (m >= n && m < d);     // the night clock may start before or after midnight
   const base = isNight ? 'night' : (m >= e || m < d ? 'evening' : 'day');
+  if (soffOn()) return 'night';                                         // screen off: the dark screen until a tap
   if (typeof focusOn === 'function' && focusOn()) return 'night';      // focus: the dark screen until the time is up
   return base === 'night' && Date.now() < peekUntil ? 'evening' : base;
 }
@@ -3447,6 +3456,7 @@ let lastTap = 0, tapTimer;
 let swiped = false;
 document.body.addEventListener('click', e => {
   if (swiped) { swiped = false; return; }
+  if (mode === 'night' && soffOn()) { screenOff(false); return; }        // screen off: one tap brings the ticker back
   if (mode === 'night' && focusOn()) { focusHint(); return; }
   if (mode === 'night') { peekUntil = Date.now() + 60 * 1000; applyMode(true); return; }
   flashNav();
@@ -3499,10 +3509,42 @@ function nightTick() {
     document.getElementById('nInfo').innerHTML = '<span class="fdot">● Focus</span>  ·  ' + left + ' min left  ·  ' + FOCUS.total + '-min session';
     document.getElementById('nSky').textContent = '';
   }
+  if (soffOn() && (d.getSeconds() % 30 === 0 || !document.getElementById('nIdx').dataset.at)) soffIdx();
   if (d.getMinutes() % 5 === 0 && d.getSeconds() === 0) document.getElementById('nBox').style.transform =
     `translate(${(Math.random() * 6 - 3).toFixed(1)}vw, ${(Math.random() * 8 - 4).toFixed(1)}vh)`;
 }
 everySecond(nightTick);
+/* ---------- SCREEN OFF (2 Dec 2026): from the menu; stays off (even after a reload) until one tap anywhere ---------- */
+function soffOn() { try { return localStorage.getItem('deskTickerOff') === '1'; } catch (e) { return false; } }
+function screenOff(on) {
+  try { on ? localStorage.setItem('deskTickerOff', '1') : localStorage.removeItem('deskTickerOff'); } catch (e) {}
+  document.body.classList.toggle('soff', on);
+  document.getElementById('viewMenu').classList.remove('open');
+  if (typeof dsHide === 'function') dsHide();
+  peekUntil = on ? 0 : Date.now() + 60e3;          // waking during night hours shows the ticker for a minute, like a peek
+  document.getElementById('nIdx').dataset.at = '';
+  applyMode(true); if (on) nightTick(); else toast('Ticker back on');
+}
+function soffIdx() {                                // the open market's day line: Nifty 50 in India hours, S&P 500 in US hours
+  const box = document.getElementById('nIdx'); box.dataset.at = Date.now();
+  const c = nseOpen() ? CHARTS.nifty : nyseOpen() ? CHARTS.spx : null;
+  let st = c && c.mem; try { st = st || (c && JSON.parse(localStorage.getItem(c.key))); } catch (e) {}
+  const pts = st && st.pts || [];
+  if (!c || pts.length < 2) { box.classList.remove('on'); return; }
+  const live = c.live != null ? c.live : pts[pts.length - 1][1], prev = c.prev;
+  const ys = pts.map(p => p[1]).concat(prev != null ? [prev] : []), lo = Math.min(...ys), hi = Math.max(...ys), sp = (hi - lo) || 1;
+  const X = m => (m / c.len * 300).toFixed(1), Y = v => (4 + (hi - v) / sp * 62).toFixed(1);
+  const line = pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ');
+  const fmt = v => v.toLocaleString(c === CHARTS.nifty ? 'en-IN' : 'en-US', { maximumFractionDigits: 0 });
+  const ch = prev != null ? live - prev : null;
+  box.innerHTML = '<div class="h"><span>' + (c === CHARTS.nifty ? 'NIFTY 50' : 'S&amp;P 500') + '</span><b>' + fmt(live) + '</b></div>' +
+    '<svg viewBox="0 0 300 70" preserveAspectRatio="none">' + (prev != null ? '<line x1="0" x2="300" y1="' + Y(prev) + '" y2="' + Y(prev) + '" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>' : '') +
+    '<polyline fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" points="' + line + '"/></svg>' +
+    (ch != null ? '<div class="c">' + (ch >= 0 ? '▲ ' : '▼ ') + Math.abs(ch / prev * 100).toFixed(2) + '%  ·  ' + (ch >= 0 ? '+' : '−') + fmt(Math.abs(ch)) + '</div>' : '');
+  box.classList.add('on');
+}
+document.querySelector('#viewMenu button[data-off]').addEventListener('click', e => { e.stopPropagation(); screenOff(true); });
+if (soffOn()) document.body.classList.add('soff');
 /* ---------- FOCUS: a dark screen with the time, for 15, 30 or 45 minutes; a dashed border fills as the minutes pass ---------- */
 var FOCUS = null;                                   // { end, total } in ms / minutes
 try { const f = JSON.parse(localStorage.getItem('deskTickerFocus') || 'null'); if (f && f.end > Date.now()) FOCUS = f; } catch (e) {}
