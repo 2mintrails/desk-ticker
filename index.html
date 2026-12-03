@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.0-2026-12-03">
+<meta name="ticker-version" content="v25.1-2026-12-03">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1551,7 +1551,7 @@
     </section>
 
     <!-- 3. WEATHER -->
-    <section class="slide" data-title="Home" data-wx="1" data-accent="#38c8ff">
+    <section class="slide" data-title="Weather" data-wx="1" data-accent="#38c8ff">
       <div class="card wx2" id="wxCard">
         <div class="wx-top">
           <div class="wx-main">
@@ -1744,7 +1744,7 @@ function hiddenBySetting(s) {
 try { applySettings(JSON.parse(localStorage.getItem('deskTickerSettings') || 'null') || {}, true); } catch (e) {}
 document.body.classList.toggle('nofx', !DEV.fx);
 let LAT = HOME.lat, LON = HOME.lon, away = false, awayName = '', awayCity = '', LOCAL_HERE = null;
-if (HOME.name !== HOME0.name) { const sec = document.querySelector('section[data-wx]'); if (sec) sec.dataset.title = HOME.name; }
+if (HOME.lat != null) { const sec = document.querySelector('section[data-wx]'); if (sec) sec.dataset.title = HOME.name; }
 var locNote = '';      // why the phone's location isn't being used, shown under the weather
 try {                  // still travelling? start in the last place we saw (re-checked shortly after start)
   const sv = JSON.parse(localStorage.getItem('deskTickerAway') || 'null');
@@ -2360,7 +2360,7 @@ const SECTORS = [
   NSE('NIFTY_BANK', 'Bank Nifty', '🏦'), NSE('NIFTY_IT', 'Nifty IT', '💻'), NSE('NIFTY_PHARMA', 'Nifty Pharma', '💊'), NSE('NIFTY_AUTO', 'Nifty Auto', '🚗'),
   NSE('NIFTY_FMCG', 'Nifty FMCG', '🛒'), NSE('NIFTY_METAL', 'Nifty Metal', '⚙️'), NSE('NIFTY_ENERGY', 'Nifty Energy', '⚡'), NSE('NIFTY_REALTY', 'Nifty Realty', '🏢'),
   NSE('NIFTY_PSU_BANK', 'Nifty PSU Bank', '🏛️'),
-  { sym: 'BASKET:DEFENCE', name: 'Defence', tick: 'HAL · BEL · BDL · Mazagon', icon: '🛡️', basket: ['NSE:HAL', 'NSE:DEMO', 'NSE:BDL', 'NSE:MAZDOCK'] },
+  { sym: 'BASKET:DEFENCE', name: 'Defence', tick: 'HAL · BEL · BDL · Mazagon', icon: '🛡️', basket: ['NSE:HAL', 'NSE:BEL', 'NSE:BDL', 'NSE:MAZDOCK'] },
   NSE('NIFTY_CONSUMPTION', 'Retail & Consumer', '🛍️'), NSE('NIFTY_INFRA', 'Nifty Infra', '🏗️')];
 const BASKETS = SECTORS.filter(x => x.basket);
 const byName = l => l.slice().sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
@@ -3112,7 +3112,7 @@ setInterval(() => {
   location.reload();
 }, 60 * 1000);
 
-/* ---------- SUN & MOON (calculated on the phone for home; no internet needed) ---------- */
+/* ---------- SUN & MOON (calculated on the phone for your location; no internet needed) ---------- */
 function sunTimes(dateIST) {             // dateIST: 'YYYY-MM-DD'
   const [y, mo, d] = dateIST.split('-').map(Number), rad = Math.PI / 180;
   const J = Date.UTC(y, mo - 1, d, 12) / 864e5 + 2440587.5, n = Math.round(J - 2451545 + 0.0008), Js = n - SUNLON() / 360;
@@ -4344,7 +4344,7 @@ const WMO = {0:['Clear sky','☀️'],1:['Mostly clear','🌤️'],2:['Partly cl
   61:['Light rain','🌦️'],63:['Rain','🌧️'],65:['Heavy rain','🌧️'],80:['Rain showers','🌦️'],
   81:['Rain showers','🌧️'],82:['Heavy showers','⛈️'],95:['Thunderstorm','⛈️'],96:['Thunderstorm','⛈️'],99:['Thunderstorm','⛈️']};
 // Forecast (high/low, rain chance, next hours) from Open-Meteo; "now" from a real station report
-// (HAL airport VOBG, ~4 km from home; Kempegowda VOBL as backup) imported in the sheet's column R.
+// (HAL airport VOBG; Kempegowda VOBL as backup) imported in the sheet's column R.
 let wxModel = null, wxAlt = null, wxObs = null, wxObsAll = [], wxBias = 0;
 const rhFrom = (t, td) => Math.round(100 * Math.exp(17.625 * td / (243.04 + td)) / Math.exp(17.625 * t / (243.04 + t)));
 function heatIndex(t, rh) {             // feels-like for warm, humid air (°C); below 27°C it's just the temperature
