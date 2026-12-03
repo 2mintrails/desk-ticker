@@ -221,7 +221,7 @@ async function aqiIQAir(env, home) {
   const pm10 = p.mainus === 'p1';
   const aqi = Math.round(interp(interp(p.aqius, US_IDX, pm10 ? US_PM10 : US_PM25), pm10 ? IN_PM10 : IN_PM25, IN_IDX));
   const q = istParts(t);
-  return [String(aqi), r.data.city + ' (IQAir)', `${p2(q.d)}-${p2(q.mo)}-${q.y} ${p2(q.h)}:${p2(q.mi)}:00`, pm10 ? 'PM10' : 'PM2.5'];
+  return [String(aqi), r.data.city + ' (IQAir)', `${p2(q.d)}-${p2(q.mo)}-${q.y} ${p2(q.h)}:${p2(q.mi)}:00`, pm10 ? 'PM10' : 'PM2.5', String(Math.round(p.aqius))];   // [4] = the US AQI itself
 }
 async function aqiWAQI(env, home) {
   if (!env.WAQI_KEY) return null;
@@ -238,9 +238,10 @@ async function aqiWAQI(env, home) {
     if (iq.pm25) sub['PM2.5'] = interp(interp(iq.pm25.v, US_IDX, US_PM25), IN_PM25, IN_IDX);
     if (iq.pm10) sub['PM10'] = interp(interp(iq.pm10.v, US_IDX, US_PM10), IN_PM10, IN_IDX);
     const top = Object.entries(sub).sort((a, b) => b[1] - a[1])[0];
+    const us = Math.round(Math.max(iq.pm25 ? iq.pm25.v : 0, iq.pm10 ? iq.pm10.v : 0));   // WAQI's sub-indices are already on the US scale
     const name = String(d.city?.name || '').split(',')[0].replace(/\s*-\s*(KSPCB|CPCB|IITM)\s*$/i, '').trim();
     const m = String(d.time?.s || '').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2}:\d{2})/);
-    return [String(Math.round(top[1])), name, m ? `${m[3]}-${m[2]}-${m[1]} ${m[4]}` : String(d.time?.s || ''), top[0]];
+    return [String(Math.round(top[1])), name, m ? `${m[3]}-${m[2]}-${m[1]} ${m[4]}` : String(d.time?.s || ''), top[0], String(us)];
   }
   return null;
 }
@@ -259,7 +260,12 @@ async function jobEnv(env) {
       .map(m => [m.icaoId, String(m.lat), String(m.lon), String(m.name || '').split(',')[0], (/^(METAR|SPECI) /.test(m.rawOb) ? '' : 'METAR ') + m.rawOb]);
     if (list.length) o.airports = list.slice(0, 399);
   } catch (e) { notes.push('airports: ' + e.message); }
-  try { const a = (await aqiIQAir(env, home).catch(e => { notes.push('iqair: ' + e.message); return null; })) || await aqiWAQI(env, home); if (a) o.aqi = a; else notes.push('aqi: no fresh reading'); }
+  try {
+    const iq = await aqiIQAir(env, home).catch(e => { notes.push('iqair: ' + e.message); return null; });
+    const wq = await aqiWAQI(env, home).catch(e => { notes.push('waqi: ' + e.message); return null; });
+    const a = iq || wq;                                    // IQAir first; the nearest WAQI station is the second-source check
+    if (a) o.aqi = [...a.slice(0, 5), iq && wq ? wq[4] : '', iq && wq ? wq[1] : '']; else notes.push('aqi: no fresh reading');
+  }
   catch (e) { notes.push('aqi: ' + e.message); }
   await dbPut(env, 'env', o);
   return `metar ${o.metar?.length || 0}, airports ${o.airports?.length || 0}, aqi ${o.aqi ? o.aqi[0] + ' ' + o.aqi[1] : '—'}` + (notes.length ? ' · ' + notes.join(' | ') : '');
@@ -916,7 +922,7 @@ async function allTabs(env) {
   for (let i = 0; i < n; i++) {
     const r = new Array(19).fill('');
     if (i === 0) { r.splice(0, 4, 'AQI', 'AQI station', 'AQI updated', 'AQI main'); r.splice(5, 5, 'Airport', 'Lat', 'Lon', 'Name', 'Report'); r.splice(11, 2, 'Setting', 'Value'); }
-    if (i === 1 && E.aqi) r.splice(0, 4, ...E.aqi);
+    if (i === 1 && E.aqi) r.splice(0, 4, ...E.aqi.slice(0, 4));
     if (i >= 1 && ap[i - 1]) r.splice(5, 5, ...ap[i - 1]);
     if (i >= 1 && st[i - 1]) r.splice(11, 2, ...st[i - 1]);
     if (ix[i]) r.splice(14, 5, ...ix[i]);
@@ -1224,7 +1230,7 @@ async function feed(env) {
   return {
     v: 2, at: Date.now(),
     quotes, charts, metals, news,
-    aqi: a ? { aqi: num(a[0]), name: a[1], at: IST_DMY(a[2]), main: a[3] } : null,
+    aqi: a ? { aqi: num(a[0]), name: a[1], at: IST_DMY(a[2]), main: a[3], us: num(a[4]), us2: num(a[5]), name2: a[6] || '' } : null,
     metar: E.metar || [],
     airports: (E.airports || []).map(x => ({ code: x[0], lat: num(x[1]), lon: num(x[2]), name: x[3], raw: x[4] })),
     settings: cfg.settings, watchlist: cfg.watch, settingsAt: cfg.at,

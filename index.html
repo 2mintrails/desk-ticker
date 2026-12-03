@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.3-2026-12-03">
+<meta name="ticker-version" content="v25.4-2026-12-04">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1453,6 +1453,13 @@
   body.xstill .xdeco *, body.xstill .xspot *, body.xstill .xfw *{animation-play-state:paused!important}
   body.xstill .xsl{display:none!important}
   .setrow.locopt{border-radius:10px;padding-left:8px;padding-right:8px} .setrow.locopt.on{box-shadow:inset 0 0 0 1.5px rgba(120,200,150,.55)}
+  /* US-scale AQI: colour bar (segment widths follow the scale) and the second-source line */
+  .aqbar{position:relative;display:flex;height:4px;border-radius:2px;margin-top:4px;max-width:12em} .aqbar i{display:block;height:100%}
+  .aqbar i:nth-child(1){flex:50;background:#3ddc84;border-radius:2px 0 0 2px} .aqbar i:nth-child(2){flex:50;background:#facc15} .aqbar i:nth-child(3){flex:50;background:#fb923c}
+  .aqbar i:nth-child(4){flex:50;background:#ef4444} .aqbar i:nth-child(5){flex:100;background:#a855f7} .aqbar i:nth-child(6){flex:100;background:#9f1239;border-radius:0 2px 2px 0}
+  .aqbar b{position:absolute;top:-3px;width:3px;height:10px;border-radius:2px;background:currentColor;box-shadow:0 0 0 1px rgba(0,0,0,.5);transform:translateX(-50%)}
+  .aqchk{font-size:clamp(9px,2.3vh,12px);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85} .aqchk.ok{color:var(--up)} .aqchk.bad{color:#fbbf24}
+  body.swiss .aqbar i{background:#111!important;opacity:.15} body.swiss .aqbar i:nth-child(2n){opacity:.3} body.swiss .aqbar b{background:#111;box-shadow:none} body.swiss .aqchk{color:#111!important}
   /* unlock screen (a device enters the PIN once) */
   #unlock{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,7,12,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:inherit}
   #unlock .ulcard{width:min(320px,90vw);max-height:96vh;overflow:auto;text-align:center;color:#eef1f6;background:#141821;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 16px}
@@ -1569,7 +1576,7 @@
             <div class="stat"><div class="label" id="wHLLbl">High / Low</div><div class="v" id="wHL">--</div></div>
             <div class="stat"><div class="label" id="wRainLbl">Rain chance</div><div class="v" id="wRain">--</div></div>
             <div class="stat"><div class="label">Humidity</div><div class="v" id="wHum">--</div></div>
-            <div class="stat aqi"><div class="label" id="wAqiLbl">AQI · India</div><div class="v"><span id="wAqi">--</span><span class="cat" id="wAqiCat"></span></div></div>
+            <div class="stat aqi"><div class="label" id="wAqiLbl">AQI · India</div><div class="v"><span id="wAqi">--</span><span class="cat" id="wAqiCat"></span></div><div class="aqbar" id="wAqiBar" hidden><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div><div class="aqchk" id="wAqiChk" hidden></div></div>
           </div>
         </div>
         <div class="hours" id="wHours"></div>
@@ -3854,8 +3861,8 @@ function xPops() {
     hd.insertAdjacentHTML('beforeend', '<svg class="xpop" viewBox="0 0 34 36">' + (XSNOW ? X_GIFT : X_GINGER) + '</svg>');
   });
   const a = parseFloat((document.getElementById('wAqi') || {}).textContent), mk = document.querySelector('.xbear-mask');
-  if (mk) mk.style.display = a > 100 ? '' : 'none';
-  const lp = document.querySelector('.xlamp'); if (lp && isFinite(a)) lp.setAttribute('fill', a <= 100 ? '#1D9E75' : a <= 200 ? '#EF9F27' : '#E24B4A');
+  if (mk) mk.style.display = a > (usAqi() ? 150 : 100) ? '' : 'none';                 // a mask from 'unhealthy' (US 151+, India 101+)
+  const lp = document.querySelector('.xlamp'); if (lp && isFinite(a)) lp.setAttribute('fill', a <= (usAqi() ? 50 : 100) ? '#1D9E75' : a <= (usAqi() ? 150 : 200) ? '#EF9F27' : '#E24B4A');
   xPause();
 }
 function xSpotBuild() {
@@ -4625,7 +4632,25 @@ async function loadWeather() {
 }
 loadWeather(); setInterval(loadWeather, 10 * 60 * 1000);
 
-/* ---------- AQI (Open-Meteo air quality, no key) — Indian CPCB scale from 24-hour PM2.5 / PM10 ---------- */
+/* ---------- AQI — US EPA scale in the themes listed in AQI_US (released theme by theme), the Indian CPCB scale elsewhere ---------- */
+const AQI_US = ['ambient', 'calm', 'retro'];            // phase 1; add 'anime', 'swiss', then 'xsnow', 'xmarket'
+const usAqi = () => AQI_US.includes(LOOK);
+const AQI_BANDS_US = [[50,'Good','#3ddc84'],[100,'Moderate','#facc15'],[150,'Unhealthy for sensitive groups','#fb923c'],
+  [200,'Unhealthy','#ef4444'],[300,'Very unhealthy','#a855f7'],[500,'Hazardous','#9f1239']];
+const aqiBand = v => usAqi() ? (AQI_BANDS_US.find(b => v <= b[0]) || AQI_BANDS_US[5]) : (AQI_BANDS.find(b => v <= b[0]) || AQI_BANDS[5]);
+// draws the number, its band, the colour bar (US) and the second-source line (US, when there is a second reading)
+function paintAqi(v, label, second) {
+  const band = aqiBand(v);
+  const el = document.getElementById('wAqi'); el.textContent = v; el.style.color = band[2];
+  const cat = document.getElementById('wAqiCat'); cat.textContent = band[1]; cat.style.color = band[2];
+  if (label) document.getElementById('wAqiLbl').textContent = label;
+  const bar = document.getElementById('wAqiBar'), chk = document.getElementById('wAqiChk');
+  bar.hidden = !usAqi(); if (usAqi()) { const m = bar.querySelector('b'); m.style.left = Math.min(100, v / 500 * 100) + '%'; m.style.color = band[2]; }
+  chk.hidden = !(usAqi() && second && second.v != null);
+  if (!chk.hidden) { const far = Math.abs(second.v - v) > Math.max(25, v * .3);
+    chk.className = 'aqchk ' + (far ? 'bad' : 'ok');
+    chk.textContent = far ? '⚠ Nearest station: ' + second.v + ' · readings differ' : '✓ Matches nearest station (' + second.v + ')'; }
+}
 const AQI_BANDS = [[50,'Good','#3ddc84'],[100,'Satisfactory','#a3e635'],[200,'Moderate','#facc15'],
   [300,'Poor','#fb923c'],[400,'Very poor','#ef4444'],[500,'Severe','#c026d3']];
 function subIndex(c, bp) {   // bp: concentration breakpoints matching AQI 0,50,100,200,300,400,500
@@ -4655,37 +4680,34 @@ function nearestAirport() {               // a measured "now" while travelling: 
 function readStationAqi(a) {
   if (!a || a.aqi == null) return;
   if (/,/.test(a.name || '') && !/beng|bangalore/i.test(a.name)) return;     // a far-away station: ignore
-  stationAqi = { aqi: Math.round(a.aqi), name: String(a.name || ''), at: a.at || 0, main: String(a.main || '') };
+  stationAqi = { aqi: Math.round(a.aqi), us: a.us != null ? Math.round(a.us) : null, us2: a.us2 != null ? Math.round(a.us2) : null, name2: String(a.name2 || ''),
+    name: String(a.name || ''), at: a.at || 0, main: String(a.main || '') };
   showStationAqi();
 }
 function stationAqiFresh() { return stationAqi && !away && homeHAL() && stationAqi.at && Date.now() - stationAqi.at < 4 * 3600e3; }
 function showStationAqi() {
   if (!stationAqiFresh()) return false;
-  const band = AQI_BANDS.find(b => stationAqi.aqi <= b[0]) || AQI_BANDS[5];
-  const el = document.getElementById('wAqi'); el.textContent = stationAqi.aqi; el.style.color = band[2];
-  const cat = document.getElementById('wAqiCat'); cat.textContent = band[1]; cat.style.color = band[2];
-  document.getElementById('wAqiLbl').textContent = 'AQI · ' + (stationAqi.name || 'CPCB') + ' · ' +
-    new Date(stationAqi.at).toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
+  const us = usAqi() && stationAqi.us != null, t = new Date(stationAqi.at).toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
+  const src = /IQAir/i.test(stationAqi.name) ? 'IQAir' : (stationAqi.name || 'station');
+  paintAqi(us ? stationAqi.us : stationAqi.aqi, us ? 'US AQI · ' + src + ' · ' + t : 'AQI · ' + (stationAqi.name || 'CPCB') + ' · ' + t, us ? { v: stationAqi.us2 } : null);
   return true;
 }
 async function loadAQI() {
   if (LAT == null) return;
   if (showStationAqi()) return;           // official station data is fresh: use it
-  document.getElementById('wAqiLbl').textContent = 'AQI · India (estimate)';
+  document.getElementById('wAqiLbl').textContent = usAqi() ? 'US AQI (estimate)' : 'AQI · India (estimate)';
   try {
     const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}` +
-      `&hourly=pm2_5,pm10&past_days=1&forecast_days=1&timezone=Asia%2FKolkata`;
+      `&hourly=pm2_5,pm10,us_aqi&past_days=1&forecast_days=1&timezone=Asia%2FKolkata`;
     const a = await (await fetch(url)).json();
     const nowKey = new Date().toLocaleString('sv-SE', { timeZone:'Asia/Kolkata' }).slice(0, 13).replace(' ', 'T');
     let end = a.hourly.time.findIndex(t => t.slice(0, 13) === nowKey); if (end < 0) end = a.hourly.time.length - 1;
     const avg = arr => { const v = arr.slice(Math.max(0, end - 23), end + 1).filter(x => x != null); return v.reduce((s, x) => s + x, 0) / v.length; };
-    const aqi = Math.round(Math.max(subIndex(avg(a.hourly.pm2_5), [0,30,60,90,120,250,380]),
-                                    subIndex(avg(a.hourly.pm10),  [0,50,100,250,350,430,510])));
+    const aqi = usAqi() ? Math.round(a.hourly.us_aqi[end])            // Open-Meteo's own US AQI (it already averages as the EPA rules say)
+      : Math.round(Math.max(subIndex(avg(a.hourly.pm2_5), [0,30,60,90,120,250,380]), subIndex(avg(a.hourly.pm10), [0,50,100,250,350,430,510])));
     if (!isFinite(aqi)) throw new Error('no AQI data');
     if (showStationAqi()) return;        // station data arrived while the model was loading
-    const band = AQI_BANDS.find(b => aqi <= b[0]) || AQI_BANDS[5];
-    const el = document.getElementById('wAqi'); el.textContent = aqi; el.style.color = band[2];
-    const cat = document.getElementById('wAqiCat'); cat.textContent = band[1]; cat.style.color = band[2];
+    paintAqi(aqi, null, null);
   } catch (e) { document.getElementById('wAqi').textContent = '--'; }
 }
 loadAQI(); setInterval(loadAQI, 30 * 60 * 1000);
