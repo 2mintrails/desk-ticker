@@ -1,0 +1,16 @@
+name: PIN reset
+# Forgot the ticker PIN? Run this (Actions → PIN reset → Run workflow, type RESET). It clears the PIN and signs out every device;
+# then the first device you unlock within 30 minutes asks you to choose a new 6-digit PIN. Only people who can change this repo can run it.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm: { description: 'Type RESET to clear the PIN (blank = only show the PIN state)', default: '' }
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    env: { URL: 'https://desk-ticker.twominutetrails.workers.dev', CF: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CONFIRM: '${{ inputs.confirm }}' }
+    steps:
+      - run: |
+          K=$(printf '%s' "desk-ticker-ci:$CF" | sha256sum | cut -c1-64); echo "::add-mask::$K"
+          echo "before:"; curl -s -H "X-Desk-Key: $K" "$URL/v1/pin"; echo
+          if [ "$CONFIRM" = "RESET" ]; then echo "reset:"; curl -s -H "X-Desk-Key: $K" "$URL/v1/pin?reset=yes"; echo; fi

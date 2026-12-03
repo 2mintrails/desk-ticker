@@ -1052,11 +1052,19 @@ async function pinHash(env, pin, salt) {
 const okNewPin = p => /^\d{6,8}$/.test(String(p || ''));
 async function pinMatches(env, cfg, pin) {
   pin = String(pin || '');
-  if (cfg.pin2) return (await pinHash(env, pin, cfg.pin2.s)) === cfg.pin2.h;
+  if (cfg.pin2) return cfg.pin2.a === 'hmac' && (await pinHash(env, pin, cfg.pin2.s)) === cfg.pin2.h;
   if (cfg.pin) return (await sha(pin)) === cfg.pin;               // the old 4–8 digit PIN, only good for choosing the new one
   return false;
 }
-async function setPin(env, cfg, pin) { const s = rnd(16); cfg.pin2 = { s, h: await pinHash(env, pin, s), at: Date.now() }; delete cfg.pin; }
+async function setPin(env, cfg, pin) { const s = rnd(16); cfg.pin2 = { a: 'hmac', s, h: await pinHash(env, pin, s), at: Date.now() }; delete cfg.pin; }
+// "Forgot PIN": only the GitHub workflow pin-reset.yml (with the checks' key) can clear it; the next device to unlock chooses a new one.
+// Every unlocked device is signed out too, so nobody keeps access with the old PIN.
+async function resetPin(env) {
+  const cfg = await getCfg(env); delete cfg.pin; delete cfg.pin2; cfg.fails = 0; cfg.lockLevel = 0; cfg.lockUntil = 0; cfg.resetAt = Date.now();
+  await dbPut(env, 'cfg', cfg); await dbPut(env, 'devices', []);
+  return { ok: true, note: 'PIN cleared and all devices signed out. Unlock a device within 30 minutes to choose the new PIN.' };
+}
+const pinState = cfg => ({ pin: cfg.pin2 ? (cfg.pin2.a || 'pbkdf2-old') : cfg.pin ? 'old-4digit' : 'none', fails: cfg.fails || 0, locked: (cfg.lockUntil || 0) > Date.now() });
 const lockMsg = t => 'Too many wrong PINs. Try again after ' + istStamp(t).slice(11, 16) + '.';
 async function wrongPin(env, cfg) {
   cfg.fails = (cfg.fails || 0) + 1;
@@ -1079,6 +1087,7 @@ async function unlock(env, body) {
   const cfg = await getCfg(env);
   if (cfg.lockUntil > Date.now()) return [429, { error: lockMsg(cfg.lockUntil) }];
   const fresh = !cfg.pin && !cfg.pin2;
+  if (fresh && cfg.resetAt && Date.now() - cfg.resetAt > 30 * 60e3) return [403, { error: 'The PIN was reset more than 30 minutes ago. Run the PIN reset again, then unlock.' }];
   if (!fresh && !(await pinMatches(env, cfg, body.pin))) return wrongPin(env, cfg);
   if (fresh || !cfg.pin2) {                                         // no PIN yet, or still the old short one: choose a 6-digit PIN first
     if (!okNewPin(body.newPin)) return [200, { needNewPin: true }];
@@ -1245,6 +1254,7 @@ export default {
         const ages = Object.fromEntries(Object.entries(d).filter(([k]) => k !== 'log').map(([k, x]) => [k, Math.round((Date.now() - x.at) / 60e3) + ' min ago']));
         return out({ now: istStamp(), ages, runs: d.log?.v || {} });
       }
+      if (u.pathname === '/v1/pin' && me.id === 'ci') return out(u.searchParams.get('reset') === 'yes' ? await resetPin(env) : pinState(await getCfg(env)));
       if (u.pathname === '/v1/run' && me.id === 'ci') {        // run one job now (only the deploy step uses this); at most once a minute per job
         const job = u.searchParams.get('job') || 'prices';
         if (!/^(prices|env|metals|tech|news:(India|World|Markets|USMarkets|Local|Watch|WatchUS|Bullion|Mood))$/.test(job)) return out({ error: 'unknown job' }, 400);
