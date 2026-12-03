@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v24.4-2026-12-03">
+<meta name="ticker-version" content="v25.0-2026-12-03">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1452,6 +1452,15 @@
   /* Calm: keep the scenery, stop the movement */
   body.xstill .xdeco *, body.xstill .xspot *, body.xstill .xfw *{animation-play-state:paused!important}
   body.xstill .xsl{display:none!important}
+  /* unlock screen (a device enters the PIN once) */
+  #unlock{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,7,12,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:inherit}
+  #unlock .ulcard{width:min(320px,90vw);max-height:96vh;overflow:auto;text-align:center;color:#eef1f6;background:#141821;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 16px}
+  #unlock .ulic{font-size:22px} #unlock .ult{font-size:18px;font-weight:600;margin-top:4px} #unlock .uls{font-size:13px;opacity:.65;margin:4px 0 12px;line-height:1.35}
+  #unlock .uldots{display:flex;justify-content:center;gap:10px;margin-bottom:10px} #unlock .uldots i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5)} #unlock .uldots i.on{background:#fff;border-color:#fff}
+  #unlock .ulmsg{font-size:12px;opacity:.55;min-height:16px;margin-bottom:10px} #unlock .ulmsg.bad{opacity:1;color:#ff7b7b}
+  #unlock .ulpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} #unlock .ulpad button{font:inherit;font-size:20px;padding:10px 0;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff}
+  #unlock .ulpad button:active{background:rgba(255,255,255,.18)} #unlock .ulpad .ulok{background:#2f7d55;border-color:#2f7d55}
+  @media (orientation:landscape) and (max-height:500px){ #unlock .ulcard{width:min(560px,92vw);display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:center} #unlock .ulpad{grid-row:1/7;grid-column:2} #unlock .ulpad button{padding:6px 0;font-size:17px} }
 </style>
 </head>
 <body>
@@ -1683,7 +1692,9 @@ const MODES = { day: '06:00', evening: '18:30', night: '23:30' };
 // Pin a slide: tap the slide name (top-right, with the 📌). Tap the screen to move between slides while pinned.
 // Double-tap no longer pins (2 Dec 2026): it kept landing on tiles and charts. The pin lifts by itself after this many minutes (0 = never).
 const LOCK_MINUTES = 30;
-const HOME = { lat: 12.97, lon: 77.59, name: 'Home' };
+// Home location is chosen on each device (⚙ Settings → Location) and kept only on that device; none is built in.
+const HOME = (() => { try { const h = JSON.parse(localStorage.getItem('deskTickerHome') || 'null'); if (h && isFinite(h.lat) && isFinite(h.lon)) return h; } catch (e) {} return { lat: null, lon: null, name: 'Set your location' }; })();
+const SUNLAT = () => LAT ?? 21, SUNLON = () => LON ?? 79;   // sunrise maths before a location is chosen: middle of India
 const AWAY_KM = 20;   // further than this from home (by the phone's location) = show local weather instead of HAL
 /* ---------- SETTINGS ----------
    Same on every device: the sheet's "Settings" tab (currencies, seconds per slide, night clock, which slides show).
@@ -1703,7 +1714,7 @@ function paintFxCards() {
 var sheetMap = {}, OVR = {};
 try { OVR = JSON.parse(localStorage.getItem('deskTickerOvr') || '{}') || {}; } catch (e) {}
 const HOME0 = { lat: HOME.lat, lon: HOME.lon, name: HOME.name };
-const homeHAL = () => kmBetween(HOME.lat, HOME.lon, 12.95, 77.668) < 30;      // home is in Bengaluru → HAL Airport is the local station
+const homeHAL = () => HOME.lat != null && kmBetween(HOME.lat, HOME.lon, 12.95, 77.668) < 30;      // home is in Bengaluru → HAL Airport's report is the measured "now"
 const effSettings = () => Object.assign({}, sheetMap);       // shared settings, from the server
 function applySettings(map, init) {       // shared values from the server
   sheetMap = map || {}; try { localStorage.setItem('deskTickerSettings', JSON.stringify(sheetMap)); } catch (e) {}
@@ -1713,10 +1724,6 @@ function applyEff(init) {
   const map = effSettings();
   const sig = JSON.stringify(map); if (sig === settingsSig) return;
   settingsSig = sig;
-  const hl = parseFloat(map['Home lat']), ho = parseFloat(map['Home lon']), had = HOME.lat + ',' + HOME.lon;
-  if (isFinite(hl) && isFinite(ho) && Math.abs(hl) <= 90 && Math.abs(ho) <= 180) { HOME.lat = hl; HOME.lon = ho; HOME.name = map['Home name'] || 'Home'; }
-  else Object.assign(HOME, HOME0);
-  if (!init && had !== HOME.lat + ',' + HOME.lon) { try { localStorage.removeItem('deskTickerAway'); setPlace(HOME.lat, HOME.lon, HOME.name, false); checkLocation(); } catch (e) {} }
   const list = [...new Set(['Currency 1', 'Currency 2', 'Currency 3'].map(k => String(map[k] || '').trim().toUpperCase()).filter(c => CUR[c]))];
   if (list.length && list.join() !== FX_LIST.join()) { FX_LIST = list; paintFxCards(); }
   const sec = parseFloat(map['Seconds per slide']); if (sec >= 5 && sec <= 120) SLIDE_SECONDS = sec;
@@ -1743,7 +1750,7 @@ try {                  // still travelling? start in the last place we saw (re-c
   const sv = JSON.parse(localStorage.getItem('deskTickerAway') || 'null');
   if (DEV.loc && sv && Date.now() - sv.at < 24 * 3600e3) { LAT = sv.lat; LON = sv.lon; away = true; awayName = sv.name; awayCity = sv.city || ''; }
 } catch (e) {}
-// Weather: "NOW" (big temperature, humidity, wind, conditions) is MEASURED at HAL Airport, ~2–3 km away.
+// Weather: in Bengaluru, "NOW" (big temperature, humidity, wind, conditions) is MEASURED at HAL Airport.
 // The FORECAST (high/low, rain, next 6 hours) comes from WEATHER_SOURCE: 'metno' (MET Norway) or 'openmeteo'.
 // The two are never mixed into one number. If HAL's report is older than HAL_MAX_AGE minutes, "now" says so.
 const WEATHER_SOURCE = 'metno';
@@ -1752,13 +1759,9 @@ const HAL_MAX_AGE = 75;    // HAL reports every 30 min and the server fetches ev
 // Everything live comes from the Desk Ticker server (see DATA below); the sheet is only read by the server.
 const PRICE_REFRESH_SECONDS = 60;
 
-// Your watchlist (prices only, no quantities). sym = the exact symbol in column A of the sheet; tv = TradingView fallback symbol;
+// Starting lists (empty: your watchlist is kept on the server). sym = exchange symbol; tv = TradingView fallback symbol;
 // dom = company website (used for the logo); ev = key in EVENTS below.
-const IN_STOCKS = [
-];
-// Large caps you hold, shown six to a slide as a compact board (prices only).
-const LARGE_CAPS = [
-];
+const IN_STOCKS = [], LARGE_CAPS = [];   // your stocks are never written here (public code): they come from the server, which only your devices can read
 const US_STOCKS = [
   { sym:'INDEXSP:.INX', tv:'FOREXCOM:SPXUSD', name:'S&P 500',    tick:'Index', badge:'S&P',         ev:'spx' },
 ];
@@ -2147,7 +2150,7 @@ function dsStock(sym) {
 function dsFetch(sym, r) {
   const k = sym + '|' + r, c = DS.hist[k];
   if (c && Date.now() - c.at < (r === '1d' ? 120e3 : 3 * 3600e3)) return Promise.resolve(c.v);
-  return fetch(SERVER_URL + '/v2/hist?sym=' + encodeURIComponent(sym) + '&r=' + r).then(x => x.json()).then(v => { if (v && v.pts) DS.hist[k] = { v, at: Date.now() }; return v; }).catch(() => null);
+  return srv('/v2/hist?sym=' + encodeURIComponent(sym) + '&r=' + r).then(x => x.json()).then(v => { if (v && v.pts) DS.hist[k] = { v, at: Date.now() }; return v; }).catch(() => null);
 }
 function dsStats(sym) {
   if (DS.sym !== sym || !DS.el) return;
@@ -2820,6 +2823,76 @@ function weekLine(id, wk, mult) {
 // The server fetches prices, news, gold & silver, air quality and airport weather, and keeps the day's index lines.
 // The app reads it once a minute. If the server can't be reached, the last feed (saved on this screen) stays up with a note.
 const SERVER_URL = 'https://desk-ticker.twominutetrails.workers.dev';
+/* ---------- TRUSTED DEVICE: every call to the server carries this device's key ----------
+   A device gets its key once, by entering the 6-digit PIN. Without a key the server shares nothing. The PIN itself is never kept here. */
+let KEY = ''; try { KEY = localStorage.getItem('deskTickerKey') || ''; } catch (e) {}
+function srv(path, opt = {}) {
+  opt.headers = Object.assign({}, opt.headers, KEY ? { 'X-Desk-Key': KEY } : {});
+  return fetch(SERVER_URL + path, opt).then(r => {
+    if (r.status === 401) {
+      if (KEY) { KEY = ''; try { localStorage.removeItem('deskTickerKey'); localStorage.removeItem('deskTickerFeed'); } catch (e) {} }   // this device was removed
+      showUnlock();
+    }
+    return r;
+  });
+}
+const devName = () => { const u = navigator.userAgent;
+  const d = /iPad/.test(u) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows PC' : 'Device';
+  const b = /CriOS|Chrome/.test(u) && !/Edg/.test(u) ? 'Chrome' : /Edg/.test(u) ? 'Edge' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : '';
+  return d + (b ? ' · ' + b : '') + (navigator.standalone || matchMedia('(display-mode: standalone)').matches ? ' (home screen)' : ''); };
+let UL = null;                     // the unlock screen's state: step pin | new | again
+function showUnlock() {
+  if (UL) return;
+  UL = { step: 'pin', v: '', first: '', msg: '' };
+  const el = document.createElement('div'); el.id = 'unlock';
+  el.innerHTML = '<div class="ulcard"><div class="ulic">🔒</div><div class="ult"></div><div class="uls"></div><div class="uldots"></div><div class="ulmsg"></div>' +
+    '<div class="ulpad">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✓'].map(k => '<button data-k="' + k + '"' + (k === '✓' ? ' class="ulok"' : '') + '>' + k + '</button>').join('') + '</div></div>';
+  document.body.appendChild(el);
+  el.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-k]'); if (b) ulKey(b.dataset.k); });
+  el.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
+  document.addEventListener('keydown', ulKeyboard);
+  ulPaint();
+}
+function ulKeyboard(e) { if (!UL) return; if (/^\d$/.test(e.key)) ulKey(e.key); else if (e.key === 'Backspace') ulKey('⌫'); else if (e.key === 'Enter') ulKey('✓'); }
+function ulPaint() {
+  const el = document.getElementById('unlock'); if (!el) return;
+  const T = { pin: ['Unlock this screen', 'Enter your PIN. This device stays unlocked after this.'],
+              new: ['Choose a new PIN', '6 digits. It replaces your old PIN on all your screens.'],
+              again: ['Enter the new PIN again', 'To make sure it’s right.'] }[UL.step];
+  el.querySelector('.ult').textContent = T[0]; el.querySelector('.uls').textContent = T[1];
+  const n = UL.step === 'pin' ? Math.max(6, UL.v.length) : 6;
+  el.querySelector('.uldots').innerHTML = Array.from({ length: n }, (_, i) => '<i class="' + (i < UL.v.length ? 'on' : '') + '"></i>').join('');
+  el.querySelector('.ulmsg').textContent = UL.msg || 'Wrong 5 times: locked 15 min, then 30, 60… up to 24 h';
+  el.querySelector('.ulmsg').classList.toggle('bad', !!UL.msg);
+}
+async function ulKey(k) {
+  if (!UL || UL.busy) return;
+  if (k === '⌫') { UL.v = UL.v.slice(0, -1); return ulPaint(); }
+  if (k === '✓') { if (UL.step === 'pin' && UL.v.length >= 4) return ulSend(); UL.msg = UL.step === 'pin' ? 'Enter your PIN first.' : 'The new PIN needs 6 digits.'; return ulPaint(); }
+  if (UL.v.length >= 8 || (UL.step !== 'pin' && UL.v.length >= 6)) return;
+  UL.v += k; UL.msg = ''; ulPaint();
+  if (UL.step === 'pin' || UL.v.length < 6) return;            // your PIN: send with ✓ · a new PIN: moves on at 6 digits
+  if (UL.step === 'new') { UL.first = UL.v; UL.v = ''; UL.step = 'again'; return ulPaint(); }
+  if (UL.v !== UL.first) { UL.v = ''; UL.first = ''; UL.step = 'new'; UL.msg = 'Those didn’t match. Choose the new PIN again.'; return ulPaint(); }
+  ulSend(UL.first);
+}
+async function ulSend(newPin) {
+  if (!newPin) UL.pin = UL.v;
+  UL.busy = true; let j = {}, r = null;
+  try { r = await fetch(SERVER_URL + '/v2/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: UL.pin, newPin, name: devName() }) }); j = await r.json().catch(() => ({})); }
+  catch (e) { j = { error: 'Couldn’t reach the server. Try again.' }; }
+  UL.busy = false; UL.v = '';
+  if (j.key) {
+    KEY = j.key; try { localStorage.setItem('deskTickerKey', KEY); localStorage.setItem('deskTickerDevId', j.id); } catch (e) {}
+    document.removeEventListener('keydown', ulKeyboard); document.getElementById('unlock').remove(); UL = null;
+    loadFeed(); return;
+  }
+  if (j.needNewPin) { UL.step = 'new'; return ulPaint(); }
+  UL.step = 'pin'; UL.pin = '';
+  UL.msg = j.error === 'wrong-pin' ? 'That PIN didn’t match.' + (j.left ? ' ' + j.left + ' tries left before a lock.' : '') : (j.error || 'Something went wrong. Try again.');
+  ulPaint();
+}
+if (!KEY) setTimeout(showUnlock, 0);
 const FEED_KEY = 'deskTickerFeed';
 var HI_RE = /[\u0900-\u097F]/;
 var TR_ERR = '', trBusy = false;
@@ -2843,7 +2916,7 @@ const tm2 = t => new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', minu
 async function loadFeed() {
   if (!LIVE) return;
   try {
-    const r = await fetch(SERVER_URL + '/v2/feed?_=' + Date.now(), { cache: 'no-store' });
+    const r = await srv('/v2/feed?_=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('server ' + r.status);
     const f = await r.json();
     if (!f || f.v !== 2 || !f.quotes || !Object.keys(f.quotes).length) throw new Error('empty feed');
@@ -3042,13 +3115,13 @@ setInterval(() => {
 /* ---------- SUN & MOON (calculated on the phone for home; no internet needed) ---------- */
 function sunTimes(dateIST) {             // dateIST: 'YYYY-MM-DD'
   const [y, mo, d] = dateIST.split('-').map(Number), rad = Math.PI / 180;
-  const J = Date.UTC(y, mo - 1, d, 12) / 864e5 + 2440587.5, n = Math.round(J - 2451545 + 0.0008), Js = n - LON / 360;
+  const J = Date.UTC(y, mo - 1, d, 12) / 864e5 + 2440587.5, n = Math.round(J - 2451545 + 0.0008), Js = n - SUNLON() / 360;
   const M = (357.5291 + 0.98560028 * Js) % 360;
   const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
   const L = (M + C + 180 + 102.9372) % 360;
   const Jt = 2451545 + Js + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * L * rad);
   const sd = Math.sin(L * rad) * Math.sin(23.44 * rad), cd = Math.cos(Math.asin(sd));
-  const w = Math.acos((Math.sin(-0.833 * rad) - Math.sin(LAT * rad) * sd) / (Math.cos(LAT * rad) * cd)) / rad;
+  const w = Math.acos((Math.sin(-0.833 * rad) - Math.sin(SUNLAT() * rad) * sd) / (Math.cos(SUNLAT() * rad) * cd)) / rad;
   const toD = j => new Date((j - 2440587.5) * 864e5);
   return { rise: toD(Jt - w / 360), set: toD(Jt + w / 360) };
 }
@@ -3057,14 +3130,14 @@ function moonPhase(t = Date.now()) {
   return [['New moon','🌑'],['Waxing crescent','🌒'],['First quarter','🌓'],['Waxing gibbous','🌔'],
           ['Full moon','🌕'],['Waning gibbous','🌖'],['Last quarter','🌗'],['Waning crescent','🌘']][Math.floor(age / syn * 8 + 0.5) % 8];
 }
-// Moon altitude for home (simplified lunar position; rise/set within ~10 min of published times)
+// Moon altitude here (simplified lunar position; rise/set within ~10 min of published times)
 function moonAlt(t) {
   const r = Math.PI / 180, ob = r * 23.4397, d = t / 864e5 - 0.5 + 2440588 - 2451545;
   const L = r * (218.316 + 13.176396 * d), M = r * (134.963 + 13.064993 * d), F = r * (93.272 + 13.229350 * d);
   const l = L + r * 6.289 * Math.sin(M), b = r * 5.128 * Math.sin(F);
   const ra = Math.atan2(Math.sin(l) * Math.cos(ob) - Math.tan(b) * Math.sin(ob), Math.cos(l));
   const dec = Math.asin(Math.sin(b) * Math.cos(ob) + Math.cos(b) * Math.sin(ob) * Math.sin(l));
-  const H = r * (280.16 + 360.9856235 * d) + r * LON - ra, phi = r * LAT;
+  const H = r * (280.16 + 360.9856235 * d) + r * SUNLON() - ra, phi = r * SUNLAT();
   return Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H)) / r + 0.124;
 }
 function moonInfo(t0 = Date.now()) {
@@ -3214,7 +3287,7 @@ function renderNews(news) {
 
 /* ---------- UPCOMING EVENTS for your stocks (edit freely; past events hide themselves) ----------
    date: YYYY-MM-DD.  Last checked 2 Nov 2026 (5pm). */
-const EVENTS = {
+const EVENTS = {   // dated events by key (stock events are not kept in this public code)
   spx:    [],
 };
 function renderEvents() {
@@ -3919,35 +3992,42 @@ document.querySelectorAll('#viewMenu button[data-dev]').forEach(b => {
    Saving needs the settings PIN (chosen the first time, then entered once on each screen). "This screen" settings stay on this device. */
 const SHOWS = [['Show Currencies slide', 'Currencies'], ['Show Weather slide', 'Weather'], ['Show Gold & silver slide', 'Gold & silver'],
                ['Show India News slide', 'India News'], ['Show Global News slide', 'Global News']];
-let PIN = ''; try { PIN = localStorage.getItem('deskTickerPin') || ''; } catch (e) {}
-let pinWait = null, setNeedsReload = false;
-const setMsg = (t, bad) => ['setMsg', 'wMsg'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = t; el.className = 'setmsg' + (bad ? ' bad' : ''); } });
+try { localStorage.removeItem('deskTickerPin'); } catch (e) {}     // older versions kept the PIN on the device; not any more
+let setNeedsReload = false, DEVS = null;
+const setMsg = (t, bad) => ['setMsg', 'wMsg', 'locMsg', 'devMsg'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = t; el.className = 'setmsg' + (bad ? ' bad' : ''); } });
 async function saveShared(body) {
   if (body.set) { Object.entries(body.set).forEach(([k, v]) => { if (v === null) delete sheetMap[k]; else sheetMap[k] = String(v); }); applyEff(); }
   setMsg('Saving…');
   let r, j = {};
   try {
-    r = await fetch(SERVER_URL + '/v2/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ pin: PIN }, body)) });
+    r = await srv('/v2/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     j = await r.json().catch(() => ({}));
   } catch (e) { r = null; }
   if (r && r.ok) {
-    if (body.newPin) PIN = body.newPin;
-    if (body.newPin || body.pin) { try { localStorage.setItem('deskTickerPin', PIN); } catch (e) {} }
-    if (FEED) { FEED.settings = j.settings; FEED.watchlist = j.watch; FEED.pinSet = true;
+    if (FEED) { FEED.settings = j.settings; FEED.watchlist = j.watch;
       try { localStorage.setItem(FEED_KEY, JSON.stringify(FEED)); } catch (e) {} }
     sheetMap = j.settings || sheetMap; applyEff();
     if (body.watch) setNeedsReload = true;
-    pinWait = null; renderSettings(); setMsg('Saved · all your screens update within a minute');
+    renderSettings(); setMsg('Saved · all your screens update within a minute');
     return true;
   }
-  if (r && r.status === 403 && (j.error === 'choose-pin' || j.error === 'wrong-pin')) {
-    pinWait = { body, choose: j.error === 'choose-pin', wrong: j.error === 'wrong-pin' && !!PIN };
-    if (j.error === 'wrong-pin') { PIN = ''; try { localStorage.removeItem('deskTickerPin'); } catch (e) {} }
-    renderSettings(); return false;
-  }
   if (FEED) { sheetMap = FEED.settings || sheetMap; applyEff(); renderSettings(); }   // undo the change on screen
-  setMsg(r ? (j.error || 'Couldn’t save (' + r.status + ')') : 'Couldn’t reach the server — not saved. Try again.', true);
+  setMsg(r ? (r.status === 401 ? 'This screen is locked. Unlock it, then try again.' : j.error || 'Couldn’t save (' + r.status + ')') : 'Couldn’t reach the server — not saved. Try again.', true);
   return false;
+}
+// trusted devices (⚙ Settings → Devices): list, remove one, sign out all others, change the PIN
+async function devicesCall(body) {
+  let r, j = {};
+  try { r = await srv('/v2/devices', body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); j = await r.json().catch(() => ({})); } catch (e) { r = null; }
+  if (r && r.ok) { DEVS = j; renderSettings(); return true; }
+  setMsg(!r ? 'Couldn’t reach the server. Try again.' : j.error === 'wrong-pin' ? 'That PIN didn’t match.' : j.error || 'Couldn’t do that (' + r.status + ')', true);
+  return false;
+}
+// this device's location (⚙ Settings → Location): from the phone, or a typed city; kept only on this device
+function saveHome(lat, lon, name) {
+  Object.assign(HOME, { lat: +(+lat).toFixed(3), lon: +(+lon).toFixed(3), name });
+  try { localStorage.setItem('deskTickerHome', JSON.stringify(HOME)); localStorage.removeItem('deskTickerAway'); } catch (e) {}
+  setPlace(HOME.lat, HOME.lon, HOME.name, false); renderSettings(); setMsg('Location saved on this device');
 }
 function workingWatch() {
   const w = (FEED && FEED.watchlist) || { in: IN_STOCKS, large: LARGE_CAPS, us: US_STOCKS.filter(x => !/^INDEX/.test(x.sym)) };
@@ -3967,14 +4047,11 @@ function renderSettings() {
     (w[k].length ? byName(w[k]).map(x => '<span class="wchip">' + esc(x.name) + ' <small>' + esc(x.tick) + '</small><button data-act="wdel" data-g="' + k + '" data-sym="' + esc(x.sym) + '" title="Remove">×</button></span>').join('') : '<small>None</small>') + '</div></div>';
   const runs = (FEED && FEED.health && FEED.health.runs) || {};
   const RUN = [['prices', 'Prices'], ['metals', 'Gold & silver'], ['env', 'Weather reports & AQI'], ['news:India', 'News · India'], ['news:World', 'News · World'], ['news:Markets', 'News · Markets'], ['news:USMarkets', 'News · US markets'], ['news:Local', 'News · Local'], ['news:Watch', 'News · Watchlist']];
-  const pinBox = pinWait ? '<div class="pinbox"><b>' + (pinWait.choose ? 'Choose a settings PIN' : 'Enter your settings PIN') + '</b>' +
-      '<small>' + (pinWait.choose ? '4–8 digits. You’ll enter it once on each screen; it stops anyone else changing your settings.' : pinWait.wrong ? 'That PIN didn’t match. Try again.' : 'Needed once on this screen to save changes.') + '</small>' +
-      '<div class="setrow"><input type="password" inputmode="numeric" maxlength="8" id="pinIn" autocomplete="off" placeholder="PIN"><button class="pri" data-act="pin">Save</button><button data-act="pincancel">Cancel</button></div></div>' : '';
   const sec_ = (id, title, sum, cls, body) => '<details class="setbox' + cls + '" data-sec="' + id + '"' + (SET_OPEN.has(id) ? ' open' : '') + '>' +
     '<summary><h3>' + title + '</h3><span class="sum">' + sum + '</span></summary><div class="setbody">' + body + '</div></details>';
   const t12 = t => { const [h, mm] = String(t).split(':').map(Number); return isNaN(h) ? t : ((h % 12) || 12) + ':' + String(mm || 0).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
   document.getElementById('setPanel').innerHTML =
-    '<div class="sethead"><h2><span>⚙ Settings</span><button class="pri" data-act="close">Done</button></h2><small id="setMsg" class="setmsg"></small>' + pinBox + '</div><div class="setgrid">' +
+    '<div class="sethead"><h2><span>⚙ Settings</span><button class="pri" data-act="close">Done</button></h2><small id="setMsg" class="setmsg"></small></div><div class="setgrid">' +
     sec_('slides', 'Slides', SHOWS.filter(([k]) => on(k)).length + ' of ' + SHOWS.length + ' shown · ' + sec + 's', '',
       '<label class="setrow"><span>Seconds per slide</span><select data-set="Seconds per slide">' + opt(secs, sec) + '</select></label>' +
       SHOWS.map(([k, l]) => chk('data-set', k, 'Show ' + l, on(k))).join('')) +
@@ -3983,10 +4060,19 @@ function renderSettings() {
     sec_('night', 'Late-night clock', t12(MODES.night) + ' – ' + t12(MODES.day), '',
       '<label class="setrow"><span>Starts</span><input type="time" data-set="Night clock starts" value="' + MODES.night + '"></label>' +
       '<label class="setrow"><span>Ends</span><input type="time" data-set="Night clock ends" value="' + MODES.day + '"></label>') +
-    sec_('home', 'Home location', esc(HOME.name), '',
-      '<div class="setrow"><span>' + esc(HOME.name) + '<small>' + HOME.lat.toFixed(3) + ', ' + HOME.lon.toFixed(3) + '</small></span></div>' +
-      '<div class="setrow"><button data-act="home">Set home to where I am now</button></div>' +
-      '<small style="opacity:.55;font-size:11px">Used when a screen can’t tell where it is. Screens that know their location show weather and local news for where they are.</small>') +
+    sec_('home', 'Location', HOME.lat == null ? '<span class="bad">Not set</span>' : esc(HOME.name), '',
+      '<small style="opacity:.7">Weather and local news for this place. Saved only on this device — nothing in the public code.</small>' +
+      (HOME.lat == null ? '' : '<div class="setrow"><span>' + esc(HOME.name) + '<small>' + HOME.lat.toFixed(2) + ', ' + HOME.lon.toFixed(2) + '</small></span></div>') +
+      '<div class="setrow"><button data-act="home">📍 Use this phone’s location</button></div>' +
+      '<div class="setrow wadd"><input type="text" id="cityIn" placeholder="Type a city, e.g. Aligarh" autocomplete="off" style="text-transform:none"><button data-act="city">Set</button></div><small id="locMsg" class="setmsg"></small>') +
+    sec_('devs', 'Devices', DEVS ? DEVS.devices.length + ' unlocked' : 'Tap to see', '',
+      (!DEVS ? '<div class="setrow"><button data-act="devload">Show unlocked devices</button></div>' :
+        DEVS.devices.slice().sort((a, b) => (b.seen || 0) - (a.seen || 0)).map(d => '<div class="setrow"><span>' + esc(d.name) + (d.id === DEVS.me ? ' <small class="ok" style="display:inline">· this device</small>' : '') +
+          '<small>Added ' + new Date(d.added).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' · seen ' + tm2(d.seen) + '</small></span>' +
+          (d.id === DEVS.me ? '' : '<button data-act="devdel" data-id="' + esc(d.id) + '">Remove</button>') + '</div>').join('') +
+        (DEVS.devices.length > 1 ? '<div class="setrow"><button data-act="devothers">Sign out all other devices</button></div>' : '')) +
+      '<div class="setrow wadd"><input type="password" inputmode="numeric" maxlength="8" id="pinOld" placeholder="Current" style="min-width:0" autocomplete="off"><input type="password" inputmode="numeric" maxlength="8" id="pinNew" placeholder="New, 6 digits" style="min-width:0" autocomplete="off"><button data-act="pinchange">Change PIN</button></div>' +
+      '<small id="devMsg" class="setmsg"></small>') +
     sec_('stocks', 'Stocks', w.in.length + ' India · ' + w.us.length + ' US', ' wide',
       group('in', 'Portfolio · India') + group('us', 'Portfolio · US') +
       '<div class="setrow wadd"><input type="text" id="wAdd" placeholder="Ticker, e.g. ZOMATO or NVDA" autocomplete="off" autocapitalize="characters">' +
@@ -4006,17 +4092,16 @@ function renderSettings() {
         ' <small>' + (x ? (x.ok ? 'updated ' : 'failed ') + String(x.at || '').slice(11, 16) : 'not yet') + '</small></div>'; }).join('') +
       '</div><small>' + (FEED ? (feedSavedAt ? 'Showing a saved copy from ' + tm2(feedSavedAt) + ' · server unreachable' : 'Server feed read at ' + tm2(FEED.at)) : 'No data from the server yet') + '</small>') +
     '</div><div class="setfoot"><small>Tap a section to open it. Changes save as soon as you make them; everything except “This screen only” applies to all your screens.</small><button class="pri" data-act="close">Done</button></div>';
-  const pi = document.getElementById('pinIn'); if (pi) setTimeout(() => pi.focus(), 50);
 }
 (function () {
   const wrap = document.getElementById('setWrap'), panel = document.getElementById('setPanel');
-  const close = () => { wrap.hidden = true; pinWait = null; if (setNeedsReload) { setNeedsReload = false; location.reload(); } };
+  const close = () => { wrap.hidden = true; if (setNeedsReload) { setNeedsReload = false; location.reload(); } };
   document.getElementById('gearBtn').addEventListener('click', e => {
     e.stopPropagation(); document.getElementById('viewMenu').classList.remove('open'); renderSettings(); wrap.hidden = false;
   });
   wrap.addEventListener('click', e => { e.stopPropagation(); if (e.target === wrap) close(); });
   panel.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.sec) d.open ? SET_OPEN.add(d.dataset.sec) : SET_OPEN.delete(d.dataset.sec); }, true);
-  panel.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pinIn') panel.querySelector('[data-act="pin"]').click();
+  panel.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'cityIn') panel.querySelector('[data-act="city"]').click();
     if (e.key === 'Enter' && e.target.id === 'wAdd') panel.querySelector('[data-act="wadd"]').click(); });
   panel.addEventListener('change', e => {
     const el = e.target;
@@ -4044,26 +4129,35 @@ function renderSettings() {
     if (act === 'close') close();
     else if (act === 'plist') { DEV.plist = b.dataset.v; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {}
       panel.querySelectorAll('[data-act="plist"]').forEach(x => x.classList.toggle('on', x === b)); renderPortfolioLists(); }
-    else if (act === 'pincancel') { pinWait = null; if (FEED) { sheetMap = FEED.settings || sheetMap; applyEff(); } renderSettings(); setMsg('Not saved.'); }
-    else if (act === 'pin') {
-      const v = (document.getElementById('pinIn').value || '').trim();
-      if (!/^\d{4,8}$/.test(v)) return setMsg('The PIN is 4–8 digits.', true);
-      const body = Object.assign({}, pinWait.body);
-      if (pinWait.choose) body.newPin = v; else { PIN = v; body.pin = v; }
-      saveShared(body);
+    else if (act === 'devload') devicesCall();
+    else if (act === 'devdel') devicesCall({ remove: b.dataset.id });
+    else if (act === 'devothers') devicesCall({ removeOthers: true });
+    else if (act === 'pinchange') {
+      const o = (document.getElementById('pinOld').value || '').trim(), n = (document.getElementById('pinNew').value || '').trim();
+      if (!/^\d{6,8}$/.test(n)) return setMsg('The new PIN needs 6 digits.', true);
+      if (await devicesCall({ pin: o, newPin: n })) setMsg('PIN changed. Unlocked devices stay unlocked.');
+    }
+    else if (act === 'city') {
+      const q = (document.getElementById('cityIn').value || '').trim(); if (!q) return setMsg('Type a city first.', true);
+      setMsg('Looking up ' + q + '…');
+      try {
+        const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=' + encodeURIComponent(q))).json(), x = g.results && g.results[0];
+        if (!x) return setMsg('Couldn’t find “' + q + '”. Try the nearest big town.', true);
+        saveHome(x.latitude, x.longitude, [x.name, x.admin1].filter(Boolean).join(', '));
+      } catch (err) { setMsg('Couldn’t look that up just now. Try again.', true); }
     }
     else if (act === 'home') {
       if (!('geolocation' in navigator) || location.protocol !== 'https:') return setMsg('Location isn’t available in this browser.', true);
       setMsg('Finding where you are…');
       navigator.geolocation.getCurrentPosition(async p => {
         const lat = +p.coords.latitude.toFixed(3), lon = +p.coords.longitude.toFixed(3);
-        let name = 'Home', city = null;
+        let name = 'Home';
         try {
           const g = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)).json();
           const a = g.locality || g.city, c = g.city && g.city !== a ? g.city : g.principalSubdivision;
-          name = [a, c].filter(Boolean).join(', ') || name; city = g.city || g.locality || null;
+          name = [a, c].filter(Boolean).join(', ') || name;
         } catch (x) {}
-        saveShared({ set: { 'Home lat': String(lat), 'Home lon': String(lon), 'Home name': name, 'Home city': city } });
+        saveHome(lat, lon, name);
       }, err => setMsg(err.code === 1 ? 'Location is blocked for this site. Allow it in the browser, then try again.' : 'Couldn’t get a location just now. Try again.', true),
       { enableHighAccuracy: true, maximumAge: 60000, timeout: 20000 });
     }
@@ -4076,7 +4170,7 @@ function renderSettings() {
       if (!q) return setMsg('Type a ticker first, e.g. ZOMATO or NVDA.', true);
       setMsg('Looking up ' + q + '…');
       let x = null;
-      try { x = await (await fetch(SERVER_URL + '/v2/lookup?q=' + encodeURIComponent(q) + '&mkt=' + (g === 'us' ? 'us' : 'in'))).json(); } catch (err) {}
+      try { x = await (await srv('/v2/lookup?q=' + encodeURIComponent(q) + '&mkt=' + (g === 'us' ? 'us' : 'in'))).json(); } catch (err) {}
       if (!x || !x.sym) return setMsg('Couldn’t find ' + q + (g === 'us' ? ' on US exchanges.' : ' on NSE or BSE.') + ' Check the ticker.', true);
       const w = workingWatch();
       if ([...w.in, ...w.large, ...w.us].some(y => y.sym === x.sym)) return setMsg(x.name + ' is already in your portfolio list.', true);
@@ -4128,10 +4222,10 @@ const PAN = (() => {
   }
   function sunRS(dUTC) {                         // sunrise / sunset (ms) for the IST calendar day starting at dUTC
     const dt = new Date(dUTC), r = R, J = Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate(), 12) / 864e5 + 2440587.5;
-    const n = Math.round(J - 2451545 + 0.0008), Js = n - LON / 360, M = (357.5291 + 0.98560028 * Js) % 360;
+    const n = Math.round(J - 2451545 + 0.0008), Js = n - SUNLON() / 360, M = (357.5291 + 0.98560028 * Js) % 360;
     const C = 1.9148 * Math.sin(M * r) + 0.02 * Math.sin(2 * M * r) + 0.0003 * Math.sin(3 * M * r), L = (M + C + 180 + 102.9372) % 360;
     const Jt = 2451545 + Js + 0.0053 * Math.sin(M * r) - 0.0069 * Math.sin(2 * L * r), sd = Math.sin(L * r) * Math.sin(23.44 * r), cd = Math.cos(Math.asin(sd));
-    const w = Math.acos((Math.sin(-0.833 * r) - Math.sin(LAT * r) * sd) / (Math.cos(LAT * r) * cd)) / r, ms = j => (j - 2440587.5) * 864e5;
+    const w = Math.acos((Math.sin(-0.833 * r) - Math.sin(SUNLAT() * r) * sd) / (Math.cos(SUNLAT() * r) * cd)) / r, ms = j => (j - 2440587.5) * 864e5;
     return { rise: ms(Jt - w / 360), set: ms(Jt + w / 360) };
   }
   const dayOf = t => { const d = new Date(t + IST); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
@@ -4504,6 +4598,7 @@ function countTo(el, from, to) {
   el._roll = requestAnimationFrame(step);
 }
 async function loadWeather() {
+  if (LAT == null) { document.getElementById('wDesc').textContent = 'Set your location: ⚙ Settings → Location'; return; }
   try {
     // stick with whichever forecast worked last time, so the numbers don't flip between two services
     const pref = wxLastSrc || (WEATHER_SOURCE === 'openmeteo' ? 'openmeteo' : 'metno');
@@ -4571,6 +4666,7 @@ function showStationAqi() {
   return true;
 }
 async function loadAQI() {
+  if (LAT == null) return;
   if (showStationAqi()) return;           // official station data is fresh: use it
   document.getElementById('wAqiLbl').textContent = 'AQI · India (estimate)';
   try {
@@ -4606,7 +4702,7 @@ function setPlace(lat, lon, name, isAway) {
 async function loadLocalNews() {
   if (!away) { if (LOCAL_HERE) { LOCAL_HERE = null; if (FEED) renderNews(FEED.news); } return; }
   try {
-    const j = await (await fetch(SERVER_URL + '/v2/local?lat=' + LAT + '&lon=' + LON + '&city=' + encodeURIComponent(awayCity || ''))).json();
+    const j = await (await srv('/v2/local?lat=' + LAT + '&lon=' + LON + '&city=' + encodeURIComponent(awayCity || ''))).json();
     if (j && Array.isArray(j.items)) LOCAL_HERE = j;
   } catch (e) {}
   if (!LOCAL_HERE) LOCAL_HERE = { city: '', items: [] };          // away, nothing known yet: don't show home's news

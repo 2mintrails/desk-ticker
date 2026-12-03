@@ -22,13 +22,10 @@ jobs:
         with: { path: ~/.cache/ms-playwright, key: pw-webkit-1.49.1 }
       - run: npm i playwright@1.49.1 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1
       - run: (python3 -m http.server 8080 >/dev/null 2>&1 &) && sleep 2
-      - run: node tools/ui-check.mjs http://localhost:8080/index.html
+      - run: K=$(printf '%s' "desk-ticker-ci:$CF" | sha256sum | cut -c1-64); echo "::add-mask::$K"; DESK_KEY=$K node tools/ui-check.mjs http://localhost:8080/index.html
         env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           LOOKS: ${{ matrix.look }}
           SIZES: ${{ inputs.sizes }}
           ENGINES: webkit
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ui-shots-${{ matrix.look }}
-          path: shots/
+      # no screenshots are uploaded: this repo is public and they would show your stocks

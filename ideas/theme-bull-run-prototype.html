@@ -283,7 +283,7 @@ function showPrice(delta) {
   }
 }
 setInterval(() => { const d = (Math.random() - (MKT === 'up' ? .35 : .65)) * 9; price += d; showPrice(d); }, 4000);
-const T = [['RELIANCE', '1,512.4', 1, '0.42%'], ['HDFCBANK', '1,738.0', 0, '0.31%'], ['USD/INR', '84.62', 1, '0.05%'], ['GOLD 10g', '₹1,26,410', 1, '0.6%'], ['TCS', '3,402.5', 0, '0.18%'], ['INDIA VIX', '12.4', 1, '2.1%']];
+const T = [['RELIANCE', '1,512.4', 1, '0.42%'], ['SAMPLE', '1,738.0', 0, '0.31%'], ['USD/INR', '84.62', 1, '0.05%'], ['GOLD 10g', '₹1,26,410', 1, '0.6%'], ['DEMO', '3,402.5', 0, '0.18%'], ['INDIA VIX', '12.4', 1, '2.1%']];
 const tapeHtml = T.map(([s, p, u, c]) => `<span>${s} <b>${p}</b> <span class="${u ? 'up' : 'dn'}">${u ? '▲' : '▼'}${c}</span></span>`).join('');
 document.getElementById('tape').innerHTML = tapeHtml + tapeHtml;
 

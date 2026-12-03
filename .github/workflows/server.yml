@@ -34,22 +34,28 @@ jobs:
       - name: Publish
         if: env.SKIP != '1'
         run: wrangler deploy 2>&1 | tee deploy.log
-      - name: Keys for air quality
+      - name: Keys for air quality and the sheet
         if: env.SKIP != '1'
-        env: { IQAIR_KEY: '${{ secrets.IQAIR_KEY }}', WAQI_KEY: '${{ secrets.WAQI_KEY }}' }
+        env: { IQAIR_KEY: '${{ secrets.IQAIR_KEY }}', WAQI_KEY: '${{ secrets.WAQI_KEY }}', SHEET_PUB: '${{ secrets.SHEET_PUB }}' }
         run: |
           [ -n "$IQAIR_KEY" ] && echo "$IQAIR_KEY" | wrangler secret put IQAIR_KEY || true
           [ -n "$WAQI_KEY" ] && echo "$WAQI_KEY" | wrangler secret put WAQI_KEY || true
+          [ -n "$SHEET_PUB" ] && echo "$SHEET_PUB" | wrangler secret put SHEET_PUB || true
+      - name: Security keys
+        if: env.SKIP != '1'
+        run: |
+          # the automatic checks' key: worked out from the Cloudflare token (a GitHub secret), never printed
+          CI_KEY=$(printf '%s' "desk-ticker-ci:$CLOUDFLARE_API_TOKEN" | sha256sum | cut -c1-64); echo "::add-mask::$CI_KEY"
+          echo "$CI_KEY" | wrangler secret put CI_KEY >/dev/null
+          # the PIN pepper: made once and kept only in Cloudflare (changing it would void the PIN)
+          wrangler secret list | grep -q '"PIN_PEPPER"' || (openssl rand -hex 32 | wrangler secret put PIN_PEPPER >/dev/null)
       - name: First run and check
         if: env.SKIP != '1'
         run: |
           URL=$(grep -o 'https://[a-z0-9.-]*workers.dev' deploy.log | head -1); echo "Server: $URL"
+          CI_KEY=$(printf '%s' "desk-ticker-ci:$CLOUDFLARE_API_TOKEN" | sha256sum | cut -c1-64); echo "::add-mask::$CI_KEY"
           sleep 8
-          for j in prices env metals news:India news:World news:Markets news:USMarkets news:Local news:Watch news:WatchUS news:Bullion news:Mood tech; do echo "--- $j"; curl -s "$URL/v1/run?job=$j"; echo; done
-          for q in "NSE:TITAN&r=3mo" "INDEXNSE:NIFTY_50&r=1d" "NASDAQ:NVDA&r=1y"; do echo "--- hist $q"; curl -s "$URL/v2/hist?sym=$q" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('error') or (len(d['pts']), d['pts'][0], d['pts'][-1], 'prev', d.get('prev'), '52w', d.get('lo52'), d.get('hi52'), 'day', d.get('dayLo'), d.get('dayHi')))"; done
-          echo "--- US watchlist headlines"; curl -s "$URL/v2/feed" | python3 -c "import sys,json; [print(' *', i.get('tick'), i['t']) for i in json.load(sys.stdin)['news']['WatchUS']['items']]"
-          echo "--- US market headlines"; curl -s "$URL/v2/feed" | python3 -c "import sys,json; [print(' *', i['t']) for i in json.load(sys.stdin)['news']['USMarkets']['items']]"
-          echo "--- local Aligarh"; curl -s "$URL/v2/local?lat=27.88&lon=78.08&city=Aligarh" | cut -c1-900; echo
-          echo "--- watch text"; curl -s "$URL/v2/watch"; echo
-          echo "--- status"; curl -s "$URL/v1/status"; echo
-          echo "--- sample"; curl -s "$URL/v1/all" | node -e "const d=JSON.parse(require('fs').readFileSync(0));for(const [g,t] of Object.entries(d.tabs)){console.log(g, t?t.length+' rows':'none');(t||[]).slice(0,4).forEach(r=>console.log('   ',JSON.stringify(r).slice(0,220)))}"
+          echo "--- locked without a key (expect 401):"; curl -s -o /dev/null -w '%{http_code}\n' "$URL/v2/feed"
+          for j in prices env metals news:India news:World news:Markets news:USMarkets news:Local news:Watch news:WatchUS news:Bullion news:Mood tech; do
+            printf '%s: ' "$j"; curl -s -H "X-Desk-Key: $CI_KEY" "$URL/v1/run?job=$j" | python3 -c "import sys,json; d=json.load(sys.stdin); print('ok' if 'note' in d else d)"; done
+          echo "--- status"; curl -s -H "X-Desk-Key: $CI_KEY" "$URL/v1/status" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d['now']); [print(' ', k, v) for k,v in d['ages'].items()]; [print(' ', k, 'ok' if v.get('ok') else 'FAILED', v.get('at')) for k,v in d['runs'].items()]"

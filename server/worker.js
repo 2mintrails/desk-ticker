@@ -17,7 +17,7 @@
 const SHEET_PUB = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQvtAtoM3GTJ--tbsHV5cWMPhFrtaofoAyvqSbRt2H2-n2_pUiQ5YYnaVsXRgRTe1ieAnODMXPw1joB/pub';
 const GID = { main: '1087668592', news: '202194850', aqi: '1500091563' };
 const UA = 'Mozilla/5.0 (DeskTicker personal display)';
-const HOME = { lat: 12.97, lon: 77.59 };            // home (a "Home lat/lon" setting overrides it)
+const HOME = { lat: 12.97, lon: 77.59 };                // Bengaluru city: the server's own background jobs (air-quality station, local news)
 
 /* ---------------- small helpers ---------------- */
 const istParts = (t = Date.now()) => { const d = new Date(t + 5.5 * 3600e3); return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), s: d.getUTCSeconds(), wd: d.getUTCDay() }; };
@@ -41,7 +41,7 @@ function parseCSV(text) {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows;
 }
-const sheetCSV = gid => get(`${SHEET_PUB}?gid=${gid}&single=true&output=csv&_=${Date.now()}`).then(parseCSV);
+const sheetCSV = (env, gid) => get(`${env.SHEET_PUB || SHEET_PUB}?gid=${gid}&single=true&output=csv&_=${Date.now()}`).then(parseCSV);
 const num = v => { const x = parseFloat(String(v ?? '').replace(/[,₹\s]/g, '')); return isFinite(x) ? x : null; };
 
 async function dbGet(env, keys) {
@@ -166,7 +166,7 @@ function marketWindow(t = Date.now()) {          // a busy time for prices: Indi
 }
 async function jobPrices(env) {
   let all = [];
-  try { all = await sheetCSV(GID.main); } catch (e) {}
+  try { all = await sheetCSV(env, GID.main); } catch (e) {}
   if (all.length < 1) all = [['Symbol', 'Price', 'Change', 'ChangePct']];
   const cfg = await getCfg(env), have = new Set(all.slice(1).map(r => String(r[0] || '').trim()));
   [...cfg.watch.in, ...cfg.watch.large, ...cfg.watch.us].forEach(x => { if (!have.has(x.sym)) { all.push([x.sym, '', '', '']); have.add(x.sym); } });
@@ -920,7 +920,7 @@ async function allTabs(env) {
 }
 
 /* ---------------- settings & watchlist (shared by all your screens) ----------------
-   Stored here instead of the sheet. Changing them needs the PIN chosen the first time (kept only as a hash). */
+   Stored here instead of the sheet. Only trusted devices can read or change them (see security below). */
 const DEFAULT_WATCH = { in: [], large: [], us: [] };
 const SALT = 'desk-ticker:v1:';
 async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SALT + t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -1019,6 +1019,7 @@ async function getCfg(env) {
   const d = await dbGet(env, ['cfg', 'env']);
   if (d.cfg) {
     const c = d.cfg.v;
+    if (Object.keys(c.settings || {}).some(k => /^Home /.test(k))) { Object.keys(c.settings).filter(k => /^Home /.test(k)).forEach(k => delete c.settings[k]); await dbPut(env, 'cfg', c); }   // location is per device now
     if (c.watch && c.watch.large && c.watch.large.length) { c.watch = cleanWatch(c.watch); c.at = Date.now(); await dbPut(env, 'cfg', c); }   // fold the old large-caps list into the one Indian watchlist
     return c;
   }
@@ -1027,7 +1028,7 @@ async function getCfg(env) {
   await dbPut(env, 'cfg', cfg);
   return cfg;
 }
-const SETTING_KEYS = /^(Seconds per slide|Show .+ slide|Currency [123]|Night clock (starts|ends)|Home (lat|lon|name|city))$/;
+const SETTING_KEYS = /^(Seconds per slide|Show .+ slide|Currency [123]|Night clock (starts|ends))$/;
 function cleanWatch(w) {
   const one = x => x && typeof x.sym === 'string' && /^[A-Z]+:[A-Z0-9&._\-]{1,20}$/.test(x.sym) ? {
     sym: x.sym, name: String(x.name || x.sym.split(':')[1]).slice(0, 40), tick: String(x.tick || x.sym.split(':')[1]).slice(0, 20),
@@ -1035,19 +1036,76 @@ function cleanWatch(w) {
   const list = l => (Array.isArray(l) ? l : []).map(one).filter(Boolean).filter((x, i, a) => a.findIndex(y => y.sym === x.sym) === i).slice(0, 60);
   return { in: list([...(Array.isArray(w.in) ? w.in : []), ...(Array.isArray(w.large) ? w.large : [])]), large: [], us: list(w.us) };   // one Indian list
 }
+/* ---------------- security: PIN, trusted devices, who may call the server (Dec 2026) ----------------
+   The PIN is never stored: only a salted, slowed-down PBKDF2 hash, mixed with PIN_PEPPER (a Cloudflare secret, not in this repo).
+   Each unlocked device gets a random key; only its SHA-256 is kept here, so removing a device cuts it off at once.
+   Wrong PINs: 5 tries, then a lock of 15 min that doubles each time (30, 60 … up to 24 h). */
+const PIN_ITER = 20000;
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const rnd = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+const sha256 = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+async function pinHash(env, pin, salt) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode((env.PIN_PEPPER || '') + ':' + pin), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: PIN_ITER }, k, 256));
+}
+const okNewPin = p => /^\d{6,8}$/.test(String(p || ''));
+async function pinMatches(env, cfg, pin) {
+  pin = String(pin || '');
+  if (cfg.pin2) return (await pinHash(env, pin, cfg.pin2.s)) === cfg.pin2.h;
+  if (cfg.pin) return (await sha(pin)) === cfg.pin;               // the old 4–8 digit PIN, only good for choosing the new one
+  return false;
+}
+async function setPin(env, cfg, pin) { const s = rnd(16); cfg.pin2 = { s, h: await pinHash(env, pin, s), at: Date.now() }; delete cfg.pin; }
+const lockMsg = t => 'Too many wrong PINs. Try again after ' + istStamp(t).slice(11, 16) + '.';
+async function wrongPin(env, cfg) {
+  cfg.fails = (cfg.fails || 0) + 1;
+  if (cfg.fails >= 5) { cfg.lockLevel = (cfg.lockLevel || 0) + 1; cfg.lockUntil = Date.now() + Math.min(15 * 60e3 * 2 ** (cfg.lockLevel - 1), 24 * 3600e3); cfg.fails = 0; }
+  await dbPut(env, 'cfg', cfg);
+  return cfg.lockUntil > Date.now() ? [429, { error: lockMsg(cfg.lockUntil) }] : [403, { error: 'wrong-pin', left: 5 - cfg.fails }];
+}
+async function getDevices(env) { return (await dbGet(env, ['devices'])).devices?.v || []; }
+// who is calling: a trusted device (its key), the automatic checks (CI_KEY), or nobody
+async function whoIs(env, req) {
+  const key = req.headers.get('X-Desk-Key') || '';
+  if (!/^[a-f0-9]{32,128}$/.test(key)) return null;
+  if (env.CI_KEY && key === env.CI_KEY) return { id: 'ci', name: 'Automatic check' };
+  const h = await sha256(key), list = await getDevices(env), d = list.find(x => x.h === h);
+  if (!d) return null;
+  if (Date.now() - (d.seen || 0) > 3600e3) { d.seen = Date.now(); await dbPut(env, 'devices', list); }   // "last seen", at most hourly
+  return d;
+}
+async function unlock(env, body) {
+  const cfg = await getCfg(env);
+  if (cfg.lockUntil > Date.now()) return [429, { error: lockMsg(cfg.lockUntil) }];
+  const fresh = !cfg.pin && !cfg.pin2;
+  if (!fresh && !(await pinMatches(env, cfg, body.pin))) return wrongPin(env, cfg);
+  if (fresh || !cfg.pin2) {                                         // no PIN yet, or still the old short one: choose a 6-digit PIN first
+    if (!okNewPin(body.newPin)) return [200, { needNewPin: true }];
+    await setPin(env, cfg, String(body.newPin));
+  }
+  cfg.fails = 0; cfg.lockLevel = 0; cfg.lockUntil = 0;
+  await dbPut(env, 'cfg', cfg);
+  const key = rnd(32), list = await getDevices(env);
+  const d = { id: rnd(6), h: await sha256(key), name: String(body.name || 'Device').replace(/[^\w .()\-·]/g, '').slice(0, 40) || 'Device', added: Date.now(), seen: Date.now() };
+  list.push(d); await dbPut(env, 'devices', list.slice(-20));
+  return [200, { ok: true, key, id: d.id }];
+}
+async function devicesApi(env, me, body) {
+  let list = await getDevices(env);
+  if (body.remove) list = list.filter(x => x.id !== body.remove);
+  if (body.removeOthers) list = list.filter(x => x.id === me.id);
+  if (body.remove || body.removeOthers) await dbPut(env, 'devices', list);
+  if (body.newPin) {                                                 // change PIN: needs the current one
+    const cfg = await getCfg(env);
+    if (cfg.lockUntil > Date.now()) return [429, { error: lockMsg(cfg.lockUntil) }];
+    if (!(await pinMatches(env, cfg, body.pin))) return wrongPin(env, cfg);
+    if (!okNewPin(body.newPin)) return [400, { error: 'The new PIN needs 6 to 8 digits.' }];
+    await setPin(env, cfg, String(body.newPin)); cfg.fails = 0; cfg.lockLevel = 0; await dbPut(env, 'cfg', cfg);
+  }
+  return [200, { me: me.id, devices: list.map(x => ({ id: x.id, name: x.name, added: x.added, seen: x.seen })) }];
+}
 async function saveSettings(env, body) {
   const cfg = await getCfg(env);
-  if (cfg.lockUntil > Date.now()) return [429, { error: 'Too many wrong PINs. Try again after ' + istStamp(cfg.lockUntil).slice(11, 16) + '.' }];
-  if (!cfg.pin) {                                    // first save: choose the PIN
-    if (!/^\d{4,8}$/.test(String(body.newPin || ''))) return [403, { error: 'choose-pin' }];
-    cfg.pin = await sha(String(body.newPin));
-  } else if ((await sha(String(body.pin || ''))) !== cfg.pin) {
-    cfg.fails = (cfg.fails || 0) + 1;
-    if (cfg.fails >= 5) { cfg.lockUntil = Date.now() + 15 * 60e3; cfg.fails = 0; }
-    await dbPut(env, 'cfg', cfg);
-    return [403, { error: 'wrong-pin' }];
-  }
-  cfg.fails = 0;
   if (body.set && typeof body.set === 'object') Object.entries(body.set).forEach(([k, v]) => {
     if (!SETTING_KEYS.test(k)) return;
     if (v === null) delete cfg.settings[k]; else cfg.settings[k] = String(v).slice(0, 60);
@@ -1078,36 +1136,6 @@ const IST_DMY = s => { const m = String(s || '').match(/(\d{2})-(\d{2})-(\d{4})\
 const rateOf = v => { const m = String(v || '').match(/([\d,]+(?:\.\d+)?)\s*(?:\(\s*([+\-−]?[\d,]+(?:\.\d+)?)\s*\))?/); if (!m) return null;
   const p = parseFloat(m[1].replace(/,/g, '')), c = m[2] != null ? parseFloat(m[2].replace(/,/g, '').replace('−', '-')) : null; return p > 0 ? { p, c } : null; };
 const isoDay = s => { const t = Date.parse(s); return t ? new Date(t + 6 * 3600e3).toISOString().slice(0, 10) : null; };
-/* ---------------- /v2/watch: a short plain-text summary for an Apple Watch Shortcut ---------------- */
-async function watchText(env) {
-  const f = await feed(env), now = Date.now(), out = [];
-  const t = istParts(now), us = t.h >= 19 || t.h < 3;
-  const num = n => Math.round(n).toLocaleString('en-IN'), inr = n => '₹' + num(n);
-  const arr = p => p > 0.005 ? '▲' : p < -0.005 ? '▼' : '•';
-  const sym = us ? 'INDEXSP:.INX' : 'INDEXNSE:NIFTY_50', q = (f.quotes || {})[sym] || {};
-  if (q.p != null) out.push((us ? 'S&P 500 ' : 'Nifty 50 ') + num(q.p) + (q.pct != null ? ' ' + arr(q.pct) + ' ' + Math.abs(q.pct).toFixed(2) + '%' : ''));
-  const M = ((f.news || {}).Mood || {})[us ? 'us' : 'in'];
-  if (M && M.trend && now - (M.at || 0) < 4 * 864e5) { out.push('Trend: ' + M.trend); if (M.why) out.push('Why: ' + M.why); }
-  const m = f.metals || {}, g = (m.gold || [])[0], g1 = (m.gold || [])[1], sv = (m.silver || [])[0], s1 = (m.silver || [])[1];
-  const pc = (x, y) => !x ? null : x.c != null && x.p !== x.c ? x.c / (x.p - x.c) * 100 : y && y.p ? (x.p - y.p) / y.p * 100 : null;
-  if (out.length) out.push('');
-  if (g) { const p = pc(g, g1); out.push('Gold 10g ' + inr(g.p * 10) + (p != null ? ' ' + arr(p) + ' ' + Math.abs(p).toFixed(1) + '%' : '')); }
-  if (sv) { const p = pc(sv, s1); out.push('Silver 1kg ' + inr(sv.p) + (p != null ? ' ' + arr(p) + ' ' + Math.abs(p).toFixed(1) + '%' : '')); }
-  const S = ((f.news || {}).Bullion || {}).sum;
-  if (S && now - (S.at || 0) < 12 * 3600e3 && S.gold && S.gold.why) out.push('Why: ' + S.gold.why);
-  try {
-    const st = f.settings || {}, lat = parseFloat(st['Home lat']) || 12.97, lon = parseFloat(st['Home lon']) || 77.59;
-    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1');
-    const w = await r.json(), c = w.current || {}, d = w.daily || {};
-    const WX = { 0: 'clear', 1: 'mostly clear', 2: 'partly cloudy', 3: 'cloudy', 45: 'fog', 48: 'fog', 51: 'drizzle', 53: 'drizzle', 55: 'drizzle', 61: 'light rain', 63: 'rain', 65: 'heavy rain', 80: 'showers', 81: 'showers', 82: 'heavy showers', 95: 'thunderstorm', 96: 'thunderstorm', 99: 'thunderstorm' };
-    out.push('');
-    out.push(Math.round(c.temperature_2m) + '° ' + (WX[c.weather_code] || '') + ' · ' + Math.round(d.temperature_2m_max[0]) + '°/' + Math.round(d.temperature_2m_min[0]) + '°' +
-      ((d.precipitation_probability_max || [0])[0] >= 40 ? ' · rain likely' : ''));
-  } catch (e) {}
-  const a = f.aqi && f.aqi.aqi != null ? Math.round(f.aqi.aqi) : null;
-  if (a != null) out.push('Air: ' + (a <= 50 ? 'Good' : a <= 100 ? 'Moderate' : a <= 150 ? 'Poor' : 'Unhealthy') + ' (AQI ' + a + ')');
-  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() || 'No data yet';
-}
 async function feed(env) {
   const cfg = await getCfg(env);
   const keys = ['sheet1', 'idx', 'env', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'news_Local', 'news_Watch', 'news_WatchUS', 'news_BySym', 'news_BySymUS', 'news_Bullion', 'mood', 'tech'];
@@ -1182,43 +1210,48 @@ async function feed(env) {
     aqi: a ? { aqi: num(a[0]), name: a[1], at: IST_DMY(a[2]), main: a[3] } : null,
     metar: E.metar || [],
     airports: (E.airports || []).map(x => ({ code: x[0], lat: num(x[1]), lon: num(x[2]), name: x[3], raw: x[4] })),
-    settings: cfg.settings, watchlist: cfg.watch, settingsAt: cfg.at, pinSet: !!cfg.pin,
+    settings: cfg.settings, watchlist: cfg.watch, settingsAt: cfg.at,
     tech: d.tech?.v || {},
     health: { ages, runs: d.log?.v || {}, pricesAt: d.sheet1?.at || null },
   };
 }
 
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8' };
+// Only the app's own pages may call the server from a browser (the test copies run on localhost); everything else is refused.
+const ORIGINS = /^(https:\/\/2mintrails\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+const corsFor = req => { const o = req.headers.get('Origin') || '';
+  return { ...(ORIGINS.test(o) ? { 'Access-Control-Allow-Origin': o, Vary: 'Origin' } : {}), 'Access-Control-Allow-Headers': 'Content-Type, X-Desk-Key', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }; };
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(tick(env, event.scheduledTime)); },
   async fetch(req, env) {
-    const u = new URL(req.url);
+    const u = new URL(req.url), CORS = corsFor(req);
+    const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: CORS });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
-      if (u.pathname === '/v2/settings' && req.method === 'POST') {
-        let body = {}; try { body = await req.json(); } catch (e) {}
-        const [code, out] = await saveSettings(env, body);
-        return new Response(JSON.stringify(out), { status: code, headers: CORS });
-      }
-      if (u.pathname === '/v2/hist') return new Response(JSON.stringify(await hist(env, String(u.searchParams.get('sym') || '').slice(0, 40), u.searchParams.get('r'))), { headers: CORS });
-      if (u.pathname === '/v2/lookup') return new Response(JSON.stringify(await lookup(u.searchParams.get('q'), u.searchParams.get('mkt'))), { headers: CORS });
-      if (u.pathname === '/v2/local') return new Response(JSON.stringify(await localHere(env, +u.searchParams.get('lat'), +u.searchParams.get('lon'), u.searchParams.get('city'))), { headers: CORS });
-      if (u.pathname === '/v2/watch') return new Response(await watchText(env), { headers: { ...CORS, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
-      if (u.pathname === '/v2/feed') return new Response(JSON.stringify(await feed(env)), { headers: CORS });
-      if (u.pathname === '/v1/all') return new Response(JSON.stringify(await allTabs(env)), { headers: CORS });
+      const body = async () => { try { return await req.json(); } catch (e) { return {}; } };
+      if (u.pathname === '/v2/unlock' && req.method === 'POST') { const [code, o] = await unlock(env, await body()); return out(o, code); }
+      if (u.pathname === '/' ) return new Response('Desk Ticker server.', { headers: { 'Content-Type': 'text/plain' } });
+      const me = await whoIs(env, req);                      // everything below needs a trusted device (or the automatic check)
+      if (!me) return out({ error: 'locked' }, 401);
+      if (u.pathname === '/v2/settings' && req.method === 'POST') { const [code, o] = await saveSettings(env, await body()); return out(o, code); }
+      if (u.pathname === '/v2/devices') { const [code, o] = await devicesApi(env, me, req.method === 'POST' ? await body() : {}); return out(o, code); }
+      if (u.pathname === '/v2/hist') return out(await hist(env, String(u.searchParams.get('sym') || '').slice(0, 40), u.searchParams.get('r')));
+      if (u.pathname === '/v2/lookup') return out(await lookup(u.searchParams.get('q'), u.searchParams.get('mkt')));
+      if (u.pathname === '/v2/local') return out(await localHere(env, +u.searchParams.get('lat'), +u.searchParams.get('lon'), u.searchParams.get('city')));
+      if (u.pathname === '/v2/feed') return out(await feed(env));
       if (u.pathname === '/v1/status') {
         const d = await dbGet(env, ['log', 'sheet1', 'idx', 'env', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets']);
         const ages = Object.fromEntries(Object.entries(d).filter(([k]) => k !== 'log').map(([k, x]) => [k, Math.round((Date.now() - x.at) / 60e3) + ' min ago']));
-        return new Response(JSON.stringify({ now: istStamp(), ages, runs: d.log?.v || {} }, null, 1), { headers: CORS });
+        return out({ now: istStamp(), ages, runs: d.log?.v || {} });
       }
-      if (u.pathname === '/v1/run') {                 // run one job now (used once after each deploy); at most once a minute per job
+      if (u.pathname === '/v1/run' && me.id === 'ci') {        // run one job now (only the deploy step uses this); at most once a minute per job
         const job = u.searchParams.get('job') || 'prices';
-        if (!/^(prices|env|metals|tech|news:(India|World|Markets|USMarkets|Local|Watch|WatchUS|Bullion|Mood))$/.test(job)) return new Response('unknown job', { status: 400 });
+        if (!/^(prices|env|metals|tech|news:(India|World|Markets|USMarkets|Local|Watch|WatchUS|Bullion|Mood))$/.test(job)) return out({ error: 'unknown job' }, 400);
         const last = (await dbGet(env, ['log'])).log?.v?.[job];
-        if (last && last.at === istStamp().slice(0, 16) + last.at.slice(16)) return new Response(JSON.stringify({ job, note: 'ran this minute already', last }), { headers: CORS });
-        return new Response(JSON.stringify({ job, note: await runJob(env, job) }), { headers: CORS });
+        if (last && last.at === istStamp().slice(0, 16) + last.at.slice(16)) return out({ job, note: 'ran this minute already', last });
+        return out({ job, note: await runJob(env, job) });
       }
-      return new Response('Desk Ticker server. Try /v1/status', { headers: { 'Content-Type': 'text/plain' } });
-    } catch (e) { return new Response(JSON.stringify({ error: String(e.message || e) }), { status: 500, headers: CORS }); }
+      return out({ error: 'not found' }, 404);
+    } catch (e) { return out({ error: 'server error' }, 500); }
   },
 };
