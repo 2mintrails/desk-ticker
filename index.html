@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.1-2026-12-03">
+<meta name="ticker-version" content="v25.2-2026-12-03">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1452,6 +1452,7 @@
   /* Calm: keep the scenery, stop the movement */
   body.xstill .xdeco *, body.xstill .xspot *, body.xstill .xfw *{animation-play-state:paused!important}
   body.xstill .xsl{display:none!important}
+  .setrow.locopt{border-radius:10px;padding-left:8px;padding-right:8px} .setrow.locopt.on{box-shadow:inset 0 0 0 1.5px rgba(120,200,150,.55)}
   /* unlock screen (a device enters the PIN once) */
   #unlock{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,7,12,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:inherit}
   #unlock .ulcard{width:min(320px,90vw);max-height:96vh;overflow:auto;text-align:center;color:#eef1f6;background:#141821;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 16px}
@@ -1692,8 +1693,14 @@ const MODES = { day: '06:00', evening: '18:30', night: '23:30' };
 // Pin a slide: tap the slide name (top-right, with the 📌). Tap the screen to move between slides while pinned.
 // Double-tap no longer pins (2 Dec 2026): it kept landing on tiles and charts. The pin lifts by itself after this many minutes (0 = never).
 const LOCK_MINUTES = 30;
-// Home location is chosen on each device (⚙ Settings → Location) and kept only on that device; none is built in.
-const HOME = (() => { try { const h = JSON.parse(localStorage.getItem('deskTickerHome') || 'null'); if (h && isFinite(h.lat) && isFinite(h.lon)) return h; } catch (e) {} return { lat: null, lon: null, name: 'Set your location' }; })();
+// Location is chosen on each device (⚙ Settings → Location) and kept only on that device; none is built in.
+// mode 'follow' = wherever this phone is (checked every 30 min); mode 'fixed' = always the typed city.
+const LOC = (() => { let l = null; try { l = JSON.parse(localStorage.getItem('deskTickerLoc') || 'null'); } catch (e) {}
+  if (!l) { try { const h = JSON.parse(localStorage.getItem('deskTickerHome') || 'null');            // earlier versions: a saved home = a fixed city
+    l = h && isFinite(h.lat) ? { mode: 'fixed', lat: h.lat, lon: h.lon, name: h.name, city: '' } : { mode: 'follow' }; } catch (e) { l = { mode: 'follow' }; } }
+  return l; })();
+const HOME = { lat: LOC.lat != null && isFinite(LOC.lat) ? +LOC.lat : null, lon: LOC.lon != null && isFinite(LOC.lon) ? +LOC.lon : null, name: LOC.name || 'Set your location' };   // the place this screen shows
+function nearBLR(lat, lon) { return lat != null && Math.hypot((lat - 12.95) * 111, (lon - 77.668) * 108) < 30; }   // Bengaluru: HAL's measured weather, the server's local news
 const SUNLAT = () => LAT ?? 21, SUNLON = () => LON ?? 79;   // sunrise maths before a location is chosen: middle of India
 const AWAY_KM = 20;   // further than this from home (by the phone's location) = show local weather instead of HAL
 /* ---------- SETTINGS ----------
@@ -1714,7 +1721,7 @@ function paintFxCards() {
 var sheetMap = {}, OVR = {};
 try { OVR = JSON.parse(localStorage.getItem('deskTickerOvr') || '{}') || {}; } catch (e) {}
 const HOME0 = { lat: HOME.lat, lon: HOME.lon, name: HOME.name };
-const homeHAL = () => HOME.lat != null && kmBetween(HOME.lat, HOME.lon, 12.95, 77.668) < 30;      // home is in Bengaluru → HAL Airport's report is the measured "now"
+const homeHAL = () => nearBLR(LAT, LON);      // in Bengaluru → HAL Airport's report is the measured "now"
 const effSettings = () => Object.assign({}, sheetMap);       // shared settings, from the server
 function applySettings(map, init) {       // shared values from the server
   sheetMap = map || {}; try { localStorage.setItem('deskTickerSettings', JSON.stringify(sheetMap)); } catch (e) {}
@@ -1743,13 +1750,11 @@ function hiddenBySetting(s) {
 }
 try { applySettings(JSON.parse(localStorage.getItem('deskTickerSettings') || 'null') || {}, true); } catch (e) {}
 document.body.classList.toggle('nofx', !DEV.fx);
-let LAT = HOME.lat, LON = HOME.lon, away = false, awayName = '', awayCity = '', LOCAL_HERE = null;
+// away = somewhere other than Bengaluru: weather from the forecast blend and local news asked for that place
+let LAT = HOME.lat, LON = HOME.lon, away = HOME.lat != null && !nearBLR(HOME.lat, HOME.lon), awayName = HOME.lat != null ? HOME.name : '', awayCity = LOC.city || '', LOCAL_HERE = null;
 if (HOME.lat != null) { const sec = document.querySelector('section[data-wx]'); if (sec) sec.dataset.title = HOME.name; }
 var locNote = '';      // why the phone's location isn't being used, shown under the weather
-try {                  // still travelling? start in the last place we saw (re-checked shortly after start)
-  const sv = JSON.parse(localStorage.getItem('deskTickerAway') || 'null');
-  if (DEV.loc && sv && Date.now() - sv.at < 24 * 3600e3) { LAT = sv.lat; LON = sv.lon; away = true; awayName = sv.name; awayCity = sv.city || ''; }
-} catch (e) {}
+try { localStorage.removeItem('deskTickerAway'); } catch (e) {}
 // Weather: in Bengaluru, "NOW" (big temperature, humidity, wind, conditions) is MEASURED at HAL Airport.
 // The FORECAST (high/low, rain, next 6 hours) comes from WEATHER_SOURCE: 'metno' (MET Norway) or 'openmeteo'.
 // The two are never mixed into one number. If HAL's report is older than HAL_MAX_AGE minutes, "now" says so.
@@ -2689,7 +2694,7 @@ function renderEvent() {
   const e = up[0], ms = e.t - now, days = Math.ceil((new Date(e.t).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
   let cls = 'calm', txt, right = days <= 0 ? '' : days === 1 ? 'tomorrow' : days + ' days';
   if (ms <= 0) { cls = 'now'; txt = '⚡ ' + e.name + ' just out · ' + e.hint; right = ''; }
-  else if (ms < 18 * 3600e3) { cls = 'now'; txt = '⚡ ' + (new Date(e.t).getHours() < 5 ? 'Tonight ' : 'Today ') + evTime(e.t) + ': ' + e.name + ' · ' + e.hint; right = ''; }
+  else if (ms < 18 * 3600e3) { cls = 'now'; txt = '⚡ ' + (days <= 0 ? 'Today ' : new Date(e.t).getHours() < 5 ? 'Tonight ' : 'Tomorrow ') + evTime(e.t) + ': ' + e.name + ' · ' + e.hint; right = ''; }   // by calendar day; just after midnight = tonight
   else if (ms < 48 * 3600e3) { cls = 'soon'; txt = '⚠ ' + e.name + ' ' + evDay(e.t).split(',')[0] + ' ' + evTime(e.t) + ' · gold may swing'; }
   else txt = 'Next: ' + e.name + ' · ' + evDay(e.t);
   el.className = 'mev ' + cls + (e.big ? ' big' : '');
@@ -3984,7 +3989,6 @@ document.querySelectorAll('#viewMenu button[data-dev]').forEach(b => {
     paint();
     document.body.classList.toggle('nofx', !DEV.fx);
     if (b.dataset.dev === 'auto' && DEV.auto) { lastAuto = null; autoView(); }
-    if (b.dataset.dev === 'loc' && typeof checkLocation === 'function') checkLocation();
   });
 });
 /* ---------- SETTINGS PANEL (the ⚙ button) ----------
@@ -4023,11 +4027,15 @@ async function devicesCall(body) {
   setMsg(!r ? 'Couldn’t reach the server. Try again.' : j.error === 'wrong-pin' ? 'That PIN didn’t match.' : j.error || 'Couldn’t do that (' + r.status + ')', true);
   return false;
 }
-// this device's location (⚙ Settings → Location): from the phone, or a typed city; kept only on this device
-function saveHome(lat, lon, name) {
-  Object.assign(HOME, { lat: +(+lat).toFixed(3), lon: +(+lon).toFixed(3), name });
-  try { localStorage.setItem('deskTickerHome', JSON.stringify(HOME)); localStorage.removeItem('deskTickerAway'); } catch (e) {}
-  setPlace(HOME.lat, HOME.lon, HOME.name, false); renderSettings(); setMsg('Location saved on this device');
+// this device's location (⚙ Settings → Location); kept only on this device
+function saveLoc(o) {
+  if (o.mode === 'follow' && LOC.mode !== 'follow') { delete LOC.lat; delete LOC.lon; delete LOC.name; delete LOC.city; }
+  Object.assign(LOC, o);
+  try { localStorage.setItem('deskTickerLoc', JSON.stringify(LOC)); localStorage.removeItem('deskTickerHome'); } catch (e) {}
+}
+function useCity(lat, lon, name, city) {
+  saveLoc({ mode: 'fixed', lat: +(+lat).toFixed(3), lon: +(+lon).toFixed(3), name, city: city || '' });
+  locNote = ''; setPlace(LOC.lat, LOC.lon, name, LOC.city); renderSettings(); setMsg('Fixed city saved on this device');
 }
 function workingWatch() {
   const w = (FEED && FEED.watchlist) || { in: IN_STOCKS, large: LARGE_CAPS, us: US_STOCKS.filter(x => !/^INDEX/.test(x.sym)) };
@@ -4060,11 +4068,12 @@ function renderSettings() {
     sec_('night', 'Late-night clock', t12(MODES.night) + ' – ' + t12(MODES.day), '',
       '<label class="setrow"><span>Starts</span><input type="time" data-set="Night clock starts" value="' + MODES.night + '"></label>' +
       '<label class="setrow"><span>Ends</span><input type="time" data-set="Night clock ends" value="' + MODES.day + '"></label>') +
-    sec_('home', 'Location', HOME.lat == null ? '<span class="bad">Not set</span>' : esc(HOME.name), '',
-      '<small style="opacity:.7">Weather and local news for this place. Saved only on this device — nothing in the public code.</small>' +
-      (HOME.lat == null ? '' : '<div class="setrow"><span>' + esc(HOME.name) + '<small>' + HOME.lat.toFixed(2) + ', ' + HOME.lon.toFixed(2) + '</small></span></div>') +
-      '<div class="setrow"><button data-act="home">📍 Use this phone’s location</button></div>' +
-      '<div class="setrow wadd"><input type="text" id="cityIn" placeholder="Type a city, e.g. Aligarh" autocomplete="off" style="text-transform:none"><button data-act="city">Set</button></div><small id="locMsg" class="setmsg"></small>') +
+    sec_('home', 'Location', HOME.lat == null ? '<span class="bad">Not set</span>' : esc(HOME.name) + (LOC.mode === 'fixed' ? ' · fixed' : ' · following'), '',
+      '<small style="opacity:.7">Weather, air quality and local news. Saved only on this device.</small>' +
+      '<div class="setrow locopt' + (LOC.mode === 'follow' ? ' on' : '') + '"><span>📍 Follow this phone<small>' + (LOC.mode === 'follow' ? (locNote ? 'Location ' + esc(locNote) : HOME.lat != null ? 'Now: ' + esc(HOME.name) : 'Finding where you are…') : 'Updates as you move. Good for a phone you carry.') + '</small></span>' +
+        (LOC.mode === 'follow' ? '<b class="ok">On</b>' : '<button data-act="locfollow">Use</button>') + '</div>' +
+      '<div class="setrow locopt' + (LOC.mode === 'fixed' ? ' on' : '') + '"><span>🏙 Fixed city<small>' + (LOC.mode === 'fixed' ? 'Always ' + esc(HOME.name) + ', wherever the phone is' : 'Always this city, wherever the phone is.') + '</small></span>' + (LOC.mode === 'fixed' ? '<b class="ok">On</b>' : '') + '</div>' +
+      '<div class="setrow wadd"><input type="text" id="cityIn" placeholder="Type a city, e.g. Aligarh" autocomplete="off" style="text-transform:none"><button data-act="city">Set city</button></div><small id="locMsg" class="setmsg"></small>') +
     sec_('devs', 'Devices', DEVS ? DEVS.devices.length + ' unlocked' : 'Tap to see', '',
       (!DEVS ? '<div class="setrow"><button data-act="devload">Show unlocked devices</button></div>' :
         DEVS.devices.slice().sort((a, b) => (b.seen || 0) - (a.seen || 0)).map(d => '<div class="setrow"><span>' + esc(d.name) + (d.id === DEVS.me ? ' <small class="ok" style="display:inline">· this device</small>' : '') +
@@ -4078,9 +4087,8 @@ function renderSettings() {
       '<div class="setrow wadd"><input type="text" id="wAdd" placeholder="Ticker, e.g. ZOMATO or NVDA" autocomplete="off" autocapitalize="characters">' +
       '<select id="wGrp"><option value="in">Portfolio · India</option><option value="us">Portfolio · US</option></select>' +
       '<button data-act="wadd">Add</button></div><small id="wMsg" class="setmsg"></small>') +
-    sec_('dev', 'This screen only', [DEV.auto && 'Auto mode', DEV.loc && 'Follows location', DEV.fx && 'Effects'].filter(Boolean).join(' · ') || 'All off', '',
+    sec_('dev', 'This screen only', [DEV.auto && 'Auto mode', DEV.fx && 'Effects'].filter(Boolean).join(' · ') || 'All off', '',
       chk('data-dev', 'auto', 'Auto stock mode', DEV.auto, 'Switch to Indian / US stock slides when that market opens') +
-      chk('data-dev', 'loc', 'Follow my location', DEV.loc, 'Weather and local news for where this device is') +
       chk('data-dev', 'fx', 'Anime effects', DEV.fx, 'Rain, petals and scanlines in the Anime 90s theme') +
       (XMAS_ON ? chk('data-dev', 'still', 'Calm winter scenery', !!DEV.still, 'Winter themes: keep the scenery, stop the movement') : '') +
       (!plOn() ? '' : '<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><span class="seg">' +
@@ -4120,7 +4128,6 @@ function renderSettings() {
       DEV[el.dataset.dev] = el.checked; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {}
       document.body.classList.toggle('nofx', !DEV.fx);
       if (el.dataset.dev === 'auto' && DEV.auto) { lastAuto = null; autoView(); }
-      if (el.dataset.dev === 'loc') checkLocation();
       if (el.dataset.dev === 'still') xStill();
     }
   });
@@ -4143,23 +4150,12 @@ function renderSettings() {
       try {
         const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=' + encodeURIComponent(q))).json(), x = g.results && g.results[0];
         if (!x) return setMsg('Couldn’t find “' + q + '”. Try the nearest big town.', true);
-        saveHome(x.latitude, x.longitude, [x.name, x.admin1].filter(Boolean).join(', '));
+        useCity(x.latitude, x.longitude, [x.name, x.admin1].filter(Boolean).join(', '), x.name);
       } catch (err) { setMsg('Couldn’t look that up just now. Try again.', true); }
     }
-    else if (act === 'home') {
+    else if (act === 'locfollow') {
       if (!('geolocation' in navigator) || location.protocol !== 'https:') return setMsg('Location isn’t available in this browser.', true);
-      setMsg('Finding where you are…');
-      navigator.geolocation.getCurrentPosition(async p => {
-        const lat = +p.coords.latitude.toFixed(3), lon = +p.coords.longitude.toFixed(3);
-        let name = 'Home';
-        try {
-          const g = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)).json();
-          const a = g.locality || g.city, c = g.city && g.city !== a ? g.city : g.principalSubdivision;
-          name = [a, c].filter(Boolean).join(', ') || name;
-        } catch (x) {}
-        saveHome(lat, lon, name);
-      }, err => setMsg(err.code === 1 ? 'Location is blocked for this site. Allow it in the browser, then try again.' : 'Couldn’t get a location just now. Try again.', true),
-      { enableHighAccuracy: true, maximumAge: 60000, timeout: 20000 });
+      saveLoc({ mode: 'follow' }); renderSettings(); setMsg('Finding where you are…'); checkLocation(true);
     }
     else if (act === 'wdel') {
       const w = workingWatch(); w[b.dataset.g] = w[b.dataset.g].filter(x => x.sym !== b.dataset.sym);
@@ -4472,7 +4468,7 @@ function renderWeather() {
        : o ? 'Now: measured at ' + o.name + ' Airport, ' + fmt(o.at)
        : 'Now: forecast estimate' + (wxObs ? ' (HAL report from ' + fmt(wxObs.at) + ' is too old)' : ' (no HAL report yet)')) +
     ' · Forecast: ' + (wxModel.src === 'blend' ? 'model blend' : met ? 'MET Norway' : 'Open-Meteo') + (wxModel.at ? ' ' + fmt(new Date(wxModel.at)) + (Date.now() - wxModel.at > 30 * 60e3 ? ' (couldn’t refresh since)' : '') : '') + (Math.abs(wxBias) >= 0.5 ? ', adjusted to ' + (o ? o.name : 'HAL') + ' (' + (wxBias > 0 ? '+' : '−') + Math.abs(wxBias).toFixed(0) + '°)' : '') +
-    (locNote && !away ? ' · Location: ' + locNote : '');
+    (locNote && LOC.mode === 'follow' ? ' · Location: ' + locNote : '');
   // next 6 hours
   const h = wxModel && wxModel.hourly; if (!h || !h.time) return;
   const nowKey = new Date().toLocaleString('sv-SE', { timeZone:'Asia/Kolkata' }).slice(0, 13).replace(' ', 'T');
@@ -4692,13 +4688,14 @@ function kmBetween(a, b, c, d) {
   const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(x));
 }
-function setPlace(lat, lon, name, isAway) {
-  LAT = lat; LON = lon; away = isAway; wxAlt = null;
+function setPlace(lat, lon, name, city) {
+  LAT = lat; LON = lon; away = !nearBLR(lat, lon); awayName = name; awayCity = city || ''; wxAlt = null; LOCAL_HERE = null;
+  Object.assign(HOME, { lat, lon, name });
   const sec = document.querySelector('section[data-wx]'); sec.dataset.title = name;
   if (slides[idx] === sec) document.getElementById('title').textContent = name;
   renderSky(); loadWeather(); loadAQI(); loadLocalNews();
 }
-// local news for where this screen is: away from home it asks the server for that place; at home the feed already has it
+// local news for where this screen is: outside Bengaluru it asks the server for that place; in Bengaluru the feed already has it
 async function loadLocalNews() {
   if (!away) { if (LOCAL_HERE) { LOCAL_HERE = null; if (FEED) renderNews(FEED.news); } return; }
   try {
@@ -4726,41 +4723,33 @@ async function phoneTranslate(items) {
   try { localStorage.setItem('deskTickerTr', JSON.stringify(mem)); } catch (e) {}
 }
 setInterval(loadLocalNews, 10 * 60 * 1000);
-let awayVotes = 0, locRetry;
+let locRetry;
 function locSay(t) { if (locNote === t) return; locNote = t; if (typeof renderWeather === 'function' && wxModel) renderWeather(); }
-function checkLocation() {
-  if (!DEV.loc) { try { localStorage.removeItem('deskTickerAway'); } catch (e) {} if (away) setPlace(HOME.lat, HOME.lon, HOME.name, false); return; }
-  if (!('geolocation' in navigator) || location.protocol !== 'https:') return;
+function checkLocation(now) {
+  if (LOC.mode !== 'follow') { locSay(''); return; }
+  if (!('geolocation' in navigator) || location.protocol !== 'https:') { locSay('not available in this browser'); return; }
   clearTimeout(locRetry);
   navigator.geolocation.getCurrentPosition(async p => {
-    const lat = +p.coords.latitude.toFixed(2), lon = +p.coords.longitude.toFixed(2);   // rounded to ~1 km
-    const d = kmBetween(lat, lon, HOME.lat, HOME.lon), acc = p.coords.accuracy / 1000;
-    // a rough fix is fine when you're clearly far away (another city); near home it has to be sharp
-    if (acc > Math.max(5, d / 4)) { locSay('too rough (±' + Math.round(acc) + ' km), retrying'); locRetry = setTimeout(checkLocation, 2 * 60 * 1000); return; }
+    const lat = +p.coords.latitude.toFixed(2), lon = +p.coords.longitude.toFixed(2), acc = p.coords.accuracy / 1000;   // rounded to ~1 km
+    if (acc > 10) { locSay('too rough (±' + Math.round(acc) + ' km), retrying'); locRetry = setTimeout(checkLocation, 2 * 60 * 1000); return; }
     locSay('');
-    if (d <= AWAY_KM) {
-      awayVotes = 0; try { localStorage.removeItem('deskTickerAway'); } catch (e) {}
-      if (away) setPlace(HOME.lat, HOME.lon, HOME.name, false);
-      return;
-    }
-    // just outside the city: wait for a second reading; clearly another city: switch now
-    if (!away && d < 60 && ++awayVotes < 2) { locRetry = setTimeout(checkLocation, 3 * 60 * 1000); return; }
-    if (away && kmBetween(lat, lon, LAT, LON) < 3 && awayName && awayCity) return;                // still in the same place
-    let name = 'Your location';
+    if (LAT != null && kmBetween(lat, lon, LAT, LON) < 3 && LOC.name) { if (now === true) renderSettings(); return; }   // still in the same place
+    let name = 'Your location', city = '';
     try {
       const g = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)).json();
       const a = g.locality || g.city, b = g.city && g.city !== a ? g.city : g.principalSubdivision;
-      name = [a, b].filter(Boolean).join(', ') || name; awayCity = g.city || g.locality || '';
+      name = [a, b].filter(Boolean).join(', ') || name; city = g.city || g.locality || '';
     } catch (e) {}
-    awayName = name;
-    try { localStorage.setItem('deskTickerAway', JSON.stringify({ lat, lon, name, city: awayCity, at: Date.now() })); } catch (e) {}
-    setPlace(lat, lon, name, true);
+    if (LOC.mode !== 'follow') return;                                   // switched to a fixed city meanwhile
+    saveLoc({ mode: 'follow', lat, lon, name, city });
+    setPlace(lat, lon, name, city);
+    if (!document.getElementById('setWrap').hidden) { renderSettings(); setMsg('Following this phone: ' + name); }
   }, err => {
     locSay(err.code === 1 ? 'not allowed for this site' : 'not available yet, retrying');
     if (err.code !== 1) locRetry = setTimeout(checkLocation, 2 * 60 * 1000);
+    if (!document.getElementById('setWrap').hidden) renderSettings();
   }, { enableHighAccuracy: false, maximumAge: 5 * 60 * 1000, timeout: 30000 });
 }
-if (away && awayName) { const sec = document.querySelector('section[data-wx]'); if (sec) sec.dataset.title = awayName; }
 if (away) loadLocalNews();
 checkLocation(); setInterval(checkLocation, 30 * 60 * 1000);
 
