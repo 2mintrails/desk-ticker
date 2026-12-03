@@ -260,12 +260,7 @@ async function jobEnv(env) {
       .map(m => [m.icaoId, String(m.lat), String(m.lon), String(m.name || '').split(',')[0], (/^(METAR|SPECI) /.test(m.rawOb) ? '' : 'METAR ') + m.rawOb]);
     if (list.length) o.airports = list.slice(0, 399);
   } catch (e) { notes.push('airports: ' + e.message); }
-  try {
-    const iq = await aqiIQAir(env, home).catch(e => { notes.push('iqair: ' + e.message); return null; });
-    const wq = await aqiWAQI(env, home).catch(e => { notes.push('waqi: ' + e.message); return null; });
-    const a = iq || wq;                                    // IQAir first; the nearest WAQI station is the second-source check
-    if (a) o.aqi = [...a.slice(0, 5), iq && wq ? wq[4] : '', iq && wq ? wq[1] : '']; else notes.push('aqi: no fresh reading');
-  }
+  try { const a = (await aqiIQAir(env, home).catch(e => { notes.push('iqair: ' + e.message); return null; })) || await aqiWAQI(env, home); if (a) o.aqi = a; else notes.push('aqi: no fresh reading'); }   // a[4] = the US AQI as the source gave it
   catch (e) { notes.push('aqi: ' + e.message); }
   await dbPut(env, 'env', o);
   return `metar ${o.metar?.length || 0}, airports ${o.airports?.length || 0}, aqi ${o.aqi ? o.aqi[0] + ' ' + o.aqi[1] : '—'}` + (notes.length ? ' · ' + notes.join(' | ') : '');
@@ -1230,7 +1225,7 @@ async function feed(env) {
   return {
     v: 2, at: Date.now(),
     quotes, charts, metals, news,
-    aqi: a ? { aqi: num(a[0]), name: a[1], at: IST_DMY(a[2]), main: a[3], us: num(a[4]), us2: num(a[5]), name2: a[6] || '' } : null,
+    aqi: a ? { aqi: num(a[0]), name: a[1], at: IST_DMY(a[2]), main: a[3], us: num(a[4]) } : null,
     metar: E.metar || [],
     airports: (E.airports || []).map(x => ({ code: x[0], lat: num(x[1]), lon: num(x[2]), name: x[3], raw: x[4] })),
     settings: cfg.settings, watchlist: cfg.watch, settingsAt: cfg.at,
