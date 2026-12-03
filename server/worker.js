@@ -1037,16 +1037,17 @@ function cleanWatch(w) {
   return { in: list([...(Array.isArray(w.in) ? w.in : []), ...(Array.isArray(w.large) ? w.large : [])]), large: [], us: list(w.us) };   // one Indian list
 }
 /* ---------------- security: PIN, trusted devices, who may call the server (Dec 2026) ----------------
-   The PIN is never stored: only a salted, slowed-down PBKDF2 hash, mixed with PIN_PEPPER (a Cloudflare secret, not in this repo).
+   The PIN is never stored: only a salted HMAC of it, keyed with PIN_PEPPER (a Cloudflare secret, not in this repo).
    Each unlocked device gets a random key; only its SHA-256 is kept here, so removing a device cuts it off at once.
    Wrong PINs: 5 tries, then a lock of 15 min that doubles each time (30, 60 … up to 24 h). */
-const PIN_ITER = 20000;
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const rnd = n => hex(crypto.getRandomValues(new Uint8Array(n)));
 const sha256 = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+// HMAC-SHA256 keyed with PIN_PEPPER (kept only in Cloudflare) over a random salt + the PIN. Without the pepper a copied database is useless.
+// (3 Dec: a slowed-down PBKDF2 hash ran past the free plan's 10 ms of CPU per request, so the unlock failed.)
 async function pinHash(env, pin, salt) {
-  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode((env.PIN_PEPPER || '') + ':' + pin), 'PBKDF2', false, ['deriveBits']);
-  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: PIN_ITER }, k, 256));
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.PIN_PEPPER || 'no-pepper'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(salt + ':' + pin)));
 }
 const okNewPin = p => /^\d{6,8}$/.test(String(p || ''));
 async function pinMatches(env, cfg, pin) {
