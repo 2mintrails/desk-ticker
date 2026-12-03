@@ -4633,8 +4633,7 @@ async function loadWeather() {
 loadWeather(); setInterval(loadWeather, 10 * 60 * 1000);
 
 /* ---------- AQI — US EPA scale in the themes listed in AQI_US (released theme by theme), the Indian CPCB scale elsewhere ---------- */
-const AQI_US = ['ambient', 'calm', 'retro'];            // phase 1; add 'anime', 'swiss', then 'xsnow', 'xmarket'
-const usAqi = () => AQI_US.includes(LOOK);
+function usAqi() { return ['ambient', 'calm', 'retro'].includes(LOOK); }   // themes on the US scale (phase 1); add 'anime', 'swiss', then 'xsnow', 'xmarket'. A hoisted function: the winter scenery asks before this line runs
 const AQI_BANDS_US = [[50,'Good','#3ddc84'],[100,'Moderate','#facc15'],[150,'Unhealthy for sensitive groups','#fb923c'],
   [200,'Unhealthy','#ef4444'],[300,'Very unhealthy','#a855f7'],[500,'Hazardous','#9f1239']];
 const aqiBand = v => usAqi() ? (AQI_BANDS_US.find(b => v <= b[0]) || AQI_BANDS_US[5]) : (AQI_BANDS.find(b => v <= b[0]) || AQI_BANDS[5]);
