@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.2-2026-12-03">
+<meta name="ticker-version" content="v25.3-2026-12-03">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -2048,22 +2048,29 @@ function buildSpxSlide() {
     <div class="mnote stock-note" data-mkt="us"></div>`;
   document.getElementById('stockSlot').before(sec);
 }
-// Indian stock mode opens with the whole watchlist ranked by today's move: one slide in landscape, two (leaders, laggards) in portrait
+// Indian and US stock modes open with the whole watchlist ranked by today's move: one slide in landscape, two (leaders, laggards) in portrait
+const WS = { in: { ids: ['wsA', 'wsB'], title: 'Portfolio today', accent: '#ff8a3d' }, us: { ids: ['wsUA', 'wsUB'], title: 'US portfolio today', pill: 'US portfolio', accent: '#7aa2ff' } };   // pill: the shorter name in the header (upright it has little room)
 const wsPortrait = () => matchMedia('(orientation:portrait) and (max-aspect-ratio: 4/5)').matches;
 let wsData = null, wsWasPortrait = null;
-function buildWatchSummary() {
-  ['A', 'B'].forEach(k => {
-    const sec = document.createElement('section'); sec.className = 'slide'; sec.id = 'ws' + k; sec.dataset.ws = k;
-    sec.dataset.title = 'Portfolio today'; sec.dataset.accent = '#ff8a3d'; sec.dataset.views = 'in'; sec.dataset.only = '1'; sec.dataset.empty = '1';
-    sec.innerHTML = '<div class="card ws"><div class="ws-h"><span class="ws-t">Portfolio today</span><small class="ws-c"></small><em class="ws-pg"></em></div>' +
-      '<div class="ws-bar"><i class="u"></i><i class="f"></i><i class="d"></i></div><div class="ws-rows"></div></div><div class="mnote stock-note" data-mkt="in"></div>';
+function buildWatchSummary(mkt = 'in') {
+  const C = WS[mkt];
+  C.ids.forEach((id, i) => {
+    const sec = document.createElement('section'); sec.className = 'slide'; sec.id = id; sec.dataset.ws = mkt + (i ? 'B' : 'A');
+    sec.dataset.title = C.pill || C.title; sec.dataset.accent = C.accent; sec.dataset.views = mkt; sec.dataset.only = '1'; sec.dataset.empty = '1';
+    sec.innerHTML = '<div class="card ws"><div class="ws-h"><span class="ws-t">' + C.title + '</span><small class="ws-c"></small><em class="ws-pg"></em></div>' +
+      '<div class="ws-bar"><i class="u"></i><i class="f"></i><i class="d"></i></div><div class="ws-rows"></div></div><div class="mnote stock-note" data-mkt="' + mkt + '"></div>';
     document.getElementById('stockSlot').before(sec);
   });
 }
 function renderWatchSummary(data) {
-  if (data) wsData = data; data = wsData;
-  const A = document.getElementById('wsA'), B = document.getElementById('wsB'); if (!A || !data) return;
-  const all = W_IN.map(x => { const d = data[x.sym], p = d && d.pct != null && isFinite(d.pct) ? Math.round(d.pct * 10) / 10 : null; return { name: x.name, p, sym: x.sym }; });
+  if (data) wsData = data;
+  const was = renderWatchSummary.sig, sig = ['in', 'us'].map(renderWS).join('|');
+  if (was !== sig) { renderWatchSummary.sig = sig; if (typeof applyMode === 'function' && typeof mode !== 'undefined' && mode) applyMode(true); }
+}
+function renderWS(mkt) {
+  const data = wsData, C = WS[mkt], A = document.getElementById(C.ids[0]), B = document.getElementById(C.ids[1]); if (!A || !data) return '';
+  const list = mkt === 'in' ? W_IN : W_US.filter(x => !/^INDEX/.test(x.sym));
+  const all = list.map(x => { const d = data[x.sym], p = d && d.pct != null && isFinite(d.pct) ? Math.round(d.pct * 10) / 10 : null; return { name: x.name, p, sym: x.sym }; });
   const have = all.filter(x => x.p != null).sort((a, b) => b.p - a.p || a.name.localeCompare(b.name));
   const was = A.dataset.empty || '', port = wsPortrait();
   A.dataset.empty = have.length ? '' : '1';
@@ -2072,18 +2079,17 @@ function renderWatchSummary(data) {
     const row = x => '<div class="ws-r ' + (x.p > 0 ? 'up' : x.p < 0 ? 'dn' : '') + '" data-wsym="' + esc(x.sym) + '"><span class="n">' + esc(x.name) + '</span><span class="t"><i style="width:' + Math.max(2, Math.abs(x.p) / max * 100).toFixed(1) + '%"></i></span>' +
       '<span class="v">' + (x.p > 0 ? '+' : x.p < 0 ? '−' : '') + Math.abs(x.p).toFixed(1) + '%</span></div>';
     const fill = (sec, rows, cols, title, pg) => {
-      sec.querySelector('.ws-t').textContent = title; sec.querySelector('.ws-pg').textContent = pg; sec.dataset.title = title;
+      sec.querySelector('.ws-t').textContent = title; sec.querySelector('.ws-pg').textContent = pg; sec.dataset.title = C.pill ? title.replace(C.title, C.pill) : title;
       sec.querySelector('.ws-c').innerHTML = '<span class="up">▲ ' + up + '</span><span class="dn">▼ ' + dn + '</span>' + (fl ? '<span class="fl">● ' + fl + '</span>' : '');
       const [u, f, d] = sec.querySelectorAll('.ws-bar i'); u.style.width = up / have.length * 100 + '%'; f.style.width = fl / have.length * 100 + '%'; d.style.width = dn / have.length * 100 + '%';
       const g = sec.querySelector('.ws-rows'); g.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))'; g.style.gridTemplateRows = 'repeat(' + Math.ceil(rows.length / cols) + ',minmax(0,1fr))';
       g.innerHTML = rows.map(row).join('');
     };
-    if (port && have.length > 8) { const h = Math.ceil(have.length / 2); fill(A, have.slice(0, h), 1, 'Portfolio today · leaders', '1 / 2'); fill(B, have.slice(h).reverse(), 1, 'Portfolio today · laggards', '2 / 2'); B.dataset.empty = ''; }
-    else { fill(A, have, port || have.length <= 8 ? 1 : have.length > 24 ? 3 : 2, 'Portfolio today', ''); B.dataset.empty = '1'; }   // landscape: 3 columns past 24 stocks so rows keep their height
+    if (port && have.length > 8) { const h = Math.ceil(have.length / 2); fill(A, have.slice(0, h), 1, C.title + ' · leaders', '1 / 2'); fill(B, have.slice(h).reverse(), 1, C.title + ' · laggards', '2 / 2'); B.dataset.empty = ''; }
+    else { fill(A, have, port || have.length <= 8 ? 1 : have.length > 24 ? 3 : 2, C.title, ''); B.dataset.empty = '1'; }   // landscape: 3 columns past 24 stocks so rows keep their height
     if (typeof slides !== 'undefined' && slides[idx] && slides[idx].dataset.ws) document.getElementById('title').textContent = slides[idx].dataset.title;
   } else B.dataset.empty = '1';
-  const now = (A.dataset.empty || '') + '|' + (B.dataset.empty || '');
-  if (renderWatchSummary.sig !== now) { renderWatchSummary.sig = now; if (typeof applyMode === 'function' && typeof mode !== 'undefined' && mode) applyMode(true); }
+  return (A.dataset.empty || '') + ',' + (B.dataset.empty || '');
 }
 /* ---------- TAP TO GO DEEPER: a detail card for a stock, an index or the weather; it pauses the slides and closes itself ---------- */
 var DS = { el: null, close: null, sym: null, hist: {} };
@@ -2384,6 +2390,7 @@ if (plOn()) { buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 
 else { buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-only'); buildGridSlides(SECTORS, 'Sectors · India', '#ffb347', '', 4, 'in-only'); }
 buildMoodSlide();
 buildSpxSlide();
+buildWatchSummary('us');   // US stock mode: S&P 500 → US portfolio today → list
 if (plOn()) buildPortfolioList(byName(W_US), 'Portfolio · US', '#7aa2ff', 'us');   // US stock mode only
 else buildGridSlides(byName(W_US), 'Portfolio · US', '#7aa2ff', '', 4, 'us-only');
 if (!LIVE) {   // no sheet yet: Sensex 1-month chart from TradingView
