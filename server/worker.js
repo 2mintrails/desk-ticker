@@ -50,14 +50,16 @@ async function sheetCSV(env, gid) {
   for (const [src, base] of tries) {
     try {
       const rows = parseCSV(await get(`${base}?gid=${gid}&single=true&output=csv&_=${Date.now()}`));
-      if (rows.length >= 2) {
+      const symRows = rows.slice(1).filter(r => /^(INDEX|CURRENCY:|NSE|BOM|BSE|NASDAQ|NYSE)/.test(String(r[0] || '').trim())).length;
+      if (rows.length >= 2 && symRows > 0) {
         const kinds = { index: 0, currency: 0, stock: 0, other: 0, blank: 0, errCells: 0 };
         rows.slice(1).forEach(r => { const k = String(r[0] || '').trim(); kinds[!k ? 'blank' : /^INDEX/.test(k) ? 'index' : /^CURRENCY:/.test(k) ? 'currency' : /^(NSE|BOM|BSE|NASDAQ|NYSE)/.test(k) ? 'stock' : 'other']++;
           kinds.errCells += r.filter(c => /^#(REF|N\/A|ERROR|VALUE|NAME)|^Loading/i.test(String(c).trim())).length; });
         try { await dbPut(env, 'sheet_diag', { src, rows: rows.length, kinds, cols: (rows[0] || []).length, ...(src === 'old' && env.SHEET_PUB ? { newFailed: why, newShape: sheetShape(env.SHEET_PUB) } : {}) }); } catch (e) {}
         return rows;
       }
-      why = 'only ' + rows.length + ' rows';
+      const k0 = rows.slice(1).map(r => String(r[0] || '').trim()).filter(Boolean);
+      why = rows.length + ' rows x ' + ((rows[0] || []).length) + ' cols, no symbols; header: ' + (rows[0] || []).map(h => String(h).trim().slice(0, 12)).join('|').slice(0, 90) + '; col A looks like: ' + (k0[0] ? (/^\d/.test(k0[0]) ? 'numbers/dates' : /^[A-Z]{2,}/.test(k0[0]) ? 'capitals' : 'text') : 'empty');
     } catch (e) { why = String(e.message || e).replace(/2PACX-[A-Za-z0-9_-]+/g, '2PACX-…').slice(-70); }
   }
   throw new Error(why);
