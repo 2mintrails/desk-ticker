@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.14-2026-12-04">
+<meta name="ticker-version" content="v25.15-2026-12-04">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1538,7 +1538,7 @@ body.fx2 .fxsp .mid i{font-style:normal;letter-spacing:0;font-size:1.15em}
 }
 .fxsp{display:none}
 /* Retro upright: its two-line source note ran 9 px into the last currency card; leave room for it */
-@media (max-aspect-ratio: 13/10){ body.retro .fx{height:calc(100% - 6.4vh)!important} }
+@media (max-aspect-ratio: 13/10){ body.retro .fx, body.fx2.swiss .fx, body.fx2.xmas .fx{height:calc(100% - 6.4vh)!important} body.fx2.anime .fx{height:calc(100% - 8.4vh)!important} }
 /* Anime: the small tag line under a stock name ("Falling · ★ $556") was a few px too tight on iPhone (WebKit) */
 body.anime .pl-n small{line-height:1.45;padding-bottom:1px}
 /* Slide arrows, all themes (4 Dec, option C): bigger 64 px buttons on tap + small always-on markers at both edges showing where to tap.
@@ -1821,7 +1821,7 @@ function paintFxCards() {
   drawFxSparks();
 }
 // Currencies v2: themes that show the centred layout + 1-month line (released theme by theme)
-function fx2On() { return ['ambient', 'calm', 'retro'].includes(LOOK); }   // FX2 themes: add the rest in the next packet
+function fx2On() { return ['ambient', 'calm', 'retro', 'anime', 'swiss', 'xsnow', 'xmarket'].includes(LOOK); }   // all themes since v25.15
 if (document.body) document.body.classList.toggle('fx2', fx2On());
 function drawFxSparks() {
   if (!document.body) return;
