@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.16-2026-12-04">
+<meta name="ticker-version" content="v25.17-2026-12-05">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1541,6 +1541,34 @@ body.fx2 .fxsp .mid i{font-style:normal;letter-spacing:0;font-size:1.15em}
 @media (max-aspect-ratio: 13/10){ body.retro .fx, body.fx2.swiss .fx, body.fx2.xmas .fx{height:calc(100% - 6.4vh)!important} body.fx2.anime .fx{height:calc(100% - 8.4vh)!important} }
 /* Anime: the small tag line under a stock name ("Falling · ★ $556") was a few px too tight on iPhone (WebKit) */
 body .pl-n small{line-height:1.45;padding-bottom:1px}   /* all themes: the iPhone clipped the tag line (Anime v25.9, E-ink + Calm v25.16) */
+/* Weather slide v2 (see renderWx2) */
+.wxn{display:none}
+body.wx2 #wxCard > :not(.wxn){display:none!important}
+body.wx2 .wxn{display:grid;height:100%;gap:1.6vh 2.4vw;padding:1vh 1.5vw;box-sizing:border-box;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"now stats" "curve curve" "days days"}
+.wxn .now{grid-area:now;display:flex;align-items:center;gap:1.4vw;min-width:0}
+.wxn .ic{font-size:clamp(40px,14vh,84px);line-height:1}
+.wxn .t{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:clamp(44px,19vh,104px);line-height:.9;letter-spacing:-3px}
+.wxn .d{font-size:clamp(13px,4vh,19px);font-weight:600;margin-top:.6vh}
+.wxn .f{font-size:clamp(11px,3.2vh,15px);color:var(--dim);margin-top:.3vh}
+.wxn .stats2{grid-area:stats;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vh 1.6vw;align-content:center}
+.wxn .s{border-top:1px solid var(--line);padding-top:.8vh;min-width:0}
+.wxn .s .k{font-size:clamp(9px,2.5vh,12px);letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}
+.wxn .s .v{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:clamp(15px,5vh,24px);margin-top:.3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wxn .s .v small{font-weight:500;font-size:.55em;color:var(--dim);margin-left:4px;letter-spacing:0}
+.wxn .curve{grid-area:curve;min-height:0;display:flex;flex-direction:column}
+.wxn .curve .k{font-size:clamp(9px,2.5vh,12px);letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);margin-bottom:.4vh}
+.wxn .cv{flex:1;min-height:0;position:relative} .wxn .cv svg{position:absolute;inset:0;overflow:visible}
+.wxn .days{grid-area:days;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6vw;border-top:1px solid var(--line);padding-top:1vh}
+.wxn .dy{display:flex;align-items:center;gap:.8vw;font-size:clamp(11px,3.4vh,16px)}
+.wxn .dy b{min-width:2.6em} .wxn .dy .e{font-size:1.4em} .wxn .dy .r{color:#38bdf8;font-size:.85em;margin-left:auto}
+.wxn .dy .lh{font-family:"JetBrains Mono",monospace;font-weight:700} .wxn .dy .lh span{color:var(--dim);font-weight:500}
+@media (orientation:portrait){
+  body.wx2 .wxn{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"now" "stats" "curve" "days";gap:2.2vh;padding:1.5vh 1vw}
+  .wxn .now{justify-content:center} .wxn .t{font-size:clamp(56px,10vh,96px)} .wxn .ic{font-size:clamp(44px,7vh,72px)}
+  .wxn .s .v{font-size:clamp(15px,2.6vh,22px)} .wxn .s .k,.wxn .curve .k{font-size:clamp(9px,1.35vh,12px)} .wxn .d{font-size:clamp(14px,2.2vh,19px)} .wxn .f{font-size:clamp(11px,1.7vh,14px)}
+  .wxn .days{gap:2vw} .wxn .dy{flex-direction:column;gap:.4vh;font-size:clamp(13px,2vh,16px);text-align:center} .wxn .dy b{min-width:0} .wxn .dy .r{margin-left:0}
+}
 /* Slide arrows, all themes (4 Dec, option C): bigger 64 px buttons on tap + small always-on markers at both edges showing where to tap.
    The arrow is a drawn shape centred in the button (the ‹ › characters sat off-centre in the iPhone font). Each theme keeps its own colours. */
 body .navbtn{width:64px;height:64px;margin-top:-32px;font-size:0;background:rgba(8,14,22,.45);color:#fff;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -1673,6 +1701,7 @@ body.navshow .navhint, body.night .navhint{opacity:0!important}
         </div>
         <div class="hours" id="wHours"></div>
         <div class="wx-src" id="wSrc"></div>
+        <div class="wxn" id="wxN"></div>
       </div>
     </section>
 
@@ -4604,6 +4633,8 @@ function renderWeather() {
     document.getElementById('wHL').textContent = '…'; document.getElementById('wRain').textContent = '…';
   }
   document.getElementById('wHum').textContent = rh + '%';
+  WX2 = { icon, t, feels, rh, wind, dir: o ? null : c.wind_direction_10m, desc, wetNow: !!(o && /rain|drizzle|shower|^thunderstorm/i.test(desc)), adj, met, dl, hb };
+  try { renderWx2(); } catch (e) {}
   const kind = /Thunder/.test(desc) ? 'storm' : /rain|drizzle|shower/i.test(desc) ? 'rain' : /cloud|overcast|fog|mist|haze/i.test(desc) ? 'cloud' : isDay ? 'clear' : 'night';
   document.getElementById('wxCard').style.setProperty('--wxglow', WX_GLOW[kind]);
   wxKind = kind; aniFog = /fog|mist|haze|smoke/i.test(desc); aniTemp = isFinite(t) ? t : null;
@@ -4644,6 +4675,66 @@ function renderWeather() {
     WX_HOURS.push({ lbl: d.querySelector('.tm').textContent, h: hh, ic, t: adj(h.temperature_2m[i], (hrT - Date.now()) / 3600e3), pp: met ? null : h.precipitation_probability[i], mm: met ? (h.rain_mm[i] || 0) : null });
     if (k < 6) box.appendChild(d);
   });
+}
+/* ---------- Weather slide v2 (5 Dec 2026): big now, six figures, next-24-hours curve with rain bars, 4-day strip.
+   Released theme by theme: wx2On() lists the themes that show it. ---------- */
+var WX2 = null;
+function wx2On() { return ['ambient'].includes(LOOK); }
+function renderWx2() {
+  const box = document.getElementById('wxN'), on = wx2On() && WX2;
+  document.body.classList.toggle('wx2', !!on);
+  if (!on || !box) return;
+  const W = WX2, txt = id => (document.getElementById(id) || {}).textContent || '';
+  const tf = d => d.toLocaleTimeString('en-IN', { timeZone:'Asia/Kolkata', hour:'numeric', minute:'2-digit' }).replace(/\s?(am|pm)/i, '<small>$1</small>');
+  const today = new Date().toLocaleDateString('en-CA', { timeZone:'Asia/Kolkata' }), now = new Date();
+  const st = sunTimes(today), st2 = sunTimes(new Date(Date.parse(today) + 864e5).toISOString().slice(0, 10));
+  const rise = now < st.rise ? st.rise : st2.rise, set = now < st.set ? st.set : st2.set;
+  // next 24 hours from the forecast (corrected the same way as the old hour pills)
+  const hb = W.hb, n0 = Date.now(), pts = [];
+  if (hb && hb.time) hb.time.forEach((x, k) => { const tt = Date.parse(x + ':00+05:30'); if (tt >= n0 - 3600e3 && tt <= n0 + 24 * 3600e3 && hb.temperature_2m[k] != null)
+    pts.push({ tt, h: +x.slice(11, 13), t: W.adj(hb.temperature_2m[k], (tt - n0) / 3600e3),
+      r: W.met ? Math.min(100, (hb.rain_mm ? hb.rain_mm[k] || 0 : 0) * 25) : (hb.precipitation_probability ? hb.precipitation_probability[k] || 0 : 0) }); });
+  if (pts.length) pts[0].t = W.t;      // the curve starts at "now"
+  // rain figure: the highest chance in the next 24 hours, and when
+  let rainV = txt('wRain'), rainS = '';
+  if (W.wetNow) { rainV = 'Now'; rainS = 'raining'; }
+  else if (!W.met && pts.length) { const pk = pts.reduce((a, b) => b.r > a.r ? b : a, pts[0]); rainV = pk.r + '%'; rainS = pk.r >= 10 ? '~' + ((pk.h % 12) || 12) + (pk.h < 12 ? ' am' : ' pm') : ''; }
+  const hl = txt('wHL').split('/').map(x => x.trim());
+  const dirs = ['N','NE','E','SE','S','SW','W','NW'], dir = W.dir != null ? ' ' + dirs[Math.round(W.dir / 45) % 8] : '';
+  const aqEl = document.getElementById('wAqi'), aqC = aqEl ? aqEl.style.color : '';
+  const cat = txt('wAqiCat').replace('Unhealthy for sensitive groups', 'Sensitive').replace('Very unhealthy', 'V. unhealthy');
+  // 4-day strip (Open-Meteo gives 5 days; MET Norway/blend only today, so the strip hides)
+  const dl = W.dl, days = [];
+  if (dl && dl.time && dl.temperature_2m_max && dl.time.length >= 5) for (let k = 1; k <= 4; k++) {
+    const code = dl.weather_code ? dl.weather_code[k] : null;
+    days.push('<div class="dy"><b>' + new Date(dl.time[k] + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday:'short', timeZone:'Asia/Kolkata' }) + '</b><span class="e">' + ((WMO[code] || ['', '🌡️'])[1]) + '</span>' +
+      '<span class="lh">' + Math.round(dl.temperature_2m_max[k]) + '° <span>' + Math.round(dl.temperature_2m_min[k]) + '°</span></span>' +
+      (dl.precipitation_probability_max ? '<span class="r">' + (dl.precipitation_probability_max[k] ?? 0) + '%</span>' : '') + '</div>');
+  }
+  const s = (k, v, sm, cls) => '<div class="s' + (cls ? ' ' + cls : '') + '"><div class="k">' + k + '</div><div class="v"' + (cls === 'aq' && aqC ? ' style="color:' + aqC + '"' : '') + '>' + v + (sm ? '<small>' + sm + '</small>' : '') + '</div></div>';
+  box.innerHTML =
+    '<div class="now"><div class="ic">' + W.icon + '</div><div><div class="t">' + Math.round(W.t) + '°</div><div class="d">' + txt('wDesc') + '</div>' +
+      '<div class="f">Feels ' + Math.round(W.feels) + '°' + (hl.length === 2 ? ' · High ' + hl[0] + ' · Low ' + hl[1] : '') + '</div></div></div>' +
+    '<div class="stats2">' + s('Sunrise', tf(rise)) + s('Sunset', tf(set)) + s('Humidity', W.rh + '%') +
+      s('Wind', W.wind, 'km/h' + dir) + s('Rain', rainV, rainS) + s(usAqi() ? 'US AQI' : 'AQI', txt('wAqi') || '--', cat, 'aq') + '</div>' +
+    '<div class="curve"><div class="k">Next 24 hours · temperature' + (W.met ? ' and rain' : ' and rain chance') + '</div><div class="cv"></div></div>' +
+    (days.length ? '<div class="days">' + days.join('') + '</div>' : '');
+  const cv = box.querySelector('.cv');
+  const draw = () => {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || pts.length < 2) return;
+    const pl = 16, pr = 16, pt = 22, pb = 22, vs = pts.map(p => p.t), lo = Math.min(...vs) - 1, hi = Math.max(...vs) + 1;
+    const X = i => pl + i * (w - pl - pr) / (pts.length - 1), Y = v => pt + (hi - v) * (h - pt - pb) / ((hi - lo) || 1);
+    let g = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">';
+    pts.forEach((p, i) => { if (p.r >= 5) { const bh = p.r / 100 * (h - pt - pb); g += '<rect x="' + (X(i) - 6) + '" y="' + (h - pb - bh) + '" width="12" height="' + bh + '" rx="2" fill="#38bdf8" fill-opacity=".35"/>'; } });
+    g += '<path d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.t).toFixed(1)).join(' ') + '" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>';
+    g += '<circle cx="' + X(0) + '" cy="' + Y(pts[0].t) + '" r="4" fill="#f59e0b"/>';
+    pts.forEach((p, i) => { if (i % 3) return;
+      g += '<text x="' + X(i) + '" y="' + (Y(p.t) - 7) + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" font-family="JetBrains Mono,monospace">' + Math.round(p.t) + '°</text>';
+      g += '<text x="' + X(i) + '" y="' + (h - 5) + '" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".55">' + (i === 0 ? 'Now' : ((p.h % 12) || 12) + (p.h < 12 ? 'am' : 'pm')) + '</text>'; });
+    cv.innerHTML = g + '</svg>';
+  };
+  draw();
+  if (window.ResizeObserver) { if (cv._ro) cv._ro.disconnect(); cv._ro = new ResizeObserver(draw); cv._ro.observe(cv); }
 }
 // MET Norway symbol → our weather codes (for the backup forecast)
 function metCode(sym) {
@@ -4686,9 +4777,9 @@ async function loadMetNo() {
 }
 async function loadOpenMeteo() {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
-    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day` +
+    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day` +
     `&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day&forecast_hours=24` +
-    `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata`;
+    `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=5&timezone=Asia%2FKolkata`;
   const res = await fetch(url), j = await res.json();
   if (!res.ok || !j.current) throw new Error(j.reason || ('HTTP ' + res.status));
   j.src = 'openmeteo'; return j;
@@ -4778,6 +4869,7 @@ function paintAqi(v, label) {             // the number and its band, in the sca
   const el = document.getElementById('wAqi'); el.textContent = v; el.style.color = band[2];
   const cat = document.getElementById('wAqiCat'); cat.textContent = band[1]; cat.style.color = band[2];
   if (label) document.getElementById('wAqiLbl').textContent = label;
+  try { if (typeof renderWx2 === 'function') renderWx2(); } catch (e) {}
 }
 const AQI_BANDS = [[50,'Good','#3ddc84'],[100,'Satisfactory','#a3e635'],[200,'Moderate','#facc15'],
   [300,'Poor','#fb923c'],[400,'Very poor','#ef4444'],[500,'Severe','#c026d3']];
