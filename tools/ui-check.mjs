@@ -41,7 +41,10 @@ for (const eng of ENGINES) {
           const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
           const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
           if (el.closest('[hidden], .mevl, .ticker, .marquee, .tape')) continue;
-          const t = el.textContent.trim().slice(0, 40), a = clipAnc(el);
+          // never print the text itself (it can be a stock name and these logs are public): say what kind of element it is
+          const c1 = e => (e && typeof e.className === 'string' && e.className.trim()) ? '.' + e.className.trim().split(/\s+/)[0] : '';
+          const host = el.parentElement && el.parentElement.closest('[class]');
+          const t = el.tagName.toLowerCase() + c1(el) + (host ? ' in ' + host.tagName.toLowerCase() + c1(host) : ''), a = clipAnc(el);
           if (a) { const q = a.getBoundingClientRect(); if (r.top < q.top - 2 || r.bottom > q.bottom + 2 || r.left < q.left - 2 || r.right > q.right + 2) out.push('cut off by its box: "' + t + '"'); }
           if (r.bottom > vh + 1 || r.right > vw + 1 || r.top < -1) out.push('off screen: "' + t + '"');
           if (cs.whiteSpace === 'nowrap' && cs.textOverflow !== 'ellipsis' && el.scrollWidth > el.clientWidth + 2 && cs.overflow !== 'visible') out.push('text too long: "' + t + '"');

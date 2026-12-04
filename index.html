@@ -1537,6 +1537,10 @@ body.fx2 .fxsp .mid i{font-style:normal;letter-spacing:0;font-size:1.15em}
   body.fx2 .fxsp .ends{margin-top:.2vh;line-height:1.15}
 }
 .fxsp{display:none}
+/* Retro upright: its two-line source note ran 9 px into the last currency card; leave room for it */
+@media (max-aspect-ratio: 13/10){ body.retro .fx{height:calc(100% - 6.4vh)!important} }
+/* Anime: the small tag line under a stock name ("Falling · ★ $556") was a few px too tight on iPhone (WebKit) */
+body.anime .pl-n small{line-height:1.45;padding-bottom:1px}
 </style>
 </head>
 <body>
