@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.7-2026-12-04">
+<meta name="ticker-version" content="v25.8-2026-12-04">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1514,6 +1514,8 @@ html body.amb .mkt{display:block!important;font-size:10px!important;letter-spaci
   html body.amb .viewbtn{padding:0!important;font-size:10.5px!important}
 }
 @media (orientation:landscape){ html body.amb header .mkt{margin-right:4px!important} }
+/* sideways: header a little lower so it doesn't hug the top edge (4 Dec 2026) */
+@media (orientation:landscape){ html body.amb .app{padding-top:max(14px,env(safe-area-inset-top))!important} }
 /* sideways arrows: the one away from the camera cut-out goes to the screen edge (cam-l / cam-r set from the phone's turn) */
 @media (orientation:landscape){ html body.amb.cam-l .navbtn.r{right:6px!important} html body.amb.cam-r .navbtn.l{left:6px!important} }
 </style>
