@@ -45,7 +45,7 @@ function parseCSV(text) {
 // What happened is kept in 'sheet_diag' for /v1/status: which link worked, and if the new one failed, why (never the link itself).
 const sheetShape = v => { const t = String(v || ''); return { len: t.length, spaces: /\s/.test(t), google: /^\s*https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/2PACX-/.test(t), ends: (t.trim().match(/\/[a-z]+$/) || [''])[0], query: t.includes('?') }; };
 async function sheetCSV(env, gid) {
-  const tries = []; if (env.SHEET_PUB) tries.push(['new', String(env.SHEET_PUB).trim()]); tries.push(['old', SHEET_PUB]);
+  const tries = []; if (env.SHEET_PUB) tries.push(['new', String(env.SHEET_PUB).trim().replace(/[?#].*$/, '').replace(/\/pubhtml$/, '/pub')]);   // accept the …/pubhtml form Google shows too tries.push(['old', SHEET_PUB]);
   let why = '';
   for (const [src, base] of tries) {
     try {
