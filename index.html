@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.5-2026-12-04">
+<meta name="ticker-version" content="v25.6-2026-12-04">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1462,6 +1462,56 @@
   #unlock .ulpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} #unlock .ulpad button{font:inherit;font-size:20px;padding:10px 0;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff}
   #unlock .ulpad button:active{background:rgba(255,255,255,.18)} #unlock .ulpad .ulok{background:#2f7d55;border-color:#2f7d55}
   @media (orientation:landscape) and (max-height:500px){ #unlock .ulcard{width:min(560px,92vw);display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:center} #unlock .ulpad{grid-row:1/7;grid-column:2} #unlock .ulpad button{padding:6px 0;font-size:17px} }
+</style>
+<style id="canvas">
+/* ===== FULL CANVAS (4 Dec 2026, Ambient only for now): no card frames, slim header, content uses the whole screen ===== */
+html body.amb .app{padding:max(6px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+/* header: one slim line — time · date · ● slide name · menu */
+html body.amb header{height:34px!important;flex-wrap:nowrap!important;gap:10px!important;padding:0!important;border:0!important}
+html body.amb header .left{flex:0 1 auto!important;min-width:0}
+html body.amb .time{font-size:22px!important;letter-spacing:-.3px}
+html body.amb .datebox{line-height:1.1}
+html body.amb .date{font-size:13px!important;margin-left:8px}
+html body.amb .pan{display:none!important}
+html body.amb .pfest{font-size:12px!important}
+html body.amb header .right{flex:1 1 auto!important;justify-content:flex-end!important;gap:10px!important;min-width:0}
+html body.amb .mkt{display:none!important}
+html body.amb #pill{background:none;box-shadow:none!important;backdrop-filter:none!important;padding:3px 9px!important;
+  font-size:11.5px!important;letter-spacing:.8px!important;min-width:0;flex:0 1 auto!important;overflow:hidden}
+html body.amb #pill #title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (orientation:portrait){ html body.amb header .hwx{display:none!important} }
+html body.amb .viewbtn{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0 2px 6px!important;font-size:12px!important;opacity:.7}
+html body.amb .stage{margin-top:4px!important}
+/* cards become plain areas of the canvas */
+html body.amb .card{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;outline:0!important}
+html body.amb .card::before, html body.amb .card::after{display:none!important}
+/* things that sat in separate boxes are split by a hairline instead of a gap */
+html body.amb .fx, html body.amb .metals, html body.amb .grid6{gap:0!important}
+html body.amb .fx > * + *, html body.amb .metals > * + *{border-top:1px solid var(--line)!important}
+@media (orientation:landscape){
+  html body.amb .fx > * + *, html body.amb .metals > * + *{border-top:0!important;border-left:1px solid var(--line)!important}
+}
+html body.amb .grid6 > .tile{border:0!important;border-bottom:1px solid var(--line)!important}
+/* inner padding trimmed: the slide edge is the screen edge */
+html body.amb .idx, html body.amb .ws, html body.amb .wx2, html body.amb .fxc, html body.amb .metal, html body.amb .tile{padding-left:4px!important;padding-right:4px!important}
+html body.amb .fxc, html body.amb .metal{padding-left:2vw!important;padding-right:2vw!important}
+/* weather stat boxes lose their own tiles too */
+html body.amb .stat{background:transparent!important;border:0!important;box-shadow:none!important;border-top:1px solid var(--line)!important;border-radius:0!important}
+html body.amb .fxc.up, html body.amb .fxc.down{box-shadow:none!important}
+/* header keeps everything: calendar line under the date; NSE status + menu under the slide name */
+html body.amb .pan{display:block!important;font-size:11px!important;margin-left:8px!important}
+html body.amb .mkt{display:block!important;font-size:10px!important;letter-spacing:.6px!important;margin:0!important}
+@media (orientation:portrait){
+  html body.amb header{height:42px!important}
+  html body.amb header .left{flex:1 1 auto!important}
+  html body.amb header .right{display:grid!important;grid-template-columns:auto auto;grid-template-areas:"pill pill" "mkt menu";justify-items:end;align-items:center;row-gap:3px!important;column-gap:10px!important;flex:none!important}
+  html body.amb #pill{grid-area:pill;max-width:170px}
+  html body.amb header .mkt{grid-area:mkt}
+  html body.amb header .viewsel{grid-area:menu}
+  html body.amb .viewbtn{padding:0!important;font-size:10.5px!important}
+}
+@media (orientation:landscape){ html body.amb header .mkt{margin-right:4px!important} }
 </style>
 </head>
 <body>
