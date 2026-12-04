@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.8-2026-12-04">
+<meta name="ticker-version" content="v25.9-2026-12-04">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1519,6 +1519,25 @@ html body.amb .mkt{display:block!important;font-size:10px!important;letter-spaci
 /* sideways arrows: the one away from the camera cut-out goes to the screen edge (cam-l / cam-r set from the phone's turn) */
 @media (orientation:landscape){ html body.amb.cam-l .navbtn.r{right:6px!important} html body.amb.cam-r .navbtn.l{left:6px!important} }
 </style>
+<style id="fx2">
+/* ===== CURRENCIES v2 (4 Dec 2026): centred, with a 1-month line under each rate. Only themes listed in fx2On() get body.fx2 ===== */
+body.fx2 .fxc{align-items:center!important;text-align:center;justify-content:center!important;min-width:0}
+body.fx2 .fx-top{justify-content:center}
+body.fx2 .fxsp{display:block;width:min(92%,340px);margin-top:.6vh}
+body.fx2 .fxsp svg{display:block;width:100%;height:7.5vh;max-height:64px;overflow:visible}
+body.fx2 .fxsp .ends{display:flex;justify-content:space-between;width:100%;font-family:"JetBrains Mono",monospace;font-size:clamp(10px,2.7vh,13px);color:var(--dim);margin-top:.5vh;line-height:1.2}
+body.fx2 .fxsp .ends b{color:var(--fg);font-weight:600}
+body.fx2 .fxsp .mid{font-size:clamp(9px,2.3vh,11px);letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);opacity:.85}
+body.fx2 .fxsp .mid i{font-style:normal;letter-spacing:0;font-size:1.15em}
+@media (max-aspect-ratio: 13/10){
+  body.fx2 .fxc{flex-direction:column!important;gap:.5vh!important}
+  body.fx2 .fxsp{width:min(80%,320px);margin-top:.2vh}
+  body.fx2 .fxsp svg{height:4.6vh}
+  body.fx2 .fx-p{font-size:clamp(24px,5.6vh,48px)!important}
+  body.fx2 .fxsp .ends{margin-top:.2vh;line-height:1.15}
+}
+.fxsp{display:none}
+</style>
 </head>
 <body>
 <div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div>
@@ -1567,11 +1586,11 @@ html body.amb .mkt{display:block!important;font-size:10px!important;letter-spaci
     <section class="slide" data-title="Currencies · ₹" data-accent="#2dd4bf">
       <div class="fx">
         <div class="card fxc"><div class="fx-top"><span class="flag">🇺🇸</span><span class="fx-k">1 US Dollar</span></div>
-          <div class="fx-p" data-sym="CURRENCY:USDINR" data-f="price">--</div><div class="fx-c" data-sym="CURRENCY:USDINR" data-f="fx"></div></div>
+          <div class="fx-p" data-sym="CURRENCY:USDINR" data-f="price">--</div><div class="fx-c" data-sym="CURRENCY:USDINR" data-f="fx"></div><div class="fxsp" data-fxsp="CURRENCY:USDINR"></div></div>
         <div class="card fxc"><div class="fx-top"><span class="flag">🇪🇺</span><span class="fx-k">1 Euro</span></div>
-          <div class="fx-p" data-sym="CURRENCY:EURINR" data-f="price">--</div><div class="fx-c" data-sym="CURRENCY:EURINR" data-f="fx"></div></div>
+          <div class="fx-p" data-sym="CURRENCY:EURINR" data-f="price">--</div><div class="fx-c" data-sym="CURRENCY:EURINR" data-f="fx"></div><div class="fxsp" data-fxsp="CURRENCY:EURINR"></div></div>
         <div class="card fxc"><div class="fx-top"><span class="flag">🇦🇪</span><span class="fx-k">1 UAE Dirham</span></div>
-          <div class="fx-p" data-sym="CURRENCY:AEDINR" data-f="price">--</div><div class="fx-c" data-sym="CURRENCY:AEDINR" data-f="fx"></div></div>
+          <div class="fx-p" data-sym="CURRENCY:AEDINR" data-f="price">--</div><div class="fx-c" data-sym="CURRENCY:AEDINR" data-f="fx"></div><div class="fxsp" data-fxsp="CURRENCY:AEDINR"></div></div>
       </div>
       <div class="mnote" id="fxNote">Waiting for rates…</div>
     </section>
@@ -1772,8 +1791,49 @@ function paintFxCards() {
   box.style.gridTemplateColumns = 'repeat(' + FX_LIST.length + ',1fr)';
   box.innerHTML = FX_LIST.map(c => { const sym = 'CURRENCY:' + c + 'INR';
     return '<div class="card fxc"><div class="fx-top"><span class="flag">' + CUR[c][0] + '</span><span class="fx-k">' + (c === 'JPY' ? '100 ' : '1 ') + CUR[c][1] + '</span></div>' +
-      '<div class="fx-p" data-sym="' + sym + '" data-f="price">--</div><div class="fx-c" data-sym="' + sym + '" data-f="fx"></div></div>'; }).join('');
+      '<div class="fx-p" data-sym="' + sym + '" data-f="price">--</div><div class="fx-c" data-sym="' + sym + '" data-f="fx"></div>' +
+      '<div class="fxsp" data-fxsp="' + sym + '"></div></div>'; }).join('');
+  drawFxSparks();
 }
+// Currencies v2: themes that show the centred layout + 1-month line (released theme by theme)
+function fx2On() { return ['ambient', 'calm', 'retro'].includes(LOOK); }   // FX2 themes: add the rest in the next packet
+if (document.body) document.body.classList.toggle('fx2', fx2On());
+function drawFxSparks() {
+  if (!document.body) return;
+  document.body.classList.toggle('fx2', fx2On());
+  if (!fx2On() || typeof DS === 'undefined' || !DS) return;
+  document.querySelectorAll('[data-fxsp]').forEach(box => {
+    const sym = box.dataset.fxsp;
+    dsFetch(sym, '3mo').then(h => { try { paintFxSpark(box, sym, h); } catch (e) {} });
+  });
+}
+function paintFxSpark(box, sym, h) {
+  if (!h || !h.pts || h.pts.length < 5 || !box.isConnected) return;
+  const cut = Date.now() - 30 * 864e5;
+  let pts = h.pts.filter(p => p[0] >= cut);
+  const before = h.pts.filter(p => p[0] < cut); if (before.length) pts.unshift(before[before.length - 1]);
+  pts = pts.slice();
+  const live = ((typeof wsData !== 'undefined' && wsData) || {})[sym];
+  if (live && live.price != null) {
+    const dk = t => new Date(t).toDateString(), last = pts[pts.length - 1];
+    if (last && dk(last[0]) === dk(Date.now())) pts[pts.length - 1] = [last[0], live.price]; else pts.push([Date.now(), live.price]);
+  }
+  if (pts.length < 3) return;
+  const a = pts[0][1], z = pts[pts.length - 1][1], vs = pts.map(p => p[1]), lo = Math.min(...vs), hi = Math.max(...vs);
+  const W = 300, H = 54, pad = 6, X = i => pad + i * (W - 2 * pad) / (pts.length - 1), Y = v => pad + (hi - v) * (H - 2 * pad) / ((hi - lo) || 1);
+  const tmp = document.createElement('div'); tmp.className = 'fx-c ' + (z >= a ? 'up' : 'down'); box.appendChild(tmp);
+  const col = getComputedStyle(tmp).color; tmp.remove();
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+  const pct = (z - a) / a * 100, f = v => '₹' + v.toFixed(2);
+  const from = new Date(pts[0][0]).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+    '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+    '<circle cx="' + X(0) + '" cy="' + Y(a) + '" r="3" fill="var(--dim)"/><circle cx="' + X(pts.length - 1) + '" cy="' + Y(z) + '" r="3.5" fill="' + col + '"/></svg>' +
+    '<div class="ends"><span style="text-align:left">' + from + '<br><b>' + f(a) + '</b></span>' +
+    '<span class="mid">1 month<br><i style="color:' + col + '">' + (z >= a ? '▲ ' : '▼ ') + Math.abs(pct).toFixed(1) + '%</i></span>' +
+    '<span style="text-align:right">Today<br><b>' + f(z) + '</b></span></div>';
+}
+setInterval(() => { try { drawFxSparks(); } catch (e) {} }, 30 * 60e3);
 var sheetMap = {}, OVR = {};
 try { OVR = JSON.parse(localStorage.getItem('deskTickerOvr') || '{}') || {}; } catch (e) {}
 const HOME0 = { lat: HOME.lat, lon: HOME.lon, name: HOME.name };
@@ -3106,6 +3166,8 @@ function renderPrices(f) {
         const sm = document.createElement('small');
         sm.textContent = dir === 'flat' ? 'vs yesterday' : (dir === 'up' ? '+' : '−') + Math.abs(pct).toFixed(2) + '% vs yesterday';
         el.appendChild(sm);
+        const sp = el.parentNode && el.parentNode.querySelector('[data-fxsp]');
+        if (sp && fx2On() && typeof DS !== 'undefined' && DS) dsFetch(el.dataset.sym, '3mo').then(h => { try { paintFxSpark(sp, el.dataset.sym, h); } catch (e) {} });
       }
       else if (d.pct != null) {
         const up = d.pct >= 0;
