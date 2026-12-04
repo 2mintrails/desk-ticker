@@ -1543,8 +1543,8 @@ body.fx2 .fxsp .mid i{font-style:normal;letter-spacing:0;font-size:1.15em}
 body .pl-n small{line-height:1.45;padding-bottom:1px}   /* all themes: the iPhone clipped the tag line (Anime v25.9, E-ink + Calm v25.16) */
 /* Weather slide v2 (see renderWx2) */
 .wxn{display:none}
-body.wx2 #wxCard > :not(.wxn){display:none!important}
-body.wx2 .wxn{display:grid;height:100%;gap:1.6vh 2.4vw;padding:1vh 1.5vw;box-sizing:border-box;
+body.wxv2 #wxCard > :not(.wxn){display:none!important}
+body.wxv2 .wxn{display:grid;height:100%;gap:1.6vh 2.4vw;padding:1vh 1.5vw;box-sizing:border-box;
   grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"now stats" "curve curve" "days days"}
 .wxn .now{grid-area:now;display:flex;align-items:center;gap:1.4vw;min-width:0}
 .wxn .ic{font-size:clamp(40px,14vh,84px);line-height:1}
@@ -1564,7 +1564,7 @@ body.wx2 .wxn{display:grid;height:100%;gap:1.6vh 2.4vw;padding:1vh 1.5vw;box-siz
 .wxn .dy b{min-width:2.6em} .wxn .dy .e{font-size:1.4em} .wxn .dy .r{color:#38bdf8;font-size:.85em;margin-left:auto}
 .wxn .dy .lh{font-family:"JetBrains Mono",monospace;font-weight:700} .wxn .dy .lh span{color:var(--dim);font-weight:500}
 @media (orientation:portrait){
-  body.wx2 .wxn{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"now" "stats" "curve" "days";gap:2.2vh;padding:1.5vh 1vw}
+  body.wxv2 .wxn{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"now" "stats" "curve" "days";gap:2.2vh;padding:1.5vh 1vw}
   .wxn .now{justify-content:center} .wxn .t{font-size:clamp(56px,10vh,96px)} .wxn .ic{font-size:clamp(44px,7vh,72px)}
   .wxn .s .v{font-size:clamp(15px,2.6vh,22px)} .wxn .s .k,.wxn .curve .k{font-size:clamp(9px,1.35vh,12px)} .wxn .d{font-size:clamp(14px,2.2vh,19px)} .wxn .f{font-size:clamp(11px,1.7vh,14px)}
   .wxn .days{gap:2vw} .wxn .dy{flex-direction:column;gap:.4vh;font-size:clamp(13px,2vh,16px);text-align:center} .wxn .dy b{min-width:0} .wxn .dy .r{margin-left:0}
@@ -4682,7 +4682,7 @@ var WX2 = null;
 function wx2On() { return ['ambient'].includes(LOOK); }
 function renderWx2() {
   const box = document.getElementById('wxN'), on = wx2On() && WX2;
-  document.body.classList.toggle('wx2', !!on);
+  document.body.classList.toggle('wxv2', !!on);   // not 'wx2': that is the old weather card's class
   if (!on || !box) return;
   const W = WX2, txt = id => (document.getElementById(id) || {}).textContent || '';
   const tf = d => d.toLocaleTimeString('en-IN', { timeZone:'Asia/Kolkata', hour:'numeric', minute:'2-digit' }).replace(/\s?(am|pm)/i, '<small>$1</small>');
