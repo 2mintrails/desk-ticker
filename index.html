@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.13-2026-12-04">
+<meta name="ticker-version" content="v25.14-2026-12-04">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1517,7 +1517,7 @@ html body.amb .mkt{display:block!important;font-size:10px!important;letter-spaci
 /* sideways: header a little lower so it doesn't hug the top edge (4 Dec 2026) */
 @media (orientation:landscape){ html body.amb .app{padding-top:max(14px,env(safe-area-inset-top))!important} }
 /* sideways arrows: the one away from the camera cut-out goes to the screen edge (cam-l / cam-r set from the phone's turn) */
-@media (orientation:landscape){ html body.amb.cam-l .navbtn.r{right:6px!important} html body.amb.cam-r .navbtn.l{left:6px!important} }
+@media (orientation:landscape){ html body.cam-l .navbtn.r{right:6px!important} html body.cam-r .navbtn.l{left:6px!important} }
 </style>
 <style id="fx2">
 /* ===== CURRENCIES v2 (4 Dec 2026): centred, with a 1-month line under each rate. Only themes listed in fx2On() get body.fx2 ===== */
@@ -1541,20 +1541,26 @@ body.fx2 .fxsp .mid i{font-style:normal;letter-spacing:0;font-size:1.15em}
 @media (max-aspect-ratio: 13/10){ body.retro .fx{height:calc(100% - 6.4vh)!important} }
 /* Anime: the small tag line under a stock name ("Falling · ★ $556") was a few px too tight on iPhone (WebKit) */
 body.anime .pl-n small{line-height:1.45;padding-bottom:1px}
-/* Slide arrows, Ambient (4 Dec, option C): bigger 64 px buttons on tap + small always-on markers at both edges showing where to tap */
-body.amb .navbtn{width:64px;height:64px;margin-top:-32px;font:300 44px/58px system-ui,sans-serif;background:rgba(8,14,22,.45);color:#fff;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(0,0,0,.25)}
-body.amb.light .navbtn{background:rgba(255,255,255,.62);color:#1d2230;border-color:rgba(29,34,48,.18);box-shadow:0 6px 18px rgba(20,30,60,.15)}
-/* arrows drawn as a centred shape, not the ‹ › characters (those sat off-centre in the iPhone font) */
-body.amb .navbtn{font-size:0}
-body.amb .navbtn::before{content:'';position:absolute;left:50%;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;box-sizing:border-box;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:1px}
-body.amb .navbtn.l::before{transform:translateX(5.3px) rotate(45deg)}
-body.amb .navbtn.r::before{transform:translateX(-5.3px) rotate(-135deg)}
-.navhint{display:none}
-body.amb .navhint{display:block;position:fixed;top:50%;width:6px;height:28px;margin-top:-14px;border-radius:3px;background:rgba(255,255,255,.45);box-shadow:0 0 6px rgba(255,255,255,.25);z-index:39;pointer-events:none;transition:opacity .35s}
-body.amb.light .navhint{background:rgba(29,34,48,.3);box-shadow:none}
-body.amb .navhint.l{left:calc(max(4px,env(safe-area-inset-left)) + 2px)} body.amb .navhint.r{right:calc(max(4px,env(safe-area-inset-right)) + 2px)}
-@media (orientation:landscape){ body.amb.cam-l .navhint.r{right:8px} body.amb.cam-r .navhint.l{left:8px} }
-body.amb.navshow .navhint, body.night .navhint{opacity:0}
+/* Slide arrows, all themes (4 Dec, option C): bigger 64 px buttons on tap + small always-on markers at both edges showing where to tap.
+   The arrow is a drawn shape centred in the button (the ‹ › characters sat off-centre in the iPhone font). Each theme keeps its own colours. */
+body .navbtn{width:64px;height:64px;margin-top:-32px;font-size:0;background:rgba(8,14,22,.45);color:#fff;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+body.light:not(.anime):not(.retro):not(.swiss):not(.led) .navbtn{background:rgba(255,255,255,.62);color:#1d2230;border-color:rgba(29,34,48,.18);box-shadow:0 6px 18px rgba(20,30,60,.15)}
+body.retro .navbtn{border:1.5px solid var(--fg);box-shadow:0 0 10px rgba(57,255,106,.35)}
+body.swiss .navbtn{border:0;box-shadow:none}
+body.anime .navbtn{border:2.5px solid #2a1a5c;box-shadow:3px 3px 0 #2a1a5c}
+body .navbtn::before{content:'';position:absolute;left:50%;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;box-sizing:border-box;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:1px}
+body .navbtn.l::before{transform:translateX(5.3px) rotate(45deg)}
+body .navbtn.r::before{transform:translateX(-5.3px) rotate(-135deg)}
+.navhint{display:block;position:fixed;top:50%;width:6px;height:28px;margin-top:-14px;border-radius:3px;background:rgba(255,255,255,.45);box-shadow:0 0 6px rgba(255,255,255,.25);z-index:39;pointer-events:none;transition:opacity .35s}
+body.light .navhint{background:rgba(29,34,48,.3);box-shadow:none}
+body.retro .navhint{background:rgba(57,255,106,.5);box-shadow:0 0 6px rgba(57,255,106,.4);border-radius:0}
+body.swiss .navhint{background:rgba(21,21,21,.35);box-shadow:none}
+body.anime .navhint{background:rgba(255,255,255,.7);box-shadow:0 0 0 1.5px #2a1a5c}
+.navhint.l{left:calc(max(4px,env(safe-area-inset-left)) + 2px)} .navhint.r{right:calc(max(4px,env(safe-area-inset-right)) + 2px)}
+@media (orientation:landscape){ body.cam-l .navhint.r{right:8px} body.cam-r .navhint.l{left:8px} }
+body.xsnow .navbtn, body.xmarket .navbtn{background:rgba(20,28,44,.62)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
+body.xsnow .navhint, body.xmarket .navhint{background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+body.navshow .navhint, body.night .navhint{opacity:0!important}
 </style>
 </head>
 <body>
