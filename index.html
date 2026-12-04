@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.17-2026-12-05">
+<meta name="ticker-version" content="v25.18-2026-12-05">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1569,6 +1569,9 @@ body.wxv2 .wxn{display:grid;height:100%;gap:1.6vh 2.4vw;padding:1vh 1.5vw;box-si
   .wxn .s .v{font-size:clamp(15px,2.6vh,22px)} .wxn .s .k,.wxn .curve .k{font-size:clamp(9px,1.35vh,12px)} .wxn .d{font-size:clamp(14px,2.2vh,19px)} .wxn .f{font-size:clamp(11px,1.7vh,14px)}
   .wxn .days{gap:2vw} .wxn .dy{flex-direction:column;gap:.4vh;font-size:clamp(13px,2vh,16px);text-align:center} .wxn .dy b{min-width:0} .wxn .dy .r{margin-left:0}
 }
+/* weather v2 spacing (5 Dec): the chart gets a set height and the four parts spread evenly, so "now" isn't pushed to the top */
+body.wxv2 .wxn{grid-template-rows:auto clamp(110px,34vh,200px) auto;align-content:space-evenly}
+@media (orientation:portrait){ body.wxv2 .wxn{grid-template-rows:auto auto clamp(150px,24vh,230px) auto;align-content:space-evenly} }
 /* Slide arrows, all themes (4 Dec, option C): bigger 64 px buttons on tap + small always-on markers at both edges showing where to tap.
    The arrow is a drawn shape centred in the button (the ‹ › characters sat off-centre in the iPhone font). Each theme keeps its own colours. */
 body .navbtn{width:64px;height:64px;margin-top:-32px;font-size:0;background:rgba(8,14,22,.45);color:#fff;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(0,0,0,.25)}
