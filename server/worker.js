@@ -14,7 +14,7 @@
  * Secrets (set from GitHub): IQAIR_KEY, WAQI_KEY. Database: D1 "desk-ticker", table kv(k, v, at).
  */
 
-const SHEET_PUB = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQvtAtoM3GTJ--tbsHV5cWMPhFrtaofoAyvqSbRt2H2-n2_pUiQ5YYnaVsXRgRTe1ieAnODMXPw1joB/pub';
+// the published sheet's link lives only in the Cloudflare secret SHEET_PUB (from the GitHub secret), never in this public code
 const GID = { main: '1087668592', news: '202194850', aqi: '1500091563' };
 const UA = 'Mozilla/5.0 (DeskTicker personal display)';
 const HOME = { lat: 12.97, lon: 77.59 };                // Bengaluru city: the server's own background jobs (air-quality station, local news)
@@ -41,11 +41,11 @@ function parseCSV(text) {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows;
 }
-// the published sheet: the new link (secret SHEET_PUB) first, the old built-in link as a fallback.
+// the published sheet, read through the secret SHEET_PUB.
 // What happened is kept in 'sheet_diag' for /v1/status: which link worked, and if the new one failed, why (never the link itself).
 const sheetShape = v => { const t = String(v || ''); return { len: t.length, spaces: /\s/.test(t), google: /^\s*https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/2PACX-/.test(t), ends: (t.trim().match(/\/[a-z]+$/) || [''])[0], query: t.includes('?') }; };
 async function sheetCSV(env, gid) {
-  const tries = []; if (env.SHEET_PUB) tries.push(['new', String(env.SHEET_PUB).trim().replace(/[?#].*$/, '').replace(/\/pubhtml$/, '/pub')]);   // accept the …/pubhtml form Google shows too tries.push(['old', SHEET_PUB]);
+  const tries = []; if (env.SHEET_PUB) tries.push(['new', String(env.SHEET_PUB).trim().replace(/[?#].*$/, '').replace(/\/pubhtml$/, '/pub')]);   // accept the …/pubhtml form Google shows too 
   let why = '';
   for (const [src, base] of tries) {
     try {
@@ -62,7 +62,8 @@ async function sheetCSV(env, gid) {
       why = rows.length + ' rows x ' + ((rows[0] || []).length) + ' cols, no symbols; header: ' + (rows[0] || []).map(h => String(h).trim().slice(0, 12)).join('|').slice(0, 90) + '; col A looks like: ' + (k0[0] ? (/^\d/.test(k0[0]) ? 'numbers/dates' : /^[A-Z]{2,}/.test(k0[0]) ? 'capitals' : 'text') : 'empty');
     } catch (e) { why = String(e.message || e).replace(/2PACX-[A-Za-z0-9_-]+/g, '2PACX-…').slice(-70); }
   }
-  throw new Error(why);
+  try { await dbPut(env, 'sheet_diag', { src: 'none', failed: why || 'secret SHEET_PUB not set', shape: sheetShape(env.SHEET_PUB) }); } catch (e) {}
+  throw new Error(why || 'secret SHEET_PUB not set');
 }
 const num = v => { const x = parseFloat(String(v ?? '').replace(/[,₹\s]/g, '')); return isFinite(x) ? x : null; };
 
