@@ -41,7 +41,24 @@ function parseCSV(text) {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows;
 }
-const sheetCSV = (env, gid) => get(`${env.SHEET_PUB || SHEET_PUB}?gid=${gid}&single=true&output=csv&_=${Date.now()}`).then(parseCSV);
+// the published sheet: the new link (secret SHEET_PUB) first, the old built-in link as a fallback.
+// What happened is kept in 'sheet_diag' for /v1/status: which link worked, and if the new one failed, why (never the link itself).
+const sheetShape = v => { const t = String(v || ''); return { len: t.length, spaces: /\s/.test(t), google: /^\s*https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/2PACX-/.test(t), ends: (t.trim().match(/\/[a-z]+$/) || [''])[0], query: t.includes('?') }; };
+async function sheetCSV(env, gid) {
+  const tries = []; if (env.SHEET_PUB) tries.push(['new', String(env.SHEET_PUB).trim()]); tries.push(['old', SHEET_PUB]);
+  let why = '';
+  for (const [src, base] of tries) {
+    try {
+      const rows = parseCSV(await get(`${base}?gid=${gid}&single=true&output=csv&_=${Date.now()}`));
+      if (rows.length >= 2) {
+        try { await dbPut(env, 'sheet_diag', { src, rows: rows.length, ...(src === 'old' && env.SHEET_PUB ? { newFailed: why, newShape: sheetShape(env.SHEET_PUB) } : {}) }); } catch (e) {}
+        return rows;
+      }
+      why = 'only ' + rows.length + ' rows';
+    } catch (e) { why = String(e.message || e).replace(/2PACX-[A-Za-z0-9_-]+/g, '2PACX-…').slice(-70); }
+  }
+  throw new Error(why);
+}
 const num = v => { const x = parseFloat(String(v ?? '').replace(/[,₹\s]/g, '')); return isFinite(x) ? x : null; };
 
 async function dbGet(env, keys) {
@@ -1258,9 +1275,9 @@ export default {
       if (u.pathname === '/v2/local') return out(await localHere(env, +u.searchParams.get('lat'), +u.searchParams.get('lon'), u.searchParams.get('city')));
       if (u.pathname === '/v2/feed') return out(await feed(env));
       if (u.pathname === '/v1/status') {
-        const d = await dbGet(env, ['log', 'sheet1', 'idx', 'env', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets']);
-        const ages = Object.fromEntries(Object.entries(d).filter(([k]) => k !== 'log').map(([k, x]) => [k, Math.round((Date.now() - x.at) / 60e3) + ' min ago']));
-        return out({ now: istStamp(), ages, runs: d.log?.v || {} });
+        const d = await dbGet(env, ['log', 'sheet1', 'idx', 'env', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'sheet_diag']);
+        const ages = Object.fromEntries(Object.entries(d).filter(([k]) => k !== 'log' && k !== 'sheet_diag').map(([k, x]) => [k, Math.round((Date.now() - x.at) / 60e3) + ' min ago']));
+        return out({ now: istStamp(), ages, runs: d.log?.v || {}, sheet: d.sheet_diag ? { ...d.sheet_diag.v, at: istStamp(d.sheet_diag.at) } : null });
       }
       if (u.pathname === '/v1/pin' && me.id === 'ci') return out(u.searchParams.get('reset') === 'yes' ? await resetPin(env) : pinState(await getCfg(env)));
       if (u.pathname === '/v1/run' && me.id === 'ci') {        // run one job now (only the deploy step uses this); at most once a minute per job
