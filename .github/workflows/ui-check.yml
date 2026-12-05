@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix: { look: [ambient, swiss, retro, calm, anime, xsnow, xmarket] }   # each theme in parallel: ~5 min in all
+      matrix: { look: [ambient, swiss, retro, calm, anime, xsnow] }   # each theme in parallel: ~5 min in all
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4

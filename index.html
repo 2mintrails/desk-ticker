@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.18-2026-12-05">
+<meta name="ticker-version" content="v25.19-2026-12-05">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -476,7 +476,7 @@
   #dsheet{--tbOn:#9db8ff;--tbTx:#0c1430;--tbOff:#c9cfe6}
   body.calm:not(.amb):not(.anime):not(.retro):not(.swiss):not(.xmas) #dsheet{--tbOn:#c9d1e0;--tbTx:#151922;--tbOff:#b4bccb} body.retro #dsheet{--tbOn:#39ff6a;--tbTx:#04210c;--tbOff:#8fe8a8}
   body.anime #dsheet{--tbOn:#ff9ad0;--tbTx:#3a0d26;--tbOff:#d8c6ff} body.swiss #dsheet{--tbOn:#fff;--tbTx:#111;--tbOff:#e4e4e4}
-  body.xsnow #dsheet{--tbOn:#e6f1fb;--tbTx:#0c447c;--tbOff:#b5d4f4} body.xmarket #dsheet{--tbOn:#f5b84a;--tbTx:#3d1606;--tbOff:#f5c4b3}
+  body.xsnow #dsheet{--tbOn:#e6f1fb;--tbTx:#0c447c;--tbOff:#b5d4f4}
   #dsheet .dvt{grid-column:1/-1;display:flex;gap:6px;padding:4px;border-radius:12px;background:rgba(255,255,255,.07)}
   #dsheet .dvt button{flex:1;font:inherit;font-size:15px;font-weight:700;padding:9px 0;border:0;border-radius:9px;background:none;color:var(--tbOff);cursor:pointer}
   #dsheet .dvt button.on{background:var(--tbOn);color:var(--tbTx)}
@@ -1393,7 +1393,6 @@
   @keyframes xfall{to{transform:translate(18px,112vh)}}
   .xsun{position:absolute;right:-18px;top:-18px;width:78px;height:78px;border-radius:50%}
   .xm-morning .xsun{background:#FAC775;opacity:.85} .xm-day .xsun{background:#fff;opacity:.9} .xm-evening .xsun{background:#E6F1FB;opacity:.8}
-  body.xmarket .xsun{display:none}
   .xaur{position:absolute;left:-30%;width:160%;height:18vh;top:6vh;background:radial-gradient(ellipse at center,rgba(93,202,165,.32),transparent 65%);animation:xaur 18s ease-in-out infinite alternate}
   .xaur.b{top:13vh;background:radial-gradient(ellipse at center,rgba(127,119,221,.26),transparent 65%);animation-duration:24s;animation-direction:alternate-reverse}
   @keyframes xaur{from{transform:translateX(-12%) scaleY(.8)}to{transform:translateX(12%) scaleY(1.15)}}
@@ -1410,12 +1409,9 @@
   /* cards: opaque enough to read on any sky; snow drift (snowy) or a striped awning (market) along the top */
   body.amb.xsnow .card{background-color:rgba(255,255,255,.94)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0H200V5Q190 11 178 7Q160 12 140 6Q120 11 100 7Q80 12 60 6Q40 11 20 7Q8 11 0 5Z' fill='%23E6F1FB'/%3E%3Cpath d='M0 5Q8 11 20 7Q40 11 60 6Q80 12 100 7Q120 11 140 6Q160 12 178 7Q190 11 200 5' fill='none' stroke='%2385B7EB' stroke-width='1'/%3E%3C/svg%3E")!important;
     background-repeat:no-repeat!important;background-size:100% 8px!important;background-position:top!important;backdrop-filter:none;-webkit-backdrop-filter:none}
-  body.amb.xmarket .card{background-color:rgba(250,238,218,.97)!important;background-image:repeating-linear-gradient(90deg,#A32D2D 0 18px,#FAEEDA 18px 36px)!important;
     background-repeat:no-repeat!important;background-size:100% 5px!important;background-position:top!important;backdrop-filter:none;-webkit-backdrop-filter:none}
-  body.amb.xmarket .tile:nth-child(even){background-image:repeating-linear-gradient(90deg,#0F6E56 0 14px,#FAEEDA 14px 28px)!important}
   body.amb.xmas .metal::before{display:none}
   body.amb.xmas .stat, body.amb.xmas .hr{background:rgba(15,23,42,.05)}
-  body.amb.xmarket .gold .price{color:#854F0B}
   /* evening sky is dark: header text turns light (cards stay light) */
   body.xmas.xm-evening .time, body.xmas.xm-evening .hwx{color:#fff!important}
   body.xmas.xm-evening .time .sec, body.xmas.xm-evening .date, body.xmas.xm-evening .mkt, body.xmas.xm-evening .pill, body.xmas.xm-evening .pan, body.xmas.xm-evening .pfest{color:rgba(255,255,255,.85)!important}
@@ -1429,11 +1425,10 @@
   body.xmas .xperch{display:block;position:absolute;pointer-events:none;z-index:1;width:clamp(30px,8vh,44px);height:auto}
   body.xmas .metal.gold .xperch{top:12px;right:12px}
   body.xmas .stat.aqi{position:relative} body.xmas .stat.aqi .xperch{bottom:6px;right:8px;width:clamp(26px,6.5vh,38px)}
-  @media (orientation:portrait){ body.xmarket .app{padding-top:max(26px,env(safe-area-inset-top))} }   /* room for the fairy lights on screens without a notch */
   .xpop{display:none} body.xmas .xpop{display:block;position:absolute;left:12px;top:-9px;width:20px;height:22px;pointer-events:none}
   body.xmas .footrow{position:relative} body.xmas .xspot{display:block;position:absolute;left:0;bottom:2px;width:46px;height:20px;pointer-events:none}   /* out of the flow: takes no height from the cards */
   .xspot svg{position:absolute;left:0;bottom:-4px;width:46px;height:40px;overflow:visible}
-  .xspot .xcar{display:none} body.xmarket.xnews .xspot:not(.drop) .xcar{display:block} body.xmarket.xnews .xspot:not(.drop) .xroof{display:none}
+  .xspot .xcar{display:none}
   .xspot .xsanta{transform:translateY(-80px)} .xspot:not(.drop) .xsanta{visibility:hidden}
   .xspot.drop .xsanta{animation:xdrop 6.5s ease-in-out forwards}
   @keyframes xdrop{0%{transform:translateY(-80px)}28%,52%{transform:translateY(0)}58%{transform:translateY(-4px)}80%,100%{transform:translateY(34px)}}
@@ -1443,7 +1438,6 @@
   /* night (dim) screen */
   body.night.xmas .n-scene{display:block}
   body.night.xsnow .nightv{background:linear-gradient(180deg,#020f1f 0%,#04223f 70%,#0a3561 100%);--fc:#85B7EB}
-  body.night.xmarket .nightv{background:linear-gradient(180deg,#0d0509 0%,#1a0a12 70%,#2a1220 100%);--fc:#BA7517}
   /* New Year's Eve fireworks (one minute at midnight) */
   body.xmas .xfw.on{display:flex;position:fixed;inset:0;z-index:90;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;background:rgba(4,34,63,.55)}
   .xfw svg{position:absolute;inset:0;width:100%;height:100%}
@@ -1589,8 +1583,8 @@ body.swiss .navhint{background:rgba(21,21,21,.35);box-shadow:none}
 body.anime .navhint{background:rgba(255,255,255,.7);box-shadow:0 0 0 1.5px #2a1a5c}
 .navhint.l{left:calc(max(4px,env(safe-area-inset-left)) + 2px)} .navhint.r{right:calc(max(4px,env(safe-area-inset-right)) + 2px)}
 @media (orientation:landscape){ body.cam-l .navhint.r{right:8px} body.cam-r .navhint.l{left:8px} }
-body.xsnow .navbtn, body.xmarket .navbtn{background:rgba(20,28,44,.62)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
-body.xsnow .navhint, body.xmarket .navhint{background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+body.xsnow .navbtn{background:rgba(20,28,44,.62)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
+body.xsnow .navhint{background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 body.navshow .navhint, body.night .navhint{opacity:0!important}
 </style>
 </head>
@@ -1797,28 +1791,25 @@ let SLIDE_SECONDS = 15;
 // 'retro' green CRT terminal, 'calm' minimal dark.
 const LOOKS = { ambient: 'ambient', swiss: 'swiss', retro: 'retro', calm: 'calm', anime: 'anime' };   // 'pixel' (led) is parked for now
 const XMAS_END = '2027-01-06', XMAS_ON = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) <= XMAS_END;   // winter themes: offered until 6 Jan
-if (XMAS_ON) { LOOKS.xsnow = 'ambient'; LOOKS.xmarket = 'ambient'; }
+if (XMAS_ON) { LOOKS.xsnow = 'ambient'; }   // Christmas market archived 5 Dec (ideas/theme-christmas-market.md); a phone set to it falls back to Ambient
 let LOOK = 'ambient';
 try { let l = localStorage.getItem('deskTickerLook'); if (l === 'paper') { l = 'swiss'; localStorage.setItem('deskTickerLook', l); }   // Newspaper was retired: Swiss is the light theme
   if (LOOKS[l]) LOOK = l; } catch (e) {}
 const THEME = LOOKS[LOOK];
 // Winter themes (Snowy Santa / Christmas market) sit on top of Ambient. Offered until 6 Jan 2027 (IST); after that a phone
 // still set to one falls back to Ambient by itself, and the code gets archived.
-const XM = LOOK === 'xsnow' || LOOK === 'xmarket', XSNOW = LOOK === 'xsnow';
+const XM = LOOK === 'xsnow', XSNOW = LOOK === 'xsnow';
 const XQ = new URLSearchParams(location.search);
 const XSKY = {
   xsnow:   { morning:'linear-gradient(180deg,#f4c0d1 0%,#fbeaf0 55%,#e6f1fb 100%)', day:'linear-gradient(180deg,#85b7eb 0%,#b5d4f4 55%,#e6f1fb 100%)',
-             evening:'linear-gradient(180deg,#04223f 0%,#0c447c 60%,#185fa5 100%)' },
-  xmarket: { morning:'linear-gradient(180deg,#faeeda 0%,#fdf6e8 60%,#f5e1c0 100%)', day:'linear-gradient(180deg,#f0997b 0%,#f5c4b3 55%,#faeeda 100%)',
-             evening:'linear-gradient(180deg,#1a0a12 0%,#2a1220 60%,#4a1b2c 100%)' } };
+             evening:'linear-gradient(180deg,#04223f 0%,#0c447c 60%,#185fa5 100%)' } };
 const X_SANTA = '<g transform="translate(-14,-22)"><path d="M2 20Q4 25 10 25H30Q34 25 34 21" fill="none" stroke="#854F0B" stroke-width="2"/><rect x="6" y="12" width="22" height="8" rx="2" fill="#A32D2D"/><circle cx="20" cy="7" r="6" fill="#E24B4A"/><circle cx="22" cy="2" r="3.2" fill="#F5C4B3"/><path d="M18-1L24-1L28-8Z" fill="#E24B4A"/><circle cx="28" cy="-8" r="1.6" fill="#fff"/><path d="M21 3q3 5 5 1" fill="#fff"/><rect x="8" y="5" width="7" height="7" rx="1" fill="#1D9E75"/></g>';
 const X_REIN = '<g transform="translate(-30,-20)"><path d="M2 18Q4 23 10 23H26Q30 23 30 19" fill="none" stroke="#854F0B" stroke-width="2"/><rect x="6" y="10" width="18" height="8" rx="2" fill="#A32D2D"/><circle cx="16" cy="6" r="5" fill="#E24B4A"/><circle cx="18" cy="1" r="3" fill="#F5C4B3"/><path d="M14-2L20-2L23-8Z" fill="#E24B4A"/><line x1="28" y1="12" x2="44" y2="10" stroke="#854F0B" stroke-width="1"/><ellipse cx="50" cy="12" rx="8" ry="4.5" fill="#854F0B"/><circle cx="58" cy="6" r="3.2" fill="#854F0B"/><circle cx="61" cy="6" r="1.4" fill="#E24B4A"/><path d="M56 3l-2-6M56 3l3-6" stroke="#633806" stroke-width="1"/><line x1="46" y1="16" x2="44" y2="22" stroke="#633806" stroke-width="1.2"><animate attributeName="x2" values="42;48;42" dur="0.5s" repeatCount="indefinite"/></line><line x1="54" y1="16" x2="56" y2="22" stroke="#633806" stroke-width="1.2"><animate attributeName="x2" values="58;52;58" dur="0.5s" repeatCount="indefinite"/></line></g>';
 const X_TRAIN = '<g transform="translate(-30,-17)"><rect x="0" y="4" width="12" height="9" rx="1" fill="#0F6E56"/><rect x="14" y="4" width="12" height="9" rx="1" fill="#EF9F27"/><rect x="28" y="0" width="14" height="13" rx="1" fill="#A32D2D"/><rect x="38" y="-4" width="4" height="5" fill="#2C2C2A"/><rect x="30" y="2" width="5" height="4" fill="#FAC775"/><g fill="#2C2C2A"><circle cx="4" cy="15" r="2"/><circle cx="10" cy="15" r="2"/><circle cx="18" cy="15" r="2"/><circle cx="24" cy="15" r="2"/><circle cx="32" cy="15" r="2"/><circle cx="39" cy="15" r="2"/></g><circle cx="40" cy="-8" r="2.5" fill="#D3D1C7"><animate attributeName="cy" values="-6;-16" dur="1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.9;0" dur="1s" repeatCount="indefinite"/></circle></g>';
 const X_GIFT = '<rect x="5" y="16" width="24" height="18" rx="2" fill="#E24B4A"/><rect x="15" y="16" width="4" height="18" fill="#FAC775"/><g><rect x="3" y="11" width="28" height="6" rx="2" fill="#A32D2D"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -7;0 -7;0 0" keyTimes="0;0.2;0.8;1" dur="3s" repeatCount="indefinite"/></g><path d="M17 13l1.5-4 1.5 4h4l-3 2 1 4-3.5-2.5-3.5 2.5 1-4-3-2z" fill="#FAC775" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.25;0.75;1" dur="3s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -9;0 -9;0 0" keyTimes="0;0.25;0.75;1" dur="3s" repeatCount="indefinite"/></path>';
 const X_GINGER = '<g fill="#BA7517"><circle cx="17" cy="8" r="6"/><rect x="11" y="13" width="12" height="13" rx="4"/><rect x="12" y="25" width="4" height="10" rx="2"/><rect x="18" y="25" width="4" height="10" rx="2"/><rect x="4" y="15" width="8" height="4" rx="2"/><rect x="22" y="15" width="8" height="4" rx="2"><animateTransform attributeName="transform" type="rotate" values="0 23 17;-50 23 17;0 23 17" dur="1s" repeatCount="indefinite"/></rect></g><circle cx="15" cy="7" r="1" fill="#fff"/><circle cx="19" cy="7" r="1" fill="#fff"/><circle cx="17" cy="17" r="1.2" fill="#E24B4A"/><circle cx="17" cy="21" r="1.2" fill="#1D9E75"/>';
 if (XMAS_ON) { const b0 = document.querySelector('#viewMenu button[data-look]');
-  if (b0) b0.parentNode.insertAdjacentHTML('beforeend', '<span class="ssep"></span><button data-look="xsnow" title="❄️ Snowy Santa · till 6 Jan" aria-label="Snowy Santa, till 6 Jan" style="--sw:linear-gradient(180deg,#85b7eb,#e6f1fb 60%,#fff 60%)"></button>' +
-    '<button data-look="xmarket" title="🎄 Christmas market · till 6 Jan" aria-label="Christmas market, till 6 Jan" style="--sw:repeating-linear-gradient(90deg,#a32d2d 0 6px,#faeeda 6px 12px)"></button>'); }
+  if (b0) b0.parentNode.insertAdjacentHTML('beforeend', '<span class="ssep"></span><button data-look="xsnow" title="❄️ Snowy Santa · till 6 Jan" aria-label="Snowy Santa, till 6 Jan" style="--sw:linear-gradient(180deg,#85b7eb,#e6f1fb 60%,#fff 60%)"></button>' ); }
 // Screen modes (IST, 24-hour). Day: Indian stocks. Evening: US stocks. Night: dim clock only.
 // Tap the screen at night to peek at the normal slides for a minute.
 const MODES = { day: '06:00', evening: '18:30', night: '23:30' };
@@ -1853,7 +1844,7 @@ function paintFxCards() {
   drawFxSparks();
 }
 // Currencies v2: themes that show the centred layout + 1-month line (released theme by theme)
-function fx2On() { return ['ambient', 'calm', 'retro', 'anime', 'swiss', 'xsnow', 'xmarket'].includes(LOOK); }   // all themes since v25.15
+function fx2On() { return ['ambient', 'calm', 'retro', 'anime', 'swiss', 'xsnow'].includes(LOOK); }   // all themes since v25.15
 if (document.body) document.body.classList.toggle('fx2', fx2On());
 function drawFxSparks() {
   if (!document.body) return;
@@ -3512,7 +3503,7 @@ if (THEME === 'swiss') SLIDE_SECONDS = Math.max(SLIDE_SECONDS, 30);
 document.body.classList.toggle('amb', THEME === 'ambient');
 document.body.classList.toggle('led', THEME === 'led');
 document.body.classList.toggle('anime', THEME === 'anime');
-document.body.classList.toggle('xmas', XM); document.body.classList.toggle('xsnow', XM && XSNOW); document.body.classList.toggle('xmarket', XM && !XSNOW);
+document.body.classList.toggle('xmas', XM); document.body.classList.toggle('xsnow', XM && XSNOW); 
 
 /* ---------- AMBIENT SCENES: a soft full-screen colour scene per slide, cross-faded ---------- */
 const GLOSS = 'radial-gradient(90% 70% at 85% 0%,rgba(255,255,255,.16),transparent 60%),radial-gradient(70% 60% at 0% 100%,rgba(0,0,0,.35),transparent 70%),';
@@ -4863,7 +4854,7 @@ async function loadWeather() {
 loadWeather(); setInterval(loadWeather, 10 * 60 * 1000);
 
 /* ---------- AQI — US EPA scale in the themes listed in AQI_US (released theme by theme), the Indian CPCB scale elsewhere ---------- */
-function usAqi() { return ['ambient', 'calm', 'retro', 'anime', 'swiss', 'xsnow', 'xmarket'].includes(LOOK); }   // themes on the US scale (all 7 since v25.5; remove one here to put it back on the Indian scale). A hoisted function: the winter scenery asks before this line runs
+function usAqi() { return ['ambient', 'calm', 'retro', 'anime', 'swiss', 'xsnow'].includes(LOOK); }   // themes on the US scale (all 7 since v25.5; remove one here to put it back on the Indian scale). A hoisted function: the winter scenery asks before this line runs
 const AQI_BANDS_US = [[50,'Good','#3ddc84'],[100,'Moderate','#facc15'],[150,'Unhealthy for sensitive groups','#fb923c'],
   [200,'Unhealthy','#ef4444'],[300,'Very unhealthy','#a855f7'],[500,'Hazardous','#9f1239']];
 const aqiBand = v => usAqi() ? (AQI_BANDS_US.find(b => v <= b[0]) || AQI_BANDS_US[5]) : (AQI_BANDS.find(b => v <= b[0]) || AQI_BANDS[5]);
