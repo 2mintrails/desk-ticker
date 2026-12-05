@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.23-2026-12-05">
+<meta name="ticker-version" content="v25.24-2026-12-05">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1472,58 +1472,58 @@
   @media (orientation:landscape) and (max-height:500px){ #unlock .ulcard{width:min(560px,92vw);display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:center} #unlock .ulpad{grid-row:1/7;grid-column:2} #unlock .ulpad button{padding:6px 0;font-size:17px} }
 </style>
 <style id="canvas">
-/* ===== FULL CANVAS (4 Dec 2026, Ambient only for now): no card frames, slim header, content uses the whole screen ===== */
-html body.amb .app{padding:max(6px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+/* ===== FULL CANVAS (4 Dec 2026 Ambient; 5 Dec 2026 Calm): no card frames, slim header, content uses the whole screen ===== */
+html body:is(.amb,.calm) .app{padding:max(6px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 /* header: one slim line — time · date · ● slide name · menu */
-html body.amb header{height:34px!important;flex-wrap:nowrap!important;gap:10px!important;padding:0!important;border:0!important}
-html body.amb header .left{flex:0 1 auto!important;min-width:0}
-html body.amb .time{letter-spacing:-.5px}
-html body.amb .datebox{line-height:1.1}
-html body.amb .date{font-size:13px!important;margin-left:8px}
-html body.amb .pan{display:none!important}
-html body.amb .pfest{font-size:12px!important}
-html body.amb header .right{flex:1 1 auto!important;justify-content:flex-end!important;gap:10px!important;min-width:0}
-html body.amb .mkt{display:none!important}
-html body.amb #pill{background:none;box-shadow:none!important;backdrop-filter:none!important;padding:3px 9px!important;
+html body:is(.amb,.calm) header{height:34px!important;flex-wrap:nowrap!important;gap:10px!important;padding:0!important;border:0!important}
+html body:is(.amb,.calm) header .left{flex:0 1 auto!important;min-width:0}
+html body:is(.amb,.calm) .time{letter-spacing:-.5px}
+html body:is(.amb,.calm) .datebox{line-height:1.1}
+html body:is(.amb,.calm) .date{font-size:13px!important;margin-left:8px}
+html body:is(.amb,.calm) .pan{display:none!important}
+html body:is(.amb,.calm) .pfest{font-size:12px!important}
+html body:is(.amb,.calm) header .right{flex:1 1 auto!important;justify-content:flex-end!important;gap:10px!important;min-width:0}
+html body:is(.amb,.calm) .mkt{display:none!important}
+html body:is(.amb,.calm) #pill{background:none;box-shadow:none!important;backdrop-filter:none!important;padding:3px 9px!important;
   font-size:11.5px!important;letter-spacing:.8px!important;min-width:0;flex:0 1 auto!important;overflow:hidden}
-html body.amb #pill #title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (orientation:portrait){ html body.amb header .hwx{display:none!important} }
-html body.amb .viewbtn{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0 2px 6px!important;font-size:12px!important;opacity:.7}
-html body.amb .stage{margin-top:4px!important}
+html body:is(.amb,.calm) #pill #title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (orientation:portrait){ html body:is(.amb,.calm) header .hwx{display:none!important} }
+html body:is(.amb,.calm) .viewbtn{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0 2px 6px!important;font-size:12px!important;opacity:.7}
+html body:is(.amb,.calm) .stage{margin-top:4px!important}
 /* cards become plain areas of the canvas */
-html body.amb .card:not(.tile){background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+html body:is(.amb,.calm) .card:not(.tile){background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;outline:0!important}
-html body.amb .card:not(.tile)::before, html body.amb .card:not(.tile)::after{display:none!important}
+html body:is(.amb,.calm) .card:not(.tile)::before, html body:is(.amb,.calm) .card:not(.tile)::after{display:none!important}
 /* things that sat in separate boxes are split by a hairline instead of a gap */
-html body.amb .fx, html body.amb .metals{gap:0!important}
-html body.amb .fx > * + *, html body.amb .metals > * + *{border-top:1px solid var(--line)!important}
+html body:is(.amb,.calm) .fx, html body:is(.amb,.calm) .metals{gap:0!important}
+html body:is(.amb,.calm) .fx > * + *, html body:is(.amb,.calm) .metals > * + *{border-top:1px solid var(--line)!important}
 @media (orientation:landscape){
-  html body.amb .fx > * + *, html body.amb .metals > * + *{border-top:0!important;border-left:1px solid var(--line)!important}
+  html body:is(.amb,.calm) .fx > * + *, html body:is(.amb,.calm) .metals > * + *{border-top:0!important;border-left:1px solid var(--line)!important}
 }
 /* stock tiles keep their own boxes with the green / red edge (Shivam 5 Dec) */
 /* inner padding trimmed: the slide edge is the screen edge */
-html body.amb .idx, html body.amb .ws, html body.amb .wx2, html body.amb .fxc, html body.amb .metal{padding-left:4px!important;padding-right:4px!important}
-html body.amb .fxc, html body.amb .metal{padding-left:2vw!important;padding-right:2vw!important}
+html body:is(.amb,.calm) .idx, html body:is(.amb,.calm) .ws, html body:is(.amb,.calm) .wx2, html body:is(.amb,.calm) .fxc, html body:is(.amb,.calm) .metal{padding-left:4px!important;padding-right:4px!important}
+html body:is(.amb,.calm) .fxc, html body:is(.amb,.calm) .metal{padding-left:2vw!important;padding-right:2vw!important}
 /* weather stat boxes lose their own tiles too */
-html body.amb .stat{background:transparent!important;border:0!important;box-shadow:none!important;border-top:1px solid var(--line)!important;border-radius:0!important}
-html body.amb .fxc.up, html body.amb .fxc.down{box-shadow:none!important}
+html body:is(.amb,.calm) .stat{background:transparent!important;border:0!important;box-shadow:none!important;border-top:1px solid var(--line)!important;border-radius:0!important}
+html body:is(.amb,.calm) .fxc.up, html body:is(.amb,.calm) .fxc.down{box-shadow:none!important}
 /* header keeps everything: calendar line under the date; NSE status + menu under the slide name */
-html body.amb .pan{display:block!important;font-size:11px!important;margin-left:8px!important}
-html body.amb .mkt{display:block!important;font-size:10px!important;letter-spacing:.6px!important;margin:0!important}
+html body:is(.amb,.calm) .pan{display:block!important;font-size:11px!important;margin-left:8px!important}
+html body:is(.amb,.calm) .mkt{display:block!important;font-size:10px!important;letter-spacing:.6px!important;margin:0!important}
 @media (orientation:portrait){
-  html body.amb header{height:48px!important}
-  html body.amb header .left{flex:1 1 auto!important}
-  html body.amb header .right{display:grid!important;grid-template-columns:auto auto;grid-template-areas:"pill pill" "mkt menu";justify-items:end;align-items:center;row-gap:3px!important;column-gap:10px!important;flex:none!important}
-  html body.amb #pill{grid-area:pill;max-width:142px}
-  html body.amb .dline{overflow:hidden}
-  html body.amb .date{overflow:hidden;text-overflow:ellipsis}
-  html body.amb header .mkt{grid-area:mkt}
-  html body.amb header .viewsel{grid-area:menu}
-  html body.amb .viewbtn{padding:0!important;font-size:10.5px!important}
+  html body:is(.amb,.calm) header{height:48px!important}
+  html body:is(.amb,.calm) header .left{flex:1 1 auto!important}
+  html body:is(.amb,.calm) header .right{display:grid!important;grid-template-columns:auto auto;grid-template-areas:"pill pill" "mkt menu";justify-items:end;align-items:center;row-gap:3px!important;column-gap:10px!important;flex:none!important}
+  html body:is(.amb,.calm) #pill{grid-area:pill;max-width:142px}
+  html body:is(.amb,.calm) .dline{overflow:hidden}
+  html body:is(.amb,.calm) .date{overflow:hidden;text-overflow:ellipsis}
+  html body:is(.amb,.calm) header .mkt{grid-area:mkt}
+  html body:is(.amb,.calm) header .viewsel{grid-area:menu}
+  html body:is(.amb,.calm) .viewbtn{padding:0!important;font-size:10.5px!important}
 }
-@media (orientation:landscape){ html body.amb header .mkt{margin-right:4px!important} }
+@media (orientation:landscape){ html body:is(.amb,.calm) header .mkt{margin-right:4px!important} }
 /* sideways: header a little lower so it doesn't hug the top edge (4 Dec 2026) */
-@media (orientation:landscape){ html body.amb .app{padding-top:max(14px,env(safe-area-inset-top))!important} }
+@media (orientation:landscape){ html body:is(.amb,.calm) .app{padding-top:max(14px,env(safe-area-inset-top))!important} }
 /* sideways arrows: the one away from the camera cut-out goes to the screen edge (cam-l / cam-r set from the phone's turn) */
 @media (orientation:landscape){ html body.cam-l .navbtn.r{right:6px!important} html body.cam-r .navbtn.l{left:6px!important} }
 </style>
