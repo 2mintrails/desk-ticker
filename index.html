@@ -1791,7 +1791,7 @@ let SLIDE_SECONDS = 15;
 // 'retro' green CRT terminal, 'calm' minimal dark.
 const LOOKS = { ambient: 'ambient', swiss: 'swiss', retro: 'retro', calm: 'calm', anime: 'anime' };   // 'pixel' (led) is parked for now
 const XMAS_END = '2027-01-06', XMAS_ON = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) <= XMAS_END;   // winter themes: offered until 6 Jan
-if (XMAS_ON) { LOOKS.xsnow = 'ambient'; }   // Christmas market archived 5 Dec (ideas/theme-christmas-market.md); a phone set to it falls back to Ambient
+if (XMAS_ON) { LOOKS.xsnow = 'ambient'; }   // Christmas market removed 5 Dec; a phone set to it falls back to Ambient
 let LOOK = 'ambient';
 try { let l = localStorage.getItem('deskTickerLook'); if (l === 'paper') { l = 'swiss'; localStorage.setItem('deskTickerLook', l); }   // Newspaper was retired: Swiss is the light theme
   if (LOOKS[l]) LOOK = l; } catch (e) {}
