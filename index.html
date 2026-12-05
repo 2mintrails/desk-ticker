@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.19-2026-12-05">
+<meta name="ticker-version" content="v25.20-2026-12-05">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -530,6 +530,20 @@
   .pl-rg{position:relative;height:8px;border-radius:4px;background:rgba(128,128,128,.22);margin-top:.5vh}
   .pl-rg .z{position:absolute;left:0;top:0;bottom:0;border-radius:4px 0 0 4px;background:color-mix(in srgb, var(--up) 38%, transparent)}
   .pl-rg i{position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;background:var(--fg);transform:translateX(-50%)}
+  /* stock slide redesign (v25.20, Ambient first): heat map of every stock + colour tiles */
+  .hm-g{flex:1;min-height:0;display:grid;gap:4px}
+  .hm-c{min-width:0;min-height:0;overflow:hidden;border-radius:7px;padding:4px 6px;display:flex;flex-direction:column;justify-content:space-between;background:rgba(128,128,128,.14)}
+  .hm-c.up{background:color-mix(in srgb, var(--up) var(--a), transparent)} .hm-c.dn{background:color-mix(in srgb, var(--down) var(--a), transparent)}
+  .hm-c b{font-weight:600;font-size:clamp(10px,2.2vh,13px);line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+  .hm-c span{font-weight:700;font-variant-numeric:tabular-nums;font-size:clamp(11px,2.6vh,16px)}
+  .pl-rows.pt{gap:6px}
+  .pt-t{min-width:0;min-height:0;overflow:hidden;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;background:rgba(128,128,128,.12)}
+  .pt-t.up{background:color-mix(in srgb, var(--up) var(--a), transparent)} .pt-t.dn{background:color-mix(in srgb, var(--down) var(--a), transparent)}
+  .pt-h{display:flex;align-items:baseline;gap:6px;min-width:0} .pt-h b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,2.8vh,16px)}
+  .pt-h span{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:clamp(11px,2.5vh,15px)} .pt-t.up .pt-h span{color:var(--up)} .pt-t.dn .pt-h span{color:var(--down)}
+  .pt-p{font-variant-numeric:tabular-nums;font-size:clamp(13px,3.2vh,19px)}
+  .pt-t .pl-n small{line-height:1.45}
+  @media (orientation:portrait) and (max-aspect-ratio: 4/5){ .hm-c b{font-size:clamp(11px,3vw,13px)} .hm-c span{font-size:clamp(12px,3.6vw,15px)} .pt-h b{font-size:clamp(13px,3.8vw,16px)} .pt-p{font-size:clamp(14px,4.3vw,18px)} }
   /* sectors: one slide, ranked green / red bars */
   .sr-r{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto 28% 4.8em;align-items:center;gap:8px;min-height:0;overflow:hidden;border-top:1px solid var(--line)}
   .sr-r .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,2.8vh,16px)} .sr-r .l{font-variant-numeric:tabular-nums;color:var(--dim);font-size:clamp(10px,2.4vh,14px);text-align:right}
@@ -2460,7 +2474,34 @@ const PL_PER = 10;   // 10 a slide (5 + 5 sideways), 3 Dec 2026: 16 felt cramped
 // released theme by theme: themes listed here keep the old tile and sector slides until they pass the UI check
 const PL_HOLD = [];
 const plOn = () => !PL_HOLD.includes(LOOK);
-function plStyle() { return DEV.plist === 'ladder' ? 'ladder' : 'list'; }
+// stock slide redesign (5 Dec 2026, Shivam picked C + A): a heat-map slide of every stock, then colour tiles. Ambient first.
+const ptOn = () => ['ambient'].includes(LOOK);
+function plStyle() {
+  const v = DEV.plst || (DEV.plist === 'ladder' ? 'ladder' : null);   // DEV.plst = new setting; an old 'ladder' choice is kept
+  if (v === 'tiles' && !ptOn()) return 'list';
+  return v || (ptOn() ? 'tiles' : 'list');
+}
+function buildHeatSlide(list, title, accent, view) {
+  const sec = document.createElement('section'); sec.className = 'slide';
+  sec.dataset.title = title; sec.dataset.accent = accent; sec.dataset.views = view; sec.dataset.only = '1';
+  sec.innerHTML = '<div class="card ws pl"><div class="ws-h"><span class="ws-t"></span><small class="ws-c"></small></div><div class="hm-g"></div></div>' +
+    '<div class="mnote stock-note" data-mkt="' + view + '"></div>';
+  sec.querySelector('.ws-t').textContent = title;
+  sec._hm = list; document.getElementById('stockSlot').before(sec);
+}
+function renderHeat(sec, data) {
+  const port = wsPortrait(), all = sec._hm.map(st => { const d = data[st.sym] || {}; return { st, p: d.pct != null && isFinite(d.pct) ? d.pct : null }; });
+  const have = all.filter(r => r.p != null).sort((a, b) => b.p - a.p), list = have.concat(all.filter(r => r.p == null)), n = list.length;
+  const cols = port ? (n > 12 ? 4 : n > 6 ? 3 : 2) : (n > 16 ? 8 : n > 8 ? 6 : 4), rows = Math.max(1, Math.ceil(n / cols));
+  const up = have.filter(r => r.p > 0).length, dn = have.filter(r => r.p < 0).length;
+  sec.querySelector('.ws-c').innerHTML = have.length ? '<span class="up">▲ ' + up + '</span><span class="dn">▼ ' + dn + '</span>' : '';
+  const g = sec.querySelector('.hm-g'); g.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))'; g.style.gridTemplateRows = 'repeat(' + rows + ',minmax(0,1fr))';
+  g.innerHTML = list.map(r => {
+    const p = r.p, a = p == null ? 0 : Math.round(18 + Math.min(Math.abs(p) / 2.5, 1) * 57);
+    return '<div class="hm-c ' + (p == null || Math.abs(p) < 0.05 ? '' : p > 0 ? 'up' : 'dn') + '" style="--a:' + a + '%" data-wsym="' + esc(r.st.sym) + '"><b>' + esc(r.st.name) + '</b>' +
+      '<span>' + (p == null ? '--' : (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p).toFixed(1) + '%') + '</span></div>';
+  }).join('');
+}
 function buildPortfolioList(list, title, accent, view) {
   const slot = document.getElementById('stockSlot'), n = Math.max(1, Math.ceil(list.length / PL_PER));
   for (let k = 0, i = 0; k < n; k++) {
@@ -2481,12 +2522,14 @@ function plLogo(st, cls) {
 }
 function renderPortfolioLists(data) {
   data = data || wsData; if (!data) return;
-  const lad = plStyle() === 'ladder';
+  const sty = plStyle(), lad = sty === 'ladder', tiles = sty === 'tiles';
   document.querySelectorAll('section.slide').forEach(sec => {
+    if (sec._hm) { renderHeat(sec, data); return; }
     if (!sec._pl) return;
-    const rows = sec.querySelector('.pl-rows'), port = wsPortrait();
-    rows.style.gridTemplateColumns = port ? '1fr' : 'repeat(2,minmax(0,1fr))';
-    rows.style.gridTemplateRows = 'repeat(' + (port ? sec._pl.length : Math.ceil(sec._pl.length / 2)) + ',minmax(0,1fr))';
+    const rows = sec.querySelector('.pl-rows'), port = wsPortrait(), k = sec._pl.length;
+    rows.classList.toggle('pt', tiles); rows.style.gridAutoFlow = tiles ? 'row' : '';
+    rows.style.gridTemplateColumns = tiles ? 'repeat(' + (port ? 2 : Math.ceil(k / 2)) + ',minmax(0,1fr))' : port ? '1fr' : 'repeat(2,minmax(0,1fr))';
+    rows.style.gridTemplateRows = 'repeat(' + (tiles ? (port ? Math.ceil(k / 2) : 2) : port ? k : Math.ceil(k / 2)) + ',minmax(0,1fr))';
     rows.innerHTML = sec._pl.map(st => {
       const d = data[st.sym] || {}, g = typeof timingFor === 'function' ? timingFor(st.sym) : null, an = typeof analystOf === 'function' ? analystOf(st.sym) : null;
       const cur = mktOf(st.sym) === 'in' ? '₹' : '$', pc = d.pct != null && isFinite(d.pct) ? d.pct : null, cc = pc == null || Math.abs(pc) < 0.05 ? '' : pc > 0 ? 'up' : 'dn';
@@ -2504,6 +2547,12 @@ function renderPortfolioLists(data) {
       // with a tag there's room only for the target: the star's colour gives the analysts' view (green buy, amber hold, red sell)
       const sub = (tagged ? '<em class="' + g.cls + '">' + esc(g.label) + '</em>' + (an ? ' · ' : '') : '') +
         (an ? '<span class="st ' + an.cls + '">★</span> ' + (tagged ? '' : an.label + ' ') + tgt : (g ? '' : esc(st.tick || '')));
+      if (tiles) {
+        const a = pc == null ? 0 : Math.round(14 + Math.min(Math.abs(pc) / 2.5, 1) * 46);
+        return '<div class="pt-t ' + cc + '" style="--a:' + a + '%" data-wsym="' + esc(st.sym) + '"><div class="pt-h"><b>' + esc(st.name) + '</b><span>' + pcs + '</span></div>' +
+          '<div class="pt-p">' + px + '</div><div class="pl-n"><small>' + (sub || '&nbsp;') + '</small></div>' +
+          '<div class="pl-52">' + (pos != null ? '<i style="left:' + pos.toFixed(1) + '%"></i>' : '') + '</div></div>';
+      }
       return '<div class="pl-r" data-wsym="' + esc(st.sym) + '">' + head + '<div class="pl-n"><b>' + esc(st.name) + '</b><small>' + (sub || '&nbsp;') + '</small></div>' +
         '<div class="pl-52">' + (pos != null ? '<i style="left:' + pos.toFixed(1) + '%"></i>' : '') + '</div><span class="pl-px">' + px + '</span><span class="pl-ch ' + cc + '">' + pcs + '</span></div>';
     }).join('');
@@ -2550,12 +2599,12 @@ const W_IN = WATCH ? enrich(oneIn(WATCH)) : oneIn({ in: IN_STOCKS, large: LARGE_
 const W_US = WATCH ? enrich(WATCH.us).concat(US_STOCKS.filter(x => /^INDEX/.test(x.sym))) : US_STOCKS;
 const W_SIG = WATCH ? watchSig(WATCH) : watchSig({ in: IN_STOCKS, large: LARGE_CAPS, us: US_STOCKS.filter(x => !/^INDEX/.test(x.sym)) });
 buildWatchSummary();
-if (plOn()) { buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in'); buildSectorSlide(); }   // Indian stock mode only (list or range ladder, 16 a slide)
+if (plOn()) { if (ptOn()) buildHeatSlide(W_IN, 'Portfolio map · India', '#ff8a3d', 'in'); buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in'); buildSectorSlide(); }   // Indian stock mode only (list or range ladder, 16 a slide)
 else { buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-only'); buildGridSlides(SECTORS, 'Sectors · India', '#ffb347', '', 4, 'in-only'); }
 buildMoodSlide();
 buildSpxSlide();
 buildWatchSummary('us');   // US stock mode: S&P 500 → US portfolio today → list
-if (plOn()) buildPortfolioList(byName(W_US), 'Portfolio · US', '#7aa2ff', 'us');   // US stock mode only
+if (plOn()) { if (ptOn()) buildHeatSlide(W_US.filter(x => !/^INDEX/.test(x.sym)), 'Portfolio map · US', '#7aa2ff', 'us'); buildPortfolioList(byName(W_US), 'Portfolio · US', '#7aa2ff', 'us'); }   // US stock mode only
 else buildGridSlides(byName(W_US), 'Portfolio · US', '#7aa2ff', '', 4, 'us-only');
 if (!LIVE) {   // no sheet yet: Sensex 1-month chart from TradingView
   const c = document.getElementById('idxCard'); c.className = 'card tv'; c.innerHTML = '';
@@ -4265,7 +4314,7 @@ function renderSettings() {
       chk('data-dev', 'fx', 'Anime effects', DEV.fx, 'Rain, petals and scanlines in the Anime 90s theme') +
       (XMAS_ON ? chk('data-dev', 'still', 'Calm winter scenery', !!DEV.still, 'Winter themes: keep the scenery, stop the movement') : '') +
       (!plOn() ? '' : '<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><span class="seg">' +
-      [['list', '☰ List'], ['ladder', '▭ Range ladder']].map(([v, l]) => '<button data-act="plist" data-v="' + v + '" class="' + (plStyle() === v ? 'on' : '') + '">' + l + '</button>').join('') + '</span></div>')) +
+      (ptOn() ? [['tiles', '▦ Tiles']] : []).concat([['list', '☰ List'], ['ladder', '▭ Range ladder']]).map(([v, l]) => '<button data-act="plist" data-v="' + v + '" class="' + (plStyle() === v ? 'on' : '') + '">' + l + '</button>').join('') + '</span></div>')) +
     sec_('data', 'Data', (() => { const xs = RUN.map(([k]) => runs[k]).filter(Boolean), bad = xs.filter(x => !x.ok).length;
         return !FEED ? 'No data yet' : feedSavedAt ? '<span class="bad">Server unreachable</span>' : bad ? '<span class="bad">' + bad + ' failing</span>' : '<span class="ok">All updating</span>'; })(), ' wide',
       '<div class="runs">' +
@@ -4307,7 +4356,7 @@ function renderSettings() {
   panel.addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'), act = b && b.dataset.act; if (!act) return;
     if (act === 'close') close();
-    else if (act === 'plist') { DEV.plist = b.dataset.v; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {}
+    else if (act === 'plist') { DEV.plst = b.dataset.v; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {}
       panel.querySelectorAll('[data-act="plist"]').forEach(x => x.classList.toggle('on', x === b)); renderPortfolioLists(); }
     else if (act === 'devload') devicesCall();
     else if (act === 'devdel') devicesCall({ remove: b.dataset.id });
