@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.22-2026-12-05">
+<meta name="ticker-version" content="v25.23-2026-12-05">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -2472,15 +2472,11 @@ function buildGridSlides(list, title, accent, mode, per, view) {
 /* ---------- PORTFOLIO LIST / RANGE LADDER (2 Dec 2026): 16 stocks a slide, A–Z; the style is a "This screen only" setting ---------- */
 const PL_PER = 10;   // 10 a slide (5 + 5 sideways), 3 Dec 2026: 16 felt cramped
 // released theme by theme: themes listed here keep the old tile and sector slides until they pass the UI check
-const PL_HOLD = ['ambient'];   // 5 Dec 2026: Shivam wants the original tiles back (Ambient first, then the other themes)
-const plOn = () => !PL_HOLD.includes(LOOK);
+// 5 Dec 2026 (Shivam): every theme shows the original boxes (6 a slide + sector boxes); Settings offers Boxes or Range ladder.
+const plOn = () => plStyle() === 'ladder';   // true = range ladder slides (built by buildPortfolioList), false = the original boxes
 // stock slide redesign (5 Dec 2026, Shivam picked C + A): a heat-map slide of every stock, then colour tiles. Ambient first.
 const ptOn = () => false;   // map + colour tiles (v25.20) switched off: Shivam preferred the original tiles (5 Dec)
-function plStyle() {
-  const v = DEV.plst || (DEV.plist === 'ladder' ? 'ladder' : null);   // DEV.plst = new setting; an old 'ladder' choice is kept
-  if (v === 'tiles' && !ptOn()) return 'list';
-  return v || (ptOn() ? 'tiles' : 'list');
-}
+function plStyle() { return DEV.plst === 'ladder' ? 'ladder' : 'box'; }
 function buildHeatSlide(list, title, accent, view) {
   const sec = document.createElement('section'); sec.className = 'slide';
   sec.dataset.title = title; sec.dataset.accent = accent; sec.dataset.views = view; sec.dataset.only = '1';
@@ -4313,8 +4309,8 @@ function renderSettings() {
       chk('data-dev', 'auto', 'Auto stock mode', DEV.auto, 'Switch to Indian / US stock slides when that market opens') +
       chk('data-dev', 'fx', 'Anime effects', DEV.fx, 'Rain, petals and scanlines in the Anime 90s theme') +
       (XMAS_ON ? chk('data-dev', 'still', 'Calm winter scenery', !!DEV.still, 'Winter themes: keep the scenery, stop the movement') : '') +
-      (!plOn() ? '' : '<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><span class="seg">' +
-      (ptOn() ? [['tiles', '▦ Tiles']] : []).concat([['list', '☰ List'], ['ladder', '▭ Range ladder']]).map(([v, l]) => '<button data-act="plist" data-v="' + v + '" class="' + (plStyle() === v ? 'on' : '') + '">' + l + '</button>').join('') + '</span></div>')) +
+      ('<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><span class="seg">' +
+      [['box', '▦ Boxes'], ['ladder', '▭ Range ladder']].map(([v, l]) => '<button data-act="plist" data-v="' + v + '" class="' + (plStyle() === v ? 'on' : '') + '">' + l + '</button>').join('') + '</span></div>')) +
     sec_('data', 'Data', (() => { const xs = RUN.map(([k]) => runs[k]).filter(Boolean), bad = xs.filter(x => !x.ok).length;
         return !FEED ? 'No data yet' : feedSavedAt ? '<span class="bad">Server unreachable</span>' : bad ? '<span class="bad">' + bad + ' failing</span>' : '<span class="ok">All updating</span>'; })(), ' wide',
       '<div class="runs">' +
@@ -4357,7 +4353,7 @@ function renderSettings() {
     const b = e.target.closest('[data-act]'), act = b && b.dataset.act; if (!act) return;
     if (act === 'close') close();
     else if (act === 'plist') { DEV.plst = b.dataset.v; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {}
-      panel.querySelectorAll('[data-act="plist"]').forEach(x => x.classList.toggle('on', x === b)); renderPortfolioLists(); }
+      panel.querySelectorAll('[data-act="plist"]').forEach(x => x.classList.toggle('on', x === b)); setTimeout(() => location.reload(), 300); }   // boxes and ladder are different slides: rebuild
     else if (act === 'devload') devicesCall();
     else if (act === 'devdel') devicesCall({ remove: b.dataset.id });
     else if (act === 'devothers') devicesCall({ removeOthers: true });
