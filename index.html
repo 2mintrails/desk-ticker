@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.21-2026-12-05">
+<meta name="ticker-version" content="v25.22-2026-12-05">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1491,18 +1491,18 @@ html body.amb #pill #title{white-space:nowrap;overflow:hidden;text-overflow:elli
 html body.amb .viewbtn{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0 2px 6px!important;font-size:12px!important;opacity:.7}
 html body.amb .stage{margin-top:4px!important}
 /* cards become plain areas of the canvas */
-html body.amb .card{background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+html body.amb .card:not(.tile){background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;outline:0!important}
-html body.amb .card::before, html body.amb .card::after{display:none!important}
+html body.amb .card:not(.tile)::before, html body.amb .card:not(.tile)::after{display:none!important}
 /* things that sat in separate boxes are split by a hairline instead of a gap */
-html body.amb .fx, html body.amb .metals, html body.amb .grid6{gap:0!important}
+html body.amb .fx, html body.amb .metals{gap:0!important}
 html body.amb .fx > * + *, html body.amb .metals > * + *{border-top:1px solid var(--line)!important}
 @media (orientation:landscape){
   html body.amb .fx > * + *, html body.amb .metals > * + *{border-top:0!important;border-left:1px solid var(--line)!important}
 }
-html body.amb .grid6 > .tile{border:0!important;border-bottom:1px solid var(--line)!important}
+/* stock tiles keep their own boxes with the green / red edge (Shivam 5 Dec) */
 /* inner padding trimmed: the slide edge is the screen edge */
-html body.amb .idx, html body.amb .ws, html body.amb .wx2, html body.amb .fxc, html body.amb .metal, html body.amb .tile{padding-left:4px!important;padding-right:4px!important}
+html body.amb .idx, html body.amb .ws, html body.amb .wx2, html body.amb .fxc, html body.amb .metal{padding-left:4px!important;padding-right:4px!important}
 html body.amb .fxc, html body.amb .metal{padding-left:2vw!important;padding-right:2vw!important}
 /* weather stat boxes lose their own tiles too */
 html body.amb .stat{background:transparent!important;border:0!important;box-shadow:none!important;border-top:1px solid var(--line)!important;border-radius:0!important}
