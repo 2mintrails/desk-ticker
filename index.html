@@ -1645,6 +1645,7 @@ html body.swiss .viewbtn{color:var(--fg)!important;opacity:1!important}   /* the
 .olk .mk2 .z small{display:block;font-size:clamp(11px,1.6vh,13px);font-weight:400;color:var(--dim)}
 .olk .mk2 .chips{display:flex;flex-wrap:wrap;gap:.4vh 12px;margin-top:.6vh;font-size:clamp(12px,1.7vh,14px)}
 .olk .mk2 .chips span{white-space:nowrap} .olk .mk2 .chips b{font-weight:600}
+body.anime .olk .mk2{text-shadow:0 1px 3px rgba(0,0,0,.75)}   /* readable over the skyline */
 @media (orientation:landscape){ .olk .mk2{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw;align-content:start;padding-top:2vh}
   .olk .mk2 .m{border-top:0;padding-top:0} .olk .mk2 .m + .m{border-left:1px solid var(--line);padding-left:3vw} .olk .mk2 .t{font-size:clamp(13px,3.8vh,18px)} }
 </style>
@@ -2656,7 +2657,7 @@ else buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-o
 buildSectorSlide();   // sectors are always the one slide of ranked bars, whichever portfolio style (Shivam 7 Dec)
 buildMoodSlide();
 // one slide that is the morning outlook (2:30–9:15 am) or the evening recap (3:35–8 pm), only in All mode and only on trading days
-function olOn() { return ['ambient'].includes(LOOK); }
+function olOn() { return true; }   // every theme (Shivam 7 Dec)
 function olShow() { try { return olShow2(); } catch (e) { return false; } }
 function olShow2() {
   const o = FEED && FEED.outlook; return !!(olOn() && o && Date.now() - o.at < 25 * 60e3 && (o.last || o.mode === 'morning' || (o.us && o.us.mode !== 'off')));
