@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.30-2026-12-07">
+<meta name="ticker-version" content="v25.31-2026-12-07">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -4879,6 +4879,8 @@ function renderWx2() {
   let rainV = txt('wRain'), rainS = '';
   if (W.wetNow) { rainV = 'Now'; rainS = 'raining'; }
   else if (!W.met && pts.length) { const pk = pts.reduce((a, b) => b.r > a.r ? b : a, pts[0]); rainV = pk.r + '%'; rainS = pk.r >= 10 ? '~' + ((pk.h % 12) || 12) + (pk.h < 12 ? ' am' : ' pm') : ''; }
+  // the chart shows the next 6 hours, hour by hour (Shivam 7 Dec); the Rain figure above still looks 24 hours ahead
+  const cpts = pts.filter(p => p.tt <= n0 + 6 * 3600e3);
   const hl = txt('wHL').split('/').map(x => x.trim());
   const dirs = ['N','NE','E','SE','S','SW','W','NW'], dir = W.dir != null ? ' ' + dirs[Math.round(W.dir / 45) % 8] : '';
   const aqEl = document.getElementById('wAqi'), aqC = aqEl ? aqEl.style.color : '';
@@ -4897,22 +4899,22 @@ function renderWx2() {
       '<div class="f">Feels ' + Math.round(W.feels) + '°' + (hl.length === 2 ? ' · High ' + hl[0] + ' · Low ' + hl[1] : '') + '</div></div></div>' +
     '<div class="stats2">' + s('Sunrise', tf(rise)) + s('Sunset', tf(set)) + s('Humidity', W.rh + '%') +
       s('Wind', W.wind, 'km/h' + dir) + s('Rain', rainV, rainS) + s(usAqi() ? 'US AQI' : 'AQI', txt('wAqi') || '--', cat, 'aq') + '</div>' +
-    '<div class="curve"><div class="k">Next 24 hours · temperature' + (W.met ? ' and rain' : ' and rain chance') + '</div><div class="cv"></div><div class="sky"></div></div>' +
+    '<div class="curve"><div class="k">Next 6 hours · temperature' + (W.met ? ' and rain' : ' and rain chance') + '</div><div class="cv"></div><div class="sky"></div></div>' +
     (days.length ? '<div class="days">' + days.join('') + '</div>' : '');
   const cv = box.querySelector('.cv');
   const draw = () => {
-    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || pts.length < 2) return;
-    const pl = 16, pr = 16, pt = 22, pb = 22, vs = pts.map(p => p.t), lo = Math.min(...vs) - 1, hi = Math.max(...vs) + 1;
-    const X = i => pl + i * (w - pl - pr) / (pts.length - 1), Y = v => pt + (hi - v) * (h - pt - pb) / ((hi - lo) || 1);
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || cpts.length < 2) return;
+    const pl = 16, pr = 16, pt = 22, pb = 22, vs = cpts.map(p => p.t), lo = Math.min(...vs) - 1, hi = Math.max(...vs) + 1;
+    const X = i => pl + i * (w - pl - pr) / (cpts.length - 1), Y = v => pt + (hi - v) * (h - pt - pb) / ((hi - lo) || 1);
     let g = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">';
-    pts.forEach((p, i) => { if (p.r >= 5) { const bh = p.r / 100 * (h - pt - pb); g += '<rect x="' + (X(i) - 6) + '" y="' + (h - pb - bh) + '" width="12" height="' + bh + '" rx="2" fill="#38bdf8" fill-opacity=".35"/>'; } });
-    g += '<path d="' + pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.t).toFixed(1)).join(' ') + '" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>';
-    g += '<circle cx="' + X(0) + '" cy="' + Y(pts[0].t) + '" r="4" fill="#f59e0b"/>';
-    pts.forEach((p, i) => { if (i % 3) return;
+    cpts.forEach((p, i) => { if (p.r >= 5) { const bh = p.r / 100 * (h - pt - pb); g += '<rect x="' + (X(i) - 6) + '" y="' + (h - pb - bh) + '" width="12" height="' + bh + '" rx="2" fill="#38bdf8" fill-opacity=".35"/>'; } });
+    g += '<path d="' + cpts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.t).toFixed(1)).join(' ') + '" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>';
+    g += '<circle cx="' + X(0) + '" cy="' + Y(cpts[0].t) + '" r="4" fill="#f59e0b"/>';
+    cpts.forEach((p, i) => {
       g += '<text x="' + X(i) + '" y="' + (Y(p.t) - 7) + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" font-family="JetBrains Mono,monospace">' + Math.round(p.t) + '°</text>';
       g += '<text x="' + X(i) + '" y="' + (h - 5) + '" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity=".55">' + (i === 0 ? 'Now' : ((p.h % 12) || 12) + (p.h < 12 ? 'am' : 'pm')) + '</text>'; });
     cv.innerHTML = g + '</svg>';
-    const sk = box.querySelector('.sky'); if (sk) sk.innerHTML = pts.map((p, i) => i % 3 || !p.sky ? '' : '<span style="left:' + X(i).toFixed(1) + 'px"><i>' + p.sky[0] + '</i><em>' + p.sky[1] + '</em></span>').join('');
+    const sk = box.querySelector('.sky'); if (sk) sk.innerHTML = cpts.map((p, i) => !p.sky ? '' : '<span style="left:' + X(i).toFixed(1) + 'px"><i>' + p.sky[0] + '</i><em>' + p.sky[1] + '</em></span>').join('');
   };
   draw();
   if (window.ResizeObserver) { if (cv._ro) cv._ro.disconnect(); cv._ro = new ResizeObserver(draw); cv._ro.observe(cv); }
