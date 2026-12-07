@@ -56,11 +56,11 @@ const report = (name, key, feats) => {
   const res = train.map(r => r.y - pred(w, r[key])), sd = Math.sqrt(res.reduce((s, e) => s + e * e, 0) / (res.length - feats.length - 1));
   const ybar = train.reduce((s, r) => s + r.y, 0) / train.length, ss = train.reduce((s, r) => s + (r.y - ybar) ** 2, 0), r2 = 1 - res.reduce((s, e) => s + e * e, 0) / ss;
   const dir = v => Math.abs(v) < FLAT ? 0 : Math.sign(v);
-  const score = test.map(r => { const p = pred(w, r[key]); return { d: r.d, p, y: r.y, dirOk: dir(p) === dir(r.y), inZone: Math.abs(r.y - p) <= K * sd }; });
+  const score = test.map(r => { const p = pred(w, r[key]); return { d: r.d, p, y: r.y, dirOk: Math.abs(r.y) < FLAT ? null : Math.sign(p) === Math.sign(r.y), inZone: Math.abs(r.y - p) <= K * sd }; });
   const wAll = fit(rows.map(r => r[key]), rows.map(r => r.y));        // the model actually used: every day
   console.log(`model ${name}: ${train.length} days, R² ${r2.toFixed(2)}, typical miss ±${(sd * 100).toFixed(2)}%`);
   console.log('  weights', ['const', ...feats].map((f, i) => f + ' ' + wAll[i].toFixed(3)).join(', '));
-  console.log(`  last ${LAST} days (not used to fit): direction right ${score.filter(s => s.dirOk).length}/${LAST}, open inside zone ${score.filter(s => s.inZone).length}/${LAST}`);
+  console.log(`  last ${LAST} days (not used to fit): direction right ${score.filter(s => s.dirOk).length}/${score.filter(s => s.dirOk != null).length}, open inside zone ${score.filter(s => s.inZone).length}/${LAST}`);
   return { feats, w: wAll, sd, r2, days: rows.length, back: score.map(s => ({ d: s.d, dirOk: s.dirOk, inZone: s.inZone })) };
 };
 // walk-forward check on the last 120 days: each day predicted only from the days before it

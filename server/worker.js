@@ -898,8 +898,93 @@ async function jobMetals(env) {
 }
 
 /* ---------------- the timer ---------------- */
+/* ---------------- market outlook (before the Indian open) and recap (after the close): free Yahoo data only ---------------- */
+// The opening estimate's numbers come from tools/outlook-fit.mjs (GitHub, weekly) through /v1/model; this job only applies them.
+const OUT_H = ['ES=F', 'BZ=F', 'INR=X', '^N225', '^HSI'], OUT_D = ['^GSPC', '^IXIC', '^INDIAVIX', '^NSEI'];
+async function ybars(sym, range, interval) {
+  const x = (await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=' + range + '&interval=' + interval, { json: true })).chart.result[0], q = x.indicators.quote[0];
+  return { meta: x.meta, bars: (x.timestamp || []).map((t, k) => ({ t: t * 1000, o: q.open[k], h: q.high[k], l: q.low[k], c: q.close[k] })).filter(b => b.c != null) };
+}
+const istDayOf = t => new Date(t + 5.5 * 3600e3).toISOString().slice(0, 10);
+const barAt = (bars, t) => { let b = null; for (const x of bars) { if (x.t < t) b = x; else break; } return b && t - b.t < 4 * 86400e3 ? b.c : null; };
+const asiaToday = (bars, t) => { const d0 = Date.parse(new Date(t).toISOString().slice(0, 10) + 'T00:00:00Z'), prev = barAt(bars, d0), now = barAt(bars, t);
+  return bars.some(b => b.t >= d0 && b.t < t) && prev && now ? now / prev - 1 : null; };
+const pctOf = (a, b) => a && b ? (b / a - 1) * 100 : null;
+async function jobOutlook(env, t = Date.now()) {
+  const p = istParts(t), min = p.h * 60 + p.mi, today = istDayOf(t);
+  const tradingToday = !exHoliday('in', t) && p.wd >= 1 && p.wd <= 5;
+  const morning = tradingToday && min >= 150 && min < 555, evening = tradingToday && min >= 935 && min < 1200;   // 2:30–9:15 am · 3:35–8 pm
+  const d = await dbGet(env, ['outlook_model', 'outlook_log', 'outlook']), M = d.outlook_model?.v, log = d.outlook_log?.v || {};
+  const H = {}, D = {};
+  for (const s of OUT_H) try { H[s] = await ybars(s, '5d', '1h'); } catch (e) {}
+  for (const s of OUT_D) try { D[s] = await ybars(s, '1mo', '1d'); } catch (e) {}
+  const nb = D['^NSEI']?.bars || [];
+  // score earlier calls: today's open after 9:20, the close and day range after 3:35
+  for (const [day, c] of Object.entries(log)) {
+    const bar = nb.find(b => istDayOf(b.t) === day); if (!bar) continue;
+    if (c.open == null && (day < today || min >= 560)) { c.open = bar.o; const y = c.open / c.prev - 1; c.dirOk = Math.abs(y) < 0.001 ? null : Math.sign(y) === Math.sign(c.p); c.inZone = c.lo != null ? c.open >= c.lo && c.open <= c.hi : null; }
+    if (c.close == null && (day < today || min >= 935)) { c.close = bar.c; c.dh = bar.h; c.dl = bar.l; c.vixOk = c.vlo != null ? bar.h <= c.vhi && bar.l >= c.vlo : null; }
+  }
+  const lastBefore = nb.filter(b => istDayOf(b.t) < today).at(-1), todayBar = nb.find(b => istDayOf(b.t) === today);
+  const out = { at: t, day: today, mode: morning ? 'morning' : evening ? 'evening' : 'off' };
+  if (morning && lastBefore) {
+    const prev = lastBefore.c, ref = Date.parse(istDayOf(lastBefore.t) + 'T10:00:00Z');       // the last Indian close, 3:30 pm IST
+    const since = s => { const b = H[s]?.bars || []; const a = barAt(b, ref), z = barAt(b, t); return a && z ? z / a - 1 : null; };
+    const f = { es: since('ES=F'), brent: since('BZ=F'), inr: since('INR=X'), nk: asiaToday(H['^N225']?.bars || [], t), hs: asiaToday(H['^HSI']?.bars || [], t) };
+    const useB = min >= 420 && f.hs != null && f.nk != null, m = M && (useB ? M.B : M.A);
+    let pr = null;
+    if (m && m.feats.every(k => f[k] != null)) pr = m.w[0] + m.feats.reduce((a, k, i) => a + m.w[i + 1] * f[k], 0);
+    const dayPct = (b) => { const x = b?.bars || []; return x.length >= 2 ? pctOf(x.at(-2).c, x.at(-1).c) : null; };
+    const usDay = D['^GSPC']?.bars.at(-1) ? istDayOf(D['^GSPC'].bars.at(-1).t) : null;
+    const cues = [
+      ['S&P 500', 'close', dayPct(D['^GSPC']), 1], ['Nasdaq', 'close', dayPct(D['^IXIC']), 1], ['US futures', 'since our close', f.es != null ? f.es * 100 : null, 1],
+      ['Nikkei', 'today', f.nk != null ? f.nk * 100 : null, 1], ['Hang Seng', 'today', f.hs != null ? f.hs * 100 : null, 1],
+      ['Brent crude', 'since our close', f.brent != null ? f.brent * 100 : null, -1], ['USD / INR', 'since our close', f.inr != null ? f.inr * 100 : null, -1],
+    ].map(([n, w, v, sgn]) => ({ n, w, v: v == null ? null : +v.toFixed(2), good: v == null || Math.abs(v) < 0.05 ? 0 : Math.sign(v) * sgn }));
+    const have = cues.filter(c => c.v != null), pos = have.filter(c => c.good > 0).length, neg = have.filter(c => c.good < 0).length;
+    const vix = D['^INDIAVIX']?.bars.at(-1)?.c, vprev = D['^INDIAVIX']?.bars.at(-2)?.c;
+    const half = vix ? prev * vix / 100 / Math.sqrt(365) : null;
+    const lean = pr == null ? (pos - neg >= 2 ? 1 : neg - pos >= 2 ? -1 : 0) : Math.abs(pr) < 0.001 ? 0 : Math.sign(pr);
+    const size = pr == null ? '' : Math.abs(pr) >= 0.008 ? 'sharply ' : Math.abs(pr) >= 0.004 ? '' : 'slightly ';
+    const head = lean === 0 ? 'Likely a flat start' : 'Likely a ' + size + (lean > 0 ? 'higher' : 'lower') + ' start';
+    const words = c => c.n === 'Brent crude' ? (c.v < 0 ? 'crude softer' : 'crude up') : c.n === 'USD / INR' ? (c.v > 0 ? 'rupee weaker' : 'rupee firmer') :
+      c.n === 'US futures' ? 'US futures ' + (c.v > 0 ? 'up' : 'down') : c.n + ' ' + (c.v > 0 ? 'up' : 'down');
+    const drivers = have.filter(c => Math.abs(c.v) >= 0.1 && c.good === (lean || c.good)).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 2).map(words);
+    Object.assign(out, {
+      prev, prevDay: istDayOf(lastBefore.t), usDay, cues, pos, neg, n: have.length,
+      lean, line: head + (drivers.length ? ': ' + drivers.join(', ') + '.' : '.'),
+      pred: pr != null ? +(pr * 100).toFixed(2) : null, model: useB ? 'B' : 'A',
+      zone: pr != null && useB ? [Math.round(prev * (1 + pr - M.k * m.sd)), Math.round(prev * (1 + pr + M.k * m.sd))] : null,
+      early: !useB,
+      vix: vix ? { v: +vix.toFixed(2), c: vprev ? +(vix - vprev).toFixed(2) : null, lo: Math.round(prev - half), hi: Math.round(prev + half) } : null,
+    });
+    if (pr != null) log[today] = { ...(log[today] || {}), p: pr, prev, model: out.model, lo: out.zone?.[0] ?? null, hi: out.zone?.[1] ?? null, vlo: out.vix?.lo ?? null, vhi: out.vix?.hi ?? null };
+  }
+  if (evening && todayBar && lastBefore) {
+    const c = log[today] || {}, vb = D['^INDIAVIX']?.bars || [];
+    const vix = vb.at(-1)?.c, vprev = vb.at(-2)?.c;
+    const chg = pctOf(lastBefore.c, todayBar.c), openChg = pctOf(lastBefore.c, todayBar.o);
+    const how = v => Math.abs(v) < 0.1 ? 'flat' : (v > 0 ? 'higher' : 'lower');
+    Object.assign(out, { close: todayBar.c, prev: lastBefore.c, chg: chg != null ? +chg.toFixed(2) : null, open: todayBar.o, openChg: openChg != null ? +openChg.toFixed(2) : null,
+      dh: todayBar.h, dl: todayBar.l, vix: vix ? { v: +vix.toFixed(2), c: vprev ? +(vix - vprev).toFixed(2) : null } : null,
+      call: c.p != null ? { lo: c.lo, hi: c.hi, inZone: c.lo != null ? todayBar.o >= c.lo && todayBar.o <= c.hi : null, dirOk: Math.abs(openChg) < 0.1 ? null : Math.sign(openChg) === Math.sign(c.p),
+        vlo: c.vlo, vhi: c.vhi, vixOk: c.vlo != null ? todayBar.h <= c.vhi && todayBar.l >= c.vlo : null } : null,
+      line: 'Opened ' + how(openChg) + (c.p != null && c.lo != null ? (todayBar.o >= c.lo && todayBar.o <= c.hi ? ', inside the morning zone' : ', outside the morning zone') : '') +
+        ', ' + (Math.abs(chg) < 0.1 ? 'and ended flat' : (Math.sign(chg) === Math.sign(openChg) || Math.abs(openChg) < 0.1 ? 'and ended ' : 'but ended ') + (chg > 0 ? 'up ' : 'down ') + Math.abs(chg).toFixed(2) + '%') + '.' });
+  }
+  // the track record: the last 20 scored mornings, topped up with the model's own backtest until there are 20 real ones
+  const days = Object.keys(log).sort(); days.slice(0, -40).forEach(k => delete log[k]);
+  const real = days.filter(k => log[k]?.open != null).slice(-20).map(k => ({ dirOk: log[k].dirOk, inZone: log[k].inZone, real: true }));
+  const back = (M?.B?.back || []).slice(-(20 - real.length)).map(b => ({ dirOk: b.dirOk, inZone: b.inZone }));
+  const tr = back.concat(real), dn = tr.filter(x => x.dirOk != null), zn = tr.filter(x => x.inZone != null);
+  out.track = { dir: [dn.filter(x => x.dirOk).length, dn.length], zone: [zn.filter(x => x.inZone).length, zn.length], real: real.length };
+  await dbPut(env, 'outlook_log', log);
+  await dbPut(env, 'outlook', out);
+  return out.mode + (out.pred != null ? ' pred ' + out.pred + '% (' + out.model + ')' : '') + ' · track ' + out.track.dir.join('/') + ' dir, ' + out.track.zone.join('/') + ' zone' + (M ? '' : ' · no model yet');
+}
+
 async function runJob(env, job) {
-  try { const note = job === 'news:Local' ? await jobLocal(env) : job === 'news:Watch' ? await jobWatch(env) : job === 'news:WatchUS' ? await jobWatch(env, true) : job === 'news:Bullion' ? await jobBullion(env) : job === 'tech' ? await jobTech(env) : job === 'news:Mood' ? await jobMood(env) : job.startsWith('news:') ? await jobNews(env, job.slice(5)) : job === 'env' ? await jobEnv(env) : job === 'metals' ? await jobMetals(env) : await jobPrices(env); await logRun(env, job, true, note); return note; }
+  try { const note = job === 'news:Local' ? await jobLocal(env) : job === 'news:Watch' ? await jobWatch(env) : job === 'news:WatchUS' ? await jobWatch(env, true) : job === 'news:Bullion' ? await jobBullion(env) : job === 'tech' ? await jobTech(env) : job === 'news:Mood' ? await jobMood(env) : job.startsWith('news:') ? await jobNews(env, job.slice(5)) : job === 'env' ? await jobEnv(env) : job === 'metals' ? await jobMetals(env) : job === 'outlook' ? await jobOutlook(env) : await jobPrices(env); await logRun(env, job, true, note); return note; }
   catch (e) { await logRun(env, job, false, e.message || e); return 'failed: ' + (e.message || e); }
 }
 async function tick(env, t = Date.now()) {
@@ -907,7 +992,8 @@ async function tick(env, t = Date.now()) {
   if (marketWindow(t) || m % 20 === 0) jobs.push('prices');
   if (m % 10 === 0) jobs.push('env');
   if (m % 10 === 3) jobs.push('tech');                  // price figures: 10 stocks at a time, only those over 10 hours old
-  if (m % 10 === 5 && (p.h >= 6 && p.h <= 19 || m === 5)) jobs.push('metals');   // every 10 min from 6 am to 7 pm, else hourly
+  if (m % 10 === 5 && (p.h >= 6 && p.h <= 19 || m === 5)) jobs.push('metals');
+  if (m % 10 === 4 || m % 10 === 9) jobs.push('outlook');   // every 5 min; only does real work 2:30–9:15 am and 3:35–8 pm   // every 10 min from 6 am to 7 pm, else hourly
   const sec = { 1: 'Local', 2: 'India', 3: 'Watch', 4: 'World', 6: 'Markets', 7: 'WatchUS', 8: 'USMarkets', 9: 'Bullion', 0: 'Mood' }[m % 10];   // one news section every 2 minutes
   if (sec) jobs.push('news:' + sec);
   for (const j of jobs) await runJob(env, j);
@@ -1179,7 +1265,7 @@ const rateOf = v => { const m = String(v || '').match(/([\d,]+(?:\.\d+)?)\s*(?:\
 const isoDay = s => { const t = Date.parse(s); return t ? new Date(t + 6 * 3600e3).toISOString().slice(0, 10) : null; };
 async function feed(env) {
   const cfg = await getCfg(env);
-  const keys = ['sheet1', 'idx', 'env', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'news_Local', 'news_Watch', 'news_WatchUS', 'news_BySym', 'news_BySymUS', 'news_Bullion', 'mood', 'tech'];
+  const keys = ['sheet1', 'idx', 'env', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'news_Local', 'news_Watch', 'news_WatchUS', 'news_BySym', 'news_BySymUS', 'news_Bullion', 'mood', 'tech', 'outlook'];
   const d = await dbGet(env, keys), E = d.env?.v || {}, rows = (d.sheet1?.v || []).slice(1);
   const quotes = {};
   rows.forEach(r => {
@@ -1253,6 +1339,7 @@ async function feed(env) {
     airports: (E.airports || []).map(x => ({ code: x[0], lat: num(x[1]), lon: num(x[2]), name: x[3], raw: x[4] })),
     settings: cfg.settings, watchlist: cfg.watch, settingsAt: cfg.at,
     tech: d.tech?.v || {},
+    outlook: d.outlook?.v || null,
     health: { ages, runs: d.log?.v || {}, pricesAt: d.sheet1?.at || null },
   };
 }
@@ -1285,10 +1372,14 @@ export default {
         const ages = Object.fromEntries(Object.entries(d).filter(([k]) => k !== 'log' && k !== 'sheet_diag').map(([k, x]) => [k, Math.round((Date.now() - x.at) / 60e3) + ' min ago']));
         return out({ now: istStamp(), ages, runs: d.log?.v || {}, sheet: d.sheet_diag ? { ...d.sheet_diag.v, at: istStamp(d.sheet_diag.at) } : null });
       }
+      if (u.pathname === '/v1/model' && me.id === 'ci' && req.method === 'POST') {   // the outlook numbers from the weekly GitHub fit (market prices only)
+        const m = await body(); if (!m?.A?.w || !m?.B?.w) return out({ error: 'bad model' }, 400);
+        await dbPut(env, 'outlook_model', m); return out({ ok: true, days: m.B.days, r2: m.B.r2 });
+      }
       if (u.pathname === '/v1/pin' && me.id === 'ci') return out(u.searchParams.get('reset') === 'yes' ? await resetPin(env) : pinState(await getCfg(env)));
       if (u.pathname === '/v1/run' && me.id === 'ci') {        // run one job now (only the deploy step uses this); at most once a minute per job
         const job = u.searchParams.get('job') || 'prices';
-        if (!/^(prices|env|metals|tech|news:(India|World|Markets|USMarkets|Local|Watch|WatchUS|Bullion|Mood))$/.test(job)) return out({ error: 'unknown job' }, 400);
+        if (!/^(prices|env|metals|tech|outlook|news:(India|World|Markets|USMarkets|Local|Watch|WatchUS|Bullion|Mood))$/.test(job)) return out({ error: 'unknown job' }, 400);
         const last = (await dbGet(env, ['log'])).log?.v?.[job];
         if (last && last.at === istStamp().slice(0, 16) + last.at.slice(16)) return out({ job, note: 'ran this minute already', last });
         return out({ job, note: await runJob(env, job) });
