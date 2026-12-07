@@ -580,6 +580,9 @@ const SECTORS = {
 // headlines that only mention a stock on the way (market wraps, lists, tips) don't count as news about it (27 Nov 2026)
 const NOISE = /\b(stocks? to (watch|buy|sell)|top (gainers|losers)|(gainers|losers) (today|list)|buzzing stocks?|stocks? in (news|focus|spotlight)|shares? in focus|(stock )?market (live|wrap|highlights|today|closing|opening)|(sensex|nifty|dow|nasdaq|s&p 500)[^|]{0,50}\b(today|live|updates?|highlights|closing bell|opening bell)\b|stock picks?|buy or sell|trade setup|technical picks?|top picks?|pre-?market|hot stocks|most active|stocks? that|these \d+ stocks|\d+ stocks (to|that|for|under)|stocks under ₹|multibagger|penny stocks?|f&o ban|bulk deals?|block deals?|mutual funds? (bought|sold|added)|smallcase|portfolio of|earnings call transcript|\bGAAP EPS\b|stock ideas?|is [^?]{0,40}(stock )?a buy\b|should you buy|(sale|deals?) 20\d\d|sale: |at ₹[\d,]+,|(motley fool|zacks rank))\b/i;
 const SECTOR_OF = {}; Object.entries(SECTORS).forEach(([n, x]) => x.syms.forEach(sym => (SECTOR_OF[sym] = SECTOR_OF[sym] || []).push(n)));
+// other companies that share a name: their headlines are not about this stock (IndiGo the airline vs Indigo Paints, 7 Dec 2026)
+const NOT_ABOUT = { 'NSE:RELIANCE': /Reliance (Power|Infra|Infrastructure|Capital|Home|Communications|Naval|General)/i,
+  'NSE:M&M': /Mahindra (Finance|Lifespace|Holidays|Logistics)|Tech Mahindra|Kotak Mahindra/i, 'NSE:INDIGO': /Indigo\s*Paints|INDIGOPNTS/i };
 function stockMatcher(x) {
   const names = new Set([x.name, ...(ALIAS[x.sym] || [])]);
   const short = x.name.replace(/\s+(Ltd\.?|Limited|Company|Corporation|Corp\.?|Industries|Inc\.?)$/i, '').trim();
@@ -588,7 +591,7 @@ function stockMatcher(x) {
   const caps = [...names, x.tick].filter(n => n && /^[A-Z&]{3,12}$/.test(n) || /^[A-Z]&[A-Z]$/.test(n || '')).map(reEsc);   // tickers and initials: exact capitals only
   const B = '(?<![A-Za-z0-9&])', E = '(?![A-Za-z0-9&])';
   const a = parts.length ? new RegExp(B + '(' + parts.join('|') + ')' + E, 'i') : null, b = caps.length ? new RegExp(B + '(' + caps.join('|') + ')' + E) : null;
-  const not = x.sym === 'NSE:RELIANCE' ? /Reliance (Power|Infra|Infrastructure|Capital|Home|Communications|Naval|General)/i : x.sym === 'NSE:M&M' ? /Mahindra (Finance|Lifespace|Holidays|Logistics)|Tech Mahindra|Kotak Mahindra/i : null;
+  const not = NOT_ABOUT[x.sym] || null;
   return t => (!not || !not.test(t)) && ((a && a.test(t)) || (b && b.test(t)));
 }
 /* ---------------- gold & silver: why the price moved, and any analyst view, from news headlines ---------------- */

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.27-2026-12-07">
+<meta name="ticker-version" content="v25.28-2026-12-07">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -2625,8 +2625,9 @@ const W_IN = WATCH ? enrich(oneIn(WATCH)) : oneIn({ in: IN_STOCKS, large: LARGE_
 const W_US = WATCH ? enrich(WATCH.us).concat(US_STOCKS.filter(x => /^INDEX/.test(x.sym))) : US_STOCKS;
 const W_SIG = WATCH ? watchSig(WATCH) : watchSig({ in: IN_STOCKS, large: LARGE_CAPS, us: US_STOCKS.filter(x => !/^INDEX/.test(x.sym)) });
 buildWatchSummary();
-if (plOn()) { if (ptOn()) buildHeatSlide(W_IN, 'Portfolio map · India', '#ff8a3d', 'in'); buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in'); buildSectorSlide(); }   // Indian stock mode only (list or range ladder, 16 a slide)
-else { buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-only'); buildGridSlides(SECTORS, 'Sectors · India', '#ffb347', '', 4, 'in-only'); }
+if (plOn()) { if (ptOn()) buildHeatSlide(W_IN, 'Portfolio map · India', '#ff8a3d', 'in'); buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in'); }   // Indian stock mode only (list or range ladder, 16 a slide)
+else buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-only');
+buildSectorSlide();   // sectors are always the one slide of ranked bars, whichever portfolio style (Shivam 7 Dec)
 buildMoodSlide();
 // one slide that is the morning outlook (2:30–9:15 am) or the evening recap (3:35–8 pm), only in All mode and only on trading days
 function olOn() { return ['ambient'].includes(LOOK); }
