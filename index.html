@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.31-2026-12-07">
+<meta name="ticker-version" content="v25.32-2026-12-07">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1657,6 +1657,16 @@ body.anime .olk .mk2{text-shadow:0 1px 3px rgba(0,0,0,.75)}   /* readable over t
 .wxn .sky em{font-style:normal;font-size:clamp(10px,1.4vh,12px);line-height:1.2;color:var(--dim)}
 @media (orientation:portrait){ body.wxv2 .wxn{grid-template-rows:auto auto clamp(214px,33vh,300px) auto} }   /* the curve keeps its old height above the sky row */
 @media (orientation:landscape){ .wxn .sky{height:clamp(30px,9vh,40px);margin-top:.6vh} .wxn .sky span{flex-direction:row;gap:4px;top:.8vh} .wxn .sky i{font-size:clamp(14px,4.4vh,19px)} }
+</style>
+<style id="xsnow-night">
+/* Snowy Santa after sunset (sunset → sunrise): the sky is dark blue, so dark text turns warm yellow (Shivam 7 Dec) */
+html body.xmas.xm-evening{--fg:#FAC775;--dim:rgba(250,199,117,.72);--line:rgba(250,199,117,.22);--up:#7ee2a8;--down:#ff9aa2;--grid:rgba(250,199,117,.3);--gridtxt:rgba(250,199,117,.7);color:var(--fg)}
+html body.xmas.xm-evening .slide, html body.xmas.xm-evening .card, html body.xmas.xm-evening .ix-p, html body.xmas.xm-evening .fx-p, html body.xmas.xm-evening .wx-temp, html body.xmas.xm-evening .p, html body.xmas.xm-evening .gold .price, html body.xmas.xm-evening .silver .price, html body.xmas.xm-evening .badge{color:#FAC775!important}
+html body.xmas.xm-evening .k, html body.xmas.xm-evening .chip, html body.xmas.xm-evening .ix-name, html body.xmas.xm-evening .src, html body.xmas.xm-evening .fx-k, html body.xmas.xm-evening .mnote, html body.xmas.xm-evening .nlist .no, html body.xmas.xm-evening .nlist .sr, html body.xmas.xm-evening .no, html body.xmas.xm-evening .wx-sun, html body.xmas.xm-evening .label, html body.xmas.xm-evening .chip .u, html body.xmas.xm-evening .tev{color:rgba(250,199,117,.72)!important}
+html body.xmas.xm-evening .chg.up, html body.xmas.xm-evening .fx-c.up, html body.xmas.xm-evening .dchg.up, html body.xmas.xm-evening .olk .up{color:#7ee2a8!important}
+html body.xmas.xm-evening .chg.down, html body.xmas.xm-evening .fx-c.down, html body.xmas.xm-evening .dchg.down, html body.xmas.xm-evening .olk .dn{color:#ff9aa2!important}
+html body.xmas.xm-evening .mood-why .r b{color:#FAC775!important}
+html body.xmas.xm-evening .vchip.pricey{color:#ffd28a!important}
 </style>
 </head>
 <body>
