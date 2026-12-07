@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.26-2026-12-05">
+<meta name="ticker-version" content="v25.27-2026-12-07">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1612,6 +1612,25 @@ html body.swiss .viewbtn{color:var(--fg)!important;opacity:1!important}   /* the
 /* gold & silver: today's dot sat half outside the card and got cut (all themes) */
 .dipv .plot{margin-right:9px}
 </style>
+<style id="olk-css">
+/* market outlook (before the Indian open) / recap (after the close): one slide, Ambient first (7 Dec 2026) */
+.olk{display:flex;flex-direction:column;gap:clamp(6px,1.6vh,14px);height:100%;overflow:hidden;padding:clamp(4px,1vh,10px) 2px}
+.olk .k{font-size:clamp(10px,1.7vh,12px);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:3px}
+.olk .ln{font-size:clamp(15px,3vh,22px);line-height:1.35}
+.olk .big{font-size:clamp(22px,5vh,40px);font-variant-numeric:tabular-nums;line-height:1.1}
+.olk .sm{font-size:clamp(11px,1.8vh,13px);color:var(--dim)}
+.olk .up{color:var(--up)} .olk .dn{color:var(--down)}
+.olk .bar{position:relative;height:9px;border-radius:5px;background:var(--line);margin:7px 0 4px}
+.olk .bar i{position:absolute;top:0;height:9px;border-radius:5px;background:color-mix(in srgb, var(--up) 55%, transparent)} .olk .bar i.dn{background:color-mix(in srgb, var(--down) 55%, transparent)}
+.olk .bar b{position:absolute;top:-4px;width:2px;height:17px;background:var(--fg)}
+.olk .cues{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:clamp(12px,2.1vh,15px);font-variant-numeric:tabular-nums}
+.olk .cues em{font-style:normal;color:var(--dim);font-size:.85em}
+.olk .two{display:grid;grid-template-columns:1fr;gap:clamp(6px,1.6vh,14px)}
+.olk .blk{border-top:1px solid var(--line);padding-top:clamp(5px,1.2vh,10px)}
+.olk .two > div{display:flex;flex-direction:column;gap:clamp(8px,1.8vh,16px)}
+.olk .rad{font-size:clamp(12px,2.1vh,15px);line-height:1.45}
+@media (orientation:landscape){ .olk .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:4vw} .olk .ln{font-size:clamp(14px,3.6vh,22px)} }
+</style>
 </head>
 <body>
 <div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div>
@@ -2609,6 +2628,65 @@ buildWatchSummary();
 if (plOn()) { if (ptOn()) buildHeatSlide(W_IN, 'Portfolio map · India', '#ff8a3d', 'in'); buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in'); buildSectorSlide(); }   // Indian stock mode only (list or range ladder, 16 a slide)
 else { buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-only'); buildGridSlides(SECTORS, 'Sectors · India', '#ffb347', '', 4, 'in-only'); }
 buildMoodSlide();
+// one slide that is the morning outlook (2:30–9:15 am) or the evening recap (3:35–8 pm), only in All mode and only on trading days
+function olOn() { return ['ambient'].includes(LOOK); }
+function olShow() { try { return olShow2(); } catch (e) { return false; } }
+function olShow2() {
+  const o = FEED && FEED.outlook; if (!olOn() || !o || !/^(morning|evening)$/.test(o.mode) || Date.now() - o.at > 25 * 60e3) return false;
+  const t = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })), m = t.getHours() * 60 + t.getMinutes();
+  return o.mode === 'morning' ? m >= 150 && m < 555 : m >= 935 && m < 1200;
+}
+(function buildOutlookSlide() {
+  const sec = document.createElement('section'); sec.className = 'slide'; sec.dataset.ol = '1';
+  sec.dataset.title = 'Market outlook · India'; sec.dataset.accent = '#ffb347';
+  sec.innerHTML = '<div class="card olk" id="olk"></div>';
+  const first = document.querySelector('.stage .slide'); first.parentNode.insertBefore(sec, first);
+})();
+function renderOutlook() {
+  const el = document.getElementById('olk'), o = FEED && FEED.outlook; if (!el || !o || o.mode === 'off') return;
+  const E = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const N = v => Math.round(v).toLocaleString('en-IN'), P = (v, d = 1) => v == null ? '--' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
+  const cls = g => g > 0 ? 'up' : g < 0 ? 'dn' : '';
+  const sec = el.closest('.slide'); sec.dataset.title = o.mode === 'morning' ? 'Market outlook · India' : 'Market recap · India';
+  const Q = (FEED && FEED.quotes) || {}, now = Date.now();
+  const evs = (typeof METAL_EVENTS !== 'undefined' ? METAL_EVENTS : []).map(e => ({ t: Date.parse(e[0]), name: e[1] }));
+  const istDay = t => new Date(t + 5.5 * 3600e3).toISOString().slice(0, 10), todayD = istDay(now), tomD = istDay(now + 86400e3);
+  const evTxt = e => e.name + ' · ' + evTime(e.t);
+  const radar = () => {
+    const dips = (typeof W_IN !== 'undefined' ? W_IN : []).filter(x => { const g = timingFor(x.sym); return g && g.cls === 'good'; }).map(x => x.name);
+    return dips.length ? 'In your buy zone: ' + E(dips.slice(0, 4).join(', ')) + (dips.length > 4 ? ' +' + (dips.length - 4) : '') : 'None of your stocks is in its buy zone.';
+  };
+  if (o.mode === 'morning') {
+    const ev = evs.find(e => istDay(e.t) === todayD && e.t > now);
+    const line = E(o.line) + (ev ? ' The ' + E(ev.name) + ' at ' + E(evTime(ev.t)) + ' may set the direction after that.' : '');
+    let zone = '';
+    if (o.zone) {
+      const lo = o.zone[0], hi = o.zone[1], span = Math.max(hi - o.prev, o.prev - lo, (hi - lo)) * 2.2, x = v => Math.max(0, Math.min(100, 50 + (v - o.prev) / span * 100));
+      zone = '<div class="blk"><div class="k">Likely opening zone · Nifty</div><div class="big">' + N(lo) + ' – ' + N(hi) + '</div>' +
+        '<div class="bar"><i class="' + (o.pred < 0 ? 'dn' : '') + '" style="left:' + x(lo).toFixed(1) + '%;width:' + (x(hi) - x(lo)).toFixed(1) + '%"></i><b style="left:50%"></b></div>' +
+        '<div class="sm">Last close ' + N(o.prev) + ' · estimate from global cues, not GIFT Nifty</div>' +
+        (o.track && o.track.dir[1] ? '<div class="sm">Track record: direction right ' + o.track.dir[0] + ' of ' + o.track.dir[1] + ' · open inside zone ' + o.track.zone[0] + ' of ' + o.track.zone[1] + '</div>' : '') + '</div>';
+    } else zone = '<div class="blk"><div class="k">Early read</div><div class="sm">US and crude only so far · the opening zone appears after 7 am, once Asia is trading</div></div>';
+    const cues = (o.cues || []).filter(c => c.v != null).map(c => '<span>' + E(c.n) + ' <em>' + E(c.w) + '</em></span><span class="' + cls(c.good) + '">' + P(c.v) + '</span>').join('');
+    const vx = o.vix ? '<div class="blk"><div class="k">Day range from India VIX ' + o.vix.v.toFixed(1) + ' · ' + (o.vix.v < 14 ? 'calm' : o.vix.v < 20 ? 'normal' : 'nervous') + '</div><div class="rad">Nifty likely between <b>' + N(o.vix.lo) + ' – ' + N(o.vix.hi) + '</b> <span class="sm">· about 2 days in 3</span></div></div>' : '';
+    el.innerHTML = '<div><div class="k">Today in one line</div><div class="ln">' + line + '</div></div>' +
+      '<div class="two"><div>' + zone + vx + '</div><div><div class="blk"><div class="k">Global cues · ' + o.pos + ' of ' + o.n + ' positive</div><div class="cues">' + cues + '</div></div>' +
+      '<div class="blk"><div class="k">On your radar</div><div class="rad">' + radar() + (ev ? '<br>Today: ' + E(evTxt(ev)) : '') + '</div></div></div></div>';
+  } else {
+    const c = o.call, tick = ok => ok == null ? '' : ok ? ' ✓' : ' ✗';
+    const sect = (typeof SECTORS !== 'undefined' ? SECTORS : []).map(x => ({ n: x.name.replace(/^Nifty /, ''), v: Q[x.sym] && Q[x.sym].pct })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+    const port = (typeof W_IN !== 'undefined' ? W_IN : []).map(x => ({ n: x.name, v: Q[x.sym] && Q[x.sym].pct })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+    const ev = evs.find(e => istDay(e.t) === tomD) || evs.find(e => e.t > now && e.t - now < 36 * 3600e3);
+    el.innerHTML = '<div><div class="k">Today in one line</div><div class="ln">' + E(o.line) + (sect.length >= 2 ? ' ' + E(sect[0].n) + ' led; ' + E(sect.at(-1).n) + ' lagged.' : '') + '</div></div>' +
+      '<div class="two"><div><div class="blk"><div class="k">Nifty 50</div><div class="big">' + N(o.close) + ' <span class="' + cls(o.chg) + '" style="font-size:.55em">' + P(o.chg, 2) + '</span></div>' +
+      '<div class="cues"><span>Opened</span><span>' + N(o.open) + (c && c.lo != null ? ' <em>zone ' + N(c.lo) + '–' + N(c.hi) + tick(c.inZone) + '</em>' : '') + '</span>' +
+      '<span>Day range</span><span>' + N(o.dl) + ' – ' + N(o.dh) + (c && c.vlo != null ? ' <em>VIX range' + tick(c.vixOk) + '</em>' : '') + '</span>' +
+      (o.vix ? '<span>India VIX</span><span>' + o.vix.v.toFixed(1) + (o.vix.c != null ? ' <em class="' + cls(-o.vix.c) + '">' + (o.vix.c > 0 ? '+' : '') + o.vix.c.toFixed(1) + '</em>' : '') + '</span>' : '') + '</div></div>' +
+      (sect.length >= 2 ? '<div class="blk"><div class="k">Sectors</div><div class="cues"><span>Best: ' + E(sect[0].n) + '</span><span class="' + cls(sect[0].v) + '">' + P(sect[0].v) + '</span><span>Worst: ' + E(sect.at(-1).n) + '</span><span class="' + cls(sect.at(-1).v) + '">' + P(sect.at(-1).v) + '</span></div></div>' : '') + '</div><div>' +
+      (port.length ? '<div class="blk"><div class="k">Your portfolio today</div><div class="rad">' + port.filter(x => x.v > 0).length + ' up · ' + port.filter(x => x.v < 0).length + ' down<br><span class="sm">Leader ' + E(port[0].n) + ' <span class="' + cls(port[0].v) + '">' + P(port[0].v) + '</span> · laggard ' + E(port.at(-1).n) + ' <span class="' + cls(port.at(-1).v) + '">' + P(port.at(-1).v) + '</span></span></div></div>' : '') +
+      '<div class="blk"><div class="k">Next</div><div class="rad">' + (ev ? E(evDay(ev.t) + ' · ' + evTxt(ev)) : 'No big event in the next day') + '<br><span class="sm">The morning outlook takes over after the US close</span></div></div></div></div>';
+  }
+}
 buildSpxSlide();
 buildWatchSummary('us');   // US stock mode: S&P 500 → US portfolio today → list
 if (plOn()) { if (ptOn()) buildHeatSlide(W_US.filter(x => !/^INDEX/.test(x.sym)), 'Portfolio map · US', '#7aa2ff', 'us'); buildPortfolioList(byName(W_US), 'Portfolio · US', '#7aa2ff', 'us'); }   // US stock mode only
@@ -3182,6 +3260,7 @@ function applyFeed(f) {
   step('charts', () => { seedChart(CHARTS.nifty, f.charts && f.charts['INDEXNSE:NIFTY_50']); seedChart(CHARTS.spx, f.charts && f.charts['INDEXSP:.INX']); });
   step('prices', () => renderPrices(f));
   step('signals', () => renderSignals());
+  step('outlook', () => renderOutlook());
   step('status', () => feedStatus(f));
 }
 function feedFailed() {
@@ -3836,7 +3915,8 @@ function setLock(on, quiet) {
   if (!quiet) toast(on ? 'Pinned · tap the name to resume' : 'Rotation resumed');
 }
 function applyMode(force, fresh) {
-  const m = modeNow(); if (m === mode && !force) return;
+  const m = modeNow(), ol = olShow(); if (m === mode && !force && ol === applyMode.ol) return;
+  applyMode.ol = ol;
   const sameDay = m === mode && !fresh;
   if (m !== mode && locked) setLock(false, true);      // a new part of the day starts unpinned
   const keep = slides[idx];
@@ -3847,7 +3927,7 @@ function applyMode(force, fresh) {
   const V = VIEW || 'all';
   slides = allSlides.filter(s => (V !== 'all' ? (s.dataset.views || '') === V                  // a stock mode: its own set, any time of day
                                               : !s.dataset.only && (!s.dataset.mode || s.dataset.mode === m))
-    && !hiddenBySetting(s) && !(s.dataset.needs === 'news' && !newsReady) && !(s.querySelector('#newsMK') && !document.getElementById('newsMK').children.length)
+    && !hiddenBySetting(s) && !(s.dataset.ol && !olShow()) && !(s.dataset.needs === 'news' && !newsReady) && !(s.querySelector('#newsMK') && !document.getElementById('newsMK').children.length)
     && !(s.querySelector('#newsUS') && !document.getElementById('newsUS').children.length)
     && !(s.dataset.ws && s.dataset.empty)
     && !['newsLC', 'newsWL', 'newsWLU'].some(id => s.querySelector('#' + id) && !document.getElementById(id).children.length));
