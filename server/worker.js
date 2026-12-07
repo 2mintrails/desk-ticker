@@ -903,7 +903,11 @@ async function jobMetals(env) {
 /* ---------------- the timer ---------------- */
 /* ---------------- market outlook (before the Indian open) and recap (after the close): free Yahoo data only ---------------- */
 // The opening estimate's numbers come from tools/outlook-fit.mjs (GitHub, weekly) through /v1/model; this job only applies them.
-const OUT_H = ['ES=F', 'BZ=F', 'INR=X', '^N225', '^HSI'], OUT_D = ['^GSPC', '^IXIC', '^INDIAVIX', '^NSEI'];
+const OUT_H = ['ES=F', 'BZ=F', 'INR=X', '^N225', '^HSI', '^STOXX50E'], OUT_D = ['^GSPC', '^IXIC', '^INDIAVIX', '^NSEI', '^VIX'];
+// New York wall time → UTC ms, and the New York date of a moment
+const nyOff = t => Date.parse(new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York' })) - Date.parse(new Date(t).toLocaleString('en-US', { timeZone: 'UTC' }));
+const nyAt = (day, hh, mm = 0) => { const g = Date.parse(day + 'T00:00:00Z') + hh * 3600e3 + mm * 60e3; return g - nyOff(g + 5 * 3600e3); };
+const nyDayOf = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 async function ybars(sym, range, interval) {
   const x = (await get('https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?range=' + range + '&interval=' + interval, { json: true })).chart.result[0], q = x.indicators.quote[0];
   return { meta: x.meta, bars: (x.timestamp || []).map((t, k) => ({ t: t * 1000, o: q.open[k], h: q.high[k], l: q.low[k], c: q.close[k] })).filter(b => b.c != null) };
@@ -916,8 +920,8 @@ const pctOf = (a, b) => a && b ? (b / a - 1) * 100 : null;
 async function jobOutlook(env, t = Date.now()) {
   const p = istParts(t), min = p.h * 60 + p.mi, today = istDayOf(t);
   const tradingToday = !exHoliday('in', t) && p.wd >= 1 && p.wd <= 5;
-  const morning = tradingToday && min >= 150 && min < 555, evening = tradingToday && min >= 935 && min < 1200;   // 2:30–9:15 am · 3:35–8 pm
-  const d = await dbGet(env, ['outlook_model', 'outlook_log', 'outlook']), M = d.outlook_model?.v, log = d.outlook_log?.v || {};
+  const morning = tradingToday && min >= 150 && min < 555, open = tradingToday && min >= 555 && min < 935, evening = !morning && !open;   // call 2:30–9:15 am · recap from 3:35 pm until the next call
+  const d = await dbGet(env, ['outlook_model', 'outlook_log', 'outlook', 'outlook_log_us']), M = d.outlook_model?.v, log = d.outlook_log?.v || {}, logU = d.outlook_log_us?.v || {};
   const H = {}, D = {};
   for (const s of OUT_H) try { H[s] = await ybars(s, '5d', '1h'); } catch (e) {}
   for (const s of OUT_D) try { D[s] = await ybars(s, '1mo', '1d'); } catch (e) {}
@@ -929,7 +933,7 @@ async function jobOutlook(env, t = Date.now()) {
     if (c.close == null && (day < today || min >= 935)) { c.close = bar.c; c.dh = bar.h; c.dl = bar.l; c.vixOk = c.vlo != null ? bar.h <= c.vhi && bar.l >= c.vlo : null; }
   }
   const lastBefore = nb.filter(b => istDayOf(b.t) < today).at(-1), todayBar = nb.find(b => istDayOf(b.t) === today);
-  const out = { at: t, day: today, mode: morning ? 'morning' : evening ? 'evening' : 'off' };
+  const out = { at: t, day: today, mode: morning ? 'morning' : open ? 'open' : 'evening' };
   if (morning && lastBefore) {
     const prev = lastBefore.c, ref = Date.parse(istDayOf(lastBefore.t) + 'T10:00:00Z');       // the last Indian close, 3:30 pm IST
     const since = s => { const b = H[s]?.bars || []; const a = barAt(b, ref), z = barAt(b, t); return a && z ? z / a - 1 : null; };
@@ -963,18 +967,66 @@ async function jobOutlook(env, t = Date.now()) {
     });
     if (pr != null) log[today] = { ...(log[today] || {}), p: pr, prev, model: out.model, lo: out.zone?.[0] ?? null, hi: out.zone?.[1] ?? null, vlo: out.vix?.lo ?? null, vhi: out.vix?.hi ?? null };
   }
-  if (evening && todayBar && lastBefore) {
-    const c = log[today] || {}, vb = D['^INDIAVIX']?.bars || [];
+  // the session to sum up: today's once it has closed, else the last one before today
+  const sIdx = nb.findLastIndex(b => istDayOf(b.t) < today || (istDayOf(b.t) === today && min >= 935)), sBar = sIdx > 0 ? nb[sIdx] : null, sPrev = sIdx > 0 ? nb[sIdx - 1] : null;
+  if (sBar && sPrev) {
+    const todayBar = sBar, lastBefore = sPrev, sDay = istDayOf(sBar.t);
+    const c = log[sDay] || {}, vb = D['^INDIAVIX']?.bars || [];
     const vix = vb.at(-1)?.c, vprev = vb.at(-2)?.c;
     const chg = pctOf(lastBefore.c, todayBar.c), openChg = pctOf(lastBefore.c, todayBar.o);
     const how = v => Math.abs(v) < 0.1 ? 'flat' : (v > 0 ? 'higher' : 'lower');
-    Object.assign(out, { close: todayBar.c, prev: lastBefore.c, chg: chg != null ? +chg.toFixed(2) : null, open: todayBar.o, openChg: openChg != null ? +openChg.toFixed(2) : null,
+    const R = { day: sDay, close: todayBar.c, prev: lastBefore.c, chg: chg != null ? +chg.toFixed(2) : null, open: todayBar.o, openChg: openChg != null ? +openChg.toFixed(2) : null,
       dh: todayBar.h, dl: todayBar.l, vix: vix ? { v: +vix.toFixed(2), c: vprev ? +(vix - vprev).toFixed(2) : null } : null,
       call: c.p != null ? { lo: c.lo, hi: c.hi, inZone: c.lo != null ? todayBar.o >= c.lo && todayBar.o <= c.hi : null, dirOk: Math.abs(openChg) < 0.1 ? null : Math.sign(openChg) === Math.sign(c.p),
         vlo: c.vlo, vhi: c.vhi, vixOk: c.vlo != null ? todayBar.h <= c.vhi && todayBar.l >= c.vlo : null } : null,
       line: 'Opened ' + how(openChg) + (c.p != null && c.lo != null ? (todayBar.o >= c.lo && todayBar.o <= c.hi ? ', inside the morning zone' : ', outside the morning zone') : '') +
-        ', ' + (Math.abs(chg) < 0.1 ? 'and ended flat' : (Math.sign(chg) === Math.sign(openChg) || Math.abs(openChg) < 0.1 ? 'and ended ' : 'but ended ') + (chg > 0 ? 'up ' : 'down ') + Math.abs(chg).toFixed(2) + '%') + '.' });
+        ', ' + (Math.abs(chg) < 0.1 ? 'and ended flat' : (Math.sign(chg) === Math.sign(openChg) || Math.abs(openChg) < 0.1 ? 'and ended ' : 'but ended ') + (chg > 0 ? 'up ' : 'down ') + Math.abs(chg).toFixed(2) + '%') + '.' };
+    out.last = R; if (evening) Object.assign(out, R);   // out.last: the last session for the morning's 'yesterday' line
   }
+  // ---- US half (New York time): the call from 3 am (Europe open) to the 9:30 am open, 'open' in the session, else the last session's recap
+  try {
+    const q = nyParts(t), nyToday = nyDayOf(t), usTrading = !exHoliday('us', t) && q.wd >= 1 && q.wd <= 5;
+    const uCall = usTrading && q.m >= 180 && q.m < 570, uOpen = usTrading && q.m >= 570 && q.m < 965;
+    const sb = D['^GSPC']?.bars || [], U = M?.U, us = { mode: uCall ? 'morning' : uOpen ? 'open' : 'evening' };
+    // score earlier calls: the open after 9:35 am, the close and range after 4:05 pm
+    for (const [day, c] of Object.entries(logU)) {
+      const bar = sb.find(b => nyDayOf(b.t) === day); if (!bar) continue;
+      if (c.open == null && (day < nyToday || q.m >= 575)) { c.open = bar.o; const y = c.open / c.prev - 1; c.dirOk = Math.abs(y) < 0.001 ? null : Math.sign(y) === Math.sign(c.p); c.inZone = c.lo != null ? c.open >= c.lo && c.open <= c.hi : null; }
+      if (c.close == null && (day < nyToday || q.m >= 965)) { c.close = bar.c; c.vixOk = c.vlo != null ? bar.h <= c.vhi && bar.l >= c.vlo : null; }
+    }
+    const k = sb.findLastIndex(b => nyDayOf(b.t) < nyToday || (nyDayOf(b.t) === nyToday && q.m >= 965)), last = k > 0 ? sb[k] : null, lastPrev = k > 0 ? sb[k - 1] : null;
+    const vx = D['^VIX']?.bars || [], vix = vx.at(-1)?.c, vprev = vx.at(-2)?.c;
+    const idxPct = sym => { const b = D[sym]?.bars || [], i = b.findIndex(x => last && nyDayOf(x.t) === nyDayOf(last.t)); return i > 0 ? pctOf(b[i - 1].c, b[i].c) : null; };
+    if (last && lastPrev) {
+      const lDay = nyDayOf(last.t), c = logU[lDay] || {}, chg = pctOf(lastPrev.c, last.c), openChg = pctOf(lastPrev.c, last.o), nq = idxPct('^IXIC');
+      us.last = { day: lDay, close: last.c, prev: lastPrev.c, chg: chg != null ? +chg.toFixed(2) : null, openChg: openChg != null ? +openChg.toFixed(2) : null, nasdaq: nq != null ? +nq.toFixed(2) : null,
+        call: c.p != null ? { inZone: c.lo != null ? last.o >= c.lo && last.o <= c.hi : null, dirOk: Math.abs(openChg) < 0.05 ? null : Math.sign(openChg) === Math.sign(c.p) } : null };
+    }
+    if (uCall && last) {
+      const prev = last.c, ref = nyAt(nyDayOf(last.t), 16);   // the last New York close, 4 pm
+      const since = s => { const b = H[s]?.bars || []; const a = barAt(b, ref), z = barAt(b, t); return a && z ? z / a - 1 : null; };
+      const f = { es: since('ES=F'), eu: asiaToday(H['^STOXX50E']?.bars || [], t), nk: asiaToday(H['^N225']?.bars || [], t) };
+      let pr = null;
+      if (U && f.es != null) pr = U.w[0] + U.feats.reduce((a, k2, i) => a + U.w[i + 1] * (f[k2] ?? 0), 0);
+      const cues = [['S&P futures', 'since the close', f.es, 1], ['Europe', 'today', f.eu, 1], ['Nikkei', 'today', f.nk, 1]]
+        .map(([n, w, v, sg]) => ({ n, w, v: v == null ? null : +(v * 100).toFixed(2), good: v == null || Math.abs(v) < 0.0005 ? 0 : Math.sign(v) * sg }));
+      const lean = pr == null ? 0 : Math.abs(pr) < 0.0005 ? 0 : Math.sign(pr);
+      const size = pr == null ? '' : Math.abs(pr) >= 0.006 ? 'sharply ' : Math.abs(pr) >= 0.002 ? '' : 'slightly ';
+      const drv = cues.filter(x => x.v != null && Math.abs(x.v) >= 0.1 && x.good === (lean || x.good)).map(x => x.n === 'Europe' ? 'Europe ' + (x.v > 0 ? 'firmer' : 'weaker') : x.n + ' ' + (x.v > 0 ? 'up' : 'down')).slice(0, 2);
+      const half = vix ? prev * vix / 100 / Math.sqrt(365) : null;
+      Object.assign(us, { prev, cues, lean, pred: pr != null ? +(pr * 100).toFixed(2) : null,
+        line: pr == null ? 'S&P futures not available yet.' : (lean === 0 ? 'Likely a flat open' : 'Likely a ' + size + (lean > 0 ? 'higher' : 'lower') + ' open') + (drv.length ? ': ' + drv.join(', ') + '.' : '.'),
+        zone: pr != null ? [Math.round(prev * (1 + pr - M.k * U.sd)), Math.round(prev * (1 + pr + M.k * U.sd))] : null,
+        vix: vix ? { v: +vix.toFixed(2), c: vprev ? +(vix - vprev).toFixed(2) : null, lo: Math.round(prev - half), hi: Math.round(prev + half) } : null });
+      if (pr != null) logU[nyToday] = { ...(logU[nyToday] || {}), p: pr, prev, lo: us.zone[0], hi: us.zone[1], vlo: us.vix?.lo ?? null, vhi: us.vix?.hi ?? null };
+    }
+    const ud = Object.keys(logU).sort(); ud.slice(0, -40).forEach(x => delete logU[x]);
+    const real = ud.filter(x => logU[x]?.open != null).slice(-20).map(x => ({ dirOk: logU[x].dirOk, inZone: logU[x].inZone }));
+    const tr = (U?.back || []).slice(-(20 - real.length)).map(b => ({ dirOk: b.dirOk, inZone: b.inZone })).concat(real), dn = tr.filter(x => x.dirOk != null);
+    us.track = { dir: [dn.filter(x => x.dirOk).length, dn.length], zone: [tr.filter(x => x.inZone).length, tr.filter(x => x.inZone != null).length], real: real.length };
+    out.us = us;
+    await dbPut(env, 'outlook_log_us', logU);
+  } catch (e) { out.us = { mode: 'off', err: String(e.message || e).slice(0, 80) }; }
   // the track record: the last 20 scored mornings, topped up with the model's own backtest until there are 20 real ones
   const days = Object.keys(log).sort(); days.slice(0, -40).forEach(k => delete log[k]);
   const real = days.filter(k => log[k]?.open != null).slice(-20).map(k => ({ dirOk: log[k].dirOk, inZone: log[k].inZone, real: true }));
@@ -983,7 +1035,7 @@ async function jobOutlook(env, t = Date.now()) {
   out.track = { dir: [dn.filter(x => x.dirOk).length, dn.length], zone: [zn.filter(x => x.inZone).length, zn.length], real: real.length };
   await dbPut(env, 'outlook_log', log);
   await dbPut(env, 'outlook', out);
-  return out.mode + (out.pred != null ? ' pred ' + out.pred + '% (' + out.model + ')' : '') + ' · track ' + out.track.dir.join('/') + ' dir, ' + out.track.zone.join('/') + ' zone' + (M ? '' : ' · no model yet');
+  return out.mode + (out.pred != null ? ' pred ' + out.pred + '% (' + out.model + ')' : '') + ' · US ' + (out.us?.mode || '-') + (out.us?.pred != null ? ' pred ' + out.us.pred + '%' : '') + (out.us?.err ? ' err ' + out.us.err : '') + ' · track ' + out.track.dir.join('/') + ' dir, ' + out.track.zone.join('/') + ' zone' + (M ? '' : ' · no model yet');
 }
 
 async function runJob(env, job) {
