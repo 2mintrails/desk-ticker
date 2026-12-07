@@ -1,10 +1,10 @@
 name: Outlook model
-# Fits the Nifty "likely opening zone" from free Yahoo data (market prices only, nothing personal) and, on main,
+# Fits the Nifty and S&P 500 "likely opening zone" from free Yahoo data (market prices only, nothing personal) and, on main,
 # hands the fitted numbers to the server. Weekly, and whenever the script changes.
 on:
   push:
     branches: [main, preview]
-    paths: ['tools/outlook-fit.mjs', '.github/workflows/outlook-fit.yml']
+    paths: ['tools/outlook-fit.mjs', 'tools/outlook-fit-us.mjs', '.github/workflows/outlook-fit.yml']
   schedule:
     - cron: '17 21 * * 6'   # Sunday 2:47 AM IST
   workflow_dispatch:
@@ -17,6 +17,8 @@ jobs:
         with: { node-version: 20 }
       - name: Fit
         run: node tools/outlook-fit.mjs
+      - name: Fit (US)
+        run: node tools/outlook-fit-us.mjs
       - name: Send to the server (main only)
         if: github.ref == 'refs/heads/main'
         env: { CF: '${{ secrets.CLOUDFLARE_API_TOKEN }}', URL: 'https://desk-ticker.twominutetrails.workers.dev' }
