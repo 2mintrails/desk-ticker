@@ -1,0 +1,25 @@
+name: Outlook model
+# Fits the Nifty "likely opening zone" from free Yahoo data (market prices only, nothing personal) and, on main,
+# hands the fitted numbers to the server. Weekly, and whenever the script changes.
+on:
+  push:
+    branches: [main, preview]
+    paths: ['tools/outlook-fit.mjs', '.github/workflows/outlook-fit.yml']
+  schedule:
+    - cron: '17 21 * * 6'   # Sunday 2:47 AM IST
+  workflow_dispatch:
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Fit
+        run: node tools/outlook-fit.mjs
+      - name: Send to the server (main only)
+        if: github.ref == 'refs/heads/main'
+        env: { CF: '${{ secrets.CLOUDFLARE_API_TOKEN }}', URL: 'https://desk-ticker.twominutetrails.workers.dev' }
+        run: |
+          K=$(printf '%s' "desk-ticker-ci:$CF" | sha256sum | cut -c1-64); echo "::add-mask::$K"
+          curl -s -X POST -H "X-Desk-Key: $K" -H 'Content-Type: application/json' --data @outlook-model.json "$URL/v1/model"; echo
