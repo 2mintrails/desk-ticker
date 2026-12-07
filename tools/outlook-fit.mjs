@@ -63,6 +63,19 @@ const report = (name, key, feats) => {
   console.log(`  last ${LAST} days (not used to fit): direction right ${score.filter(s => s.dirOk).length}/${LAST}, open inside zone ${score.filter(s => s.inZone).length}/${LAST}`);
   return { feats, w: wAll, sd, r2, days: rows.length, back: score.map(s => ({ d: s.d, dirOk: s.dirOk, inZone: s.inZone })) };
 };
+// walk-forward check on the last 120 days: each day predicted only from the days before it
+for (const [key, feats] of [['A', 3], ['B', 5]]) {
+  let dirN = 0, dirOk = 0, zone = 0, n = 0, maeM = 0, maeZ = 0;
+  for (let i = rows.length - 120; i < rows.length; i++) {
+    const tr = rows.slice(0, i), w = fit(tr.map(r => r[key]), tr.map(r => r.y));
+    const res = tr.map(r => r.y - pred(w, r[key])), sd = Math.sqrt(res.reduce((s, e) => s + e * e, 0) / (res.length - feats - 1));
+    const p = pred(w, rows[i][key]), y = rows[i].y; n++;
+    maeM += Math.abs(y - p); maeZ += Math.abs(y); if (Math.abs(r_(y)) >= FLAT && Math.abs(p) >= FLAT) { dirN++; if (Math.sign(p) === Math.sign(y)) dirOk++; }
+    if (Math.abs(y - p) <= K * sd) zone++;
+  }
+  console.log(`walk-forward ${key}, last ${n} days: direction right ${dirOk}/${dirN} (days where both moved ≥0.1%), inside zone ${zone}/${n}, avg miss ${(maeM / n * 100).toFixed(2)}% vs ${(maeZ / n * 100).toFixed(2)}% for "no change"`);
+}
+function r_(v) { return v; }
 console.log(`${rows.length} trading days with complete data (${rows[0]?.d} → ${rows.at(-1)?.d})`);
 const model = { at: new Date().toISOString(), k: K, flat: FLAT, A: report('A (early, 5:30 AM IST)', 'A', ['es', 'brent', 'inr']), B: report('B (Asia open, 9:00 AM IST)', 'B', ['es', 'brent', 'inr', 'nk', 'hs']) };
 writeFileSync('outlook-model.json', JSON.stringify(model));
