@@ -549,6 +549,7 @@
   .sr-r .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,2.8vh,16px)} .sr-r .l{font-variant-numeric:tabular-nums;color:var(--dim);font-size:clamp(10px,2.4vh,14px);text-align:right}
   .sr-r .t{height:12px;border-radius:4px;background:rgba(128,128,128,.16);position:relative;overflow:hidden} .sr-r .t i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:rgba(128,128,128,.7)}
   .sr-r.up .t i{background:var(--up)} .sr-r.dn .t i{background:var(--down)}
+  .sr-r{line-height:1.2} .sr-r > span:first-child{line-height:1;font-size:clamp(12px,3.2vh,18px)}   /* WebKit's emoji line box was taller than a sideways row (12 sectors) */
   .sr-r .v{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;color:var(--dim);font-size:clamp(11px,2.8vh,16px)} .sr-r.up .v{color:var(--up)} .sr-r.dn .v{color:var(--down)}
   @media (orientation:portrait) and (max-aspect-ratio: 4/5){
     .pl-n b, .pl-top b{font-size:clamp(13px,4.2vw,17px)} .pl-n small{font-size:clamp(10px,3.1vw,12.5px)} .pl-px{font-size:clamp(12px,3.8vw,16px)} .pl-ch{font-size:clamp(11px,3.4vw,14px)}
@@ -2625,8 +2626,9 @@ const W_IN = WATCH ? enrich(oneIn(WATCH)) : oneIn({ in: IN_STOCKS, large: LARGE_
 const W_US = WATCH ? enrich(WATCH.us).concat(US_STOCKS.filter(x => /^INDEX/.test(x.sym))) : US_STOCKS;
 const W_SIG = WATCH ? watchSig(WATCH) : watchSig({ in: IN_STOCKS, large: LARGE_CAPS, us: US_STOCKS.filter(x => !/^INDEX/.test(x.sym)) });
 buildWatchSummary();
-if (plOn()) { if (ptOn()) buildHeatSlide(W_IN, 'Portfolio map · India', '#ff8a3d', 'in'); buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in'); buildSectorSlide(); }   // Indian stock mode only (list or range ladder, 16 a slide)
-else { buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-only'); buildGridSlides(SECTORS, 'Sectors · India', '#ffb347', '', 4, 'in-only'); }
+if (plOn()) { if (ptOn()) buildHeatSlide(W_IN, 'Portfolio map · India', '#ff8a3d', 'in'); buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in'); }   // Indian stock mode only (list or range ladder, 16 a slide)
+else buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-only');
+buildSectorSlide();   // sectors are always the one slide of ranked bars, whichever portfolio style (Shivam 7 Dec)
 buildMoodSlide();
 // one slide that is the morning outlook (2:30–9:15 am) or the evening recap (3:35–8 pm), only in All mode and only on trading days
 function olOn() { return ['ambient'].includes(LOOK); }
