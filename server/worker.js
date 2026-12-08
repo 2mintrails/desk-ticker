@@ -536,7 +536,8 @@ async function judgeHeadlines(env, items, dbg) {
       try { r = await env.AI.run(model, { messages: [{ role: 'system', content: 'You judge news relevance strictly and briefly.' }, { role: 'user', content: prompt }], max_tokens: 900, temperature: 0 }); break; } catch {}
     }
     const resp = typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response ?? r ?? null); if (dbg) dbg.push(resp.slice(0, 400));
-    for (const line of resp.split('\n')) { const m = line.replace(/[*`]/g, '').match(/^\s*(\d+)\s*[.)]?\s*(?:\d+\s*)?[|:\-–]\s*(KEEP|DROP)\s*[|:\-–]\s*(.+)$/i); /* '3|KEEP|x', '3. 3|KEEP|x', '3. |KEEP|x' */ if (m && batch[m[1] - 1]) outv[i + m[1] - 1] = { keep: m[2].toUpperCase() === 'KEEP', why: m[3].trim().slice(0, 40) }; }
+    for (const line of resp.split('\n')) { const m = line.replace(/[*`]/g, '').match(/^\s*(\d+)\s*[.)]?\s*(?:\d+\s*)?[|:\-–]\s*(KEEP|DROP)\s*[|:\-–]\s*(.+)$/i); /* '3|KEEP|x', '3. 3|KEEP|x', '3. |KEEP|x' */ let n = +(m?.[1] || 0); if (n > batch.length && n - i >= 1 && n - i <= batch.length) n -= i;   /* some answers keep counting across batches (16, 17…) */
+      if (m && batch[n - 1]) outv[i + n - 1] = { keep: m[2].toUpperCase() === 'KEEP', why: m[3].trim().slice(0, 40) }; }
   }
   return outv;
 }
