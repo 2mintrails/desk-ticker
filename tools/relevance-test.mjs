@@ -36,8 +36,7 @@ const KEY = createHash('sha256').update('desk-ticker-ci:' + (process.env.CLOUDFL
 try {
   const r = await fetch('https://desk-ticker.twominutetrails.workers.dev/v1/judge', { method: 'POST', headers: { 'X-Desk-Key': KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ items: toAI.map(x => ({ t: x.t, d: x.d, co: x.co })) }) });
   const j = await r.json(); if (!j.verdicts) throw new Error(JSON.stringify(j).slice(0, 200));
-  (j.raw || []).forEach((x, i) => console.log('raw ' + (i + 1) + ': ' + String(x).replace(/\n/g, ' ⏎ ').slice(0, 300)));
-  j.verdicts.forEach((v, i) => { if (v) toAI[i].v = [v.keep ? 'KEEP' : 'DROP', v.why]; });
+  j.verdicts.forEach((v, i) => { if (v && toAI[i]) toAI[i].v = [v.keep ? 'KEEP' : 'DROP', v.why]; });
 } catch (e) { console.log('Server judge failed: ' + e.message); }
 const K = pick.filter(x => x.v?.[0] === 'KEEP'), D = pick.filter(x => x.v?.[0] === 'DROP'), U = pick.filter(x => !x.v);
 console.log(`KEPT ${K.length}`); K.forEach(x => console.log(`  ✓ [${x.co.join(', ')}] ${x.t}  → ${x.v[1]}`));
