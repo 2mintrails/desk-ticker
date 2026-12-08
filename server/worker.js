@@ -523,6 +523,23 @@ async function localHere(env, lat, lon, cityName) {
   return { ...v, at: Date.now() };
 }
 
+/* ---------------- headline relevance: does this tell an investor something new about the company? (Shivam 8 Dec) ---------------- */
+// items: [{ t: headline, d: summary, co: [company names] }] → [{ keep: bool, why: '1–4 words' }] (null where the model gave no answer)
+async function judgeHeadlines(env, items) {
+  const outv = items.map(() => null);
+  for (let i = 0; i < items.length; i += 15) {
+    const batch = items.slice(i, i + 15);
+    const list = batch.map((x, k) => `${k + 1}. [${(x.co || []).join(', ')}] ${x.t}${x.d && x.d.toLowerCase() !== x.t.toLowerCase() ? ' — ' + String(x.d).slice(0, 260) : ''}`).join('\n');
+    const prompt = `You filter news for a long-term investor's stock ticker. For each headline, decide if it tells an investor something NEW and SPECIFIC about the named company: results or guidance, orders/contracts won or lost, deals, acquisitions or stake changes, fund-raising, management changes, regulatory or legal action, broker rating or target changes, dividends/buybacks/splits, capacity/plant/product news, or sector/policy news that clearly and directly affects that company.\nDROP: price-move recaps without a company-specific reason, passing mentions inside market wraps or lists, news mainly about a different company, opinion/tips/'stocks to buy'/technical chart patterns, consumer offers and discounts, generic sector commentary, quizzes, careers or personal finance, and anything vague. When unsure, DROP.\nAnswer ONLY with lines "n|KEEP|reason" or "n|DROP|reason" where reason is 1–4 words (e.g. "quarterly results", "order win", "broker downgrade", "price recap", "passing mention").\n\n${list}`;
+    let r = null;
+    for (const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct']) {
+      try { r = await env.AI.run(model, { messages: [{ role: 'system', content: 'You judge news relevance strictly and briefly.' }, { role: 'user', content: prompt }], max_tokens: 900, temperature: 0 }); break; } catch {}
+    }
+    for (const line of String(r?.response || '').split('\n')) { const m = line.match(/^\s*(\d+)\s*\|\s*(KEEP|DROP)\s*\|\s*(.+)$/i); if (m && batch[m[1] - 1]) outv[i + m[1] - 1] = { keep: m[2].toUpperCase() === 'KEEP', why: m[3].trim().slice(0, 40) }; }
+  }
+  return outv;
+}
+
 /* ---------------- watchlist news: business headlines that name a stock in the Indian watchlist ---------------- */
 const WATCH_FEEDS = [...FEEDS.Markets,
   ['https://economictimes.indiatimes.com/markets/stocks/news/rssfeeds/2146842.cms', 'Economic Times'], ['https://economictimes.indiatimes.com/news/company/rssfeeds/2143429.cms', 'Economic Times'],
@@ -1430,6 +1447,10 @@ export default {
       if (u.pathname === '/v1/model' && me.id === 'ci' && req.method === 'POST') {   // the outlook numbers from the weekly GitHub fit (market prices only)
         const m = await body(); if (!m?.A?.w || !m?.B?.w) return out({ error: 'bad model' }, 400);
         await dbPut(env, 'outlook_model', m); return out({ ok: true, days: m.B.days, r2: m.B.r2 });
+      }
+      if (u.pathname === '/v1/judge' && me.id === 'ci' && req.method === 'POST') {   // relevance test from GitHub (public headlines only, at most 60)
+        const b = await body(); const items = (Array.isArray(b?.items) ? b.items : []).slice(0, 60).map(x => ({ t: String(x.t || '').slice(0, 300), d: String(x.d || '').slice(0, 300), co: (x.co || []).slice(0, 6).map(String) }));
+        return out({ verdicts: await judgeHeadlines(env, items) });
       }
       if (u.pathname === '/v1/pin' && me.id === 'ci') return out(u.searchParams.get('reset') === 'yes' ? await resetPin(env) : pinState(await getCfg(env)));
       if (u.pathname === '/v1/run' && me.id === 'ci') {        // run one job now (only the deploy step uses this); at most once a minute per job
