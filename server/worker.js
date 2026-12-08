@@ -540,7 +540,7 @@ async function judgeHeadlines(env, items, dbg) {
     const prompt = `You filter news for a long-term investor's stock ticker. For each headline, decide if it tells an investor something NEW and SPECIFIC about the named company: results or guidance, orders/contracts won or lost, deals, acquisitions or stake changes, fund-raising, management changes, regulatory or legal action, broker rating or target changes, dividends/buybacks/splits, capacity/plant/product news, or sector/policy news that clearly and directly affects that company. A named broker's or analyst firm's rating, target or upside/downside view on the company is always KEEP.\nDROP: price-move recaps without a company-specific reason, passing mentions inside market wraps or lists, news mainly about a different company (if the named company is only the customer, client or counterparty of another company's order, deal or news, DROP), opinion/tips/'stocks to buy'/technical chart patterns, consumer offers and discounts, generic sector commentary, quizzes, careers or personal finance, and anything vague. When unsure, DROP.\nAnswer ONLY with lines "n|KEEP|reason" or "n|DROP|reason" where reason is 1–4 words (e.g. "quarterly results", "order win", "broker downgrade", "price recap", "passing mention").\n\n${list}`;
     let r = null;
     for (const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct']) {
-      try { r = await env.AI.run(model, { messages: [{ role: 'system', content: 'You judge news relevance strictly and briefly.' }, { role: 'user', content: prompt }], max_tokens: 900, temperature: 0 }); break; } catch {}
+      try { r = await env.AI.run(model, { messages: [{ role: 'system', content: 'You judge news relevance strictly and briefly.' }, { role: 'user', content: prompt }], max_tokens: 900, temperature: 0 }); break; } catch (e) { if (dbg) dbg.push('error ' + model.split('/').pop() + ': ' + String(e.message || e).slice(0, 120)); }
     }
     const resp = typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response ?? r ?? null); if (dbg) dbg.push(resp.slice(0, 400));
     for (const line of resp.split('\n')) { const m = line.replace(/[*`]/g, '').match(/^\s*(\d+)\s*[.)]?\s*(?:\d+\s*)?[|:\-–]\s*(KEEP|DROP)\s*[|:\-–]\s*(.+)$/i); /* '3|KEEP|x', '3. 3|KEEP|x', '3. |KEEP|x' */ let n = +(m?.[1] || 0); if (n > batch.length && n - i >= 1 && n - i <= batch.length) n -= i;   /* some answers keep counting across batches (16, 17…) */
@@ -823,14 +823,14 @@ async function jobWatch(env, us) {
     const jk = h => h.sym + '|' + String(h.title).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 70);
     const J = (await dbGet(env, ['judged'])).judged?.v || {}, cutJ = Date.now() - 7 * 864e5, nameOf = Object.fromEntries(list.map(x => [x.sym, x.name]));
     Object.keys(J).forEach(k => { if (!(J[k][2] > cutJ)) delete J[k]; });
-    const todo = [...new Map(hits.filter(h => !J[jk(h)]).map(h => [jk(h), h])).values()].sort((a, b) => b.t - a.t).slice(0, 45);
-    if (todo.length) { const v = await judgeHeadlines(env, todo.map(h => ({ t: h.title, d: h.desc || '', co: [nameOf[h.sym] || h.tick] })));
+    const todo = [...new Map(hits.filter(h => !J[jk(h)] && h.t > Date.now() - 48 * 3600e3).map(h => [jk(h), h])).values()].sort((a, b) => b.t - a.t).slice(0, 45), dbgJ = [];
+    if (todo.length) { const v = await judgeHeadlines(env, todo.map(h => ({ t: h.title, d: h.desc || '', co: [nameOf[h.sym] || h.tick] })), dbgJ);
       todo.forEach((h, i) => { if (v[i]) J[jk(h)] = [v[i].keep ? 1 : 0, v[i].why, Date.now()]; }); }
     const before = hits.length, aiDown = todo.length && todo.every(h => !J[jk(h)]);
     const keepIt = h => { const j = J[jk(h)]; return j ? j[0] === 1 : aiDown; };
     for (let i = hits.length - 1; i >= 0; i--) if (!keepIt(hits[i])) hits.splice(i, 1);
     await dbPut(env, 'judged', J);
-    judgedNote = ` · judged ${todo.length} new, kept ${hits.length}/${before}` + (aiDown ? ' (AI down: kept unjudged)' : '');
+    judgedNote = ` · judged ${todo.length} new, kept ${hits.length}/${before}` + (aiDown ? ' (AI down: kept unjudged; ' + (dbgJ.find(x => x.startsWith('error')) || 'no answer').slice(0, 140) + ')' : '');
   } catch (e) { judgedNote = ' · judge error ' + String(e.message || e).slice(0, 40); }
   const top = pickTop(hits, { keep: 8, per: 3, ageH: 48, skip: x => { if ((count[x.sym] || 0) >= 2) return true; count[x.sym] = (count[x.sym] || 0) + 1; return false; } });
   // remember each stock's headlines for a week (the daily theme line is written from these)
