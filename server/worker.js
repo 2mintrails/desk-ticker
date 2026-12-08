@@ -525,7 +525,7 @@ async function localHere(env, lat, lon, cityName) {
 
 /* ---------------- headline relevance: does this tell an investor something new about the company? (Shivam 8 Dec) ---------------- */
 // items: [{ t: headline, d: summary, co: [company names] }] → [{ keep: bool, why: '1–4 words' }] (null where the model gave no answer)
-async function judgeHeadlines(env, items) {
+async function judgeHeadlines(env, items, dbg) {
   const outv = items.map(() => null);
   for (let i = 0; i < items.length; i += 15) {
     const batch = items.slice(i, i + 15);
@@ -535,7 +535,8 @@ async function judgeHeadlines(env, items) {
     for (const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct']) {
       try { r = await env.AI.run(model, { messages: [{ role: 'system', content: 'You judge news relevance strictly and briefly.' }, { role: 'user', content: prompt }], max_tokens: 900, temperature: 0 }); break; } catch {}
     }
-    for (const line of String(r?.response || '').split('\n')) { const m = line.match(/^\s*(\d+)\s*\|\s*(KEEP|DROP)\s*\|\s*(.+)$/i); if (m && batch[m[1] - 1]) outv[i + m[1] - 1] = { keep: m[2].toUpperCase() === 'KEEP', why: m[3].trim().slice(0, 40) }; }
+    const resp = typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response ?? r ?? null); if (dbg) dbg.push(resp.slice(0, 400));
+    for (const line of resp.split('\n')) { const m = line.replace(/[*`]/g, '').match(/^\s*(\d+)[.)]?\s*[|:\-–]\s*(KEEP|DROP)\s*[|:\-–]\s*(.+)$/i); if (m && batch[m[1] - 1]) outv[i + m[1] - 1] = { keep: m[2].toUpperCase() === 'KEEP', why: m[3].trim().slice(0, 40) }; }
   }
   return outv;
 }
@@ -1450,7 +1451,7 @@ export default {
       }
       if (u.pathname === '/v1/judge' && me.id === 'ci' && req.method === 'POST') {   // relevance test from GitHub (public headlines only, at most 60)
         const b = await body(); const items = (Array.isArray(b?.items) ? b.items : []).slice(0, 60).map(x => ({ t: String(x.t || '').slice(0, 300), d: String(x.d || '').slice(0, 300), co: (x.co || []).slice(0, 6).map(String) }));
-        return out({ verdicts: await judgeHeadlines(env, items) });
+        const dbg = []; const verdicts = await judgeHeadlines(env, items, dbg); return out({ verdicts, raw: dbg });
       }
       if (u.pathname === '/v1/pin' && me.id === 'ci') return out(u.searchParams.get('reset') === 'yes' ? await resetPin(env) : pinState(await getCfg(env)));
       if (u.pathname === '/v1/run' && me.id === 'ci') {        // run one job now (only the deploy step uses this); at most once a minute per job
