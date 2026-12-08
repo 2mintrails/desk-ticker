@@ -8,7 +8,9 @@ for (const g of ['Markets', 'MarketsMore', 'USMarkets', 'World']) {
   const m = src.match(new RegExp('\\n  ' + g + ': \\[([\\s\\S]*?)\\]\\],?\\n')); have[g] = m ? [...m[1].matchAll(/'(https?:[^']+)'/g)].map(x => x[1]) : [];
 }
 const NEW = {
-  IN: [['Business Today', 'https://www.businesstoday.in/rssfeeds/?id=225346'], ['Business Today markets', 'https://www.businesstoday.in/rss/markets'],
+  IN: [['BusinessLine companies', 'https://www.thehindubusinessline.com/companies/feeder/default.rss'], ['BusinessLine economy', 'https://www.thehindubusinessline.com/economy/feeder/default.rss'],
+    ['BusinessLine stock markets', 'https://www.thehindubusinessline.com/markets/stock-markets/feeder/default.rss'], ['BusinessLine news', 'https://www.thehindubusinessline.com/news/feeder/default.rss'],
+    ['Business Today', 'https://www.businesstoday.in/rssfeeds/?id=225346'], ['Business Today markets', 'https://www.businesstoday.in/rss/markets'],
     ['Zee Business', 'https://www.zeebiz.com/latest.xml/feed'], ['Zee Business markets', 'https://www.zeebiz.com/markets.xml'],
     ['The Hindu markets', 'https://www.thehindu.com/business/markets/feeder/default.rss'], ['The Hindu business', 'https://www.thehindu.com/business/feeder/default.rss'],
     ['Financial Express stocks', 'https://www.financialexpress.com/market/stock-market/feed/'], ['ET companies', 'https://economictimes.indiatimes.com/news/company/corporate-trends/rssfeeds/2143429.cms'],
