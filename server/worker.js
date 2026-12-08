@@ -300,19 +300,26 @@ const FEEDS = {
     ['https://www.news18.com/commonfeeds/v1/eng/rss/india.xml', 'News18'], ['https://www.livemint.com/rss/news', 'Mint']],
   Markets: [['https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms', 'ET Markets'], ['https://www.livemint.com/rss/markets', 'Mint'],
     ['https://www.business-standard.com/rss/markets-106.rss', 'Business Standard'], ['https://www.moneycontrol.com/rss/marketreports.xml', 'Moneycontrol'],
-    ['https://www.financialexpress.com/market/feed/', 'Financial Express'], ['https://www.hindustantimes.com/feeds/rss/business/rssfeed.xml', 'Hindustan Times']],
+    ['https://www.financialexpress.com/market/feed/', 'Financial Express'], ['https://www.hindustantimes.com/feeds/rss/business/rssfeed.xml', 'Hindustan Times'],
+    ['https://www.businesstoday.in/rss/markets', 'Business Today'], ['https://www.thehindubusinessline.com/markets/stock-markets/feeder/default.rss', 'BusinessLine']],
   MarketsMore: [['https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms', 'ET Markets'], ['https://www.cnbctv18.com/commonfeeds/v1/cne/rss/market.xml', 'CNBC-TV18'],
     ['https://www.moneycontrol.com/rss/MCtopnews.xml', 'Moneycontrol'], ['https://www.moneycontrol.com/rss/buzzingstocks.xml', 'Moneycontrol'],
     ['https://www.business-standard.com/rss/markets-news-10601.rss', 'Business Standard'], ['https://www.livemint.com/rss/companies', 'Mint'],
-    ['https://www.thehindubusinessline.com/markets/feeder/default.rss', 'BusinessLine'], ['https://www.ndtvprofit.com/stfeed/markets', 'NDTV Profit']],
+    ['https://www.thehindubusinessline.com/markets/feeder/default.rss', 'BusinessLine'], ['https://www.ndtvprofit.com/stfeed/markets', 'NDTV Profit'],
+    ['https://www.businesstoday.in/rssfeeds/?id=225346', 'Business Today'], ['https://www.thehindu.com/business/feeder/default.rss', 'The Hindu'],
+    ['https://www.thehindubusinessline.com/companies/feeder/default.rss', 'BusinessLine'], ['https://www.thehindubusinessline.com/economy/feeder/default.rss', 'BusinessLine'],
+    ['https://www.thehindubusinessline.com/news/feeder/default.rss', 'BusinessLine']],
   USMarkets: [['https://www.cnbc.com/id/20910258/device/rss/rss.html', 'CNBC'], ['https://feeds.content.dowjones.io/public/rss/mw_topstories', 'MarketWatch'],
     ['https://feeds.content.dowjones.io/public/rss/mw_marketpulse', 'MarketWatch'], ['https://finance.yahoo.com/news/rssindex', 'Yahoo Finance'],
     ['https://www.nasdaq.com/feed/rssoutbound?category=Markets', 'Nasdaq'], ['https://www.investing.com/rss/news_25.rss', 'Investing.com'],
-    ['https://www.cnbc.com/id/15839069/device/rss/rss.html', 'CNBC'], ['https://www.cnbc.com/id/10001147/device/rss/rss.html', 'CNBC'], ['https://seekingalpha.com/market_currents.xml', 'Seeking Alpha']],
+    ['https://www.cnbc.com/id/15839069/device/rss/rss.html', 'CNBC'], ['https://www.cnbc.com/id/10001147/device/rss/rss.html', 'CNBC'], ['https://seekingalpha.com/market_currents.xml', 'Seeking Alpha'],
+    ['https://feeds.content.dowjones.io/public/rss/RSSMarketsMain', 'WSJ'], ['https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness', 'WSJ'],
+    ['https://markets.businessinsider.com/rss/news', 'Business Insider'], ['https://rss.nytimes.com/services/xml/rss/nyt/Business.xml', 'New York Times']],
   World: [['https://www.theguardian.com/world/rss', 'The Guardian'], ['https://www.cnbc.com/id/100727362/device/rss/rss.html', 'CNBC'],
     ['https://rss.dw.com/rdf/rss-en-world', 'DW'], ['https://feeds.npr.org/1004/rss.xml', 'NPR'], ['https://feeds.skynews.com/feeds/rss/world.xml', 'Sky News'],
     ['https://www.france24.com/en/rss', 'France 24'], ['https://www.hindustantimes.com/feeds/rss/world-news/rssfeed.xml', 'Hindustan Times'],
-    ['https://timesofindia.indiatimes.com/rssfeeds/296589292.cms', 'Times of India']],
+    ['https://timesofindia.indiatimes.com/rssfeeds/296589292.cms', 'Times of India'],
+    ['https://rss.nytimes.com/services/xml/rss/nyt/World.xml', 'New York Times'], ['https://www.theguardian.com/business/rss', 'The Guardian']],
 };
 const BLOCK = ['The Hindu', 'BBC', 'Al Jazeera', 'NDTV Sports'];
 const KEEP = 10, MAX_PER_SOURCE = 2, MAX_AGE_H = 12;
@@ -530,7 +537,7 @@ async function judgeHeadlines(env, items, dbg) {
   for (let i = 0; i < items.length; i += 15) {
     const batch = items.slice(i, i + 15);
     const list = batch.map((x, k) => `${k + 1}. [${(x.co || []).join(', ')}] ${x.t}${x.d && x.d.toLowerCase() !== x.t.toLowerCase() ? ' — ' + String(x.d).slice(0, 260) : ''}`).join('\n');
-    const prompt = `You filter news for a long-term investor's stock ticker. For each headline, decide if it tells an investor something NEW and SPECIFIC about the named company: results or guidance, orders/contracts won or lost, deals, acquisitions or stake changes, fund-raising, management changes, regulatory or legal action, broker rating or target changes, dividends/buybacks/splits, capacity/plant/product news, or sector/policy news that clearly and directly affects that company.\nDROP: price-move recaps without a company-specific reason, passing mentions inside market wraps or lists, news mainly about a different company, opinion/tips/'stocks to buy'/technical chart patterns, consumer offers and discounts, generic sector commentary, quizzes, careers or personal finance, and anything vague. When unsure, DROP.\nAnswer ONLY with lines "n|KEEP|reason" or "n|DROP|reason" where reason is 1–4 words (e.g. "quarterly results", "order win", "broker downgrade", "price recap", "passing mention").\n\n${list}`;
+    const prompt = `You filter news for a long-term investor's stock ticker. For each headline, decide if it tells an investor something NEW and SPECIFIC about the named company: results or guidance, orders/contracts won or lost, deals, acquisitions or stake changes, fund-raising, management changes, regulatory or legal action, broker rating or target changes, dividends/buybacks/splits, capacity/plant/product news, or sector/policy news that clearly and directly affects that company. A named broker's or analyst firm's rating, target or upside/downside view on the company is always KEEP.\nDROP: price-move recaps without a company-specific reason, passing mentions inside market wraps or lists, news mainly about a different company (if the named company is only the customer, client or counterparty of another company's order, deal or news, DROP), opinion/tips/'stocks to buy'/technical chart patterns, consumer offers and discounts, generic sector commentary, quizzes, careers or personal finance, and anything vague. When unsure, DROP.\nAnswer ONLY with lines "n|KEEP|reason" or "n|DROP|reason" where reason is 1–4 words (e.g. "quarterly results", "order win", "broker downgrade", "price recap", "passing mention").\n\n${list}`;
     let r = null;
     for (const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct']) {
       try { r = await env.AI.run(model, { messages: [{ role: 'system', content: 'You judge news relevance strictly and briefly.' }, { role: 'user', content: prompt }], max_tokens: 900, temperature: 0 }); break; } catch {}
@@ -550,7 +557,9 @@ const WATCH_FEEDS = [...FEEDS.Markets,
   ['https://www.moneycontrol.com/rss/business.xml', 'Moneycontrol'], ['https://www.moneycontrol.com/rss/buzzingstocks.xml', 'Moneycontrol'],
   ['https://www.financialexpress.com/industry/feed/', 'Financial Express'], ['https://www.financialexpress.com/business/feed/', 'Financial Express'],
   ['https://indianexpress.com/section/business/feed/', 'Indian Express'], ['https://www.cnbctv18.com/commonfeeds/v1/cne/rss/market.xml', 'CNBC-TV18'],
-  ['https://www.cnbctv18.com/commonfeeds/v1/cne/rss/business.xml', 'CNBC-TV18'], ['https://www.news18.com/commonfeeds/v1/eng/rss/business.xml', 'News18']];
+  ['https://www.cnbctv18.com/commonfeeds/v1/cne/rss/business.xml', 'CNBC-TV18'], ['https://www.news18.com/commonfeeds/v1/eng/rss/business.xml', 'News18'],
+  ['https://www.thehindubusinessline.com/companies/feeder/default.rss', 'BusinessLine'], ['https://www.thehindubusinessline.com/news/feeder/default.rss', 'BusinessLine'],
+  ['https://www.businesstoday.in/rssfeeds/?id=225346', 'Business Today'], ['https://www.thehindu.com/business/feeder/default.rss', 'The Hindu']];
 // other names the papers use (the stock's own name and ticker are always tried too)
 const ALIAS = { 'NSE:SBIN': ['SBI', 'State Bank of India'], 'NSE:KOTAKBANK': ['Kotak Mahindra Bank', 'Kotak Bank'], 'NSE:AXISBANK': ['Axis Bank'], 'NSE:BAJAJ-AUTO': ['Bajaj Auto'], 'NSE:MARUTI': ['Maruti Suzuki', 'Maruti'],
   'NSE:HCLTECH': ['HCL Tech', 'HCLTech'], 'NSE:TECHM': ['Tech Mahindra'], 'NSE:LTIM': ['LTIMindtree'], 'NSE:ULTRACEMCO': ['UltraTech'], 'NSE:NESTLEIND': ['Nestle India'], 'NSE:ADANIENT': ['Adani Enterprises'], 'NSE:ADANIPORTS': ['Adani Ports'],
@@ -801,6 +810,28 @@ async function jobWatch(env, us) {
     const m = named[0];
     hits.push({ ...it, sym: m[0].sym, tick: m[0].tick });
   });
+  // US: each stock's own Yahoo Finance feed (about that stock even when the headline doesn't name it); at most 12 stocks a run
+  if (us) { const pick = list.slice().sort(() => Math.random() - .5).slice(0, 12);
+    const yl = await Promise.all(pick.map(x => readFeed('https://feeds.finance.yahoo.com/rss/2.0/headline?s=' + encodeURIComponent(x.tick || x.sym.split(':')[1]) + '&region=US&lang=en-US', 'Yahoo Finance')));
+    perFeed['Yahoo Finance (per stock)'] = yl.flat().length;
+    pick.forEach((x, i) => yl[i].forEach(it => { if (!NOISE.test(it.title) && !hits.some(h => h.sym === x.sym && h.title === it.title)) hits.push({ ...it, sym: x.sym, tick: x.tick }); })); }
+  // relevance (Shivam 8 Dec): only headlines that tell an investor something new about the company. Each one is judged once by
+  // the AI (judgeHeadlines) and remembered for 7 days; at most 45 new ones a run (the rest wait for the next run). If the AI
+  // fails, headlines are kept as before rather than lost.
+  let judgedNote = '';
+  try {
+    const jk = h => h.sym + '|' + String(h.title).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 70);
+    const J = (await dbGet(env, ['judged'])).judged?.v || {}, cutJ = Date.now() - 7 * 864e5, nameOf = Object.fromEntries(list.map(x => [x.sym, x.name]));
+    Object.keys(J).forEach(k => { if (!(J[k][2] > cutJ)) delete J[k]; });
+    const todo = [...new Map(hits.filter(h => !J[jk(h)]).map(h => [jk(h), h])).values()].sort((a, b) => b.t - a.t).slice(0, 45);
+    if (todo.length) { const v = await judgeHeadlines(env, todo.map(h => ({ t: h.title, d: h.desc || '', co: [nameOf[h.sym] || h.tick] })));
+      todo.forEach((h, i) => { if (v[i]) J[jk(h)] = [v[i].keep ? 1 : 0, v[i].why, Date.now()]; }); }
+    const before = hits.length, aiDown = todo.length && todo.every(h => !J[jk(h)]);
+    const keepIt = h => { const j = J[jk(h)]; return j ? j[0] === 1 : aiDown; };
+    for (let i = hits.length - 1; i >= 0; i--) if (!keepIt(hits[i])) hits.splice(i, 1);
+    await dbPut(env, 'judged', J);
+    judgedNote = ` · judged ${todo.length} new, kept ${hits.length}/${before}` + (aiDown ? ' (AI down: kept unjudged)' : '');
+  } catch (e) { judgedNote = ' · judge error ' + String(e.message || e).slice(0, 40); }
   const top = pickTop(hits, { keep: 8, per: 3, ageH: 48, skip: x => { if ((count[x.sym] || 0) >= 2) return true; count[x.sym] = (count[x.sym] || 0) + 1; return false; } });
   // remember each stock's headlines for a week (the daily theme line is written from these)
   try { const mk = us ? 'heads_us' : 'heads_in', mem = (await dbGet(env, [mk]))[mk]?.v || {}, cut = Date.now() - 7 * 864e5;
@@ -823,6 +854,8 @@ async function jobWatch(env, us) {
       for (const [name, sec] of Object.entries(SECTORS)) { const hs = pool.filter(x => sec.re.test(x.title));
         sec.syms.filter(sy => mine.has(sy)).forEach(sy => hs.forEach(h => add(sy, h, 'sec', name))); }
     }
+    { const J = (await dbGet(env, ['judged'])).judged?.v || {};
+      Object.keys(mem).forEach(sym => { mem[sym] = mem[sym].filter(x => { if (x.kind !== 'co') return true; const j = J[sym + '|' + String(x.t).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 70)]; return !j || j[0] === 1; }); }); }
     for (const k of Object.keys(mem)) {               // company news first, then newest; at most 6 per stock
       mem[k] = mem[k].filter(x => x.at > cut && !NOISE.test(x.t)).sort((a, b) => (a.kind === 'co' ? 0 : 1) - (b.kind === 'co' ? 0 : 1) || b.at - a.at).slice(0, 6);
       if (!mem[k].length) delete mem[k]; }
@@ -841,7 +874,7 @@ async function jobWatch(env, us) {
   } catch (e) {}
   await dbPut(env, us ? 'news_WatchUS' : 'news_Watch', top);      // an empty list is fine: the slide hides itself
   return top.length + ' headlines for ' + new Set(top.map(x => x.tick)).size + ' stocks, from ' + hits.length + ' matches (' + Object.entries(perFeed).map(([n, c]) => n + ' ' + c).join(', ') + ')' +
-    (top[0] ? ' · newest: [' + top[0].tick + '] ' + top[0].text.slice(0, 60) : '');
+    judgedNote;
 }
 
 /* ---------------- gold & silver: IBJA (India Bullion and Jewellers Association) ----------------
