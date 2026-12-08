@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.33-2026-12-08">
+<meta name="ticker-version" content="v25.34-2026-12-08">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1824,6 +1824,8 @@ body.anime .olk .mk2{text-shadow:0 1px 3px rgba(0,0,0,.75)}   /* readable over t
 </div>
 
 <script>
+// A screen that was never unlocked with the PIN keeps no data: copies saved before the lock existed (3 Dec 2026) are wiped (Shivam 8 Dec)
+try { if (!localStorage.getItem('deskTickerKey')) ['deskTickerFeed', 'deskTickerSettings'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 /* ---------- NO ZOOM (30 Nov 2026): pinch-zooming in and out made iOS run out of memory and kill the page
    ("A problem repeatedly occurred"). The ticker has nothing to zoom, so pinch and double-tap zoom are blocked. ---------- */
 (function () { const stop = e => e.preventDefault();
@@ -3182,7 +3184,7 @@ function srv(path, opt = {}) {
   opt.headers = Object.assign({}, opt.headers, KEY ? { 'X-Desk-Key': KEY } : {});
   return fetch(SERVER_URL + path, opt).then(r => {
     if (r.status === 401) {
-      if (KEY) { KEY = ''; try { localStorage.removeItem('deskTickerKey'); localStorage.removeItem('deskTickerFeed'); } catch (e) {} }   // this device was removed
+      KEY = ''; try { ['deskTickerKey', 'deskTickerFeed', 'deskTickerSettings'].forEach(k => localStorage.removeItem(k)); } catch (e) {}   // refused (removed, or never unlocked): keep no data on this screen
       showUnlock();
     }
     return r;
