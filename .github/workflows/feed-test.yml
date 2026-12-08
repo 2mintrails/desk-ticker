@@ -1,0 +1,17 @@
+# Checks candidate news feeds (counts only, no headlines). Manual, or on a change to the test script.
+name: Feed test
+on:
+  workflow_dispatch:
+  push:
+    branches: [preview]
+    paths: ['tools/feed-test.mjs', '.github/workflows/feed-test.yml']
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node tools/feed-test.mjs
