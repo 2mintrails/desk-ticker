@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       sizes: { description: 'sizes (e.g. 375x667, blank = all)', default: '' }
+      plst: { description: 'portfolio slides (compact, tag, sector; blank = default)', default: '' }
   push:
     branches: [main, preview]
     paths: ['index.html', 'tools/ui-check.mjs', '.github/workflows/ui-check.yml']
@@ -27,5 +28,6 @@ jobs:
           CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           LOOKS: ${{ matrix.look }}
           SIZES: ${{ inputs.sizes }}
+          PLST: ${{ inputs.plst }}
           ENGINES: webkit
       # no screenshots are uploaded: this repo is public and they would show your stocks

@@ -20,8 +20,8 @@ for (const eng of ENGINES) {
   for (const look of LOOKS) for (const [sz, w, h] of SIZES) {
    for (let attempt = 1; attempt <= 2; attempt++) { try {
     var ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: eng !== 'webkit' ? true : undefined, hasTouch: true, timezoneId: 'Asia/Kolkata' });
-    await ctx.addInitScript(([l, k, home]) => { try { localStorage.setItem('deskTickerLook', l); if (k) localStorage.setItem('deskTickerKey', k);
-      localStorage.setItem('deskTickerHome', JSON.stringify(home)); } catch (e) {} }, [look, process.env.DESK_KEY || '', { lat: 12.97, lon: 77.59, name: 'Bengaluru' }]);
+    await ctx.addInitScript(([l, k, home, pl]) => { try { localStorage.setItem('deskTickerLook', l); if (k) localStorage.setItem('deskTickerKey', k);
+      localStorage.setItem('deskTickerHome', JSON.stringify(home)); if (pl) localStorage.setItem('deskTickerDev', JSON.stringify({ plst: pl })); } catch (e) {} }, [look, process.env.DESK_KEY || '', { lat: 12.97, lon: 77.59, name: 'Bengaluru' }, process.env.PLST || '']);
     const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => { if (!/access control|Load failed|Failed to fetch|NetworkError/i.test(e.message)) errs.push(e.message); });   // other sites refusing the test machine is not an app fault
     await pg.goto(URL + (URL.includes('?') ? '&' : '?') + '_=' + Date.now()); await pg.waitForTimeout(5000);
