@@ -533,12 +533,11 @@
   .pv-cs{display:flex;flex-wrap:wrap;gap:5px}
   .pv-c{display:inline-flex;gap:6px;align-items:baseline;padding:4px 8px;border-radius:7px;background:rgba(128,128,128,.12);font-size:clamp(11px,1.65vh,14px);white-space:nowrap}
   .pv-c b{font-weight:600} .pv-c i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:var(--dim)} .pv-c i.up{color:var(--up)} .pv-c i.dn{color:var(--down)}
-  .pv-sec{display:block;columns:1;column-gap:3vw;overflow:hidden}
-  .pv-sg{break-inside:avoid;margin-bottom:.6vh}
-  .pv-sh{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(11px,1.8vh,15px);padding:.4vh 0;color:var(--dim)} .pv-sh b{font-weight:700;color:var(--fg)}
+  .pv-sec{grid-auto-flow:column;gap:0 3vw;overflow:hidden}
+  .pv-sh{display:flex;justify-content:space-between;align-items:flex-end;min-height:0;overflow:hidden;font-size:clamp(11px,1.8vh,15px);padding:.4vh 0;color:var(--dim)} .pv-sh b{font-weight:700;color:var(--fg)}
   .pv-sh .up{color:var(--up)} .pv-sh .dn{color:var(--down)}
-  .pv-sec .pl-r.pv-r{height:clamp(22px,3vh,30px)} .pv-sec .pl-lg{width:clamp(18px,2.7vh,24px);height:clamp(18px,2.7vh,24px)} .pv-sec .pl-n b{font-size:clamp(12px,2vh,17px)} .pv-sec .pl-px{font-size:clamp(11px,1.9vh,16px)} .pv-sec .pl-ch{font-size:clamp(10px,1.8vh,15px);padding:1px 0}
-  @media (orientation:landscape){ .pv-sec{columns:3} .pv-sec .pl-px{display:none} .pv-sec .pl-r.pv-r{grid-template-columns:auto minmax(0,1fr) 4.6em;height:clamp(22px,6.4vh,30px)} .pv-sec .pv-sh{padding:0} }
+  .pv-sec .pl-r.pv-r{min-height:0} .pv-sec .pl-lg{width:clamp(18px,2.7vh,24px);height:clamp(18px,2.7vh,24px)} .pv-sec .pl-n b{font-size:clamp(12px,2vh,17px)} .pv-sec .pl-px{font-size:clamp(11px,1.9vh,16px)} .pv-sec .pl-ch{font-size:clamp(10px,1.8vh,15px);padding:1px 0}
+  @media (orientation:landscape){ .pv-sec .pl-px{display:none} .pv-sec .pl-r.pv-r{grid-template-columns:auto minmax(0,1fr) 4.6em} .pv-sec .pv-sh{padding:0} }
   .pv-leg{font-size:clamp(10px,1.5vh,13px);color:var(--dim);display:flex;gap:10px;flex-wrap:wrap;margin-top:.6vh} .pv-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
   .pv-look .pv-r{min-height:0}
   @media (orientation:landscape){ .cb-h b{font-size:clamp(12px,1.55vw,17px)} .cb-p{font-size:clamp(12px,1.8vw,20px)} .cb-t{font-size:clamp(11px,1.35vw,15px)} .cb-h .pl-lg{width:clamp(16px,2.2vw,24px);height:clamp(16px,2.2vw,24px)} }
@@ -2621,7 +2620,8 @@ function plLogo(st, cls) {
 const PV_LOOKS = ['ambient', 'calm'];
 const pvOn = () => PV_LOOKS.includes(LOOK);
 const PV_SHORT = { 'Dip, but pricey': 'Pricey dip', 'Overheated': 'Hot' };
-const PV_LOOK = 8, PV_REST = 28;   // per slide: rows in Worth a look, chips in the rest
+const PV_LOOK = 8, PV_SEC = 22;   // per slide: rows in Worth a look, lines in By sector
+const pvRestCap = () => wsPortrait() ? 22 : 12;   // chips per slide in the rest (fewer sideways); the pool is sized for the smaller number
 const PV_GROUPS = [['high', '⛰ At highs'], ['hot', '🔥 Hot'], ['weak', '↘ Falling'], ['mid', '• Neutral'], ['', '… No signal yet']];
 let PV_TECH = null; try { PV_TECH = (JSON.parse(localStorage.getItem('deskTickerFeed') || 'null') || {}).tech || null; } catch (e) {}   // slides are built before FEED exists
 function pvSector(st) { const t = (PV_TECH || {})[sigKey(st.sym)]; return (t && t.f && t.f.sec) || 'Other'; }
@@ -2634,17 +2634,21 @@ function buildPv(list, title, accent, view) {
     sec.querySelector('.ws-t').textContent = ttl; sec._pv = pv; slot.before(sec);
   };
   if (sty === 'tag') {   // slides are a pool sized for the whole list; a page with no stocks today is skipped (Shivam 9 Dec)
-    const nl = Math.max(1, Math.ceil(list.length / PV_LOOK)), nr = Math.max(1, Math.ceil(list.length / PV_REST));
+    const nl = Math.max(1, Math.ceil(list.length / PV_LOOK)), nr = Math.max(1, Math.ceil(list.length / 12));
     for (let i = 0; i < nl; i++) mk('Worth a look · ' + title.split(' · ')[1] + (i ? ' · ' + (i + 1) : ''), '', { kind: 'look', list, page: i });
     for (let i = 0; i < nr; i++) mk(title + (i ? ' · ' + (i + 1) : ''), '', { kind: 'rest', list, page: i });
     return;
   }
-  if (sty === 'sector') {
+  if (sty === 'sector') {   // a fixed number of lines a slide (sector headings count as one); a long sector carries on to the next slide
     const groups = {}; list.forEach(st => { const s = pvSector(st); (groups[s] = groups[s] || []).push(st); });
     const keys = Object.keys(groups).sort((a, b) => a === 'Other' ? 1 : b === 'Other' ? -1 : groups[b].length - groups[a].length || a.localeCompare(b));
-    const cost = k => groups[k].length + 1, total = keys.reduce((s, k) => s + cost(k), 0), n = Math.max(1, Math.ceil(total / 22)), per = total / n, pages = [[]];
-    let used = 0; keys.forEach(k => { if (used + cost(k) > per * pages.length + 1 && pages[pages.length - 1].length) pages.push([]); pages[pages.length - 1].push(k); used += cost(k); });
-    pages.forEach((p, i) => mk('By sector · ' + title.split(' · ')[1], pages.length > 1 ? (i + 1) + ' / ' + pages.length : '', { kind: 'sec', last: i === pages.length - 1, groups: p.map(k => [k, groups[k]]) }));
+    const pages = [[]], room = () => PV_SEC - pages[pages.length - 1].length;
+    keys.forEach(k => groups[k].forEach((st, i) => {
+      if (room() < (i ? 1 : 2)) pages.push([]);                       // never a heading alone at the bottom
+      if (!i || !pages[pages.length - 1].length) pages[pages.length - 1].push({ h: k, cont: i > 0 });
+      pages[pages.length - 1].push({ st, k });
+    }));
+    pages.forEach((items, i) => mk('By sector · ' + title.split(' · ')[1], pages.length > 1 ? (i + 1) + ' / ' + pages.length : '', { kind: 'sec', items, groups, last: i === pages.length - 1 }));
     return;
   }
   const n = Math.max(1, Math.ceil(list.length / 12));
@@ -2699,7 +2703,7 @@ function renderPv(sec, data) {
   if (pv.kind === 'rest') {
     const rest = xs.filter(x => !(x.g && (x.g.cls === 'good' || x.g.cls === 'pricey')));
     const flat = [].concat(...PV_GROUPS.map(([cls]) => rest.filter(x => (x.g ? x.g.cls : '') === cls).sort((a, c) => (c.pc ?? -99) - (a.pc ?? -99))));
-    const K = Math.ceil(flat.length / PV_REST), part = flat.slice(pv.page * PV_REST, (pv.page + 1) * PV_REST);
+    const cap = pvRestCap(), K = Math.ceil(flat.length / cap), part = flat.slice(pv.page * cap, (pv.page + 1) * cap);
     pvEmpty(sec, !part.length); pvPage(sec, pv.page, K);
     cnt.textContent = rest.length + ' of ' + xs.length;
     b.style.gridTemplateColumns = ''; b.style.gridTemplateRows = '';
@@ -2712,13 +2716,24 @@ function renderPv(sec, data) {
     return;
   }
   if (pv.kind === 'sec') {
-    b.style.gridTemplateColumns = ''; b.style.gridTemplateRows = '';
-    b.innerHTML = pv.groups.map(([name, l]) => {
-      const gx = l.map(st => pvInfo(st, data)).sort((a, c) => (c.pc ?? -99) - (a.pc ?? -99)), have = gx.filter(x => x.pc != null);
-      const avg = have.length ? have.reduce((s, x) => s + x.pc, 0) / have.length : null, ac = avg == null || Math.abs(avg) < 0.05 ? '' : avg > 0 ? 'up' : 'dn';
-      return '<div class="pv-sg"><div class="pv-sh"><b>' + esc(name) + '</b><span class="' + ac + '">' + (avg == null ? '' : (gx.length > 1 ? 'your ' + gx.length + ' avg ' : '') + (avg > 0 ? '+' : avg < 0 ? '−' : '') + Math.abs(avg).toFixed(1) + '%') + '</span></div>' +
-        gx.map(x => row(x, null)).join('') + '</div>';
-    }).join('') + (pv.last ? '' : '<!--') + '<div class="pv-leg"><span><i style="background:var(--up)"></i>dip</span><span><i style="background:#f5b84a"></i>pricey dip</span><span><i style="background:#a78bfa"></i>at highs</span><span><i style="background:#fb923c"></i>hot</span><span><i style="background:#60a5fa"></i>falling</span></div>' + (pv.last ? '' : '-->');
+    const rowsN = port ? PV_SEC + 1 : 9;
+    let items = pv.items;
+    if (!port) {   // sideways: 3 columns; no heading alone at a column's foot, and a sector that runs into the next column gets its heading again
+      items = []; pv.items.forEach(it => {
+        const r = items.length % rowsN;
+        if (it.h && r === rowsN - 1) items.push({ gap: 1 });
+        else if (!it.h && r === 0 && items.length) items.push({ h: it.k, cont: true });
+        items.push(it);
+      });
+    }
+    b.style.gridTemplateColumns = port ? '1fr' : 'repeat(3,minmax(0,1fr))'; b.style.gridTemplateRows = 'repeat(' + rowsN + ',minmax(0,1fr))';
+    const avgOf = k => { const h = pv.groups[k].map(st => pvInfo(st, data)).filter(x => x.pc != null); return h.length ? h.reduce((s, x) => s + x.pc, 0) / h.length : null; };
+    b.innerHTML = items.map(it => {
+      if (it.gap) return '<div></div>';
+      if (it.h) { const avg = avgOf(it.h), n = pv.groups[it.h].length, ac = avg == null || Math.abs(avg) < 0.05 ? '' : avg > 0 ? 'up' : 'dn';
+        return '<div class="pv-sh"><b>' + esc(it.h) + (it.cont ? ' (cont.)' : '') + '</b><span class="' + ac + '">' + (avg == null ? '' : (n > 1 ? 'your ' + n + ' avg ' : '') + (avg > 0 ? '+' : avg < 0 ? '−' : '') + Math.abs(avg).toFixed(1) + '%') + '</span></div>'; }
+      return row(pvInfo(it.st, data), null);
+    }).join('') + (pv.last && port ? '<div class="pv-leg"><span><i style="background:var(--up)"></i>dip</span><span><i style="background:#f5b84a"></i>pricey dip</span><span><i style="background:#a78bfa"></i>at highs</span><span><i style="background:#fb923c"></i>hot</span><span><i style="background:#60a5fa"></i>falling</span></div>' : '');
   }
 }
 function renderPortfolioLists(data) {

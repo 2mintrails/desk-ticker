@@ -20,7 +20,8 @@ for (const eng of ENGINES) {
   for (const look of LOOKS) for (const [sz, w, h] of SIZES) {
    for (let attempt = 1; attempt <= 2; attempt++) { try {
     var ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: eng !== 'webkit' ? true : undefined, hasTouch: true, timezoneId: 'Asia/Kolkata' });
-    await ctx.addInitScript(([l, k, home, pl]) => { try { localStorage.setItem('deskTickerLook', l); if (k) localStorage.setItem('deskTickerKey', k);
+    await ctx.addInitScript(([l, k, home, pl]) => { try { localStorage.setItem('deskTickerLook', l); localStorage.setItem('deskTickerBoot', '0');   // the test's quick reloads must not trip the app's crash guard (it would switch to Ambient)
+      if (k) localStorage.setItem('deskTickerKey', k);
       localStorage.setItem('deskTickerHome', JSON.stringify(home)); if (pl) localStorage.setItem('deskTickerDev', JSON.stringify({ plst: pl })); } catch (e) {} }, [look, process.env.DESK_KEY || '', { lat: 12.97, lon: 77.59, name: 'Bengaluru' }, process.env.PLST || '']);
     const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => { if (!/access control|Load failed|Failed to fetch|NetworkError/i.test(e.message)) errs.push(e.message); });   // other sites refusing the test machine is not an app fault
@@ -28,6 +29,8 @@ for (const eng of ENGINES) {
     // the first load fetches your watchlist from the server and the app reloads once to build its slides; check the settled page
     await pg.waitForFunction(() => !!localStorage.getItem('deskTickerFeed'), null, { timeout: 20000 }).catch(() => {});
     await pg.reload(); await pg.waitForTimeout(5000);
+    const got = await pg.evaluate(() => typeof LOOK === 'string' ? LOOK : '?');
+    if (got !== look) problems.push({ eng, look, sz, slide: '(page)', bad: ['wrong theme loaded: ' + got] });
     const n = await pg.evaluate(() => { clearInterval(timer); return slides.length; });
     for (let k = 0; k < n; k++) {
       const title = await pg.evaluate(k => { show(k); clearInterval(timer); return slides[k].dataset.title || ('slide ' + k); }, k);
