@@ -48,7 +48,7 @@ for (const eng of ENGINES) {
           const c1 = e => (e && typeof e.className === 'string' && e.className.trim()) ? '.' + e.className.trim().split(/\s+/)[0] : '';
           const host = el.parentElement && el.parentElement.closest('[class]');
           const t = el.tagName.toLowerCase() + c1(el) + (host ? ' in ' + host.tagName.toLowerCase() + c1(host) : ''), a = clipAnc(el);
-          if (a) { const q = a.getBoundingClientRect(); if (r.top < q.top - 2 || r.bottom > q.bottom + 2 || r.left < q.left - 2 || r.right > q.right + 2) out.push('cut off by its box: "' + t + '"'); }
+          if (a) { const q = a.getBoundingClientRect(); if (r.top < q.top - 2 || r.bottom > q.bottom + 2 || r.left < q.left - 2 || r.right > q.right + 2) out.push('cut off by its box: "' + t + '" (' + [['top', q.top - r.top], ['bottom', r.bottom - q.bottom], ['left', q.left - r.left], ['right', r.right - q.right]].filter(x => x[1] > 2).map(x => x[0] + ' ' + Math.round(x[1]) + 'px').join(', ') + ' past ' + a.tagName.toLowerCase() + c1(a) + ')'); }
           if (r.bottom > vh + 1 || r.right > vw + 1 || r.top < -1) out.push('off screen: "' + t + '"');
           if (cs.whiteSpace === 'nowrap' && cs.textOverflow !== 'ellipsis' && el.scrollWidth > el.clientWidth + 2 && cs.overflow !== 'visible') out.push('text too long: "' + t + '"');
         }
