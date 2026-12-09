@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.34-2026-12-08">
+<meta name="ticker-version" content="v25.35-2026-12-09">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -401,6 +401,11 @@
   .tile .tag{flex-wrap:wrap;row-gap:2px;max-width:100%} .tile .tag .anb{white-space:normal;text-align:right;overflow:visible}   /* narrow columns (Swiss): the analyst badge drops to its own line instead of running out of the tag (27 Nov 2026) */
   .grid6.g56 .tile.tightest .tag{display:none}   /* 6 to a slide on a small iPhone: no room for the tag at all; it's in the pop-up */
   #dsheet .gl{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
+  #dsheet .zk{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;opacity:.65}
+  #dsheet .qvmr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px} #dsheet .qvm{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:3px 9px;border-radius:20px;background:rgba(128,128,128,.14)}
+  #dsheet .qvm i{width:8px;height:8px;border-radius:50%;background:rgba(128,128,128,.6)} #dsheet .qvm.g i{background:#34c77b} #dsheet .qvm.a i{background:#f5b84a} #dsheet .qvm.r i{background:#ef5b5b}
+  #dsheet .qvmr em{font-style:normal;font-size:12.5px;font-weight:600;opacity:.85;margin-left:2px}
+  #dsheet .clash{font-size:12.5px;opacity:.8;margin:6px 2px 8px;line-height:1.4}
   #dsheet .gl .zone{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px}
   #dsheet .gl .zone.good{background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.4)} #dsheet .gl .zone.good b{color:#7ef0ad}
   #dsheet .gl .zone.hot{background:rgba(255,183,77,.1);border:1px solid rgba(255,183,77,.45)} #dsheet .gl .zone.hot b{color:#ffc977}
@@ -508,6 +513,35 @@
   .ws-r .v{font-size:clamp(11px,3vh,16px);font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--dim)}
   .ws-r.up .v{color:var(--up)} .ws-r.dn .v{color:var(--down)}
   /* ---------- portfolio list / range ladder (2 Dec 2026): replaces the 6-per-slide tiles; 16 stocks a slide (2 columns of 8 when wide) ---------- */
+  /* ---------- portfolio layouts v2 (Dec 2026) ---------- */
+  .pv-b{flex:1;min-height:0;display:grid;gap:8px}
+  .pv-cb{gap:clamp(5px,1vh,9px)}
+  .cb{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:1vh;padding:.8vh 8px;border-radius:10px;background:rgba(128,128,128,.10);border-left:3px solid rgba(128,128,128,.4)}
+  .cb.up{border-left-color:var(--up)} .cb.dn{border-left-color:var(--down)}
+  .cb-h{display:flex;align-items:flex-start;gap:6px;min-width:0} .cb-h .pl-lg{width:clamp(16px,2.5vh,22px);height:clamp(16px,2.5vh,22px)} .cb-h .pl-lg i{display:none}
+  .cb-h b{font-weight:600;font-size:clamp(11px,1.75vh,15px);line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:normal;min-height:2.3em}
+  .cb-p{display:flex;flex-direction:column;gap:.3vh;font-variant-numeric:tabular-nums;font-size:clamp(12px,2.3vh,20px);white-space:nowrap}
+  .cb-c{font-weight:700;color:var(--dim)} .cb-c.up{color:var(--up)} .cb-c.dn{color:var(--down)}
+  .cb-t{font-size:clamp(10px,1.75vh,15px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
+  .cb-t.good{color:var(--up)} .cb-t.weak{color:#60a5fa} .cb-t.hot{color:#fb923c} .cb-t.high{color:#a78bfa} .cb-t.pricey{color:#f5b84a}
+  .pl-r.pv-r{grid-template-columns:auto minmax(0,1fr) auto 4.9em}
+  .pv-look, .pv-sec .pv-sg{align-content:start}
+  .pv-none{margin:auto;color:var(--dim);font-size:clamp(13px,2.2vh,17px)}
+  .pv-rest{display:flex;flex-direction:column;gap:1.4vh;overflow:hidden}
+  .pv-gh{font-size:clamp(11px,1.8vh,15px);font-weight:600;color:var(--dim);margin-bottom:.6vh} .pv-gh span{opacity:.7;font-weight:500}
+  .pv-gh.high{color:#a78bfa} .pv-gh.hot{color:#fb923c} .pv-gh.weak{color:#60a5fa}
+  .pv-cs{display:flex;flex-wrap:wrap;gap:5px}
+  .pv-c{display:inline-flex;gap:6px;align-items:baseline;padding:4px 8px;border-radius:7px;background:rgba(128,128,128,.12);font-size:clamp(11px,1.65vh,14px);white-space:nowrap}
+  .pv-c b{font-weight:600} .pv-c i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:var(--dim)} .pv-c i.up{color:var(--up)} .pv-c i.dn{color:var(--down)}
+  .pv-sec{display:block;columns:1;column-gap:3vw;overflow:hidden}
+  .pv-sg{break-inside:avoid;margin-bottom:.6vh}
+  .pv-sh{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(11px,1.8vh,15px);padding:.4vh 0;color:var(--dim)} .pv-sh b{font-weight:700;color:var(--fg)}
+  .pv-sh .up{color:var(--up)} .pv-sh .dn{color:var(--down)}
+  .pv-sec .pl-r.pv-r{height:clamp(22px,3vh,30px)} .pv-sec .pl-lg{width:clamp(18px,2.7vh,24px);height:clamp(18px,2.7vh,24px)} .pv-sec .pl-n b{font-size:clamp(12px,2vh,17px)} .pv-sec .pl-px{font-size:clamp(11px,1.9vh,16px)} .pv-sec .pl-ch{font-size:clamp(10px,1.8vh,15px);padding:1px 0}
+  @media (orientation:landscape){ .pv-sec{columns:3} .pv-sec .pl-px{display:none} .pv-sec .pl-r.pv-r{grid-template-columns:auto minmax(0,1fr) 4.6em;height:clamp(22px,6.4vh,30px)} .pv-sec .pv-sh{padding:0} }
+  .pv-leg{font-size:clamp(10px,1.5vh,13px);color:var(--dim);display:flex;gap:10px;flex-wrap:wrap;margin-top:.6vh} .pv-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+  .pv-look .pv-r{min-height:0}
+  @media (orientation:landscape){ .cb-h b{font-size:clamp(12px,1.55vw,17px)} .cb-p{font-size:clamp(12px,1.8vw,20px)} .cb-t{font-size:clamp(11px,1.35vw,15px)} .cb-h .pl-lg{width:clamp(16px,2.2vw,24px);height:clamp(16px,2.2vw,24px)} }
   .pl-rows{flex:1;min-height:0;display:grid;grid-auto-flow:column;gap:0 3vw}
   .pl-r{display:grid;grid-template-columns:auto minmax(0,1fr) 9% auto 4.9em;align-items:center;gap:8px;min-height:0;overflow:hidden;border-top:1px solid var(--line)}
   .pl-r.lad{grid-template-columns:auto minmax(0,1fr)}
@@ -2090,7 +2124,7 @@ function timingFor(sym) {
   const offHi = t.hi ? Math.max(0, (1 - p / t.hi) * 100) : null, need = dipNeed(m, f), val = valueOf(m, f);
   const base = { t, p, d50, d200, offHi, need, val, m, parts: [] };
   if (d200 != null && d200 < -T.fall200) return { ...base, cls: 'weak', icon: '↘', label: 'Falling', line: Math.abs(d200).toFixed(0) + '% under 200-day avg',
-    sentence: 'It has been sliding for months (' + Math.abs(d200).toFixed(0) + '% under its 200-day average). Only for buyers who know why it fell and think the reason is temporary.' };
+    sentence: 'Sliding for months (' + Math.abs(d200).toFixed(0) + '% under its 200-day average). ' + (d50 < 0 ? 'Wait until it closes back above its 50-day average (' + (m === 'in' ? '₹' : '$') + Math.round(t.sma50).toLocaleString(m === 'in' ? 'en-IN' : 'en-US') + ') before treating a fall as a dip.' : 'It is back above its 50-day average; see if it holds there for a couple of weeks.') };
   const spike = t.chg5 != null && t.chg5 > T.spike5, stretched = d50 > T.stretch50;
   if (t.rsi > T.rsiHot || spike || stretched) return { ...base, cls: 'hot', icon: '🔥', label: 'Overheated',
     line: spike ? 'up ' + t.chg5.toFixed(0) + '% in 5 days' : stretched ? d50.toFixed(0) + '% over 50-day avg' : 'RSI ' + Math.round(t.rsi) + ', ran up fast',
@@ -2186,17 +2220,25 @@ function sigBlock(sym, split) {
     [t.chg5 != null ? (t.chg5 >= 0 ? '+' : '−') + Math.abs(t.chg5).toFixed(1) + '% in 5 days' : '', fromHi != null ? (fromHi < 0.5 ? 'at its 1-year high' : fromHi.toFixed(0) + '% below its 1-year high') : '',
      f && f.div ? 'dividend ' + pct(f.div, 1) : ''].filter(Boolean).join(' · '));
   const A = analystOf(sym), fmt = v => A.cur + (v >= 1000 ? Math.round(v).toLocaleString(A.cur === '₹' ? 'en-IN' : 'en-US') : v.toFixed(v < 100 ? 2 : 0));
-  const anl = !A ? '' : '<div class="anl"><div class="ah">Analysts</div><div class="av"><b class="' + A.cls + '">' + A.label + '</b><span>· ' + A.n + ' analysts</span></div>' +
+  const anl = !A ? '' : '<div class="anl"><div class="ah">Analysts · 12-month view</div><div class="av"><b class="' + A.cls + '">' + A.label + '</b><span>· ' + A.n + ' analysts</span></div>' +
     '<div class="abar"><i style="width:' + A.buy.toFixed(1) + '%" class="g"></i><i style="width:' + A.hold.toFixed(1) + '%" class="a"></i><i style="width:' + A.sell.toFixed(1) + '%" class="r"></i></div>' +
     '<div class="alg"><span>Buy ' + Math.round(A.buy) + '%</span>' +   // Hold sits under the middle of its own (yellow) part of the bar; a 0% label is left out
-    (Math.round(A.hold) ? '<span class="ah2" style="left:' + Math.min(Math.round(A.sell) ? 78 : 88, Math.max(22, A.buy + A.hold / 2)).toFixed(1) + '%">Hold ' + Math.round(A.hold) + '%</span>' : '') +
+    (Math.round(A.hold) ? '<span class="ah2" style="left:' + Math.min(Math.round(A.sell) ? 66 : 88, Math.max(22, A.buy + A.hold / 2)).toFixed(1) + '%">Hold ' + Math.round(A.hold) + '%</span>' : '') +
     (Math.round(A.sell) ? '<span class="as2">Sell ' + Math.round(A.sell) + '%</span>' : '') + '</div>' +
     (A.tm ? '<div class="ar"><span>Average target</span><b>' + fmt(A.tm) + (A.up != null ? ' <em class="' + (A.up >= 0 ? 'g' : 'r') + '">(' + (A.up >= 0 ? '+' : '−') + Math.abs(A.up).toFixed(0) + '%)</em>' : '') + '</b></div>' : '') +
     (A.tl && A.th ? '<div class="ar"><span>Target range</span><b>' + fmt(A.tl) + ' – ' + fmt(A.th) + '</b></div>' : '') +
     (A.theme ? '<div class="ar th"><span>Theme</span><b>' + esc(A.theme) + '</b></div>' : '') +
     (A.calls.length ? '<div class="ah" style="margin-top:10px">Recent calls</div>' + A.calls.map(c => '<div class="ar"><span>' + esc(c.f) + ' · ' + new Date(c.t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + '</span><b>' + esc(c.g) + (c.pt ? ' · ' + fmt(c.pt) : '') + '</b></div>').join('') : '') +
     '<div class="asrc">Broker consensus via Yahoo Finance' + (A.calls.length ? '; recent calls by firm' : '; individual brokers not named for this stock') + '.' + (A.theme ? ' Theme written by AI from recent headlines.' : '') + '</div></div>';
-  const top = '<div class="zone ' + g.cls + '"><i>' + g.icon + '</i><div><b>' + esc(g.label) + '</b><span>' + esc(g.sentence) + '</span></div></div>' + anl;
+  const Q = f && f.roe != null ? (f.roe >= 0.15 && (f.de == null || f.de < 1) ? 'g' : f.roe < 0.10 || (f.de != null && f.de >= 2) ? 'r' : 'a') : 'n';
+  const V = g.val ? (g.val.name === 'Cheap' ? 'g' : g.val.ok ? 'a' : 'r') : 'n';
+  const M = g.cls === 'weak' ? 'r' : g.cls === 'hot' ? 'a' : (g.d200 == null || g.d200 >= 0) ? 'g' : 'a';
+  const combo = Q === 'g' && M === 'r' ? 'Good business, price still falling' : Q === 'g' && (g.cls === 'good') ? 'Quality on sale' : Q === 'g' && V === 'r' ? 'Strong, but priced for it'
+    : Q === 'r' && V === 'g' ? 'Cheap, but check why' : Q === 'g' && M === 'g' ? 'Strong and rising' : '';
+  const lt = (k, c) => '<span class="qvm ' + c + '"><i></i>' + k + '</span>';
+  const lights = '<div class="qvmr">' + lt('Quality', Q) + lt('Value', V) + lt('Momentum', M) + (combo ? '<em>' + combo + '</em>' : '') + '</div>';
+  const clash = A && A.cls === 'g' && (g.cls === 'high' || g.cls === 'hot') ? '<div class="clash">Analysts like it for the next 12 months; the price signal only says it is not a dip today. Both can be true.</div>' : '';
+  const top = '<div class="zone ' + g.cls + '"><i>' + g.icon + '</i><div><small class="zk">Price signal</small><b>' + esc(g.label) + '</b><span>' + esc(g.sentence) + '</span></div></div>' + lights + clash + anl;
   const bottom = '<div class="rows">' + rows + '</div>' +
     '<div class="src">From Yahoo Finance, updated daily' + (f && f.at ? ' (fundamentals ' + new Date(f.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ')' : '') +
     '. The plain-word reads use fixed rules on these numbers; they are not advice or a forecast.</div>';
@@ -2470,7 +2512,7 @@ function dsTargetOf(t) {
   if (mode === 'night' || !t || !t.closest) return null;
   if (t.closest('#dsheet, #setWrap, #viewMenu, .viewsel, #gearBtn, footer, #bars, .navbtn, .nlist')) return null;
   const sl = t.closest('.slide'); if (!sl || !sl.classList.contains('active')) return null;
-  const tile = t.closest('.grid6 .tile'), row = t.closest('.ws-r, .pl-r, .sr-r');
+  const tile = t.closest('.grid6 .tile'), row = t.closest('.ws-r, .pl-r, .sr-r, .cb, .pv-c');
   if (tile) { const p = tile.querySelector('.p[data-sym]'); return p ? { sym: p.dataset.sym } : null; }
   if (row) return row.dataset.wsym ? { sym: row.dataset.wsym } : null;
   if (t.closest('#wxCard')) return { wx: true };
@@ -2535,7 +2577,7 @@ const PL_PER = 10;   // 10 a slide (5 + 5 sideways), 3 Dec 2026: 16 felt cramped
 const plOn = () => plStyle() === 'ladder';   // true = range ladder slides (built by buildPortfolioList), false = the original boxes
 // stock slide redesign (5 Dec 2026, Shivam picked C + A): a heat-map slide of every stock, then colour tiles. Ambient first.
 const ptOn = () => false;   // map + colour tiles (v25.20) switched off: Shivam preferred the original tiles (5 Dec)
-function plStyle() { return DEV.plst === 'ladder' ? 'ladder' : 'box'; }
+function plStyle() { if (pvOn()) return ['compact', 'tag', 'sector'].includes(DEV.plst) ? DEV.plst : 'compact'; return DEV.plst === 'ladder' ? 'ladder' : 'box'; }
 function buildHeatSlide(list, title, accent, view) {
   const sec = document.createElement('section'); sec.className = 'slide';
   sec.dataset.title = title; sec.dataset.accent = accent; sec.dataset.views = view; sec.dataset.only = '1';
@@ -2575,11 +2617,117 @@ function plLogo(st, cls) {
     : '<img alt="" src="https://www.google.com/s2/favicons?domain=' + esc(st.dom || '') + '&sz=64" onerror="this.outerHTML=\'<span class=b>' + esc(st.name.slice(0, 2).toUpperCase()).replace(/'/g, '') + '</span>\'">';
   return '<span class="pl-lg">' + lg + '<i class="' + (cls || '') + '"></i></span>';
 }
+/* ---------- PORTFOLIO LAYOUTS v2 (Dec 2026): Compact boxes / By tag / By sector, one "This screen only" setting. Ambient and Calm first. ---------- */
+const PV_LOOKS = ['ambient', 'calm'];
+const pvOn = () => PV_LOOKS.includes(LOOK);
+const PV_SHORT = { 'Dip, but pricey': 'Pricey dip', 'Overheated': 'Hot' };
+const PV_LOOK = 8, PV_REST = 28;   // per slide: rows in Worth a look, chips in the rest
+const PV_GROUPS = [['high', '⛰ At highs'], ['hot', '🔥 Hot'], ['weak', '↘ Falling'], ['mid', '• Neutral'], ['', '… No signal yet']];
+let PV_TECH = null; try { PV_TECH = (JSON.parse(localStorage.getItem('deskTickerFeed') || 'null') || {}).tech || null; } catch (e) {}   // slides are built before FEED exists
+function pvSector(st) { const t = (PV_TECH || {})[sigKey(st.sym)]; return (t && t.f && t.f.sec) || 'Other'; }
+function buildPv(list, title, accent, view) {
+  const slot = document.getElementById('stockSlot'), sty = plStyle(), mk = (ttl, pg, pv) => {
+    const sec = document.createElement('section'); sec.className = 'slide';
+    sec.dataset.title = ttl; sec.dataset.accent = accent; sec.dataset.views = view; sec.dataset.only = '1';
+    sec.innerHTML = '<div class="card ws pl pv"><div class="ws-h"><span class="ws-t"></span><small class="ws-c"></small><em class="ws-pg">' + pg + '</em></div><div class="pv-b"></div></div>' +
+      '<div class="mnote stock-note" data-mkt="' + view + '"></div>';
+    sec.querySelector('.ws-t').textContent = ttl; sec._pv = pv; slot.before(sec);
+  };
+  if (sty === 'tag') {   // slides are a pool sized for the whole list; a page with no stocks today is skipped (Shivam 9 Dec)
+    const nl = Math.max(1, Math.ceil(list.length / PV_LOOK)), nr = Math.max(1, Math.ceil(list.length / PV_REST));
+    for (let i = 0; i < nl; i++) mk('Worth a look · ' + title.split(' · ')[1] + (i ? ' · ' + (i + 1) : ''), '', { kind: 'look', list, page: i });
+    for (let i = 0; i < nr; i++) mk(title + (i ? ' · ' + (i + 1) : ''), '', { kind: 'rest', list, page: i });
+    return;
+  }
+  if (sty === 'sector') {
+    const groups = {}; list.forEach(st => { const s = pvSector(st); (groups[s] = groups[s] || []).push(st); });
+    const keys = Object.keys(groups).sort((a, b) => a === 'Other' ? 1 : b === 'Other' ? -1 : groups[b].length - groups[a].length || a.localeCompare(b));
+    const cost = k => groups[k].length + 1, total = keys.reduce((s, k) => s + cost(k), 0), n = Math.max(1, Math.ceil(total / 22)), per = total / n, pages = [[]];
+    let used = 0; keys.forEach(k => { if (used + cost(k) > per * pages.length + 1 && pages[pages.length - 1].length) pages.push([]); pages[pages.length - 1].push(k); used += cost(k); });
+    pages.forEach((p, i) => mk('By sector · ' + title.split(' · ')[1], pages.length > 1 ? (i + 1) + ' / ' + pages.length : '', { kind: 'sec', last: i === pages.length - 1, groups: p.map(k => [k, groups[k]]) }));
+    return;
+  }
+  const n = Math.max(1, Math.ceil(list.length / 12));
+  for (let k = 0, i = 0; k < n; k++) {
+    const size = Math.floor(list.length / n) + (k < list.length % n ? 1 : 0), part = list.slice(i, i + size); i += size;
+    mk(title, n > 1 ? (k + 1) + ' / ' + n : '', { kind: 'cb', list: part });
+  }
+}
+function pvEmpty(sec, e) { if (!!sec.dataset.empty !== e) { if (e) sec.dataset.empty = '1'; else delete sec.dataset.empty; pvEmpty.changed = true; } }
+function pvPage(sec, i, K) { sec.querySelector('.ws-pg').textContent = K > 1 && i < K ? (i + 1) + ' / ' + K : ''; }
+// sectors come from Yahoo with each stock's daily fundamentals; if they differ from what the slides were built with, rebuild once
+function pvSectorCheck() {
+  if (plStyle() !== 'sector' || !FEED || !FEED.tech) return;
+  const sig = l => l.map(st => { const t = FEED.tech[sigKey(st.sym)]; return (t && t.f && t.f.sec) || 'Other'; }).join('|'), was = l => l.map(pvSector).join('|');
+  const lists = [W_IN, W_US.filter(x => !/^INDEX/.test(x.sym))];
+  if (lists.every(l => sig(l) === was(l))) return;
+  try { if (sessionStorage.getItem('pvSecReload')) return; sessionStorage.setItem('pvSecReload', '1'); localStorage.setItem('deskTickerFeed', JSON.stringify(FEED)); } catch (e) { return; }
+  setTimeout(() => location.reload(), 500);
+}
+function pvInfo(st, data) {
+  const d = data[st.sym] || {}, g = timingFor(st.sym), cur = mktOf(st.sym) === 'in' ? '₹' : '$', pc = d.pct != null && isFinite(d.pct) ? d.pct : null;
+  const cc = pc == null || Math.abs(pc) < 0.05 ? '' : pc > 0 ? 'up' : 'dn';
+  const px = d.price != null ? cur + Number(d.price).toLocaleString(cur === '₹' ? 'en-IN' : 'en-US', { minimumFractionDigits: d.price >= 1000 ? 0 : 2, maximumFractionDigits: d.price >= 1000 ? 0 : 2 }) : '--';
+  const pcs = pc == null ? '--' : (pc > 0 ? '+' : pc < 0 ? '−' : '') + Math.abs(pc).toFixed(1) + '%';
+  return { st, d, g, pc, cc, px, pcs };
+}
+function renderPv(sec, data) {
+  const pv = sec._pv, port = wsPortrait(), b = sec.querySelector('.pv-b'), cnt = sec.querySelector('.ws-c');
+  const row = (x, sub) => '<div class="pl-r pv-r" data-wsym="' + esc(x.st.sym) + '">' + plLogo(x.st, x.g ? x.g.cls : '') + '<div class="pl-n"><b>' + esc(x.st.name) + '</b>' + (sub === null ? '' : '<small>' + (sub || '&nbsp;') + '</small>') + '</div>' +
+    '<span class="pl-px">' + x.px + '</span><span class="pl-ch ' + x.cc + '">' + x.pcs + '</span></div>';
+  const tagTxt = g => g ? '<em class="' + g.cls + '">' + esc(PV_SHORT[g.label] || g.label) + '</em>' : '';
+  b.className = 'pv-b pv-' + pv.kind;
+  if (pv.kind === 'cb') {
+    const xs = pv.list.map(st => pvInfo(st, data)), k = xs.length, cols = port ? 3 : Math.ceil(k / 2), rows = port ? Math.ceil(k / 3) : 2;
+    b.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))'; b.style.gridTemplateRows = 'repeat(' + rows + ',minmax(0,1fr))';
+    b.innerHTML = xs.map(x => '<div class="cb ' + x.cc + '" data-wsym="' + esc(x.st.sym) + '"><div class="cb-h">' + plLogo(x.st, '') + '<b>' + esc(x.st.name) + '</b></div>' +
+      '<div class="cb-p"><span>' + x.px + '</span><span class="cb-c ' + x.cc + '">' + x.pcs + '</span></div>' +
+      (x.g ? '<span class="cb-t ' + x.g.cls + '">' + x.g.icon + ' ' + esc(PV_SHORT[x.g.label] || x.g.label) + '</span>' : '<span class="cb-t">&nbsp;</span>') + '</div>').join('');
+    return;
+  }
+  const xs = (pv.list || []).map(st => pvInfo(st, data));
+  if (pv.kind === 'look') {
+    const ord = { good: 0, pricey: 1 }, look = xs.filter(x => x.g && x.g.cls in ord).sort((a, c) => ord[a.g.cls] - ord[c.g.cls] || c.g.offHi - a.g.offHi);
+    const K = Math.ceil(look.length / PV_LOOK), part = look.slice(pv.page * PV_LOOK, (pv.page + 1) * PV_LOOK);
+    pvEmpty(sec, !part.length); pvPage(sec, pv.page, K);
+    cnt.textContent = look.length ? look.length + ' of ' + xs.length : '';
+    b.style.gridTemplateColumns = port || part.length < 6 ? '1fr' : 'repeat(2,minmax(0,1fr))';
+    b.style.gridTemplateRows = 'repeat(' + Math.max(port ? PV_LOOK : 4, port || part.length < 6 ? part.length : Math.ceil(part.length / 2)) + ',minmax(0,1fr))';
+    b.innerHTML = part.map(x => row(x, tagTxt(x.g) + ' · ' + esc(x.g.line))).join('');
+    return;
+  }
+  if (pv.kind === 'rest') {
+    const rest = xs.filter(x => !(x.g && (x.g.cls === 'good' || x.g.cls === 'pricey')));
+    const flat = [].concat(...PV_GROUPS.map(([cls]) => rest.filter(x => (x.g ? x.g.cls : '') === cls).sort((a, c) => (c.pc ?? -99) - (a.pc ?? -99))));
+    const K = Math.ceil(flat.length / PV_REST), part = flat.slice(pv.page * PV_REST, (pv.page + 1) * PV_REST);
+    pvEmpty(sec, !part.length); pvPage(sec, pv.page, K);
+    cnt.textContent = rest.length + ' of ' + xs.length;
+    b.style.gridTemplateColumns = ''; b.style.gridTemplateRows = '';
+    b.innerHTML = PV_GROUPS.map(([cls, lab]) => {
+      const g = part.filter(x => (x.g ? x.g.cls : '') === cls); if (!g.length) return '';
+      const all = flat.filter(x => (x.g ? x.g.cls : '') === cls).length;
+      return '<div class="pv-g"><div class="pv-gh ' + cls + '">' + lab + ' <span>' + all + '</span></div><div class="pv-cs">' +
+        g.map(x => '<span class="pv-c" data-wsym="' + esc(x.st.sym) + '"><b>' + esc(x.st.name) + '</b><i class="' + x.cc + '">' + x.pcs + '</i></span>').join('') + '</div></div>';
+    }).join('');
+    return;
+  }
+  if (pv.kind === 'sec') {
+    b.style.gridTemplateColumns = ''; b.style.gridTemplateRows = '';
+    b.innerHTML = pv.groups.map(([name, l]) => {
+      const gx = l.map(st => pvInfo(st, data)).sort((a, c) => (c.pc ?? -99) - (a.pc ?? -99)), have = gx.filter(x => x.pc != null);
+      const avg = have.length ? have.reduce((s, x) => s + x.pc, 0) / have.length : null, ac = avg == null || Math.abs(avg) < 0.05 ? '' : avg > 0 ? 'up' : 'dn';
+      return '<div class="pv-sg"><div class="pv-sh"><b>' + esc(name) + '</b><span class="' + ac + '">' + (avg == null ? '' : (gx.length > 1 ? 'your ' + gx.length + ' avg ' : '') + (avg > 0 ? '+' : avg < 0 ? '−' : '') + Math.abs(avg).toFixed(1) + '%') + '</span></div>' +
+        gx.map(x => row(x, null)).join('') + '</div>';
+    }).join('') + (pv.last ? '' : '<!--') + '<div class="pv-leg"><span><i style="background:var(--up)"></i>dip</span><span><i style="background:#f5b84a"></i>pricey dip</span><span><i style="background:#a78bfa"></i>at highs</span><span><i style="background:#fb923c"></i>hot</span><span><i style="background:#60a5fa"></i>falling</span></div>' + (pv.last ? '' : '-->');
+  }
+}
 function renderPortfolioLists(data) {
   data = data || wsData; if (!data) return;
-  const sty = plStyle(), lad = sty === 'ladder', tiles = sty === 'tiles';
+  const sty = plStyle(), lad = sty === 'ladder', tiles = sty === 'tiles'; pvEmpty.changed = false;
+  try { pvSectorCheck(); } catch (e) {}
   document.querySelectorAll('section.slide').forEach(sec => {
     if (sec._hm) { renderHeat(sec, data); return; }
+    if (sec._pv) { renderPv(sec, data); return; }
     if (!sec._pl) return;
     const rows = sec.querySelector('.pl-rows'), port = wsPortrait(), k = sec._pl.length;
     rows.classList.toggle('pt', tiles); rows.style.gridAutoFlow = tiles ? 'row' : '';
@@ -2612,6 +2760,7 @@ function renderPortfolioLists(data) {
         '<div class="pl-52">' + (pos != null ? '<i style="left:' + pos.toFixed(1) + '%"></i>' : '') + '</div><span class="pl-px">' + px + '</span><span class="pl-ch ' + cc + '">' + pcs + '</span></div>';
     }).join('');
   });
+  if (pvEmpty.changed && typeof applyMode === 'function' && typeof mode !== 'undefined' && mode) applyMode(true);   // a By-tag page filled or emptied
 }
 /* ---------- SECTORS (2 Dec 2026): all on one slide, ranked best to worst, with the index level ---------- */
 function buildSectorSlide() {
@@ -2654,7 +2803,8 @@ const W_IN = WATCH ? enrich(oneIn(WATCH)) : oneIn({ in: IN_STOCKS, large: LARGE_
 const W_US = WATCH ? enrich(WATCH.us).concat(US_STOCKS.filter(x => /^INDEX/.test(x.sym))) : US_STOCKS;
 const W_SIG = WATCH ? watchSig(WATCH) : watchSig({ in: IN_STOCKS, large: LARGE_CAPS, us: US_STOCKS.filter(x => !/^INDEX/.test(x.sym)) });
 buildWatchSummary();
-if (plOn()) { if (ptOn()) buildHeatSlide(W_IN, 'Portfolio map · India', '#ff8a3d', 'in'); buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in'); }   // Indian stock mode only (list or range ladder, 16 a slide)
+if (pvOn()) buildPv(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in');
+else if (plOn()) { if (ptOn()) buildHeatSlide(W_IN, 'Portfolio map · India', '#ff8a3d', 'in'); buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in'); }   // Indian stock mode only (list or range ladder, 16 a slide)
 else buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-only');
 buildSectorSlide();   // sectors are always the one slide of ranked bars, whichever portfolio style (Shivam 7 Dec)
 buildMoodSlide();
@@ -2733,7 +2883,8 @@ function renderOutlook() {
 }
 buildSpxSlide();
 buildWatchSummary('us');   // US stock mode: S&P 500 → US portfolio today → list
-if (plOn()) { if (ptOn()) buildHeatSlide(W_US.filter(x => !/^INDEX/.test(x.sym)), 'Portfolio map · US', '#7aa2ff', 'us'); buildPortfolioList(byName(W_US), 'Portfolio · US', '#7aa2ff', 'us'); }   // US stock mode only
+if (pvOn()) buildPv(byName(W_US.filter(x => !/^INDEX/.test(x.sym))), 'Portfolio · US', '#7aa2ff', 'us');
+else if (plOn()) { if (ptOn()) buildHeatSlide(W_US.filter(x => !/^INDEX/.test(x.sym)), 'Portfolio map · US', '#7aa2ff', 'us'); buildPortfolioList(byName(W_US), 'Portfolio · US', '#7aa2ff', 'us'); }   // US stock mode only
 else buildGridSlides(byName(W_US), 'Portfolio · US', '#7aa2ff', '', 4, 'us-only');
 if (!LIVE) {   // no sheet yet: Sensex 1-month chart from TradingView
   const c = document.getElementById('idxCard'); c.className = 'card tv'; c.innerHTML = '';
@@ -3973,7 +4124,7 @@ function applyMode(force, fresh) {
                                               : !s.dataset.only && (!s.dataset.mode || s.dataset.mode === m))
     && !hiddenBySetting(s) && !(s.dataset.ol && !olShow()) && !(s.dataset.needs === 'news' && !newsReady) && !(s.querySelector('#newsMK') && !document.getElementById('newsMK').children.length)
     && !(s.querySelector('#newsUS') && !document.getElementById('newsUS').children.length)
-    && !(s.dataset.ws && s.dataset.empty)
+    && !(s.dataset.ws && s.dataset.empty) && !(s._pv && s.dataset.empty)
     && !['newsLC', 'newsWL', 'newsWLU'].some(id => s.querySelector('#' + id) && !document.getElementById(id).children.length));
   bars.innerHTML = '';
   slides.forEach(() => { const s = document.createElement('span'); s.appendChild(document.createElement('b')); bars.appendChild(s); });
@@ -4445,7 +4596,7 @@ function renderSettings() {
       chk('data-dev', 'fx', 'Anime effects', DEV.fx, 'Rain, petals and scanlines in the Anime 90s theme') +
       (XMAS_ON ? chk('data-dev', 'still', 'Calm winter scenery', !!DEV.still, 'Winter themes: keep the scenery, stop the movement') : '') +
       ('<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><span class="seg">' +
-      [['box', '▦ Boxes'], ['ladder', '▭ Range ladder']].map(([v, l]) => '<button data-act="plist" data-v="' + v + '" class="' + (plStyle() === v ? 'on' : '') + '">' + l + '</button>').join('') + '</span></div>')) +
+      (pvOn() ? [['compact', '▦ Compact boxes'], ['tag', '◧ By tag'], ['sector', '▤ By sector']] : [['box', '▦ Boxes'], ['ladder', '▭ Range ladder']]).map(([v, l]) => '<button data-act="plist" data-v="' + v + '" class="' + (plStyle() === v ? 'on' : '') + '">' + l + '</button>').join('') + '</span></div>')) +
     sec_('data', 'Data', (() => { const xs = RUN.map(([k]) => runs[k]).filter(Boolean), bad = xs.filter(x => !x.ok).length;
         return !FEED ? 'No data yet' : feedSavedAt ? '<span class="bad">Server unreachable</span>' : bad ? '<span class="bad">' + bad + ' failing</span>' : '<span class="ok">All updating</span>'; })(), ' wide',
       '<div class="runs">' +
