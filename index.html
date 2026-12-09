@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.35-2026-12-09">
+<meta name="ticker-version" content="v25.36-2026-12-09">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -514,6 +514,9 @@
   .ws-r.up .v{color:var(--up)} .ws-r.dn .v{color:var(--down)}
   /* ---------- portfolio list / range ladder (2 Dec 2026): replaces the 6-per-slide tiles; 16 stocks a slide (2 columns of 8 when wide) ---------- */
   /* ---------- portfolio layouts v2 (Dec 2026) ---------- */
+  .plsel{font:inherit;font-size:13px;padding:7px 10px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.15);color:inherit;max-width:55%;flex:none}
+  .viewmenu .pvmw .mh{margin-top:6px}
+  @media (orientation:landscape) and (max-height:520px){ .viewmenu .looks.pvm{grid-template-columns:repeat(3,auto);min-width:0} .viewmenu .pvm button{padding:6px 10px} .viewmenu .dataline{white-space:normal} }
   .pv-b{flex:1;min-height:0;display:grid;gap:8px}
   .pv-cb{gap:clamp(5px,1vh,9px)}
   .cb{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:1vh;padding:.8vh 8px;border-radius:10px;background:rgba(128,128,128,.10);border-left:3px solid rgba(128,128,128,.4)}
@@ -795,6 +798,8 @@
   .viewmenu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:190px;padding:6px;border-radius:14px;
     background:rgba(20,24,34,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
   .viewmenu.open{display:block}
+  @media (orientation:landscape) and (max-height:520px){   /* sideways the menu was taller than the screen: two columns, Slides + Focus | Theme + View as (9 Dec) */
+    .viewmenu.open{columns:2;column-gap:10px;width:min(660px,calc(100vw - 40px))} .viewmenu > *{break-inside:avoid} #lookName{break-before:column} #lookName + * , #lookName ~ *{break-before:auto} }
   .viewmenu .looks{display:grid;grid-template-columns:1fr 1fr;gap:2px;min-width:290px}
   .viewmenu .looks button{white-space:nowrap}
   /* themes as one row of colour dots; the label above names the current (or hovered) one */
@@ -1708,7 +1713,7 @@ body.anime .olk .mk2{text-shadow:0 1px 3px rgba(0,0,0,.75)}   /* readable over t
       <div class="mkt" id="mkt"></div>
       <div class="pill" id="pill"><i></i><span id="lockIc"></span><span id="title">Nifty 50</span></div>
       <div class="viewsel"><button class="viewbtn" id="viewBtn">All ▾</button>
-        <div class="viewmenu" id="viewMenu"><div class="mh">Slides</div><button data-v="all">All</button><button data-v="in">🇮🇳 Indian stock mode</button><button data-v="us">🇺🇸 US stock mode</button><div class="sep"></div><div class="mh">Focus</div><div class="looks"><button data-focus="15">🎯 15 min</button><button data-focus="30">🎯 30 min</button><button data-focus="45">🎯 45 min</button><button data-off="1">🌙 Screen off</button></div><div class="sep"></div><div class="mh" id="lookName">Theme</div><div class="swatches"><button data-look="ambient" title="✨ Ambient" aria-label="✨ Ambient" style="--sw:linear-gradient(135deg,#7fb4e6,#c7a7f0)"></button><button data-look="swiss" title="📄 E-ink" aria-label="📄 E-ink" style="--sw:linear-gradient(135deg,#ecebe6 55%,#111 55%)"></button><button data-look="retro" title="📟 Retro" aria-label="📟 Retro" style="--sw:radial-gradient(circle,#39ff6a 30%,#0a0a0a 34%)"></button><button data-look="calm" title="🌑 Calm dark" aria-label="🌑 Calm dark" style="--sw:linear-gradient(135deg,#2a3142,#10131a)"></button><button data-look="anime" title="🌸 Anime 90s" aria-label="🌸 Anime 90s" style="--sw:linear-gradient(135deg,#ff9ad0,#8ec5ff)"></button></div><div class="dataline" id="dataLine"></div><div class="diag" id="diag"></div></div></div>
+        <div class="viewmenu" id="viewMenu"><div class="mh">Slides</div><button data-v="all">All</button><button data-v="in">🇮🇳 Indian stock mode</button><button data-v="us">🇺🇸 US stock mode</button><div class="sep"></div><div class="mh">Focus</div><div class="looks"><button data-focus="15">🎯 15 min</button><button data-focus="30">🎯 30 min</button><button data-focus="45">🎯 45 min</button><button data-off="1">🌙 Screen off</button></div><div class="sep"></div><div class="mh" id="lookName">Theme</div><div class="swatches"><button data-look="ambient" title="✨ Ambient" aria-label="✨ Ambient" style="--sw:linear-gradient(135deg,#7fb4e6,#c7a7f0)"></button><button data-look="swiss" title="📄 E-ink" aria-label="📄 E-ink" style="--sw:linear-gradient(135deg,#ecebe6 55%,#111 55%)"></button><button data-look="retro" title="📟 Retro" aria-label="📟 Retro" style="--sw:radial-gradient(circle,#39ff6a 30%,#0a0a0a 34%)"></button><button data-look="calm" title="🌑 Calm dark" aria-label="🌑 Calm dark" style="--sw:linear-gradient(135deg,#2a3142,#10131a)"></button><button data-look="anime" title="🌸 Anime 90s" aria-label="🌸 Anime 90s" style="--sw:linear-gradient(135deg,#ff9ad0,#8ec5ff)"></button></div><div class="pvmw" id="pvMenu" hidden><div class="mh">View as · portfolio slides</div><div class="looks pvm"><button data-pv="compact">▦ Compact</button><button data-pv="tag">◧ By tag</button><button data-pv="sector">▤ By sector</button></div></div><div class="dataline" id="dataLine"></div><div class="diag" id="diag"></div></div></div>
     </div>
   </header>
 
@@ -2618,6 +2623,9 @@ function plLogo(st, cls) {
 }
 /* ---------- PORTFOLIO LAYOUTS v2 (Dec 2026): Compact boxes / By tag / By sector, one "This screen only" setting. Ambient and Calm first. ---------- */
 const PV_LOOKS = ['ambient', 'calm'];
+const PV_VIEWS = [['compact', '▦ Compact boxes'], ['tag', '◧ By tag'], ['sector', '▤ By sector']];
+// one choice for every theme (Shivam 9 Dec); the layouts are different slides, so the page rebuilds
+function pvSetView(v) { if (v === plStyle()) return; DEV.plst = v; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {} setTimeout(() => location.reload(), 250); }
 const pvOn = () => PV_LOOKS.includes(LOOK);
 const PV_SHORT = { 'Dip, but pricey': 'Pricey dip', 'Overheated': 'Hot' };
 const PV_LOOK = 8, PV_SEC = 22;   // per slide: rows in Worth a look, lines in By sector
@@ -4444,6 +4452,8 @@ document.getElementById('nightv').addEventListener('pointerdown', e => {
   addEventListener('pointerup', off); addEventListener('pointercancel', off);
   FHOLD = setTimeout(() => { off(); try { navigator.vibrate && navigator.vibrate(15); } catch (x) {} focusStop(false); }, 800);
 });
+(() => { const w = document.getElementById('pvMenu'); if (!w || !pvOn()) return; w.hidden = false;   // only in themes that have the new layouts
+  w.querySelectorAll('button[data-pv]').forEach(b => { b.classList.toggle('on', b.dataset.pv === plStyle()); b.addEventListener('click', e => { e.stopPropagation(); w.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); pvSetView(b.dataset.pv); }); }); })();
 document.querySelectorAll('#viewMenu button[data-focus]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); focusStart(+b.dataset.focus); }));
 
 
@@ -4610,8 +4620,8 @@ function renderSettings() {
       chk('data-dev', 'auto', 'Auto stock mode', DEV.auto, 'Switch to Indian / US stock slides when that market opens') +
       chk('data-dev', 'fx', 'Anime effects', DEV.fx, 'Rain, petals and scanlines in the Anime 90s theme') +
       (XMAS_ON ? chk('data-dev', 'still', 'Calm winter scenery', !!DEV.still, 'Winter themes: keep the scenery, stop the movement') : '') +
-      ('<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><span class="seg">' +
-      (pvOn() ? [['compact', '▦ Compact boxes'], ['tag', '◧ By tag'], ['sector', '▤ By sector']] : [['box', '▦ Boxes'], ['ladder', '▭ Range ladder']]).map(([v, l]) => '<button data-act="plist" data-v="' + v + '" class="' + (plStyle() === v ? 'on' : '') + '">' + l + '</button>').join('') + '</span></div>')) +
+      ('<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><select class="plsel" data-plst="1">' +   // a dropdown: the buttons ran past the box upright (Shivam 9 Dec)
+      (pvOn() ? PV_VIEWS : [['box', '▦ Boxes'], ['ladder', '▭ Range ladder']]).map(([v, l]) => '<option value="' + v + '"' + (plStyle() === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>')) +
     sec_('data', 'Data', (() => { const xs = RUN.map(([k]) => runs[k]).filter(Boolean), bad = xs.filter(x => !x.ok).length;
         return !FEED ? 'No data yet' : feedSavedAt ? '<span class="bad">Server unreachable</span>' : bad ? '<span class="bad">' + bad + ' failing</span>' : '<span class="ok">All updating</span>'; })(), ' wide',
       '<div class="runs">' +
@@ -4632,6 +4642,7 @@ function renderSettings() {
     if (e.key === 'Enter' && e.target.id === 'wAdd') panel.querySelector('[data-act="wadd"]').click(); });
   panel.addEventListener('change', e => {
     const el = e.target;
+    if (el.dataset.plst) { pvSetView(el.value); return; }
     if (el.dataset.set) {
       let v = el.type === 'checkbox' ? (el.checked ? 'TRUE' : 'FALSE') : el.value;
       if (el.type === 'time' && !v) return;
