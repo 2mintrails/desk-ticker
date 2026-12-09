@@ -517,7 +517,7 @@
   .plsel{font:inherit;font-size:13px;padding:7px 10px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.15);color:inherit;max-width:55%;flex:none}
   .viewmenu .pvmw .mh{margin-top:6px}
   @media (orientation:landscape) and (max-height:520px){ .viewmenu .looks.pvm{grid-template-columns:repeat(3,auto);min-width:0} .viewmenu .pvm button{padding:6px 10px} .viewmenu .dataline{white-space:normal} }
-  html body.calmlook .card.idx .ix-sub{padding-bottom:3px}   /* WebKit drew the Sensex change line ~1 px below its box in Calm upright (UI check, 9 Dec) */
+  .ix-sub .chg{display:inline-block}   /* the Sensex change moves to its own line when it doesn't fit (WebKit ran it 4 px past the card in Calm upright, 9 Dec) */
   .pv-b{flex:1;min-height:0;display:grid;gap:8px}
   .pv-cb{gap:clamp(5px,1vh,9px)}
   .cb{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:1vh;padding:.8vh 8px;border-radius:10px;background:rgba(128,128,128,.10);border-left:3px solid rgba(128,128,128,.4)}
