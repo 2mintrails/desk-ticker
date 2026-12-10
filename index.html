@@ -1586,7 +1586,7 @@ body.fx2 .fxsp .mid i{font-style:normal;letter-spacing:0;font-size:1.15em}
 }
 .fxsp{display:none}
 /* Retro upright: its two-line source note ran 9 px into the last currency card; leave room for it */
-@media (max-aspect-ratio: 13/10){ body.retro .fx, body.fx2.swiss .fx, body.fx2.xmas .fx{height:calc(100% - 6.4vh)!important} body.fx2.anime .fx{height:calc(100% - 8.4vh)!important} }
+@media (max-aspect-ratio: 13/10){ body.retro .fx, body.fx2.swiss .fx, body.fx2.xmas .fx{height:calc(100% - 6.4vh)!important} body.fx2.anime .fx{height:calc(100% - 8.4vh)!important} body.fx2.anime .fxsp .ends{margin-top:0} }   /* Anime upright: the 1-month labels ran 2 px past the card (UI check, 10 Dec) */
 /* Anime: the small tag line under a stock name ("Falling · ★ $556") was a few px too tight on iPhone (WebKit) */
 body .pl-n small{line-height:1.45;padding-bottom:1px}   /* all themes: the iPhone clipped the tag line (Anime v25.9, E-ink + Calm v25.16) */
 /* Weather slide v2 (see renderWx2) */
