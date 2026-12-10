@@ -439,7 +439,7 @@ async function localNews(plan, env) {
     const a = plan.abroad, q = encodeURIComponent((a.ed ? a.local : plan.city) + ' when:1d');
     const url = a.ed ? 'https://news.google.com/rss/search?q=' + q + '&hl=' + a.lang + '&gl=' + a.cc + '&ceid=' + a.cc + ':' + a.lang
       : 'https://news.google.com/rss/search?q=' + q + '&hl=en-US&gl=US&ceid=US:en';                 // no edition in its language: English news naming the city
-    const found = await readFeed(url, '', true);
+    const found = (await readFeed(url, '', true)).filter(x => !/live (departures|arrivals)|flight (status|tracker)|weather forecast|wetter(vorhersage)?\b|horoscope|horoskop/i.test(x.title) && !/flightradar|flightaware/i.test(x.source || ''));   // listings, not news
     let top = pickTop(found, { keep: 8, per: 2, ageH: 24 });
     if (env && a.lang !== 'en') top = await toEnglish(env, top, a.lang);
     else top = top.map(({ desc, src, ...x }) => x);
