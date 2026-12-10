@@ -1,6 +1,10 @@
 # Local news for a city outside Bengaluru: how old is the server's list, and how fresh are the city papers' feeds? Numbers only, no headlines.
 name: Local news test
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+  push:
+    branches: [preview]
+    paths: ['.github/workflows/local-test.yml']
 permissions: { contents: read }
 jobs:
   test:
