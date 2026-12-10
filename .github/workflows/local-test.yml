@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [preview]
-    paths: ['.github/workflows/local-test.yml']
+    paths: ['.github/workflows/local-test.yml', 'tools/local-test.mjs', 'server/worker.js']
 permissions: { contents: read }
 jobs:
   test:
@@ -14,6 +14,11 @@ jobs:
       URL: https://desk-ticker.twominutetrails.workers.dev
       CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: This branch's local-news code
+        run: node tools/local-test.mjs
       - name: Server list and feeds
         run: |
           K=$(printf '%s' "desk-ticker-ci:$CF" | sha256sum | cut -c1-64); echo "::add-mask::$K"

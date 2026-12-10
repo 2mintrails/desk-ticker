@@ -362,7 +362,7 @@ async function readFeed(url, src, anyLang) {
       if (!source) { const k = title.lastIndexOf(' - '); if (k > 20) { source = title.slice(k + 3); title = title.slice(0, k); } }
       if (source && title.endsWith(' - ' + source)) title = title.slice(0, -(source.length + 3));
       title = title.replace(/\s*\|\s*Latest News.*$/i, '');
-      return { title, source, link: decode(tag(it, 'link')), t: Date.parse(decode(tag(it, 'pubDate'))) || 0, ...(anyLang ? { desc: decode(tag(it, 'description')).replace(/\s+/g, ' ').trim().slice(0, 260) } : {}) };
+      return { title, source, link: decode(tag(it, 'link')), t: Date.parse(decode(tag(it, 'pubDate'))) || 0, ...(anyLang ? { desc: decode(tag(it, 'description')).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 260) } : {}) };
     }).filter(x => x.title && isNews(x.title, anyLang) && !BLOCK.some(b => (x.source || '').toLowerCase().startsWith(b.toLowerCase())));
   } catch (e) { return []; }
 }
@@ -441,7 +441,7 @@ async function localNews(plan, env) {
   if (!plan.slug) return { top: pickTop(items, { keep: 8, per: 7, ageH: 24 }), note: plan.feeds.length + ' feeds, ' + read + ' read' };
   // a city without its own feed: the Hindi papers' city news comes first, then other stories that name it, from the last day only
   const found = (await Promise.all((await cityFeeds(env, plan.slug)).map(([u, s]) => readFeed(u, s, true)))).flat();
-  let top = pickTop(found, { keep: 8, per: 4, ageH: 24 });
+  let top = pickTop(found, { keep: 8, per: 3, ageH: 24 });   // newest first, at most 3 from one paper
   if (top.length < 8) { const have = new Set(top.map(x => x.text.toLowerCase().slice(0, 40)));
     top = top.concat(pickTop(items, { keep: 8 - top.length, per: 3, ageH: 24 }).filter(x => !have.has(x.text.toLowerCase().slice(0, 40)))); }
   if (env) top = await toEnglish(env, top);
@@ -450,7 +450,10 @@ async function localNews(plan, env) {
 // which Live Hindustan state section has this city: tried once, then remembered for a week
 const LH_STATES = ['uttar-pradesh', 'bihar', 'uttarakhand', 'jharkhand', 'madhya-pradesh', 'rajasthan', 'haryana', 'delhi', 'himachal-pradesh', 'punjab', 'chhattisgarh'];
 async function cityFeeds(env, slug) {
-  const out = [['https://www.amarujala.com/rss/' + slug + '.xml', 'Amar Ujala']];
+  // Google News in Hindi for the city, last day: Jagran, Dainik Bhaskar, Navbharat Live, refreshed all day (Amar Ujala's city RSS lags ~5 h and
+  // Live Hindustan dropped some city feeds, e.g. HTTP 410 for Aligarh; Shivam 10 Dec). No source name: each item's paper comes from its title.
+  const out = [['https://www.amarujala.com/rss/' + slug + '.xml', 'Amar Ujala'],
+    ['https://news.google.com/rss/search?q=' + encodeURIComponent(slug.replace(/-/g, ' ')) + '+when:1d&hl=hi&gl=IN&ceid=IN:hi', '']];
   if (!env) return out;
   const key = 'lhstate2_' + slug.replace(/-/g, ''), c = (await dbGet(env, [key]))[key];
   let st = c && Date.now() - c.at < 7 * 864e5 ? c.v.state : undefined;
