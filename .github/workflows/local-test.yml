@@ -29,6 +29,6 @@ jobs:
               try: ds.append(email.utils.parsedate_to_datetime(m.replace('<![CDATA[','').replace(']]>','').strip()).timestamp())
               except Exception: pass
           host=sys.argv[1].split('?')[0][8:60] + (' [hi name]' if '%E0' in sys.argv[1] else '')
-          print(host, 'items', x.count('<item'), '· newest', round((time.time()-max(ds))/60) if ds else '-', 'min ago · in last 6 h', sum(1 for d in ds if time.time()-d < 6*3600), '· dates read', len(ds), '· sources', len(set(re.findall(r'<source[^>]*>(.*?)</source>', x))))
+          print(host, 'items', x.count('<item'), '· newest', round((time.time()-max(ds))/60) if ds else '-', 'min ago · in last 6 h', sum(1 for d in ds if time.time()-d < 6*3600), '· dates read', len(ds), '· sources', sorted(set(re.findall(r'<source[^>]*>(.*?)</source>', x)))[:6])
           PY
           done
