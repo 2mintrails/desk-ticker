@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.38-2026-12-10">
+<meta name="ticker-version" content="v25.39-2026-12-11">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -239,6 +239,7 @@
   .mev{display:flex;align-items:center;gap:10px;width:100%;margin-top:1.2vh;padding:9px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.12));background:rgba(255,255,255,.04);
     color:inherit;font:inherit;font-size:clamp(12px,3.4vh,15px);text-align:left;cursor:pointer}
   .mev[hidden]{display:none} .mev .mt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .mev .md{opacity:.7;white-space:nowrap}
+  .mev.after .mt{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
   .mev.soon{background:rgba(245,184,74,.14);border-color:rgba(245,184,74,.45);color:#f5b84a} .mev.now{background:rgba(255,90,95,.14);border-color:rgba(255,90,95,.45);color:#ff7a7e}
   body.light .mev.soon{color:#9a6200} body.light .mev.now{color:#c0262c}
   .mevl{position:absolute;left:4%;right:4%;bottom:12vh;z-index:6;padding:12px 14px;border-radius:14px;background:rgba(15,18,26,.96);border:1px solid rgba(255,255,255,.14);font-size:clamp(12px,3.3vh,15px)}
@@ -2860,7 +2861,7 @@ function renderOutlook() {
   // the market-mood summary, only when it is the final one written for that same session
   const M = (FEED.news && FEED.news.Mood) || {}, why = (k, day) => { const x = M[k]; if (!x || !x.final || !x.at || x.redo) return '';
     const d = new Date(x.at).toLocaleDateString('en-CA', { timeZone: k === 'us' ? 'America/New_York' : 'Asia/Kolkata' }); return d === day ? (x.why || x.trend || '') : ''; };
-  const evs = (typeof METAL_EVENTS !== 'undefined' ? METAL_EVENTS : []).map(e => ({ t: Date.parse(e[0]), name: e[1] })).filter(e => e.t > now && e.t - now < 30 * 3600e3);
+  const evs = goldEvs().map(e => ({ t: Date.parse(e[0]), name: e[1] })).filter(e => e.t > now && e.t - now < 30 * 3600e3);
   const ev = us => { const e = evs.find(x => /^US\b/.test(x.name) === us); return e ? '<div class="c">' + E(e.name) + ' · ' + (istDay(e.t) === istDay(now) ? '' : E(evDay(e.t)) + ' ') + E(tIST(e.t)) + '</div>' : ''; };
   const when = (day, us) => { if (!day) return 'Last session'; const d = Date.parse(day + 'T12:00:00Z'), today = Date.parse(istDay(now) + 'T12:00:00Z'), gap = Math.round((today - d) / 864e5);
     return us ? (gap <= 1 ? 'Last night' : new Date(d).toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' })) : gap === 0 ? 'Today' : gap === 1 ? 'Yesterday' : new Date(d).toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' }); };
@@ -3211,16 +3212,40 @@ var METAL_EVENTS = [
 function evDay(t) { return new Date(t).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }); }
 function evTime(t) { return new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).replace(':00', '').toUpperCase(); }
 function evEsc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function goldEv() { try { return (FEED && FEED.goldEvents) || null; } catch (e) { return null; } }   // FEED is declared further down (a let): no reading it too early
+function goldEvs() { const g = goldEv(); return (g && g.list) || METAL_EVENTS || []; }   // the server's list; this copy until the first feed
+const EV_SHORT = n => /Fed/.test(n) ? 'Fed decision' : /RBI/.test(n) ? 'RBI decision' : /jobs/.test(n) ? 'US jobs report' : /CPI|inflation/.test(n) ? 'US inflation data' : n;
+// gold and silver in India since an event: the last rate published before it (rates come out ~10 AM IST) against the newest one
+function sinceEvent(t) {
+  const pub = iso => Date.parse(iso + 'T10:00:00+05:30'), one = (h, k) => {
+    if (!h || h.length < 2) return null; const last = h[h.length - 1]; if (pub(last.iso) <= t) return null;
+    const base = [...h].reverse().find(x => pub(x.iso) <= t); if (!base || !base.v) return null;
+    const d = (last.v - base.v) * k; return { d, pct: d / (base.v * k) * 100 }; };
+  return GR ? { g: one(GR.goldHist, 10), s: one(GR.silverHist, 1) } : null;
+}
 function renderEvent() {
   const el = document.getElementById('mEvent'); if (!el) return;
-  const now = Date.now(), up = METAL_EVENTS.map(e => ({ t: Date.parse(e[0]), name: e[1], big: e[2], hint: e[3] })).filter(e => e.t > now - 3 * 3600e3).sort((a, b) => a.t - b.t);
-  if (!up.length) { el.hidden = true; return; }
-  const e = up[0], ms = e.t - now, days = Math.ceil((new Date(e.t).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
-  let cls = 'calm', txt, right = days <= 0 ? '' : days === 1 ? 'tomorrow' : days + ' days';
-  if (ms <= 0) { cls = 'now'; txt = '⚡ ' + e.name + ' just out · ' + e.hint; right = ''; }
-  else if (ms < 18 * 3600e3) { cls = 'now'; txt = '⚡ ' + (days <= 0 ? 'Today ' : new Date(e.t).getHours() < 5 ? 'Tonight ' : 'Tomorrow ') + evTime(e.t) + ': ' + e.name + ' · ' + e.hint; right = ''; }   // by calendar day; just after midnight = tonight
-  else if (ms < 48 * 3600e3) { cls = 'soon'; txt = '⚠ ' + e.name + ' ' + evDay(e.t).split(',')[0] + ' ' + evTime(e.t) + ' · gold may swing'; }
-  else txt = 'Next: ' + e.name + ' · ' + evDay(e.t);
+  const now = Date.now(), all = goldEvs().map(e => ({ iso: e[0], t: Date.parse(e[0]), name: e[1], big: e[2], hint: e[3] })).sort((a, b) => a.t - b.t);
+  const up = all.filter(e => e.t > now), past = all.filter(e => e.t <= now && now - e.t < 48 * 3600e3);
+  if (!up.length && !past.length) { el.hidden = true; return; }
+  const out = (goldEv() || {}).out || {};
+  let cls = 'calm', txt, right = '', e = up[0];
+  const soonest = e && e.t - now < 18 * 3600e3;                     // an event in the next 18 hours always comes first (Shivam 11 Dec)
+  if (past.length && !soonest) {                                      // for 2 days after an event: what it was and how gold and silver moved in India
+    const p = past[past.length - 1], what = out[p.iso + '|' + p.name], mv = sinceEvent(p.t);
+    const arrow = x => (x.d >= 0 ? '▲ ' : '▼ '), f = x => arrow(x) + Math.abs(x.pct).toFixed(1) + '%';
+    if (mv && mv.g) { cls = 'calm after';
+      txt = '↳ Gold in India ' + arrow(mv.g) + '₹' + Math.round(Math.abs(mv.g.d)).toLocaleString('en-IN') + ' (' + (mv.g.d >= 0 ? '+' : '−') + Math.abs(mv.g.pct).toFixed(1) + '%)' + (mv.s ? ' · silver ' + f(mv.s) : '') +   // the move first: it is what matters if the line is cut
+        ' since the ' + EV_SHORT(p.name) + (what ? ' (' + what + ')' : '') + ', ' + evDay(p.t).replace(/^\w+, /, ''); }
+    else { cls = 'now'; txt = '⚡ ' + (what ? EV_SHORT(p.name).replace(/ decision| report| data/, '') + ': ' + what : p.name + ' is out') + ' · Indian gold rates update ~10 AM'; }
+    e = p;
+  } else {
+    const ms = e.t - now, days = Math.ceil((new Date(e.t).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
+    right = days <= 0 ? '' : days === 1 ? 'tomorrow' : days + ' days';
+    if (ms < 18 * 3600e3) { cls = 'now'; txt = '⚡ ' + (days <= 0 ? 'Today ' : new Date(e.t).getHours() < 5 ? 'Tonight ' : 'Tomorrow ') + evTime(e.t) + ': ' + e.name + ' · ' + e.hint; right = ''; }   // by calendar day; just after midnight = tonight
+    else if (ms < 48 * 3600e3) { cls = 'soon'; txt = '⚠ ' + e.name + ' ' + evDay(e.t).split(',')[0] + ' ' + evTime(e.t) + ' · gold may swing'; }
+    else txt = 'Next: ' + e.name + ' · ' + evDay(e.t);
+  }
   el.className = 'mev ' + cls + (e.big ? ' big' : '');
   el.innerHTML = '<span class="mt">' + evEsc(txt) + '</span>' + (right ? '<span class="md">' + right + '</span>' : '');
   el.hidden = false;

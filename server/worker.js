@@ -1123,8 +1123,47 @@ async function jobOutlook(env, t = Date.now()) {
   return out.mode + (out.pred != null ? ' pred ' + out.pred + '% (' + out.model + ')' : '') + ' · US ' + (out.us?.mode || '-') + (out.us?.pred != null ? ' pred ' + out.us.pred + '%' : '') + (out.us?.err ? ' err ' + out.us.err : '') + ' · track ' + out.track.dir.join('/') + ' dir, ' + out.track.zone.join('/') + ' zone' + (M ? '' : ' · no model yet');
 }
 
+/* ---------------- events that move gold: the list, and what each one turned out to be ---------------- */
+// [time IST, name, big, what it usually does]. The app shows the next one; for 2 days after one it shows what was decided and how
+// gold and silver in India moved since (Shivam 11 Dec). Fed, RBI, US jobs, US inflation: the ones that move gold.
+const GOLD_EVENTS = [
+  ['2026-12-04T10:00+05:30', 'RBI rate decision', 0, 'the rupee and Indian gold prices react'],
+  ['2026-12-04T19:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it'],
+  ['2026-12-10T00:30+05:30', 'US Fed rate decision', 1, 'lands after midnight · Indian prices move next morning'],
+  ['2026-12-10T19:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold'],
+  ['2027-01-08T19:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it'],
+  ['2027-01-13T19:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold'],
+  ['2027-01-28T00:30+05:30', 'US Fed rate decision', 1, 'lands after midnight · Indian prices move next morning'],
+  ['2027-02-05T10:00+05:30', 'RBI rate decision', 0, 'the rupee and Indian gold prices react'],
+];
+const EV_ASK = [[/Fed/, 'Federal Reserve rate decision', 'raised rates 0.25% to 4–4.25%'], [/RBI/, 'RBI repo rate decision', 'kept the repo rate at 5.25%'],
+  [/jobs/, 'US jobs report nonfarm payrolls', '+150K jobs, unemployment 4.3%'], [/inflation|CPI/, 'US CPI inflation', '2.9% a year, above forecast']];
+const eventsPending = t => GOLD_EVENTS.some(e => { const a = t - Date.parse(e[0]); return a > 5 * 60e3 && a < 18 * 3600e3; });
+async function jobEvents(env) {
+  const now = Date.now(), have = (await dbGet(env, ['evout'])).evout?.v || {}, notes = [];
+  for (const e of GOLD_EVENTS) {
+    const t = Date.parse(e[0]), k = e[0] + '|' + e[1], a = now - t;
+    if (a < 5 * 60e3 || a > 18 * 3600e3 || (have[k] && have[k].txt)) continue;
+    const ask = EV_ASK.find(x => x[0].test(e[1])); if (!ask) continue;
+    const heads = (await readFeed((/RBI/.test(e[1]) ? GN : GNUS)(ask[1]), '')).filter(x => !x.t || x.t > t - 10 * 60e3).slice(0, 14).map(x => x.title);
+    let txt = '';
+    if (heads.length >= 2 && env.AI) try {
+      const r = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [
+        { role: 'system', content: 'You read news headlines and state an economic result exactly as reported. You never guess numbers.' },
+        { role: 'user', content: 'Event: ' + e[1] + ' (' + e[0].slice(0, 10) + '). From these headlines, say what was decided or reported in at most 10 words, with the exact numbers, without repeating the event name, ' +
+          'like "' + ask[2] + '". Use only what the headlines say. If they do not clearly say it, or disagree, reply UNKNOWN.\n\n' + heads.map((h, i) => (i + 1) + '. ' + h).join('\n') }],
+        max_tokens: 60, temperature: 0 });
+      const out = String(typeof r.response === 'string' ? r.response : '').trim().split('\n')[0].replace(/^["'*\s]+|["'*.\s]+$/g, '');
+      if (out && !/UNKNOWN/i.test(out) && /\d/.test(out) && out.split(/\s+/).length <= 14) txt = out;
+    } catch (err) { notes.push('AI failed'); }
+    have[k] = { txt, at: now, n: heads.length }; notes.push(e[1] + ': ' + (txt ? 'read' : 'not clear yet (' + heads.length + ' headlines)'));
+  }
+  Object.keys(have).forEach(k => { if (now - Date.parse(k.split('|')[0]) > 10 * 864e5) delete have[k]; });
+  await dbPut(env, 'evout', have);
+  return notes.join(' · ') || 'nothing to read';
+}
 async function runJob(env, job) {
-  try { const note = job === 'news:Local' ? await jobLocal(env) : job === 'news:Watch' ? await jobWatch(env) : job === 'news:WatchUS' ? await jobWatch(env, true) : job === 'news:Bullion' ? await jobBullion(env) : job === 'tech' ? await jobTech(env) : job === 'news:Mood' ? await jobMood(env) : job.startsWith('news:') ? await jobNews(env, job.slice(5)) : job === 'env' ? await jobEnv(env) : job === 'metals' ? await jobMetals(env) : job === 'outlook' ? await jobOutlook(env) : await jobPrices(env); await logRun(env, job, true, note); return note; }
+  try { const note = job === 'news:Local' ? await jobLocal(env) : job === 'news:Watch' ? await jobWatch(env) : job === 'news:WatchUS' ? await jobWatch(env, true) : job === 'news:Bullion' ? await jobBullion(env) : job === 'tech' ? await jobTech(env) : job === 'news:Mood' ? await jobMood(env) : job.startsWith('news:') ? await jobNews(env, job.slice(5)) : job === 'env' ? await jobEnv(env) : job === 'metals' ? await jobMetals(env) : job === 'outlook' ? await jobOutlook(env) : job === 'events' ? await jobEvents(env) : await jobPrices(env); await logRun(env, job, true, note); return note; }
   catch (e) { await logRun(env, job, false, e.message || e); return 'failed: ' + (e.message || e); }
 }
 async function tick(env, t = Date.now()) {
@@ -1133,7 +1172,8 @@ async function tick(env, t = Date.now()) {
   if (m % 10 === 0) jobs.push('env');
   if (m % 10 === 3) jobs.push('tech');                  // price figures: 10 stocks at a time, only those over 10 hours old
   if (m % 10 === 5 && (p.h >= 6 && p.h <= 19 || m === 5)) jobs.push('metals');
-  if (m % 10 === 4 || m % 10 === 9) jobs.push('outlook');   // every 5 min; only does real work 2:30–9:15 am and 3:35–8 pm   // every 10 min from 6 am to 7 pm, else hourly
+  if (m % 10 === 4 || m % 10 === 9) jobs.push('outlook');
+  if (m % 10 === 7 && eventsPending(t)) jobs.push('events');   // only in the hours after a gold event, until its result is read   // every 5 min; only does real work 2:30–9:15 am and 3:35–8 pm   // every 10 min from 6 am to 7 pm, else hourly
   const sec = { 1: 'Local', 2: 'India', 3: 'Watch', 4: 'World', 6: 'Markets', 7: 'WatchUS', 8: 'USMarkets', 9: 'Bullion', 0: 'Mood' }[m % 10];   // one news section every 2 minutes
   if (sec) jobs.push('news:' + sec);
   for (const j of jobs) await runJob(env, j);
@@ -1405,7 +1445,7 @@ const rateOf = v => { const m = String(v || '').match(/([\d,]+(?:\.\d+)?)\s*(?:\
 const isoDay = s => { const t = Date.parse(s); return t ? new Date(t + 6 * 3600e3).toISOString().slice(0, 10) : null; };
 async function feed(env) {
   const cfg = await getCfg(env);
-  const keys = ['sheet1', 'idx', 'env', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'news_Local', 'news_Watch', 'news_WatchUS', 'news_BySym', 'news_BySymUS', 'news_Bullion', 'mood', 'tech', 'outlook'];
+  const keys = ['evout', 'sheet1', 'idx', 'env', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'news_Local', 'news_Watch', 'news_WatchUS', 'news_BySym', 'news_BySymUS', 'news_Bullion', 'mood', 'tech', 'outlook'];
   const d = await dbGet(env, keys), E = d.env?.v || {}, rows = (d.sheet1?.v || []).slice(1);
   const quotes = {};
   rows.forEach(r => {
@@ -1470,10 +1510,11 @@ async function feed(env) {
     const WU = d.news_WatchUS; news.WatchUS = { at: WU?.at || null, items: (WU?.v || []).map(i => ({ t: i.text, u: i.link, sym: i.sym, tick: i.tick, kind: i.kind, label: i.label })) }; }
   ['India', 'World', 'Markets', 'USMarkets'].forEach(s => { const x = d['news_' + s]; news[s] = { at: x?.at || null, items: (x?.v || []).map(i => ({ t: i.text, u: i.link })) }; });
   const a = E.aqi;
-  const ages = Object.fromEntries(Object.entries(d).filter(([k]) => !['log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold'].includes(k)).map(([k, x]) => [k, Math.round((Date.now() - x.at) / 1000)]));
+  const ages = Object.fromEntries(Object.entries(d).filter(([k]) => !['evout', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold'].includes(k)).map(([k, x]) => [k, Math.round((Date.now() - x.at) / 1000)]));
   return {
     v: 2, at: Date.now(),
     quotes, charts, metals, news,
+    goldEvents: { list: GOLD_EVENTS, out: Object.fromEntries(Object.entries(d.evout?.v || {}).filter(([, x]) => x.txt).map(([k, x]) => [k, x.txt])) },
     aqi: a ? { aqi: num(a[0]), name: a[1], at: IST_DMY(a[2]), main: a[3], us: num(a[4]) } : null,
     metar: E.metar || [],
     airports: (E.airports || []).map(x => ({ code: x[0], lat: num(x[1]), lon: num(x[2]), name: x[3], raw: x[4] })),
