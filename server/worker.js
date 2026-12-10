@@ -435,6 +435,16 @@ function localPlan(lat, lon, cityName) {
   return { city: name, feeds, slug, match: new RegExp('(?<![A-Za-z])' + reEsc(name) + '(?![A-Za-z])', 'i') };
 }
 async function localNews(plan, env) {
+  if (plan.abroad) {   // outside India: Google News for that country, in its language (Munich → Germany, German, "München"), translated to English
+    const a = plan.abroad, q = encodeURIComponent((a.ed ? a.local : plan.city) + ' when:1d');
+    const url = a.ed ? 'https://news.google.com/rss/search?q=' + q + '&hl=' + a.lang + '&gl=' + a.cc + '&ceid=' + a.cc + ':' + a.lang
+      : 'https://news.google.com/rss/search?q=' + q + '&hl=en-US&gl=US&ceid=US:en';                 // no edition in its language: English news naming the city
+    const found = await readFeed(url, '', true);
+    let top = pickTop(found, { keep: 8, per: 2, ageH: 24 });
+    if (env && a.lang !== 'en') top = await toEnglish(env, top, a.lang);
+    else top = top.map(({ desc, src, ...x }) => x);
+    return { top, note: 'Google News ' + a.cc + '/' + a.lang + ', ' + found.length + ' read' + (top.trNote ? '; translated: ' + top.trNote : '') };
+  }
   const lists = await Promise.all(plan.feeds.map(([u, s]) => readFeed(u, s)));
   const items = plan.match ? lists.flat().filter(x => plan.match.test(x.title)) : lists.flat();
   const read = lists.reduce((n, l) => n + l.length, 0);
@@ -468,20 +478,22 @@ async function cityFeeds(env, slug) {
 // misses goes through Google Translate (literal but readable), so a headline only stays in Hindi when both fail.
 // Each headline is matched by its number, so one bad item no longer throws away the whole batch (26 Nov 2026: all 8 Aligarh items stayed Hindi).
 const isHi = t => /[ऀ-ॿ]/.test(t);
-async function gTranslate(t) {
-  const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=hi&tl=en&dt=t&q=' + encodeURIComponent(t), { headers: { 'User-Agent': 'Mozilla/5.0' } });
+async function gTranslate(t, sl = 'hi') {
+  const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + sl + '&tl=en&dt=t&q=' + encodeURIComponent(t), { headers: { 'User-Agent': 'Mozilla/5.0' } });
   if (!r.ok) throw new Error('translate HTTP ' + r.status);
   const j = await r.json(); return (j[0] || []).map(x => x[0]).join('').trim();
 }
-async function myMemory(t) {   // free, no key: MyMemory (used when the AI is out of its daily allowance and Google refuses Cloudflare)
-  const r = await fetch('https://api.mymemory.translated.net/get?langpair=hi|en&q=' + encodeURIComponent(t.slice(0, 480)));
+async function myMemory(t, sl = 'hi') {   // free, no key: MyMemory (used when the AI is out of its daily allowance and Google refuses Cloudflare)
+  const r = await fetch('https://api.mymemory.translated.net/get?langpair=' + sl + '|en&q=' + encodeURIComponent(t.slice(0, 480)));
   if (!r.ok) throw new Error('mymemory HTTP ' + r.status);
   const j = await r.json(); const out = String(j.responseData?.translatedText || '').trim();
   if (/MYMEMORY WARNING|QUERY LENGTH/i.test(out)) throw new Error('mymemory limit'); return out;
 }
 const trKey = t => 'tr_' + [...t].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7).toString(36) + '_' + t.length;
-async function toEnglish(env, top) {
-  const idx = top.map((x, i) => isHi(x.text) ? i : -1).filter(i => i >= 0);
+const LANG_NAME = { hi: 'Hindi', de: 'German', fr: 'French', es: 'Spanish', it: 'Italian', nl: 'Dutch', pt: 'Portuguese', ja: 'Japanese' };
+async function toEnglish(env, top, lang = 'hi') {   // lang 'hi': only Devanagari headlines; any other language: every headline
+  const LN = LANG_NAME[lang] || lang, isSrc = t => lang === 'hi' ? isHi(t) : true;
+  const idx = top.map((x, i) => isSrc(x.text) ? i : -1).filter(i => i >= 0);
   const done = new Map(), note = [];
   const clean = i => top[i].text.replace(/ - [^-]+$/, '');
   const fresh = new Map();                                    // translated now: saved so the same headline is never paid for twice
@@ -491,20 +503,20 @@ async function toEnglish(env, top) {
   if (todo.length && env.AI) try {
     const list = todo.map((i, k) => (k + 1) + '. HEADLINE: ' + clean(i) + (top[i].desc ? '\n   SUMMARY: ' + String(top[i].desc).slice(0, 300) : '')).join('\n');
     const r = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [
-      { role: 'system', content: 'You turn Hindi local news into clear English headlines. You are faithful: you never add facts that are not in the headline or summary.' },
-      { role: 'user', content: 'For each numbered item, write ONE clear English headline (10 to 20 words) that tells a reader what actually happened, who was involved and where, using the Hindi headline and its summary. ' +
+      { role: 'system', content: 'You turn ' + LN + ' local news into clear English headlines. You are faithful: you never add facts that are not in the headline or summary.' },
+      { role: 'user', content: 'For each numbered item, write ONE clear English headline (10 to 20 words) that tells a reader what actually happened, who was involved and where, using the ' + LN + ' headline and its summary. ' +
         'Do not shorten it into fragments like "Buses prepared for fog"; write it so it makes sense on its own, e.g. "Roadways adds extra checks and fog lights on buses as dense fog season begins in Aligarh". ' +
         'Keep names and places. Do not start with the city name. Reply with one line per item in the form  N|English headline  and nothing else.\n\n' + list }], max_tokens: 1500, temperature: 0.1 });
     const txt = typeof r.response === 'string' ? r.response : JSON.stringify(r.response || '');
     for (const line of txt.split('\n')) { const m = line.match(/^\s*\**\s*(\d+)\s*[|.):-]\s*(.+)$/); if (!m) continue;
       const k = +m[1] - 1, t = m[2].trim().replace(/^["'*]+|["'*]+$/g, '');
-      if (todo[k] != null && t.split(/\s+/).length >= 6 && !isHi(t)) { done.set(todo[k], t); fresh.set(todo[k], t); } }
+      if (todo[k] != null && t.split(/\s+/).length >= 6 && !isHi(t) && t !== clean(todo[k])) { done.set(todo[k], t); fresh.set(todo[k], t); } }
     note.push('AI ' + fresh.size + '/' + todo.length);
   } catch (e) { note.push('AI failed: ' + String(e.message || e).slice(0, 80)); }
   const rest = idx.filter(i => !done.has(i));
   if (rest.length) { let ok = 0, err = '';
     await Promise.all(rest.map(async i => { for (const [name, fn] of [['Google', gTranslate], ['MyMemory', myMemory]]) try {
-        const t = await fn(clean(i)); if (t && !isHi(t)) { done.set(i, t); fresh.set(i, t); ok++; return; } } catch (e) { err = name + ': ' + String(e.message || e).slice(0, 50); } }));
+        const t = await fn(clean(i), lang); if (t && !isHi(t) && t !== clean(i)) { done.set(i, t); fresh.set(i, t); ok++; return; } } catch (e) { err = name + ': ' + String(e.message || e).slice(0, 50); } }));
     note.push('fallback ' + ok + '/' + rest.length + (err ? ' (' + err + ')' : '')); }
   if (env.DB) await Promise.all([...fresh].map(([i, t]) => dbPut(env, trKey(clean(i)), { en: t }).catch(() => {})));
   done.forEach((t, i) => { top[i] = { ...top[i], text: t + ((top[i].text.match(/ - [^-]+$/) || [''])[0]), hi: top[i].text }; });   // keep the ' - Paper' credit
@@ -521,9 +533,27 @@ async function jobLocal(env) {
   return plan.city + ': ' + top.length + ' headlines (' + note + ')' + (top[0] ? ' · newest: ' + top[0].text.slice(0, 70) : '');
 }
 // local news for where a device is right now (when it is away from home); kept for 15 minutes per city
+// A city away from the Indian cities above: which country? Open-Meteo's free city lookup (the one the app's Fixed city uses), nearest match
+// to the screen's position, remembered for 30 days. Only runs when a screen is set to that city (Shivam 10 Dec).
+const NEWS_ED = { DE: 'de', AT: 'de', CH: 'de', FR: 'fr', BE: 'fr', ES: 'es', MX: 'es', AR: 'es', IT: 'it', NL: 'nl', PT: 'pt', BR: 'pt', JP: 'ja',
+  US: 'en', GB: 'en', IE: 'en', CA: 'en', AU: 'en', NZ: 'en', SG: 'en', AE: 'en', ZA: 'en', MY: 'en', PH: 'en', PK: 'en', NG: 'en', KE: 'en' };
+async function cityPlace(env, name, lat, lon) {
+  const key = 'place1_' + name.toLowerCase().replace(/[^a-z]/g, ''), c = (await dbGet(env, [key]))[key];
+  if (c && Date.now() - c.at < 30 * 864e5) return c.v;
+  const near = r => (r || []).sort((a, b) => Math.hypot(a.latitude - lat, a.longitude - lon) - Math.hypot(b.latitude - lat, b.longitude - lon))[0];
+  const best = near((await get('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name=' + encodeURIComponent(name), { json: true })).results);
+  if (!best || Math.hypot(best.latitude - lat, best.longitude - lon) > 1.5) return null;          // not the place the screen is at
+  const cc = best.country_code || '', lang = NEWS_ED[cc] || 'en';
+  let local = best.name;
+  if (lang !== 'en') try { const l = (await get('https://geocoding-api.open-meteo.com/v1/search?count=5&language=' + lang + '&name=' + encodeURIComponent(name), { json: true })).results || [];
+    local = (l.find(r => r.id === best.id) || best).name; } catch (e) {}
+  const v = { cc, lang: NEWS_ED[cc] ? lang : 'en', local, ed: !!NEWS_ED[cc] };
+  await dbPut(env, key, v); return v;
+}
 async function localHere(env, lat, lon, cityName) {
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return { city: '', items: [] };
-  const plan = localPlan(lat, lon, cityName); if (!plan) return { city: '', items: [] };
+  let plan = localPlan(lat, lon, cityName); if (!plan) return { city: '', items: [] };
+  if (plan.slug) try { const pl = await cityPlace(env, plan.city, lat, lon); if (pl && pl.cc && pl.cc !== 'IN') plan = { city: plan.city, abroad: pl }; } catch (e) {}
   const key = 'local10_' + plan.city.toLowerCase().replace(/[^a-z]/g, ''), c = (await dbGet(env, [key]))[key];
   if (c && Date.now() - c.at < 15 * 60e3) return { ...c.v, at: c.at };
   const { top } = await localNews(plan, env);
