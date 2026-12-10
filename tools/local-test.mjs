@@ -1,7 +1,7 @@
 // Runs the server's own local-news code for a few places (no Cloudflare storage; AI translation not available here, so the
 // free fallback translator is used). Prints counts, paper names and, for cities abroad, a short sample of headlines (public news).
 import { readFileSync } from 'node:fs';
-const src = readFileSync(new URL('../server/worker.js', import.meta.url), 'utf8').replace(/export default\s*\{/, 'const __default = {');
+const src = readFileSync(new URL('../server/worker.js', import.meta.url), 'utf8').replace(/export default\s*\{/, 'const __default = {').replace(/const dbPut = /, 'let dbPut = ');
 const fn = new Function('return (async () => {' + src + '\n; dbGet = async () => ({}); dbPut = async () => {}; return { localHere }; })()');
 const { localHere } = await fn();
 for (const [city, lat, lon, show] of [['Aligarh', 27.88, 78.08, 0], ['Munich', 48.14, 11.58, 4], ['Dubai', 25.2, 55.27, 3], ['Bengaluru', 12.97, 77.59, 0]]) {
