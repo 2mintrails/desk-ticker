@@ -1,0 +1,29 @@
+# Local news for a city outside Bengaluru: how old is the server's list, and how fresh are the city papers' feeds? Numbers only, no headlines.
+name: Local news test
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      URL: https://desk-ticker.twominutetrails.workers.dev
+      CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Server list and feeds
+        run: |
+          K=$(printf '%s' "desk-ticker-ci:$CF" | sha256sum | cut -c1-64); echo "::add-mask::$K"
+          now=$(date +%s)
+          curl -s -H "X-Desk-Key: $K" "$URL/v2/local?lat=27.88&lon=78.08&city=Aligarh" | python3 -c "import sys,json,time,re; d=json.load(sys.stdin); it=d.get('items',[]); print('server list: items', len(it), '· made', round((time.time()*1000-(d.get('at') or 0))/60000), 'min ago · still Hindi', sum(1 for x in it if re.search('[ऀ-ॿ]', x.get('t',''))))"
+          for f in https://www.amarujala.com/rss/aligarh.xml https://api.livehindustan.com/feeds/rss/uttar-pradesh/aligarh/rssfeed.xml https://www.jagran.com/rss/uttar-pradesh/aligarh.xml; do
+            curl -s -A 'Mozilla/5.0' -o /tmp/f.xml -w "%{http_code} " "$f"
+            python3 - "$f" <<'PY'
+          import sys,re,email.utils,time
+          x=open('/tmp/f.xml',encoding='utf-8',errors='ignore').read(); ds=[]
+          for m in re.findall(r'<pubDate>(.*?)</pubDate>', x, re.S):
+              try: ds.append(email.utils.parsedate_to_datetime(m.replace('<![CDATA[','').replace(']]>','').strip()).timestamp())
+              except Exception: pass
+          host=sys.argv[1].split('/')[2]
+          print(host, 'items', x.count('<item'), '· newest', round((time.time()-max(ds))/60) if ds else '-', 'min ago · in last 6 h', sum(1 for d in ds if time.time()-d < 6*3600), '· dates read', len(ds))
+          PY
+          done
