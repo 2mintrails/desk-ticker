@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: This branch's local-news code
-        run: node tools/local-test.mjs
+        run: node tools/local-test.mjs && node tools/local-test.mjs Munich 48.14 11.58
       - name: Server list and feeds
         run: |
           K=$(printf '%s' "desk-ticker-ci:$CF" | sha256sum | cut -c1-64); echo "::add-mask::$K"
