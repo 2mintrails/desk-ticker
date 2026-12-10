@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.37-2026-12-09">
+<meta name="ticker-version" content="v25.38-2026-12-10">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1502,7 +1502,7 @@
   body.xstill .xsl{display:none!important}
   .setrow.locopt{border-radius:10px;padding-left:8px;padding-right:8px} .setrow.locopt.on{box-shadow:inset 0 0 0 1.5px rgba(120,200,150,.55)}
   /* unlock screen (a device enters the PIN once) */
-  #unlock{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(5,7,12,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:inherit}
+  #unlock{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#000;font-family:inherit}   /* solid black: nothing of the app shows behind the PIN on a screen that isn't unlocked (Shivam 10 Dec) */
   #unlock .ulcard{width:min(320px,90vw);max-height:96vh;overflow:auto;text-align:center;color:#eef1f6;background:#141821;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 16px}
   #unlock .ulic{font-size:22px} #unlock .ult{font-size:18px;font-weight:600;margin-top:4px} #unlock .uls{font-size:13px;opacity:.65;margin:4px 0 12px;line-height:1.35}
   #unlock .uldots{display:flex;justify-content:center;gap:10px;margin-bottom:10px} #unlock .uldots i{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5)} #unlock .uldots i.on{background:#fff;border-color:#fff}
