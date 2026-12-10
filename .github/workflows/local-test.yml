@@ -19,15 +19,16 @@ jobs:
           K=$(printf '%s' "desk-ticker-ci:$CF" | sha256sum | cut -c1-64); echo "::add-mask::$K"
           now=$(date +%s)
           curl -s -H "X-Desk-Key: $K" "$URL/v2/local?lat=27.88&lon=78.08&city=Aligarh" | python3 -c "import sys,json,time,re; d=json.load(sys.stdin); it=d.get('items',[]); print('server list: items', len(it), '· made', round((time.time()*1000-(d.get('at') or 0))/60000), 'min ago · still Hindi', sum(1 for x in it if re.search('[ऀ-ॿ]', x.get('t',''))))"
-          for f in https://www.amarujala.com/rss/aligarh.xml https://api.livehindustan.com/feeds/rss/uttar-pradesh/aligarh/rssfeed.xml https://www.jagran.com/rss/uttar-pradesh/aligarh.xml; do
-            curl -s -A 'Mozilla/5.0' -o /tmp/f.xml -w "%{http_code} " "$f"
+          for p in https://www.jagran.com/rss.html https://www.livehindustan.com/rss https://www.livehindustan.com/rss-feed; do printf '%s → ' "$p"; curl -sL -A 'Mozilla/5.0' "$p" | grep -oiE '(https?:)?//[a-z0-9.]*(jagran|livehindustan)[a-z0-9./_-]*(aligarh|uttar-pradesh)[a-z0-9./_-]*' | sort -u | head -8 | tr '\n' ' '; echo; done
+          for f in https://www.amarujala.com/rss/aligarh.xml https://www.jagran.com/rss/uttar-pradesh/aligarh-city.xml https://www.jagran.com/rss/news/uttar-pradesh/aligarh-city.xml https://www.jagran.com/rss/news/uttar-pradesh/aligarh.xml https://www.livehindustan.com/rss/uttar-pradesh/aligarh https://feed.livehindustan.com/rss/uttar-pradesh/aligarh "https://news.google.com/rss/search?q=Aligarh+when:1d&hl=hi&gl=IN&ceid=IN:hi" "https://news.google.com/rss/search?q=%E0%A4%85%E0%A4%B2%E0%A5%80%E0%A4%97%E0%A4%A2%E0%A4%BC+when:1d&hl=hi&gl=IN&ceid=IN:hi"; do
+            curl -sL -A 'Mozilla/5.0' -o /tmp/f.xml -w "%{http_code} " "$f"
             python3 - "$f" <<'PY'
           import sys,re,email.utils,time
           x=open('/tmp/f.xml',encoding='utf-8',errors='ignore').read(); ds=[]
           for m in re.findall(r'<pubDate>(.*?)</pubDate>', x, re.S):
               try: ds.append(email.utils.parsedate_to_datetime(m.replace('<![CDATA[','').replace(']]>','').strip()).timestamp())
               except Exception: pass
-          host=sys.argv[1].split('/')[2]
-          print(host, 'items', x.count('<item'), '· newest', round((time.time()-max(ds))/60) if ds else '-', 'min ago · in last 6 h', sum(1 for d in ds if time.time()-d < 6*3600), '· dates read', len(ds))
+          host=sys.argv[1].split('?')[0][8:60] + (' [hi name]' if '%E0' in sys.argv[1] else '')
+          print(host, 'items', x.count('<item'), '· newest', round((time.time()-max(ds))/60) if ds else '-', 'min ago · in last 6 h', sum(1 for d in ds if time.time()-d < 6*3600), '· dates read', len(ds), '· sources', len(set(re.findall(r'<source[^>]*>(.*?)</source>', x))))
           PY
           done
