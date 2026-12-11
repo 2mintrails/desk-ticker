@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [preview]
-    paths: ['.github/workflows/local-test.yml', 'tools/local-test.mjs', 'server/worker.js']
+    paths: ['.github/workflows/local-test.yml', 'tools/local-test.mjs', 'tools/startup-test.mjs', 'server/worker.js']
 permissions: { contents: read }
 jobs:
   test:
@@ -23,6 +23,11 @@ jobs:
           for i in 1 2 3 4 5; do curl -s -o /tmp/feed.json -H "X-Desk-Key: $K" -H 'Accept-Encoding: gzip' -w "feed: %{time_total}s total · %{time_starttransfer}s to first byte · %{size_download} bytes sent\n" "$URL/v2/feed?_=$i"; sleep 2; done
           python3 -c "import json;f=json.load(open('/tmp/feed.json')) if open('/tmp/feed.json','rb').read(2)!=b'\x1f\x8b' else None" 2>/dev/null || true
           curl -s -H "X-Desk-Key: $K" "$URL/v2/feed" | python3 -c "import sys,json; f=json.load(sys.stdin); print('parts (kB):', ', '.join(k+' '+str(round(len(json.dumps(v))/1024)) for k,v in sorted(f.items(), key=lambda kv:-len(json.dumps(kv[1])))[:8]))"
+      - name: Live app start-up on WebKit
+        run: |
+          K=$(printf '%s' "desk-ticker-ci:$CF" | sha256sum | cut -c1-64); echo "::add-mask::$K"
+          npm i --no-save playwright@1 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1
+          DESK_KEY=$K node tools/startup-test.mjs
       - name: This branch's local-news code
         run: node tools/local-test.mjs
       - name: Server list and feeds
