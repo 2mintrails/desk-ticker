@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.40-2026-12-13">
+<meta name="ticker-version" content="v25.41-2026-12-14">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -915,6 +915,9 @@
   body.amb .wx-icon, body.amb .hr .ic{filter:drop-shadow(0 4px 12px rgba(0,0,0,.25))}
   body.amb .wx-feel, body.amb .wx-sun, body.amb .wx-src{color:rgba(255,255,255,.78)}
   body.amb .nhead{border-bottom-color:rgba(255,255,255,.18);font-weight:800}
+  body.amb .nlist li.hasg .sr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} body.amb .nlist li.hasg > span:last-child{min-width:0}
+  body.amb .nlist .sg{font-weight:700;letter-spacing:0} body.amb .nlist .sg-up{color:#3ddc84} body.amb .nlist .sg-dn{color:#ff6b6b} body.amb .nlist .sg-mx{color:#f5c451}
+  body.amb.light .nlist .sg-up{color:#15803d} body.amb.light .nlist .sg-dn{color:#dc2626} body.amb.light .nlist .sg-mx{color:#a16207}
   body.amb .nlist .no{color:rgba(255,255,255,.6)} body.amb .nlist .tt{font-weight:600} body.amb .nlist .sr{color:rgba(255,255,255,.65)}
   body.amb .gold .price{color:#ffd77a} body.amb .silver .price{color:#e6ebf2}
   body.amb .metal .price{font-weight:800}
@@ -3773,6 +3776,7 @@ function renderMood(M) {
     box.hidden = !ok; if (card) card.classList.toggle('has-why', !!ok); if (sec) sec.classList.toggle('has-why', !!ok);
   });
 }
+const IMP = { u2: ['sg-up', '▲ Positive · strong'], u1: ['sg-up', '▲ Positive · mild'], d2: ['sg-dn', '▼ Negative · strong'], d1: ['sg-dn', '▼ Negative · mild'], m: ['sg-mx', '◆ Mixed'] };
 function renderNews(news) {
   if (!news) return;
   const COL = { 0: 'India', 1: 'World', 3: 'Markets', 7: 'USMarkets' };
@@ -3796,6 +3800,11 @@ function renderNews(news) {
         b.textContent = it.tick + (p0 == null ? '' : ' ' + (p0 > 0 ? '+' : p0 < 0 ? '−' : '') + Math.abs(p0).toFixed(1) + '%');
         li.querySelector('.tt').prepend(b);
       }
+      if (LOOK === 'ambient' && Array.isArray(it.imp) && IMP[it.imp[0]]) {   // Portfolio News tag (14 Dec 2026, Ambient first): likely effect of the news, from the server's news judge
+        const g = IMP[it.imp[0]], sg = document.createElement('span'), ty = String(it.imp[1] || '').trim();
+        sg.className = 'sg ' + g[0]; sg.textContent = g[1];
+        const sr = li.querySelector('.sr'); sr.textContent = (ty ? ' · ' + ty.charAt(0).toUpperCase() + ty.slice(1) : '') + (src ? ' · ' + src : ''); sr.prepend(sg); li.classList.add('hasg');
+      }
       if (/^https?:\/\//i.test(it.u)) { li.dataset.url = it.u; li.classList.add('lk'); }
       ol.appendChild(li);
     });
@@ -3811,7 +3820,7 @@ function renderNews(news) {
   const got = fill('newsIN', pickL(0)) + fill('newsWD', pickL(1)) + fill('newsMK', pickL(3)) + fill('newsUS', pickL(7));
   {                                                   // local and watchlist news: shown only when there is some
     const was = ['newsLC', 'newsWL', 'newsWLU'].map(id => document.getElementById(id).children.length > 0).join();
-    const extra = (id, sec) => { const items = ((sec || {}).items || []).map(x => ({ t: String(x.t || '').trim(), u: String(x.u || '').trim(), sym: x.sym, tick: x.tick, kind: x.kind, label: x.label })).filter(x => x.t).slice(0, 8);
+    const extra = (id, sec) => { const items = ((sec || {}).items || []).map(x => ({ t: String(x.t || '').trim(), u: String(x.u || '').trim(), sym: x.sym, tick: x.tick, kind: x.kind, label: x.label, imp: x.imp })).filter(x => x.t).slice(0, 8);
       if (!items.length) { const ol = document.getElementById(id); ol.innerHTML = ''; ol._all = []; } else fill(id, items); };
     const loc = away ? (LOCAL_HERE || { city: '', items: [] }) : news.Local;
     if (loc && Array.isArray(loc.items) && loc.items.some(i => /[\u0900-\u097F]/.test(i.t || ''))) localToEnglish(loc.items);   // home or away: Hindi headlines get translated on the phone
