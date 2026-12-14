@@ -13,22 +13,23 @@ async function yahoo() {
   const r1 = await fetch('https://fc.yahoo.com/', { headers: { 'User-Agent': UA }, redirect: 'manual' });
   const cookie = (r1.headers.get('set-cookie') || '').split(/,(?=\s*\w+=)/).map(x => x.split(';')[0].trim()).filter(Boolean).join('; ');
   const crumb = (await (await fetch('https://query1.finance.yahoo.com/v1/test/getcrumb', { headers: { 'User-Agent': UA, Cookie: cookie } })).text()).trim();
-  if (!crumb || crumb.length > 40) return log('Yahoo', 'no session');
+  log('Yahoo session', `cookie ${r1.status} (${cookie ? cookie.split(';').length : 0}) · crumb ${crumb && crumb.length <= 40 ? 'ok' : 'missing'}`);
+  if (!crumb || crumb.length > 40) return;
   for (const [name, list] of [['Yahoo India (20)', IN], ['Yahoo US (5)', US]]) {
-    let ok = 0, earn = 0, earnAhead = 0, earnEst = 0, exdiv = 0, exdivAhead = 0, divDate = 0; const lead = [];
+    const codes = {}; let ok = 0, earn = 0, earnAhead = 0, earnEst = 0, exdiv = 0, exdivAhead = 0, divDate = 0; const lead = [];
     for (const s of list) {
       try {
         const r = await fetch('https://query2.finance.yahoo.com/v10/finance/quoteSummary/' + s + '?modules=calendarEvents&crumb=' + encodeURIComponent(crumb), { headers: { 'User-Agent': UA, Cookie: cookie } });
-        const c = ((await r.json()).quoteSummary?.result?.[0] || {}).calendarEvents || {}; ok++;
+        codes[r.status] = (codes[r.status] || 0) + 1; const c = ((await r.json()).quoteSummary?.result?.[0] || {}).calendarEvents || {}; ok++;
         const e = (c.earnings?.earningsDate || []).map(x => x.raw * 1000);
         if (e.length) { earn++; if (Math.max(...e) > t0) { earnAhead++; lead.push(Math.round((Math.min(...e.filter(x => x > t0)) - t0) / day)); } }
         if (c.earnings?.isEarningsDateEstimate) earnEst++;
         if (c.exDividendDate?.raw) { exdiv++; if (c.exDividendDate.raw * 1000 > t0) exdivAhead++; }
         if (c.dividendDate?.raw) divDate++;
-      } catch {}
+      } catch (e) { codes[e.name] = (codes[e.name] || 0) + 1; }
     }
     lead.sort((a, b) => a - b);
-    log(name, `answered ${ok} · results date ${earn} (upcoming ${earnAhead}, marked estimate ${earnEst}; days ahead min ${lead[0] ?? '-'} / max ${lead.at(-1) ?? '-'}) · ex-dividend date ${exdiv} (upcoming ${exdivAhead}) · pay date ${divDate}`);
+    log(name, `answered ${ok} · results date ${earn} (upcoming ${earnAhead}, marked estimate ${earnEst}; days ahead min ${lead[0] ?? '-'} / max ${lead.at(-1) ?? '-'}) · ex-dividend date ${exdiv} (upcoming ${exdivAhead}) · pay date ${divDate} · replies ${JSON.stringify(codes)}`);
   }
 }
 
