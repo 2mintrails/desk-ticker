@@ -34,6 +34,7 @@ async function yahoo() {
 }
 
 // 2–4 · NSE (website session cookie first, then its JSON API) and NSE archive files
+const D = n => { const d = new Date(Date.now() + n * 86400e3); return String(d.getUTCDate()).padStart(2, '0') + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + d.getUTCFullYear(); };
 async function nse() {
   const h = { 'User-Agent': UA, Accept: 'text/html,application/json', 'Accept-Language': 'en-US,en;q=0.9' };
   let cookie = '';
@@ -42,7 +43,7 @@ async function nse() {
     cookie = (r.headers.getSetCookie?.() || []).map(x => x.split(';')[0]).join('; ');
     log('NSE home', `${r.status} · cookies ${cookie ? cookie.split(';').length : 0}`);
   } catch (e) { log('NSE home', 'failed (' + e.name + ')'); }
-  const api = [['ASM list', 'reportASM'], ['GSM list', 'reportGSM'], ['Promoter pledge', 'corporate-pledgedata?index=equities'], ['Board meetings', 'corporate-board-meetings?index=equities'], ['Corporate actions', 'corporates-corporateActions?index=equities']];
+  const api = [['ASM list', 'reportASM'], ['GSM list', 'reportGSM'], ['Promoter pledge', 'corporate-pledgedata?index=equities'], ['Board meetings', 'corporate-board-meetings?index=equities'], ['Board meetings, next 90 days', 'corporate-board-meetings?index=equities&from_date=' + D(0) + '&to_date=' + D(90)], ['Corporate actions, next 90 days', 'corporates-corporateActions?index=equities&from_date=' + D(0) + '&to_date=' + D(90)]];
   for (const [name, path] of api) {
     try {
       const r = await fetch('https://www.nseindia.com/api/' + path, { headers: { ...h, Accept: 'application/json', Referer: 'https://www.nseindia.com/', Cookie: cookie }, signal: AbortSignal.timeout(15000) });
