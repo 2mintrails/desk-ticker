@@ -859,7 +859,7 @@ async function jobWatch(env, us) {
     const J = (await dbGet(env, ['judged'])).judged?.v || {}, cutJ = Date.now() - 7 * 864e5, nameOf = Object.fromEntries(list.map(x => [x.sym, x.name]));
     Object.keys(J).forEach(k => { if (!(J[k][2] > cutJ)) delete J[k]; });
     const sigLog = [];
-    const todo = [...new Map(hits.filter(h => (!J[jk(h)] || (J[jk(h)][0] === 1 && J[jk(h)][3] == null)) && h.t > Date.now() - 48 * 3600e3).map(h => [jk(h), h])).values()].sort((a, b) => b.t - a.t).slice(0, 45), dbgJ = [];
+    const todo = [...new Map(hits.filter(h => !J[jk(h)] && h.t > Date.now() - 48 * 3600e3).map(h => [jk(h), h])).values()].sort((a, b) => b.t - a.t).slice(0, 45), dbgJ = [];
     if (todo.length) { const v = await judgeHeadlines(env, todo.map(h => ({ t: h.title, d: h.desc || '', co: [nameOf[h.sym] || h.tick] })), dbgJ);
       todo.forEach((h, i) => { if (v[i]) J[jk(h)] = [v[i].keep ? 1 : 0, v[i].why, J[jk(h)]?.[2] || Date.now(), v[i].keep ? v[i].imp || '' : ''];
         // background record for the hit rate (no screen): which stock, which tag, when; scored later against daily prices
@@ -870,7 +870,8 @@ async function jobWatch(env, us) {
     const keepIt = h => { const j = J[jk(h)]; return j ? j[0] === 1 : aiDown; };
     for (let i = hits.length - 1; i >= 0; i--) if (!keepIt(hits[i])) hits.splice(i, 1);
     await dbPut(env, 'judged', J);
-    judgedNote = ` · judged ${todo.length} new, kept ${hits.length}/${before}` + (aiDown ? ' (AI down: kept unjudged; ' + (dbgJ.find(x => x.startsWith('error')) || 'no answer').slice(0, 140) + ')' : '');
+    judgedNote = ` · judged ${todo.length} new, kept ${hits.length}/${before}, tagged ${hits.filter(h => J[jk(h)]?.[3]).length}` + (aiDown ? ' (AI down: kept unjudged; ' + (dbgJ.find(x => x.startsWith('error')) || 'no answer').slice(0, 140) + ')' : '');
+    if (aiDown) judgedNote = ' · AI ERROR ' + (dbgJ.find(x => x.startsWith('error')) || 'no answer').slice(0, 120) + judgedNote;   // first, so the 300-character note keeps it
   } catch (e) { judgedNote = ' · judge error ' + String(e.message || e).slice(0, 40); }
   const top = pickTop(hits, { keep: 8, per: 3, ageH: 48, skip: x => { if ((count[x.sym] || 0) >= 2) return true; count[x.sym] = (count[x.sym] || 0) + 1; return false; } });
   // remember each stock's headlines for a week (the daily theme line is written from these)
@@ -914,8 +915,7 @@ async function jobWatch(env, us) {
     top.length = 0; slide.forEach(x => top.push(x));
   } catch (e) {}
   await dbPut(env, us ? 'news_WatchUS' : 'news_Watch', top);      // an empty list is fine: the slide hides itself
-  return top.length + ' headlines for ' + new Set(top.map(x => x.tick)).size + ' stocks, from ' + hits.length + ' matches (' + Object.entries(perFeed).map(([n, c]) => n + ' ' + c).join(', ') + ')' +
-    judgedNote;
+  return judgedNote.replace(/^ · /, '') + ' · ' + top.length + ' headlines for ' + new Set(top.map(x => x.tick)).size + ' stocks, from ' + hits.length + ' matches (' + Object.entries(perFeed).map(([n, c]) => n + ' ' + c).join(', ') + ')';   // judge first: the stored note is cut at 300 characters
 }
 
 /* ---------------- gold & silver: IBJA (India Bullion and Jewellers Association) ----------------
