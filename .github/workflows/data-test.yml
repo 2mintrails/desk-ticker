@@ -1,0 +1,17 @@
+# Checks which sources for stock events and red flags answer us (counts only, never stock names). Manual or on script change.
+name: Data test
+on:
+  workflow_dispatch:
+  push:
+    branches: [preview]
+    paths: ['tools/data-test.mjs', '.github/workflows/data-test.yml']
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node tools/data-test.mjs
