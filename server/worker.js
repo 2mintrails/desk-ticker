@@ -762,6 +762,94 @@ async function bullionSummary(env, recent, views, dirs = {}) {
   out.blank = !out.gold.why && !out.silver.why;
   return out;
 }
+
+// ---------------- gold: events and the trend read after each one (15 Dec 2026) ----------------
+// Events that usually move gold, from the official calendars: US Fed (federalreserve.gov, revised 12 Nov 2026), US BLS jobs and
+// CPI (bls.gov 2027 schedule), RBI MPC (rbi.org.in, 23 Mar 2026). Times in IST (the US switches clocks 14 Mar and 7 Nov 2027).
+// [time, name, big, hint, short name for the read line]. The Budget date follows the 1 Feb custom; not confirmed for 2027 yet.
+// RBI's 2027-28 dates come out around March 2027: add them then.
+const GOLD_EVENTS = [
+  ['2026-12-04T10:00+05:30', 'RBI rate decision', 0, 'the rupee and Indian gold prices react', 'RBI'],
+  ['2026-12-04T19:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2026-12-10T00:30+05:30', 'US Fed rate decision', 1, 'lands after midnight · Indian prices move next morning', 'Fed'],
+  ['2026-12-10T19:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-01-08T19:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-01-13T19:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-01-28T00:30+05:30', 'US Fed rate decision', 1, 'lands after midnight · Indian prices move next morning', 'Fed'],
+  ['2027-02-01T11:00+05:30', 'Union Budget (expected date)', 0, 'import duty changes move Indian gold prices', 'Budget'],
+  ['2027-02-05T10:00+05:30', 'RBI rate decision', 0, 'the rupee and Indian gold prices react', 'RBI'],
+  ['2027-02-05T19:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-02-11T19:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-03-05T19:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-03-10T19:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-03-17T23:30+05:30', 'US Fed rate decision', 1, 'late tonight · Indian prices move next morning', 'Fed'],
+  ['2027-04-02T18:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-04-13T18:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-04-28T23:30+05:30', 'US Fed rate decision', 1, 'late tonight · Indian prices move next morning', 'Fed'],
+  ['2027-05-07T18:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-05-12T18:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-06-04T18:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-06-09T23:30+05:30', 'US Fed rate decision', 1, 'late tonight · Indian prices move next morning', 'Fed'],
+  ['2027-06-10T18:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-07-02T18:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-07-14T18:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-07-28T23:30+05:30', 'US Fed rate decision', 1, 'late tonight · Indian prices move next morning', 'Fed'],
+  ['2027-08-06T18:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-08-11T18:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-09-03T18:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-09-14T18:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-09-15T23:30+05:30', 'US Fed rate decision', 1, 'late tonight · Indian prices move next morning', 'Fed'],
+  ['2027-10-08T18:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-10-14T18:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-11-05T18:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-11-10T19:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+  ['2027-11-18T00:30+05:30', 'US Fed rate decision', 1, 'lands after midnight · Indian prices move next morning', 'Fed'],
+  ['2027-12-03T19:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
+  ['2027-12-10T19:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
+];
+// The read: from 3 hours after an event (headlines are out by then) the AI says what happened and which way analysts in the
+// headlines expect gold to go (↗ / ↘ / ↔) — their view, never our own forecast. 48 hours after the event it is checked against
+// India's 24K rate (GoodReturns): ↗ right if gold rose ≥0.25%, ↘ right if it fell ≥0.25%, ↔ right if it stayed within ±0.5%.
+// The last 20 checks give the track record. Runs in the 5-minute judge cron (own allowance of outside calls); usually it does
+// nothing at all: feeds and AI only once per event.
+async function jobGoldRead(env) {
+  const now = Date.now(), evs = GOLD_EVENTS.map(e => ({ t: Date.parse(e[0]), name: e[1], short: e[4] }));
+  const d = await dbGet(env, ['gold_read', 'gr_gold']), R = d.gold_read?.v || { track: [] }, G = d.gr_gold?.v || {};
+  const days = Object.keys(G).filter(x => /^\d{4}-/.test(x)).sort(), rate = days.length ? +G[days.at(-1)] : null;
+  const notes = [];
+  // check a read that has come due
+  if (R.cur && !R.cur.res && now >= R.cur.evT + 48 * 3600e3 && rate && R.cur.p0) {
+    const chg = rate / R.cur.p0 - 1, dir = R.cur.dir;
+    const ok = dir === 'up' ? chg >= 0.0025 : dir === 'down' ? chg <= -0.0025 : Math.abs(chg) < 0.005;
+    R.cur.res = { ok, chg: +(chg * 100).toFixed(2), at: now };
+    R.track = [...(R.track || []), ok ? 1 : 0].slice(-20);
+    notes.push('checked ' + R.cur.short + ' ' + dir + ' → ' + (ok ? 'right' : 'wrong') + ' (' + R.cur.res.chg + '%)');
+  }
+  // a new read for the latest event that is 3–30 hours old
+  const ev = evs.filter(e => e.t <= now - 3 * 3600e3 && e.t > now - 30 * 3600e3).sort((a, b) => b.t - a.t)[0];
+  if (ev && (!R.cur || R.cur.evT !== ev.t)) {
+    const lists = await Promise.all(BULLION_FEEDS.map(([u, s]) => readFeed(u, s)));
+    const heads = lists.flat().filter(x => x.t && x.t > ev.t - 6 * 3600e3 && /\bgold\b/i.test(x.title) && !METAL_NOT.gold.test(x.title))
+      .filter((x, i, l) => l.findIndex(y => y.title.toLowerCase().slice(0, 50) === x.title.toLowerCase().slice(0, 50)) === i).slice(0, 20);
+    if (heads.length >= 2) {
+      const prompt = 'Event: ' + ev.name + ' (' + new Date(ev.t).toISOString().slice(0, 16) + ' UTC).\nGold headlines since then:\n' + heads.map(x => '- ' + x.title + ' (' + (x.source || '') + ')').join('\n') +
+        '\n\nFrom these headlines only:\n"what": what the event turned out to be, max 6 words, e.g. "Fed cut rates by 0.25%", "US inflation came in hot", "RBI kept rates unchanged". Empty if the headlines do not say.\n' +
+        '"dir": which way the analysts and reports in these headlines expect gold to move over the next few days: "up", "down" or "flat". Use "flat" if they disagree or do not say.\n"lean": how many of the headlines lean that way (a number).\n' +
+        'Reply with JSON only: {"what":"","dir":"","lean":0}';
+      let r = null;
+      for (const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct']) {
+        try { r = await env.AI.run(model, { messages: [{ role: 'system', content: 'You summarise news headlines faithfully. You never invent facts or forecasts.' }, { role: 'user', content: prompt }], max_tokens: 120 }); break; } catch (e) { r = null; notes.push('AI error ' + String(e.message || e).slice(0, 60)); } }
+      try { const txt = typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response || ''), j = JSON.parse((txt.match(/\{[\s\S]*\}/) || ['{}'])[0]);
+        const dir = ['up', 'down', 'flat'].includes(String(j.dir).toLowerCase()) ? String(j.dir).toLowerCase() : '';
+        const what = String(j.what || '').replace(/\s+/g, ' ').replace(/^["'\s]+|["'.\s]+$/g, '').slice(0, 40);
+        if (dir && rate) { R.cur = { evT: ev.t, name: ev.name, short: ev.short, what, dir, lean: Math.min(+j.lean || 0, heads.length), n: heads.length, p0: rate, at: now }; notes.push('read ' + ev.short + ': ' + dir + ' (' + heads.length + ' headlines)'); }
+        else notes.push('no read (' + (dir ? 'no gold rate' : 'no clear answer') + ')');
+      } catch (e) { notes.push('read failed'); }
+    } else notes.push('waiting for headlines on ' + ev.short + ' (' + heads.length + ')');
+  }
+  await dbPut(env, 'gold_read', R);
+  return notes.join(' · ') || ('idle' + (R.cur ? ' · last ' + R.cur.short + ' ' + R.cur.dir + (R.cur.res ? (R.cur.res.ok ? ' ✓' : ' ✗') : ' (checking)') : '') + ' · track ' + (R.track || []).reduce((a, b) => a + b, 0) + '/' + (R.track || []).length);
+}
 async function jobBullion(env) {
   return 'off: the bullion slide now shows the dip view and event dates (26 Nov 2026), so no AI summary is needed';   // saves the daily AI allowance for translations
   const lists = await Promise.all(BULLION_FEEDS.map(([u, s]) => readFeed(u, s)));
@@ -1112,7 +1200,7 @@ async function jobOutlook(env, t = Date.now()) {
 }
 
 async function runJob(env, job) {
-  try { const note = job === 'news:Local' ? await jobLocal(env) : job === 'news:Watch' ? await jobWatch(env) : job === 'news:WatchUS' ? await jobWatch(env, true) : job === 'news:Bullion' ? await jobBullion(env) : job === 'tech' ? await jobTech(env) : job === 'news:Mood' ? await jobMood(env) : job.startsWith('news:') ? await jobNews(env, job.slice(5)) : job === 'env' ? await jobEnv(env) : job === 'metals' ? await jobMetals(env) : job === 'outlook' ? await jobOutlook(env) : job === 'judge' ? await jobJudge(env) : await jobPrices(env); await logRun(env, job, true, note); return note; }
+  try { const note = job === 'news:Local' ? await jobLocal(env) : job === 'news:Watch' ? await jobWatch(env) : job === 'news:WatchUS' ? await jobWatch(env, true) : job === 'news:Bullion' ? await jobBullion(env) : job === 'tech' ? await jobTech(env) : job === 'news:Mood' ? await jobMood(env) : job.startsWith('news:') ? await jobNews(env, job.slice(5)) : job === 'env' ? await jobEnv(env) : job === 'metals' ? await jobMetals(env) : job === 'outlook' ? await jobOutlook(env) : job === 'judge' ? await jobJudge(env) : job === 'goldread' ? await jobGoldRead(env) : await jobPrices(env); await logRun(env, job, true, note); return note; }
   catch (e) { await logRun(env, job, false, e.message || e); return 'failed: ' + (e.message || e); }
 }
 async function tick(env, t = Date.now()) {
@@ -1393,7 +1481,7 @@ const rateOf = v => { const m = String(v || '').match(/([\d,]+(?:\.\d+)?)\s*(?:\
 const isoDay = s => { const t = Date.parse(s); return t ? new Date(t + 6 * 3600e3).toISOString().slice(0, 10) : null; };
 async function feed(env) {
   const cfg = await getCfg(env);
-  const keys = ['sheet1', 'idx', 'env', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'news_Local', 'news_Watch', 'news_WatchUS', 'news_BySym', 'news_BySymUS', 'news_Bullion', 'mood', 'tech', 'outlook'];
+  const keys = ['sheet1', 'idx', 'env', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'news_Local', 'news_Watch', 'news_WatchUS', 'news_BySym', 'news_BySymUS', 'news_Bullion', 'mood', 'tech', 'outlook', 'gold_read'];
   const d = await dbGet(env, keys), E = d.env?.v || {}, rows = (d.sheet1?.v || []).slice(1);
   const quotes = {};
   rows.forEach(r => {
@@ -1458,7 +1546,7 @@ async function feed(env) {
     const WU = d.news_WatchUS; news.WatchUS = { at: WU?.at || null, items: (WU?.v || []).map(i => ({ t: i.text, u: i.link, sym: i.sym, tick: i.tick, kind: i.kind, label: i.label, imp: i.imp })) }; }
   ['India', 'World', 'Markets', 'USMarkets'].forEach(s => { const x = d['news_' + s]; news[s] = { at: x?.at || null, items: (x?.v || []).map(i => ({ t: i.text, u: i.link })) }; });
   const a = E.aqi;
-  const ages = Object.fromEntries(Object.entries(d).filter(([k]) => !['log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold'].includes(k)).map(([k, x]) => [k, Math.round((Date.now() - x.at) / 1000)]));
+  const ages = Object.fromEntries(Object.entries(d).filter(([k]) => !['log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'gold_read'].includes(k)).map(([k, x]) => [k, Math.round((Date.now() - x.at) / 1000)]));
   return {
     v: 2, at: Date.now(),
     quotes, charts, metals, news,
@@ -1468,6 +1556,7 @@ async function feed(env) {
     settings: cfg.settings, watchlist: cfg.watch, settingsAt: cfg.at,
     tech: d.tech?.v || {},
     outlook: d.outlook?.v || null,
+    gold: { events: GOLD_EVENTS.map(e => e.slice(0, 4)), read: d.gold_read?.v?.cur || null, track: d.gold_read?.v?.track || [] },
     health: { ages, runs: d.log?.v || {}, pricesAt: d.sheet1?.at || null },
   };
 }
@@ -1479,7 +1568,7 @@ const corsFor = req => { const o = req.headers.get('Origin') || '';
     'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }; };
 export default {
   // two crons: every minute = the regular jobs; every 5 minutes = the news judge alone (its own allowance of outside calls)
-  async scheduled(event, env, ctx) { ctx.waitUntil(event.cron === '*/5 * * * *' ? runJob(env, 'judge') : tick(env, event.scheduledTime)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(event.cron === '*/5 * * * *' ? runJob(env, 'judge').then(() => runJob(env, 'goldread')) : tick(env, event.scheduledTime)); },
   async fetch(req, env) {
     const u = new URL(req.url), CORS = corsFor(req);
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: CORS });
