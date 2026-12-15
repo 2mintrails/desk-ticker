@@ -832,6 +832,25 @@ const WATCH_FEEDS_US = [...FEEDS.USMarkets,
   ['https://www.livemint.com/rss/technology', 'Mint'], ['https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms', 'Economic Times']];
 Object.assign(ALIAS, { 'NASDAQ:GOOGL': ['Alphabet', 'Google', 'Waymo', 'YouTube'], 'NASDAQ:GOOG': ['Alphabet', 'Google'], 'NYSE:TSM': ['TSMC', 'Taiwan Semiconductor'], 'NASDAQ:META': ['Meta Platforms', 'Facebook', 'Instagram'],
   'NASDAQ:NVDA': ['Nvidia'], 'NASDAQ:MSFT': ['Microsoft'], 'NASDAQ:AAPL': ['Apple', 'iPhone'], 'NASDAQ:AMZN': ['Amazon', 'AWS'], 'NYSE:CRM': ['Salesforce'], 'NASDAQ:TSLA': ['Tesla'] });
+const judgeKey = h => h.sym + '|' + String(h.title).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 70);
+// The news judge on its own (15 Dec 2026): India and US queues from jobWatch, newest first, at most 45 headlines a run
+// (3 AI calls). Verdicts in D1 'judged' {key: [keep, why, at, effect]} for 7 days; kept ones with an effect go to the hit-rate log.
+async function jobJudge(env) {
+  const d = await dbGet(env, ['judged', 'judge_q_in', 'judge_q_us']), J = d.judged?.v || {}, cutJ = Date.now() - 7 * 864e5;
+  Object.keys(J).forEach(k => { if (!(J[k][2] > cutJ)) delete J[k]; });
+  const q = [...(d.judge_q_in?.v || []), ...(d.judge_q_us?.v || [])].filter(h => !J[judgeKey(h)]);
+  const todo = [...new Map(q.map(h => [judgeKey(h), h])).values()].sort((a, b) => b.t - a.t).slice(0, 45);
+  if (!todo.length) return 'nothing to judge';
+  const dbg = [], v = await judgeHeadlines(env, todo.map(h => ({ t: h.title, d: h.desc || '', co: [h.name || h.tick] })), dbg), sig = [];
+  let kept = 0, tagged = 0, done = 0;
+  todo.forEach((h, i) => { if (!v[i]) return; done++; J[judgeKey(h)] = [v[i].keep ? 1 : 0, v[i].why, Date.now(), v[i].keep ? v[i].imp || '' : ''];
+    if (v[i].keep) { kept++; if (v[i].imp) { tagged++; sig.push([h.sym, v[i].imp, h.t || Date.now()]); } } });
+  await dbPut(env, 'judged', J);
+  if (sig.length) { const L = (await dbGet(env, ['siglog'])).siglog?.v || [], cutL = Date.now() - 45 * 864e5, L2 = L.filter(x => x[2] > cutL);
+    sig.forEach(x => { if (!L2.some(y => y[0] === x[0] && y[2] === x[2])) L2.push(x); }); await dbPut(env, 'siglog', L2.slice(-3000)); }
+  const err = dbg.find(x => x.startsWith('error'));
+  return `judged ${done}/${todo.length} (queue ${q.length}), kept ${kept}, tagged ${tagged}` + (err ? ' · AI ERROR ' + err.slice(0, 150) : '');
+}
 async function jobWatch(env, us) {
   const list = ((((await getCfg(env)).watch || {})[us ? 'us' : 'in']) || []).filter(x => !/^INDEX/.test(x.sym));
   const FEEDS_W = us ? WATCH_FEEDS_US : WATCH_FEEDS;
@@ -850,28 +869,19 @@ async function jobWatch(env, us) {
     const yl = await Promise.all(pick.map(x => readFeed('https://feeds.finance.yahoo.com/rss/2.0/headline?s=' + encodeURIComponent(x.tick || x.sym.split(':')[1]) + '&region=US&lang=en-US', 'Yahoo Finance')));
     perFeed['Yahoo Finance (per stock)'] = yl.flat().length;
     pick.forEach((x, i) => yl[i].forEach(it => { if (!NOISE.test(it.title) && !hits.some(h => h.sym === x.sym && h.title === it.title)) hits.push({ ...it, sym: x.sym, tick: x.tick }); })); }
-  // relevance (Shivam 8 Dec): only headlines that tell an investor something new about the company. Each one is judged once by
-  // the AI (judgeHeadlines) and remembered for 7 days; at most 45 new ones a run (the rest wait for the next run). If the AI
-  // fails, headlines are kept as before rather than lost.
+  // relevance (Shivam 8 Dec): only headlines that tell an investor something new about the company. Since 15 Dec the AI judging
+  // runs on its own (jobJudge, its own cron, so its own Cloudflare allowance of outside calls; reading ~25 feeds here used it up
+  // and the AI calls were refused). Here: queue the new headlines for it and use its verdicts (remembered 7 days). A headline it
+  // hasn't judged yet waits up to 30 minutes, then shows anyway (so a failing judge never empties the slide).
   let judgedNote = '';
   try {
-    const jk = h => h.sym + '|' + String(h.title).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 70);
-    const J = (await dbGet(env, ['judged'])).judged?.v || {}, cutJ = Date.now() - 7 * 864e5, nameOf = Object.fromEntries(list.map(x => [x.sym, x.name]));
-    Object.keys(J).forEach(k => { if (!(J[k][2] > cutJ)) delete J[k]; });
-    const sigLog = [];
-    const todo = [...new Map(hits.filter(h => !J[jk(h)] && h.t > Date.now() - 48 * 3600e3).map(h => [jk(h), h])).values()].sort((a, b) => b.t - a.t).slice(0, 45), dbgJ = [];
-    if (todo.length) { const v = await judgeHeadlines(env, todo.map(h => ({ t: h.title, d: h.desc || '', co: [nameOf[h.sym] || h.tick] })), dbgJ);
-      todo.forEach((h, i) => { if (v[i]) J[jk(h)] = [v[i].keep ? 1 : 0, v[i].why, J[jk(h)]?.[2] || Date.now(), v[i].keep ? v[i].imp || '' : ''];
-        // background record for the hit rate (no screen): which stock, which tag, when; scored later against daily prices
-        if (v[i] && v[i].keep && v[i].imp) sigLog.push([h.sym, v[i].imp, h.t || Date.now()]); }); }
-    const before = hits.length, aiDown = todo.length && todo.every(h => !J[jk(h)]);
-    if (sigLog.length) { const L = (await dbGet(env, ['siglog'])).siglog?.v || [], cutL = Date.now() - 45 * 864e5;
-      const L2 = L.filter(x => x[2] > cutL); sigLog.forEach(x => { if (!L2.some(y => y[0] === x[0] && y[2] === x[2])) L2.push(x); }); await dbPut(env, 'siglog', L2.slice(-3000)); }
-    const keepIt = h => { const j = J[jk(h)]; return j ? j[0] === 1 : aiDown; };
+    const J = (await dbGet(env, ['judged'])).judged?.v || {}, nameOf = Object.fromEntries(list.map(x => [x.sym, x.name])), now = Date.now();
+    const fresh = [...new Map(hits.filter(h => !J[judgeKey(h)] && h.t > now - 48 * 3600e3).map(h => [judgeKey(h), h])).values()];
+    const qk = us ? 'judge_q_us' : 'judge_q_in';
+    await dbPut(env, qk, fresh.sort((a, b) => b.t - a.t).slice(0, 90).map(h => ({ sym: h.sym, tick: h.tick, name: nameOf[h.sym] || h.tick, title: h.title, desc: String(h.desc || '').slice(0, 300), t: h.t })));
+    const before = hits.length, keepIt = h => { const v = J[judgeKey(h)]; return v ? v[0] === 1 : !(h.t > now - 30 * 60e3); };
     for (let i = hits.length - 1; i >= 0; i--) if (!keepIt(hits[i])) hits.splice(i, 1);
-    await dbPut(env, 'judged', J);
-    judgedNote = ` · judged ${todo.length} new, kept ${hits.length}/${before}, tagged ${hits.filter(h => J[jk(h)]?.[3]).length}` + (aiDown ? ' (AI down: kept unjudged; ' + (dbgJ.find(x => x.startsWith('error')) || 'no answer').slice(0, 140) + ')' : '');
-    if (aiDown) judgedNote = ' · AI ERROR ' + (dbgJ.find(x => x.startsWith('error')) || 'no answer').slice(0, 120) + judgedNote;   // first, so the 300-character note keeps it
+    judgedNote = ` · waiting for judge ${fresh.length}, kept ${hits.length}/${before}, tagged ${hits.filter(h => J[judgeKey(h)]?.[3]).length}`;
   } catch (e) { judgedNote = ' · judge error ' + String(e.message || e).slice(0, 40); }
   const top = pickTop(hits, { keep: 8, per: 3, ageH: 48, skip: x => { if ((count[x.sym] || 0) >= 2) return true; count[x.sym] = (count[x.sym] || 0) + 1; return false; } });
   // remember each stock's headlines for a week (the daily theme line is written from these)
@@ -1132,7 +1142,7 @@ async function jobOutlook(env, t = Date.now()) {
 }
 
 async function runJob(env, job) {
-  try { const note = job === 'news:Local' ? await jobLocal(env) : job === 'news:Watch' ? await jobWatch(env) : job === 'news:WatchUS' ? await jobWatch(env, true) : job === 'news:Bullion' ? await jobBullion(env) : job === 'tech' ? await jobTech(env) : job === 'news:Mood' ? await jobMood(env) : job.startsWith('news:') ? await jobNews(env, job.slice(5)) : job === 'env' ? await jobEnv(env) : job === 'metals' ? await jobMetals(env) : job === 'outlook' ? await jobOutlook(env) : await jobPrices(env); await logRun(env, job, true, note); return note; }
+  try { const note = job === 'news:Local' ? await jobLocal(env) : job === 'news:Watch' ? await jobWatch(env) : job === 'news:WatchUS' ? await jobWatch(env, true) : job === 'news:Bullion' ? await jobBullion(env) : job === 'tech' ? await jobTech(env) : job === 'news:Mood' ? await jobMood(env) : job.startsWith('news:') ? await jobNews(env, job.slice(5)) : job === 'env' ? await jobEnv(env) : job === 'metals' ? await jobMetals(env) : job === 'outlook' ? await jobOutlook(env) : job === 'judge' ? await jobJudge(env) : await jobPrices(env); await logRun(env, job, true, note); return note; }
   catch (e) { await logRun(env, job, false, e.message || e); return 'failed: ' + (e.message || e); }
 }
 async function tick(env, t = Date.now()) {
@@ -1498,7 +1508,8 @@ const corsFor = req => { const o = req.headers.get('Origin') || '';
   return { ...(ORIGINS.test(o) ? { 'Access-Control-Allow-Origin': o, Vary: 'Origin' } : {}), 'Access-Control-Allow-Headers': 'Content-Type, X-Desk-Key', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }; };
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(tick(env, event.scheduledTime)); },
+  // two crons: every minute = the regular jobs; every 5 minutes = the news judge alone (its own allowance of outside calls)
+  async scheduled(event, env, ctx) { ctx.waitUntil(event.cron === '*/5 * * * *' ? runJob(env, 'judge') : tick(env, event.scheduledTime)); },
   async fetch(req, env) {
     const u = new URL(req.url), CORS = corsFor(req);
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: CORS });
