@@ -915,6 +915,10 @@
   body.amb .wx-icon, body.amb .hr .ic{filter:drop-shadow(0 4px 12px rgba(0,0,0,.25))}
   body.amb .wx-feel, body.amb .wx-sun, body.amb .wx-src{color:rgba(255,255,255,.78)}
   body.amb .nhead{border-bottom-color:rgba(255,255,255,.18);font-weight:800}
+  body.amb .mev.gread .mt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+  body.amb .mev.gread .gra{font-weight:700;font-size:1.15em;margin-right:2px} body.amb .mev.gread .gra.up,body.amb .mev.gread .gra.ok,body.amb .mev.gread .gup{color:#3ddc84}
+  body.amb .mev.gread .gra.down,body.amb .mev.gread .gra.no,body.amb .mev.gread .gdn{color:#ff6b6b} body.amb .mev.gread .gra.flat{color:#f5c451}
+  body.amb.light .mev.gread .gra.up,body.amb.light .mev.gread .gra.ok,body.amb.light .mev.gread .gup{color:#15803d} body.amb.light .mev.gread .gra.down,body.amb.light .mev.gread .gra.no,body.amb.light .mev.gread .gdn{color:#dc2626}
   body.amb .nlist li.hasg .sr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} body.amb .nlist li.hasg > span:last-child{min-width:0}
   body.amb .nlist .sg{font-weight:700;letter-spacing:0} body.amb .nlist .sg-up{color:#3ddc84} body.amb .nlist .sg-dn{color:#ff6b6b} body.amb .nlist .sg-mx{color:#f5c451}
   body.amb.light .nlist .sg-up{color:#15803d} body.amb.light .nlist .sg-dn{color:#dc2626} body.amb.light .nlist .sg-mx{color:#a16207}
@@ -3216,7 +3220,28 @@ function evTime(t) { return new Date(t).toLocaleTimeString('en-IN', { hour: 'num
 function evEsc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function renderEvent() {
   const el = document.getElementById('mEvent'); if (!el) return;
-  const now = Date.now(), up = METAL_EVENTS.map(e => ({ t: Date.parse(e[0]), name: e[1], big: e[2], hint: e[3] })).filter(e => e.t > now - 3 * 3600e3).sort((a, b) => a.t - b.t);
+  // the list comes from the server (official calendars, kept in one place since 15 Dec 2026); this copy is only the fallback
+  const G = (typeof FEED !== 'undefined' && FEED && FEED.gold) || null, LIST = G && Array.isArray(G.events) && G.events.length ? G.events : METAL_EVENTS;
+  const now = Date.now(), up = LIST.map(e => ({ t: Date.parse(e[0]), name: e[1], big: e[2], hint: e[3] })).filter(e => e.t > now - 3 * 3600e3).sort((a, b) => a.t - b.t);
+  // after an event (Ambient first, 15 Dec 2026): for 2 days the trend read from analysts' headlines, then on the check day
+  // whether it came true. An event less than 18 hours away still takes the line.
+  if (LOOK === 'ambient' && G && G.read && !(up.length && up[0].t - now < 18 * 3600e3 && up[0].t > now)) {
+    const r = G.read, due = r.evT + 48 * 3600e3, tr = (G.track || []), right = tr.reduce((a, b) => a + b, 0);
+    const arrow = { up: '↗', down: '↘', flat: '↔' }[r.dir] || '', word = { up: 'gold may firm up', down: 'gold may soften', flat: 'gold may hold steady' }[r.dir] || '';
+    const record = tr.length >= 3 ? ' · right ' + right + ' of ' + tr.length : '';
+    let html = '';
+    if (!r.res && now < due + 12 * 3600e3 && arrow) {
+      html = '<span class="mt"><b class="gra ' + r.dir + '">' + arrow + '</b> ' + evEsc((r.what || r.name) + ' · ' + word) + '</span><span class="md">check ' + evDay(due).split(',')[0] + '</span>';
+    } else if (r.res && new Date(r.res.at).toDateString() === new Date(now).toDateString() || r.res && now - r.res.at < 12 * 3600e3) {
+      const c = r.res.chg, cs = (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c).toFixed(1) + '%';
+      html = '<span class="mt"><b class="gra ' + (r.res.ok ? 'ok' : 'no') + '">' + (r.res.ok ? '✓' : '✗') + '</b> ' + evEsc(r.short + ' read ' + (r.res.ok ? 'came true' : 'missed') + ' · gold ') +
+        '<span class="' + (c > 0 ? 'gup' : c < 0 ? 'gdn' : '') + '">' + cs + '</span>' + evEsc(record) + '</span>';
+    }
+    if (html) { el.className = 'mev calm gread'; el.innerHTML = html; el.hidden = false;
+      document.getElementById('mEvList').innerHTML = '<b>Coming up for gold and silver</b>' + up.filter(x => x.t > now).slice(0, 6).map(x =>
+        '<div><i class="' + (x.big ? 'big' : '') + '"></i><span>' + evEsc(x.name) + '</span><em>' + evDay(x.t) + ', ' + evTime(x.t) + '</em></div>').join('');
+      return; }
+  }
   if (!up.length) { el.hidden = true; return; }
   const e = up[0], ms = e.t - now, days = Math.ceil((new Date(e.t).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
   let cls = 'calm', txt, right = days <= 0 ? '' : days === 1 ? 'tomorrow' : days + ' days';
