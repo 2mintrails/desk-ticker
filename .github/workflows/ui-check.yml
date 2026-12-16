@@ -16,7 +16,9 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix: { look: [ambient, swiss, retro, calm, anime, xsnow] }   # each theme in parallel: ~5 min in all
+      # Ambient only (Shivam 16 Dec 2026: make Ambient near perfect first, copy it to the other themes later; they are no longer
+      # checked). Add a theme back here when it gets Ambient's work: swiss (E-ink), retro, calm, anime, xsnow.
+      matrix: { look: [ambient] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
