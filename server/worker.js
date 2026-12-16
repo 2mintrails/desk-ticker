@@ -208,10 +208,8 @@ async function jobPrices(env) {
     const ch = y.price - prev;
     r[1] = y.price.toFixed(2); r[2] = ch.toFixed(2); r[3] = (ch / prev * 100).toFixed(2);
     while (r.length < 25) r.push(''); r[23] = 'yahoo'; r[24] = String(y.at || '');
-    // 1-year high and low: Yahoo first, the sheet only when Yahoo has none (Shivam 16 Dec 2026; the sheet's Google Finance
-    // value was blank for one stock's low and Yahoo was only used to fill gaps)
-    if (y.hi52) r[4] = String(y.hi52);
-    if (y.lo52) r[5] = String(y.lo52);
+    if (!num(r[4]) && y.hi52) r[4] = String(y.hi52);
+    if (!num(r[5]) && y.lo52) r[5] = String(y.lo52);
     used++;
   });
   const idx = [['Index', 'Price', 'Prev close', 'Quote time', 'Day line']];
