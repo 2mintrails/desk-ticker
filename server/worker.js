@@ -1330,7 +1330,7 @@ async function jobTech(env) {
       let th = old[k] && old[k].th && now - old[k].th.at < 24 * 3600e3 ? old[k].th : null;
       if (!th) { th = { text: '', at: now }; const hl = (heads[x.sym] || []).slice(0, 8);
         if (hl.length >= 2) try { th.text = await stockTheme(env, x.name || x.tick || x.sym, hl); } catch (e) { fnote += ' (theme: ' + String(e.message || e).slice(0, 20) + ')'; } }
-      out[k] = { sma50: avg(50), sma200: avg(200), rsi: l === 0 ? 100 : 100 - 100 / (1 + g / l), chg5: c.length > 5 ? (last / c[c.length - 6] - 1) * 100 : null, hi: Math.max(...c), last, days: c.length, at: now, f: fz, th };
+      out[k] = { sma50: avg(50), sma200: avg(200), rsi: l === 0 ? 100 : 100 - 100 / (1 + g / l), chg5: c.length > 5 ? (last / c[c.length - 6] - 1) * 100 : null, hi: Math.max(...c), lo: Math.min(...c), hi52: (r.meta || {}).fiftyTwoWeekHigh ?? null, lo52: (r.meta || {}).fiftyTwoWeekLow ?? null, last, days: c.length, at: now, f: fz, th };
       notes.push(k + ' ok' + fnote);
     } catch (e) { notes.push(k + ' failed: ' + String(e.message || e).slice(0, 40)); }
   }

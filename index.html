@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.44-2026-12-16">
+<meta name="ticker-version" content="v25.45-2026-12-16">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -2732,7 +2732,7 @@ function renderPv(sec, data) {
     const k = xs.length, rowsN = port ? k : Math.ceil(k / 2);
     b.style.gridTemplateColumns = port ? '1fr' : 'repeat(2,minmax(0,1fr))'; b.style.gridTemplateRows = 'repeat(' + rowsN + ',minmax(0,1fr))'; b.style.gridAutoFlow = port ? '' : 'column';
     b.innerHTML = xs.map(x => {
-      const d = x.d, t = ((FEED && FEED.tech) || {})[sigKey(x.st.sym)] || {}, hi = d.hi52 || t.hi, lo = d.lo52 || t.lo, p = d.price;
+      const d = x.d, t = ((FEED && FEED.tech) || {})[sigKey(x.st.sym)] || {}, hi = d.hi52 || t.hi52 || t.hi, lo = d.lo52 || t.lo52 || t.lo, p = d.price;   // sheet first; else Yahoo's own 52-week range (as in the pop-up), else the year's closes
       const need = dipNeed(mktOf(x.st.sym), t.f), ok = hi && lo && hi > lo;
       const z = ok ? Math.max(0, Math.min(100, (hi * (1 - need / 100) - lo) / (hi - lo) * 100)) : 0, pos = ok && p != null ? Math.max(0, Math.min(100, (p - lo) / (hi - lo) * 100)) : null;
       const off = x.g && x.g.offHi != null ? x.g.offHi : hi && p != null ? Math.max(0, (1 - p / hi) * 100) : null;
