@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.42-2026-12-15">
+<meta name="ticker-version" content="v25.43-2026-12-16">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -530,6 +530,23 @@
   .cb-t.good{color:var(--up)} .cb-t.weak{color:#60a5fa} .cb-t.hot{color:#fb923c} .cb-t.high{color:#a78bfa} .cb-t.pricey{color:#f5b84a}
   .pl-r.pv-r{grid-template-columns:auto minmax(0,1fr) auto 4.9em}
   .pv-look, .pv-sec .pv-sg{align-content:start}
+  .pv-rng{gap:0 22px}
+  .pv-rr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:center;min-height:0;border-bottom:1px solid var(--line);padding:.3vh 2px}
+  .pv-rr .pl-lg{width:clamp(20px,3vh,28px);height:clamp(20px,3vh,28px)} .pv-rr .pl-lg i{display:none}
+  .pv-rm{min-width:0} .pv-r1{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .pv-r1 b{flex:1;min-width:0;font-weight:600;font-size:clamp(12px,1.9vh,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-r1 .pl-px{font-size:clamp(12px,1.8vh,15px);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pv-r1 .pl-ch{font-size:clamp(12px,1.8vh,15px);font-weight:700;width:4.3em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--dim)} .pv-r1 .pl-ch.up{color:var(--up)} .pv-r1 .pl-ch.dn{color:var(--down)}
+  .pv-r2{display:grid;grid-template-columns:7.4em minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin-top:.45vh}
+  .pv-r2 .cb-t{font-size:clamp(10px,1.55vh,13px)}
+  body.light .pv-r2 .cb-t.high{color:#7c3aed} body.light .pv-r2 .cb-t.pricey{color:#b45309} body.light .pv-r2 .cb-t.hot{color:#c2410c} body.light .pv-r2 .cb-t.weak{color:#2563eb} body.light .pv-r2 .cb-t.good{color:#047857}   /* day look: the pale tag colours were hard to read on the light background */
+  .pv-bar{position:relative;height:7px;border-radius:4px;background:rgba(128,128,128,.22)}
+  .pv-bar .z{position:absolute;left:0;top:0;bottom:0;border-radius:4px 0 0 4px;background:color-mix(in srgb, var(--up) 40%, transparent)}
+  .pv-bar i{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:var(--fg);transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(128,128,128,.35)}
+  .pv-off{font-size:clamp(10px,1.5vh,12.5px);color:var(--dim);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pv-rleg{flex:none;font-size:clamp(9.5px,1.35vh,11.5px);color:var(--dim);display:flex;gap:12px;flex-wrap:wrap;padding-top:.6vh}
+  .pv-rleg i{display:inline-block;width:14px;height:6px;border-radius:3px;background:color-mix(in srgb, var(--up) 40%, transparent);margin-right:4px;vertical-align:1px}
+  .pv-rleg u{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--fg);margin-right:4px;vertical-align:0;text-decoration:none}
   .pv-none{margin:auto;color:var(--dim);font-size:clamp(13px,2.2vh,17px)}
   .pv-rest{display:flex;flex-direction:column;gap:1.4vh;overflow:hidden}
   .pv-gh{font-size:clamp(11px,1.8vh,15px);font-weight:600;color:var(--dim);margin-bottom:.6vh} .pv-gh span{opacity:.7;font-weight:500}
@@ -2521,7 +2538,7 @@ function dsTargetOf(t) {
   if (mode === 'night' || !t || !t.closest) return null;
   if (t.closest('#dsheet, #setWrap, #viewMenu, .viewsel, #gearBtn, footer, #bars, .navbtn, .nlist')) return null;
   const sl = t.closest('.slide'); if (!sl || !sl.classList.contains('active')) return null;
-  const tile = t.closest('.grid6 .tile'), row = t.closest('.ws-r, .pl-r, .sr-r, .cb, .pv-c');
+  const tile = t.closest('.grid6 .tile'), row = t.closest('.ws-r, .pl-r, .sr-r, .cb, .pv-c, .pv-rr');
   if (tile) { const p = tile.querySelector('.p[data-sym]'); return p ? { sym: p.dataset.sym } : null; }
   if (row) return row.dataset.wsym ? { sym: row.dataset.wsym } : null;
   if (t.closest('#wxCard')) return { wx: true };
@@ -2586,7 +2603,7 @@ const PL_PER = 10;   // 10 a slide (5 + 5 sideways), 3 Dec 2026: 16 felt cramped
 const plOn = () => plStyle() === 'ladder';   // true = range ladder slides (built by buildPortfolioList), false = the original boxes
 // stock slide redesign (5 Dec 2026, Shivam picked C + A): a heat-map slide of every stock, then colour tiles. Ambient first.
 const ptOn = () => false;   // map + colour tiles (v25.20) switched off: Shivam preferred the original tiles (5 Dec)
-function plStyle() { if (pvOn()) return ['compact', 'tag', 'sector'].includes(DEV.plst) ? DEV.plst : 'compact'; return DEV.plst === 'ladder' ? 'ladder' : 'box'; }
+function plStyle() { if (pvOn()) return DEV.plst === 'tag' ? 'range' : ['compact', 'range', 'sector'].includes(DEV.plst) ? DEV.plst : 'compact'; return DEV.plst === 'ladder' ? 'ladder' : 'box'; }   // By tag became Range (16 Dec): a saved 'tag' shows Range
 function buildHeatSlide(list, title, accent, view) {
   const sec = document.createElement('section'); sec.className = 'slide';
   sec.dataset.title = title; sec.dataset.accent = accent; sec.dataset.views = view; sec.dataset.only = '1';
@@ -2628,12 +2645,12 @@ function plLogo(st, cls) {
 }
 /* ---------- PORTFOLIO LAYOUTS v2 (Dec 2026): Compact boxes / By tag / By sector, one "This screen only" setting. Ambient and Calm first. ---------- */
 const PV_LOOKS = ['ambient', 'calm'];
-const PV_VIEWS = [['compact', '▦ Compact boxes'], ['tag', '◧ By tag'], ['sector', '▤ By sector']];
+const PV_VIEWS = [['compact', '▦ Compact boxes'], ['range', '▭ Range'], ['sector', '▤ By sector']];   // Range replaced By tag (Shivam 16 Dec)
 // one choice for every theme (Shivam 9 Dec); the layouts are different slides, so the page rebuilds
 function pvSetView(v) { if (v === plStyle()) return; DEV.plst = v; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {} setTimeout(() => location.reload(), 250); }
 const pvOn = () => PV_LOOKS.includes(LOOK);
 const PV_SHORT = { 'Dip, but pricey': 'Pricey dip', 'Overheated': 'Hot' };
-const PV_LOOK = 8, PV_SEC = 22;   // per slide: rows in Worth a look, lines in By sector
+const PV_LOOK = 8, PV_SEC = 22, PV_RNG = 10;   // per slide: rows in Worth a look, lines in By sector
 const pvRestCap = () => wsPortrait() ? 22 : 12;   // chips per slide in the rest (fewer sideways); the pool is sized for the smaller number
 const PV_GROUPS = [['high', '⛰ At highs'], ['hot', '🔥 Hot'], ['weak', '↘ Falling'], ['mid', '• Neutral'], ['', '… No signal yet']];
 let PV_TECH = null; try { PV_TECH = (JSON.parse(localStorage.getItem('deskTickerFeed') || 'null') || {}).tech || null; } catch (e) {}   // slides are built before FEED exists
@@ -2650,6 +2667,14 @@ function buildPv(list, title, accent, view) {
     const nl = Math.max(1, Math.ceil(list.length / PV_LOOK)), nr = Math.max(1, Math.ceil(list.length / 12));
     for (let i = 0; i < nl; i++) mk('Worth a look · ' + title.split(' · ')[1] + (i ? ' · ' + (i + 1) : ''), '', { kind: 'look', list, page: i });
     for (let i = 0; i < nr; i++) mk(title + (i ? ' · ' + (i + 1) : ''), '', { kind: 'rest', list, page: i });
+    return;
+  }
+  if (sty === 'range') {   // Range (16 Dec 2026, Shivam picked mockup A): 10 stocks a slide, 2 lines each: name · price · today, then tag · 1-year bar with the dip zone · below the high
+    const n = Math.max(1, Math.ceil(list.length / PV_RNG));
+    for (let k = 0, i = 0; k < n; k++) {
+      const size = Math.floor(list.length / n) + (k < list.length % n ? 1 : 0), part = list.slice(i, i + size); i += size;
+      mk(title, n > 1 ? (k + 1) + ' / ' + n : '', { kind: 'rng', list: part });
+    }
     return;
   }
   if (sty === 'sector') {   // a fixed number of lines a slide (sector headings count as one); a long sector carries on to the next slide
@@ -2703,6 +2728,22 @@ function renderPv(sec, data) {
     return;
   }
   const xs = (pv.list || []).map(st => pvInfo(st, data));
+  if (pv.kind === 'rng') {
+    const k = xs.length, rowsN = port ? k : Math.ceil(k / 2);
+    b.style.gridTemplateColumns = port ? '1fr' : 'repeat(2,minmax(0,1fr))'; b.style.gridTemplateRows = 'repeat(' + rowsN + ',minmax(0,1fr))'; b.style.gridAutoFlow = port ? '' : 'column';
+    b.innerHTML = xs.map(x => {
+      const d = x.d, t = ((FEED && FEED.tech) || {})[sigKey(x.st.sym)] || {}, hi = d.hi52 || t.hi, lo = d.lo52 || t.lo, p = d.price;
+      const need = dipNeed(mktOf(x.st.sym), t.f), ok = hi && lo && hi > lo;
+      const z = ok ? Math.max(0, Math.min(100, (hi * (1 - need / 100) - lo) / (hi - lo) * 100)) : 0, pos = ok && p != null ? Math.max(0, Math.min(100, (p - lo) / (hi - lo) * 100)) : null;
+      const off = x.g && x.g.offHi != null ? x.g.offHi : hi && p != null ? Math.max(0, (1 - p / hi) * 100) : null;
+      return '<div class="pv-rr" data-wsym="' + esc(x.st.sym) + '">' + plLogo(x.st, '') + '<div class="pv-rm"><div class="pv-r1"><b>' + esc(x.st.name) + '</b><span class="pl-px">' + x.px + '</span><span class="pl-ch ' + x.cc + '">' + x.pcs + '</span></div>' +
+        '<div class="pv-r2"><span class="cb-t ' + (x.g ? x.g.cls : '') + '">' + (x.g ? esc(x.g.label) : '—') + '</span><div class="pv-bar">' + (ok ? '<span class="z" style="width:' + z.toFixed(1) + '%"></span>' : '') +
+        (pos != null ? '<i style="left:' + pos.toFixed(1) + '%"></i>' : '') + '</div><span class="pv-off">' + (off == null ? '' : off < 0.5 ? 'at high' : '−' + off.toFixed(0) + '%') + '</span></div></div></div>';
+    }).join('');
+    const leg = sec.querySelector('.pv-rleg'); if (leg) leg.remove();
+    if (port) b.insertAdjacentHTML('afterend', '<div class="pv-rleg"><span><i></i>dip zone</span><span><u></u>price today</span><span>−% below 1-year high</span></div>');
+    return;
+  }
   if (pv.kind === 'look') {
     const ord = { good: 0, pricey: 1 }, look = xs.filter(x => x.g && x.g.cls in ord).sort((a, c) => ord[a.g.cls] - ord[c.g.cls] || c.g.offHi - a.g.offHi);
     const K = Math.ceil(look.length / PV_LOOK), part = look.slice(pv.page * PV_LOOK, (pv.page + 1) * PV_LOOK);
