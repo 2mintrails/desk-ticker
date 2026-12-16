@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.43-2026-12-16">
+<meta name="ticker-version" content="v25.44-2026-12-16">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -536,7 +536,7 @@
   .pv-rm{min-width:0} .pv-r1{display:flex;align-items:baseline;gap:8px;min-width:0}
   .pv-r1 b{flex:1;min-width:0;font-weight:600;font-size:clamp(12px,1.9vh,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pv-r1 .pl-px{font-size:clamp(12px,1.8vh,15px);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .pv-r1 .pl-ch{font-size:clamp(12px,1.8vh,15px);font-weight:700;width:4.3em;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--dim)} .pv-r1 .pl-ch.up{color:var(--up)} .pv-r1 .pl-ch.dn{color:var(--down)}
+  .pv-r1 .pl-ch{font-size:clamp(12px,1.8vh,15px);font-weight:700;width:4.3em;text-align:center;box-sizing:border-box;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--dim)} .pv-r1 .pl-ch.up{color:var(--up)} .pv-r1 .pl-ch.dn{color:var(--down)}
   .pv-r2{display:grid;grid-template-columns:7.4em minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin-top:.45vh}
   .pv-r2 .cb-t{font-size:clamp(10px,1.55vh,13px)}
   body.light .pv-r2 .cb-t.high{color:#7c3aed} body.light .pv-r2 .cb-t.pricey{color:#b45309} body.light .pv-r2 .cb-t.hot{color:#c2410c} body.light .pv-r2 .cb-t.weak{color:#2563eb} body.light .pv-r2 .cb-t.good{color:#047857}   /* day look: the pale tag colours were hard to read on the light background */
@@ -1735,7 +1735,7 @@ body.anime .olk .mk2{text-shadow:0 1px 3px rgba(0,0,0,.75)}   /* readable over t
       <div class="mkt" id="mkt"></div>
       <div class="pill" id="pill"><i></i><span id="lockIc"></span><span id="title">Nifty 50</span></div>
       <div class="viewsel"><button class="viewbtn" id="viewBtn">All ▾</button>
-        <div class="viewmenu" id="viewMenu"><div class="mh">Slides</div><button data-v="all">All</button><button data-v="in">🇮🇳 Indian stock mode</button><button data-v="us">🇺🇸 US stock mode</button><div class="sep"></div><div class="mh">Focus</div><div class="looks"><button data-focus="15">🎯 15 min</button><button data-focus="30">🎯 30 min</button><button data-focus="45">🎯 45 min</button><button data-off="1">🌙 Screen off</button></div><div class="sep"></div><div class="mh" id="lookName">Theme</div><div class="swatches"><button data-look="ambient" title="✨ Ambient" aria-label="✨ Ambient" style="--sw:linear-gradient(135deg,#7fb4e6,#c7a7f0)"></button><button data-look="swiss" title="📄 E-ink" aria-label="📄 E-ink" style="--sw:linear-gradient(135deg,#ecebe6 55%,#111 55%)"></button><button data-look="retro" title="📟 Retro" aria-label="📟 Retro" style="--sw:radial-gradient(circle,#39ff6a 30%,#0a0a0a 34%)"></button><button data-look="calm" title="🌑 Calm dark" aria-label="🌑 Calm dark" style="--sw:linear-gradient(135deg,#2a3142,#10131a)"></button><button data-look="anime" title="🌸 Anime 90s" aria-label="🌸 Anime 90s" style="--sw:linear-gradient(135deg,#ff9ad0,#8ec5ff)"></button></div><div class="pvmw" id="pvMenu" hidden><div class="mh">View as · portfolio slides</div><div class="looks pvm"><button data-pv="compact">▦ Compact</button><button data-pv="tag">◧ By tag</button><button data-pv="sector">▤ By sector</button></div></div><div class="dataline" id="dataLine"></div><div class="diag" id="diag"></div></div></div>
+        <div class="viewmenu" id="viewMenu"><div class="mh">Slides</div><button data-v="all">All</button><button data-v="in">🇮🇳 Indian stock mode</button><button data-v="us">🇺🇸 US stock mode</button><div class="sep"></div><div class="mh">Focus</div><div class="looks"><button data-focus="15">🎯 15 min</button><button data-focus="30">🎯 30 min</button><button data-focus="45">🎯 45 min</button><button data-off="1">🌙 Screen off</button></div><div class="sep"></div><div class="mh" id="lookName">Theme</div><div class="swatches"><button data-look="ambient" title="✨ Ambient" aria-label="✨ Ambient" style="--sw:linear-gradient(135deg,#7fb4e6,#c7a7f0)"></button><button data-look="swiss" title="📄 E-ink" aria-label="📄 E-ink" style="--sw:linear-gradient(135deg,#ecebe6 55%,#111 55%)"></button><button data-look="retro" title="📟 Retro" aria-label="📟 Retro" style="--sw:radial-gradient(circle,#39ff6a 30%,#0a0a0a 34%)"></button><button data-look="calm" title="🌑 Calm dark" aria-label="🌑 Calm dark" style="--sw:linear-gradient(135deg,#2a3142,#10131a)"></button><button data-look="anime" title="🌸 Anime 90s" aria-label="🌸 Anime 90s" style="--sw:linear-gradient(135deg,#ff9ad0,#8ec5ff)"></button></div><div class="pvmw" id="pvMenu" hidden><div class="mh">View as · portfolio slides</div><div class="looks pvm"><button data-pv="compact">▦ Compact</button><button data-pv="range">▭ Range</button><button data-pv="sector">▤ By sector</button></div></div><div class="dataline" id="dataLine"></div><div class="diag" id="diag"></div></div></div>
     </div>
   </header>
 
