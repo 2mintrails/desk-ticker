@@ -3,8 +3,8 @@
 // stock with gaps, only its position in the list (#1, #2…) and what is missing — never a name or symbol (this repo's logs are public).
 const URL = 'https://desk-ticker.twominutetrails.workers.dev', K = process.env.K, H = { 'X-Desk-Key': K };
 const j = async p => (await fetch(URL + p, { headers: H })).json();
-const cfg = await j('/v2/settings'), w = (cfg.watch || cfg.settings?.watch || {}), list = [...(w.in || []), ...(w.large || []), ...(w.us || [])].filter(x => !/^INDEX/.test(x.sym));
-const f = await j('/v2/feed'), quotes = f.quotes || {}, tech = f.tech || {}, by = (f.news || {}).BySym || {};
+const f = await j('/v2/feed'), w = f.watchlist || {}, list = [...(w.in || []), ...(w.large || []), ...(w.us || [])].filter(x => !/^INDEX/.test(x.sym));
+const quotes = f.quotes || {}, tech = f.tech || {}, by = (f.news || {}).BySym || {};
 const tk = s => String(s).replace(/^[A-Z]+:/, '');
 const keyLike = (obj, sym) => obj[sym] ?? obj[tk(sym)] ?? Object.entries(obj).find(([k]) => k.endsWith(':' + tk(sym)) || k === tk(sym))?.[1];
 let n = 0; const tot = {}; const bad = [];
