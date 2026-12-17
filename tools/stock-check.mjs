@@ -18,3 +18,10 @@ for (const [i, x] of list.entries()) {
 }
 console.log('stocks', n); Object.entries(tot).forEach(([k, v]) => console.log(' ', k.padEnd(13), v + '/' + n));
 console.log('\nstocks with gaps (list position, exchange):'); bad.forEach(b => console.log(' ', b));
+// the tech job's last note, with every ticker replaced by its list position (the note names stocks)
+const st = await j('/v1/status'), run = (st.runs || {}).tech || {};
+const tkey = s => String(s || '').toUpperCase().replace(/^(NSE|BSE|BOM|NASDAQ|NYSE|NYSEARCA):/, '').replace(/\.(NS|BO)$/, '').replace(/[^A-Z0-9&\-]/g, '').slice(0, 20);
+let note = String(run.note || '');
+list.forEach((x, i) => { const t = tkey(x.sym); if (t) note = note.split(new RegExp('\\b' + t.replace(/[&\-]/g, '\\$&') + '\\b', 'g')).join('#' + (i + 1)); });
+note = note.replace(/\bmkt [A-Z0-9^.=]+/g, 'mkt index');
+console.log('\ntech job last run', run.at ? new Date(run.at).toISOString() : '', run.ok === false ? 'FAILED' : '', '\n ', note.replace(/\b[A-Z][A-Z0-9&\-]{2,}\b(?= (ok|failed))/g, '#?'));
