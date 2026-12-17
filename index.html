@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.45-2026-12-16">
+<meta name="ticker-version" content="v25.46-2026-12-17">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -736,6 +736,10 @@
     .solo-news .nlist{gap:1vh}
     .solo-news .tt{font-size:clamp(12px,min(4vh,2.1vw),17px);line-height:1.22}
     .solo-news .sr{font-size:clamp(9px,2.6vh,11px);margin-top:0}
+    /* Ambient, sideways: bigger headlines (Shivam 17 Dec, option A2): about 4 a page, the rest on the second page */
+    html body.amb .solo-news .tt{font-size:clamp(14px,min(5vh,2.6vw),21px);line-height:1.2}
+    html body.amb .solo-news .sr{font-size:clamp(10px,3vh,12.5px)}
+    html body.amb .solo-news .nlist{gap:1.2vh}
   }
   /* ---------- pinned slide ---------- */
   #pill{cursor:pointer}
