@@ -650,6 +650,11 @@ function stockMatcher(x) {
   const names = new Set([x.name, ...(ALIAS[x.sym] || [])]);
   const short = x.name.replace(/\s+(Ltd\.?|Limited|Company|Corporation|Corp\.?|Industries|Inc\.?)$/i, '').trim();
   if (short.length >= 4) names.add(short);
+  // shorter forms headlines use (17 Dec 2026): drop trailing generic words one at a time ("Balrampur Chini Mills" → "Balrampur Chini",
+  // "Max Healthcare Institute" → "Max Healthcare"); a form is used only while it still has at least two words, so it never shrinks to a
+  // lone common word like "Tata" or "Coal"
+  let w = short.split(/\s+/);
+  while (w.length > 2 && /^(Mills|Institute|Holdings|Services|Platforms|Enterprises|Industries|Company|Corporation|Corp\.?|Ltd\.?|Limited|Inc\.?|of|&|and)$/i.test(w[w.length - 1])) { w = w.slice(0, -1); if (w.length >= 2 && !/^(of|&|and)$/i.test(w[w.length - 1])) names.add(w.join(' ')); }
   const parts = [...names].filter(n => n && n.length >= 3).map(n => /^[A-Z&]{2,5}$/.test(n) ? null : reEsc(n)).filter(Boolean);
   const caps = [...names, x.tick].filter(n => n && /^[A-Z&]{3,12}$/.test(n) || /^[A-Z]&[A-Z]$/.test(n || '')).map(reEsc);   // tickers and initials: exact capitals only
   const B = '(?<![A-Za-z0-9&])', E = '(?![A-Za-z0-9&])';
