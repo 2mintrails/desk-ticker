@@ -5189,12 +5189,12 @@ function renderWx2() {
     const r12 = W.dl ? W.dl.rain12 : null, first = pts.find(p => p.tt > n0 && p.tt <= n0 + 12 * 3600e3 && p.mm >= 0.2);
     if (r12 == null) { rainV = '…'; rainS = ''; }
     else if (r12 < 0.2) { rainV = 'Dry'; rainS = 'No rain expected in the next 12 hours'; }
-    else { rainV = (r12 < 2.5 ? 'Light' : r12 < 10 ? 'Moderate' : 'Heavy') + ' rain'; rainS = first ? 'Expected from about ' + hlbl(first.h).replace(/(am|pm)$/, ' $1') : 'Some time in the next 12 hours'; }
+    else { rainV = (r12 < 2.5 ? 'Light' : r12 < 10 ? 'Moderate' : 'Heavy') + ' rain'; rainS = first ? 'Expected from about ' + hlbl(first.h).replace(/(am|pm)$/, '\u00A0$1') : 'Some time in the next 12 hours'; }
   } else {
     const fut = pts.filter(p => p.tt > n0), pk = fut.length ? fut.reduce((a, b) => b.r > a.r ? b : a, fut[0]) : null;
     if (!pk) { rainV = '…'; rainS = ''; }
     else if (pk.r < 10) { rainV = 'Dry'; rainS = 'No rain expected in the next 24 hours'; }
-    else { rainV = pk.r + '%'; rainS = 'Chance, highest around ' + hlbl(pk.h).replace(/(am|pm)$/, ' $1'); }
+    else { rainV = pk.r + '%'; rainS = 'Chance, highest around ' + hlbl(pk.h).replace(/(am|pm)$/, '\u00A0$1'); }
   }
   // air quality: the number from paintAqi, the short word and colour here
   const aqTxt = txt('wAqi').trim(), aqV = +aqTxt, aqOk = aqTxt !== '' && isFinite(aqV) && aqTxt !== '--';
