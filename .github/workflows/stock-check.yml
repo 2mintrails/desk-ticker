@@ -1,0 +1,16 @@
+# Per-stock data check: counts and list positions only, never stock names (public logs). Manual.
+name: Stock data check
+on: { workflow_dispatch: {}, push: { branches: [preview], paths: ['tools/stock-check.mjs', '.github/workflows/stock-check.yml'] } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - env: { CF: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+        run: |
+          K=$(printf '%s' "desk-ticker-ci:$CF" | sha256sum | cut -c1-64); echo "::add-mask::$K"
+          K=$K node tools/stock-check.mjs
