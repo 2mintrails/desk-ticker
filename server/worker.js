@@ -656,7 +656,8 @@ function nyParts(t) { const o = {}; new Intl.DateTimeFormat('en-US', { timeZone:
 const NSE_HOL = new Set(['2026-01-15','2026-01-26','2026-03-03','2026-03-26','2026-03-31','2026-04-03','2026-04-14',
   '2026-05-01','2026-05-28','2026-06-26','2026-09-14','2026-10-02','2026-10-20','2026-11-10','2026-11-24','2026-12-25']);
 const NYSE_HOL = new Set(['2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03',
-  '2026-09-07','2026-11-26','2026-12-25']);
+  '2026-09-07','2026-11-26','2026-12-25',
+  '2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24']);   // 2027: nyse.com, read 18 Dec 2026
 const exHoliday = (mkt, t) => (mkt === 'in' ? NSE_HOL : NYSE_HOL).has(new Date(t).toLocaleDateString('en-CA', { timeZone: mkt === 'in' ? 'Asia/Kolkata' : 'America/New_York' }));
 function sessionOpen(mkt, t) {
   if (exHoliday(mkt, t)) return false;
@@ -812,6 +813,36 @@ const GOLD_EVENTS = [
   ['2027-12-03T19:00+05:30', 'US jobs report', 1, 'strong jobs usually pull gold down, weak jobs lift it', 'Jobs'],
   ['2027-12-10T19:00+05:30', 'US inflation (CPI)', 0, 'hot inflation usually pressures gold', 'CPI'],
 ];
+// ---------------- market events for the "Markets · today & next" slide (18 Dec 2026) ----------------
+// [time, name, who it affects: 'in' | 'us' | 'both']. Times in IST; a date alone means the day, with no time published.
+// India CPI: MoSPI advance release calendar 2026-27 (12th of the month, 4 pm; the calendar ends March 2027) and India GDP dates from the
+// same calendar (no times given). US GDP and PCE inflation: BEA 2027 schedule, 8:30 am New York (19:00 IST in winter, 18:00 from 14 Mar 2027);
+// the schedule read covers Jan–Jun 2027. The Fed, US jobs, US CPI, RBI and Budget rows come from GOLD_EVENTS (one list of dates).
+// Add the next months when MoSPI and BEA publish them. Holidays come from NSE_HOL / NYSE_HOL above.
+const MKT_EVENTS = [
+  ['2027-01-07', 'India GDP: first estimate for FY27', 'in'],
+  ['2027-01-12T16:00+05:30', 'India CPI inflation', 'in'],
+  ['2027-02-12T16:00+05:30', 'India CPI inflation', 'in'],
+  ['2027-02-26', 'India GDP: Q3 estimate', 'in'],
+  ['2027-03-12T16:00+05:30', 'India CPI inflation', 'in'],
+  ['2027-01-28T19:00+05:30', 'US GDP and PCE inflation', 'us'],
+  ['2027-02-25T19:00+05:30', 'US GDP and PCE inflation', 'us'],
+  ['2027-03-31T18:00+05:30', 'US GDP and PCE inflation', 'us'],
+  ['2027-04-29T18:00+05:30', 'US GDP and PCE inflation', 'us'],
+  ['2027-05-27T18:00+05:30', 'US GDP and PCE inflation', 'us'],
+  ['2027-06-25T18:00+05:30', 'US GDP and PCE inflation', 'us'],
+];
+function mktEvents(now = Date.now()) {
+  try {
+    const today = istDayOf(now), out = [];
+    for (const e of GOLD_EVENTS) out.push([e[0], e[1] === 'US inflation (CPI)' ? 'US CPI inflation' : e[1], /Fed/.test(e[1]) ? 'both' : /^US/.test(e[1]) ? 'us' : 'in']);
+    for (const e of MKT_EVENTS) out.push(e);
+    for (const d of NSE_HOL) out.push([d, 'NSE closed (market holiday)', 'in']);
+    for (const d of NYSE_HOL) out.push([d, 'NYSE closed (market holiday)', 'us']);
+    const when = e => e[0].length === 10 ? Date.parse(e[0] + 'T00:00:00+05:30') : Date.parse(e[0]);
+    return out.filter(e => e[0].length === 10 ? e[0] >= today : when(e) > now - 6 * 3600e3).filter(e => when(e) < now + 120 * 864e5).sort((a, b) => when(a) - when(b));
+  } catch (e) { return []; }   // never let this list break the feed
+}
 // The read: from 3 hours after an event (headlines are out by then) the AI says what happened and which way analysts in the
 // headlines expect gold to go (↗ / ↘ / ↔) — their view, never our own forecast. 48 hours after the event it is checked against
 // India's 24K rate (GoodReturns): ↗ right if gold rose ≥0.25%, ↘ right if it fell ≥0.25%, ↔ right if it stayed within ±0.5%.
@@ -1563,6 +1594,7 @@ async function feed(env) {
     settings: cfg.settings, watchlist: cfg.watch, settingsAt: cfg.at,
     tech: d.tech?.v || {},
     outlook: d.outlook?.v || null,
+    mkt: { events: mktEvents() },
     gold: { events: GOLD_EVENTS.map(e => e.slice(0, 4)), read: d.gold_read?.v?.cur || null, track: d.gold_read?.v?.track || [] },
     health: { ages, runs: d.log?.v || {}, pricesAt: d.sheet1?.at || null },
   };
