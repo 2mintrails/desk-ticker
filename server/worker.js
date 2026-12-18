@@ -1284,6 +1284,8 @@ function analysts(j, f, n) {
     .map(h => ({ f: h.firm, g: h.toGrade || '', a: h.action || '', pt: isFinite(h.currentPriceTarget) && h.currentPriceTarget > 0 ? h.currentPriceTarget : null, t: h.epochGradeDate * 1000 }));
   return { c, n: N, mean: n(f.recommendationMean), tm: n(f.targetMeanPrice), th: n(f.targetHighPrice), tl: n(f.targetLowPrice), calls };
 }
+// the company's website domain (for the stock's icon in the app), e.g. 'https://www.example.com/' → 'example.com'; '' when Yahoo has none
+const webDomain = u => { if (!u) return ''; try { return new URL(/^https?:/i.test(String(u || '')) ? u : 'https://' + u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 async function fundamentals(env, ys) {
   for (let k = 0; k < 2; k++) {
     const S = await yahooSession(env, k > 0);
@@ -1293,7 +1295,7 @@ async function fundamentals(env, ys) {
     const j = (await r.json()).quoteSummary.result[0], f = j.financialData || {}, sd = j.summaryDetail || {}, ks = j.defaultKeyStatistics || {}, pr = j.price || {};
     const n = x => x && x.raw != null && isFinite(x.raw) ? x.raw : null;
     return { pe: n(sd.trailingPE), fpe: n(sd.forwardPE), pb: n(ks.priceToBook), roe: n(f.returnOnEquity), de: n(f.debtToEquity) != null ? n(f.debtToEquity) / 100 : null,
-      rev: n(f.revenueGrowth), margin: n(f.profitMargins), mcap: n(sd.marketCap) ?? n(pr.marketCap), div: n(sd.dividendYield), cur: pr.currency || sd.currency || '', sec: (j.assetProfile || {}).sector || '', an: analysts(j, f, n), at: Date.now() };   // sec: Yahoo's sector, for the By sector slides
+      rev: n(f.revenueGrowth), margin: n(f.profitMargins), mcap: n(sd.marketCap) ?? n(pr.marketCap), div: n(sd.dividendYield), cur: pr.currency || sd.currency || '', sec: (j.assetProfile || {}).sector || '', web: webDomain((j.assetProfile || {}).website), an: analysts(j, f, n), at: Date.now() };   // sec: Yahoo's sector, for the By sector slides
   }
   throw new Error('Yahoo session refused');
 }
@@ -1318,7 +1320,7 @@ async function jobTech(env) {
   const all = [...((cfg.watch || {}).in || []), ...((cfg.watch || {}).us || [])].filter(x => !/^INDEX/.test(x.sym));
   const want = all;
   const old = (await dbGet(env, ['tech'])).tech?.v || {}, out = { ...old }, now = Date.now(), notes = [];
-  const stale = want.filter(x => { const o = old[tickKey(x.sym)]; return !o || now - o.at > 10 * 3600e3 || !o.f || now - (o.f.at || 0) > 24 * 3600e3 || o.f.an === undefined || o.f.sec === undefined; }).slice(0, 6);
+  const stale = want.filter(x => { const o = old[tickKey(x.sym)]; return !o || now - o.at > 10 * 3600e3 || !o.f || now - (o.f.at || 0) > 24 * 3600e3 || o.f.an === undefined || o.f.sec === undefined || o.f.web === undefined; }).slice(0, 6);
   const hm = await dbGet(env, ['heads_in', 'heads_us']), heads = { ...(hm.heads_in?.v || {}), ...(hm.heads_us?.v || {}) };
   for (const x of stale) {
     const k = tickKey(x.sym), ys = yahooSym(x.sym);
@@ -1330,7 +1332,7 @@ async function jobTech(env) {
       let g = 0, l = 0; for (let i = 1; i <= 14; i++) { const d = c[i] - c[i - 1]; if (d > 0) g += d; else l -= d; } g /= 14; l /= 14;
       for (let i = 15; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14; }
       const last = c[c.length - 1];
-      let fz = old[k] && old[k].f && old[k].f.an !== undefined && old[k].f.sec !== undefined && now - (old[k].f.at || 0) < 24 * 3600e3 ? old[k].f : null, fnote = '';
+      let fz = old[k] && old[k].f && old[k].f.an !== undefined && old[k].f.sec !== undefined && old[k].f.web !== undefined && now - (old[k].f.at || 0) < 24 * 3600e3 ? old[k].f : null, fnote = '';
       if (!fz) { try { fz = await fundamentals(env, ys); } catch (e) { fz = (old[k] && old[k].f) || null; fnote = ' (fundamentals: ' + String(e.message || e).slice(0, 30) + ')'; } }
       let th = old[k] && old[k].th && now - old[k].th.at < 24 * 3600e3 ? old[k].th : null;
       if (!th) { th = { text: '', at: now }; const hl = (heads[x.sym] || []).slice(0, 8);
