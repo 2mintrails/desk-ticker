@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.48-2026-12-18">
+<meta name="ticker-version" content="v25.49-2026-12-18">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1757,6 +1757,7 @@ html body.swiss .viewbtn{opacity:1!important}   /* E-ink's own black pill with c
 .olk .mk2 .k{font-size:clamp(10px,1.4vh,12px);margin-bottom:.3vh}
 .olk .mk2 .t{font-size:clamp(14px,2.3vh,20px);line-height:1.35}
 .olk .mk2 .c{font-size:clamp(12px,1.7vh,14px);color:var(--dim);margin-top:.4vh}
+.olk .mk2 .evl{font-size:clamp(13px,2.1vh,16px);line-height:1.35;color:var(--dim);margin-top:.5vh} .olk .mk2 .evl b{color:var(--fg);font-weight:600} .olk .t .evn{color:var(--dim)}   /* v25.49: events one-liners + the event-day note */
 .olk .mk2 .z{font-size:clamp(20px,3.6vh,30px);font-weight:600;font-variant-numeric:tabular-nums;margin-top:.4vh}
 .olk .mk2 .z small{display:block;font-size:clamp(11px,1.6vh,13px);font-weight:400;color:var(--dim)}
 .olk .mk2 .chips{display:flex;flex-wrap:wrap;gap:.4vh 12px;margin-top:.6vh;font-size:clamp(12px,1.7vh,14px)}
@@ -2625,7 +2626,7 @@ document.addEventListener('pointermove', e => { if (HOLD.timer && Math.hypot(e.c
 }, true));
 document.addEventListener('click', e => { if (HOLD.fired) { HOLD.fired = false; e.stopPropagation(); e.preventDefault(); } }, true);   // the release after a hold is not a tap
 document.addEventListener('contextmenu', e => { if (dsTargetOf(e.target)) e.preventDefault(); }, true);
-addEventListener('resize', () => { const p = wsPortrait(); if (p !== wsWasPortrait) { wsWasPortrait = p; renderWatchSummary(); try { renderPortfolioLists(); } catch (e) {} } });
+addEventListener('resize', () => { const p = wsPortrait(); if (p !== wsWasPortrait) { wsWasPortrait = p; renderWatchSummary(); try { renderPortfolioLists(); } catch (e) {} try { renderOutlook(); } catch (e) {} } });
 function buildGridSlides(list, title, accent, mode, per, view) {
   const slot = document.getElementById('stockSlot');
   const n = Math.ceil(list.length / per);                    // balanced slides: sizes differ by at most one (13 → 4, 3, 3, 3)
@@ -2963,7 +2964,16 @@ function renderOutlook() {
   const M = (FEED.news && FEED.news.Mood) || {}, why = (k, day) => { const x = M[k]; if (!x || !x.final || !x.at || x.redo) return '';
     const d = new Date(x.at).toLocaleDateString('en-CA', { timeZone: k === 'us' ? 'America/New_York' : 'Asia/Kolkata' }); return d === day ? (x.why || x.trend || '') : ''; };
   const evs = (typeof METAL_EVENTS !== 'undefined' ? METAL_EVENTS : []).map(e => ({ t: Date.parse(e[0]), name: e[1] })).filter(e => e.t > now && e.t - now < 30 * 3600e3);
-  const ev = us => { const e = evs.find(x => /^US\b/.test(x.name) === us); return e ? '<div class="c">' + E(e.name) + ' · ' + (istDay(e.t) === istDay(now) ? '' : E(evDay(e.t)) + ' ') + E(tIST(e.t)) + '</div>' : ''; };
+  // v25.49: the day's events from the server's one list (FEED.mkt.events): up to 1 line a half upright, 2 sideways. Falls back to the old single gold line.
+  const mk = FEED.mkt && Array.isArray(FEED.mkt.events) ? FEED.mkt.events.map(e => { const d = e[0].length === 10; return { d, day: d ? e[0] : istDay(Date.parse(e[0])), t: d ? Date.parse(e[0] + 'T00:00:00+05:30') : Date.parse(e[0]), name: e[1], who: e[2] }; }) : null;
+  const mkFor = us => !mk ? [] : mk.filter(x => (x.who === 'both' || x.who === (us ? 'us' : 'in')) && (x.d ? x.day >= istDay(now) : x.t > now)).sort((a, b) => a.t - b.t);
+  const evLab = x => { const tod = istDay(now), tom = istDay(now + 864e5), w = x.day === tod ? 'Today' : x.day === tom ? 'Tomorrow' : evDay(Date.parse(x.day + 'T12:00:00+05:30')).replace(',', '');
+    return '<b>' + E(w) + '</b> ' + (x.d ? '' : E(tIST(x.t)) + ' ') + '· ' + E(x.name); };
+  const evNote = us => { const big = mkFor(us).filter(x => !/closed/.test(x.name)); const hit = us ? big.some(x => !x.d && x.t - now <= 18 * 3600e3) : big.some(x => x.day === istDay(now));
+    return hit ? ' <span class="evn">Event day, so swings can be wider.</span>' : ''; };
+  const portrait = matchMedia('(orientation:portrait)').matches;
+  const ev = us => { if (mk) return mkFor(us).filter(x => x.t - now < 21 * 864e5).slice(0, portrait ? 1 : 2).map(x => '<div class="evl">' + evLab(x) + '</div>').join('');
+    const e = evs.find(x => /^US\b/.test(x.name) === us); return e ? '<div class="c">' + E(e.name) + ' · ' + (istDay(e.t) === istDay(now) ? '' : E(evDay(e.t)) + ' ') + E(tIST(e.t)) + '</div>' : ''; };
   const when = (day, us) => { if (!day) return 'Last session'; const d = Date.parse(day + 'T12:00:00Z'), today = Date.parse(istDay(now) + 'T12:00:00Z'), gap = Math.round((today - d) / 864e5);
     return us ? (gap <= 1 ? 'Last night' : new Date(d).toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' })) : gap === 0 ? 'Today' : gap === 1 ? 'Yesterday' : new Date(d).toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' }); };
   const recap = (L, name, us) => {
@@ -2974,10 +2984,10 @@ function renderOutlook() {
     const chk = c && (c.dirOk != null || c.inZone != null) ? '<div class="c">' + (us ? 'Call: ' : 'Morning call: ') + [c.dirOk == null ? '' : 'direction' + tick(c.dirOk), c.inZone == null ? '' : (c.inZone ? 'opened inside the zone' : 'opened outside the zone') + tick(c.inZone)].filter(Boolean).join(' · ') + '</div>' : '';
     return '<div><div class="k">' + E(when(L.day, us)) + '</div><div class="t">' + E(what) + (w ? ' ' + E(w.replace(/\.?$/, '.')) : '') + '</div>' + chk + '</div>';
   };
-  const call = (c, k, idx, chips) => {
+  const call = (c, k, idx, chips, note) => {
     let z = '';
     if (c.zone) z = '<div class="z">' + N(c.zone[0]) + ' – ' + N(c.zone[1]) + '<small>' + idx + ' opening zone' + (c.track && c.track.dir[1] ? ' · direction right ' + c.track.dir[0] + ' of ' + c.track.dir[1] + ' days' : '') + '</small></div>';
-    return '<div><div class="k">' + k + '</div><div class="t">' + E(c.line || '') + '</div>' + z + (chips ? '<div class="chips">' + chips + '</div>' : '') + '</div>';
+    return '<div><div class="k">' + k + '</div><div class="t">' + E(c.line || '') + (note || '') + '</div>' + z + (chips ? '<div class="chips">' + chips + '</div>' : '') + '</div>';
   };
   const chip = (n, v, g, txt) => v == null ? '' : '<span>' + E(n) + ' <b class="' + cls(g) + '">' + (txt || P(v)) + '</b></span>';
   // India half
@@ -2988,7 +2998,7 @@ function renderOutlook() {
     const chips = chip('US close', g('S&P 500').v, g('S&P 500').good) + chip('US futures', g('US futures').v, g('US futures').good) + chip('Nikkei', g('Nikkei').v, g('Nikkei').good) +
       chip('Hang Seng', g('Hang Seng').v, g('Hang Seng').good) + chip('Crude', g('Brent crude').v, g('Brent crude').good) +
       chip('₹', g('USD / INR').v, g('USD / INR').good, g('USD / INR').v == null ? '' : (g('USD / INR').v > 0 ? 'weaker ' : 'firmer ') + Math.abs(g('USD / INR').v).toFixed(1) + '%');
-    IN += call(o, 'Today', 'Nifty', chips) + (o.zone ? '' : '<div class="c">The opening zone appears after 7 am, once Asia is trading</div>') + ev(false);
+    IN += call(o, 'Today', 'Nifty', chips, evNote(false)) + (o.zone ? '' : '<div class="c">The opening zone appears after 7 am, once Asia is trading</div>') + ev(false);
   } else if (inOpen) IN += '<div><div class="k">Now</div><div class="t">Market open · live on the Nifty 50 slide</div></div>';
   else IN += '<div><div class="k">Next session</div><div class="t">The opening call comes after the US close, around ' + E(tIST(nyT(16, 0))) + '.</div>' + ev(false) + '</div>';
   IN += '</div>';
@@ -2999,7 +3009,7 @@ function renderOutlook() {
     US = '<div class="m"><div class="h"><b>🇺🇸 US</b><span class="st">' + (uOpen ? 'open now' : 'opens ' + E(tIST(nyT(9, 30)))) + '</span></div>' + recap(u.last, 'S&P 500', true);
     if (uCall) {
       const cu = u.cues || [], g = n => cu.find(x => x.n === n) || {};
-      US += call(u, 'Tonight', 'S&P', chip('S&P futures', g('S&P futures').v, g('S&P futures').good) + chip('Europe', g('Europe').v, g('Europe').good) + chip('Nikkei', g('Nikkei').v, g('Nikkei').good)) + ev(true);
+      US += call(u, 'Tonight', 'S&P', chip('S&P futures', g('S&P futures').v, g('S&P futures').good) + chip('Europe', g('Europe').v, g('Europe').good) + chip('Nikkei', g('Nikkei').v, g('Nikkei').good), evNote(true)) + ev(true);
     } else if (uOpen) US += '<div><div class="k">Now</div><div class="t">Market open</div></div>';
     else US += '<div><div class="k">Tonight</div><div class="t">The opening call comes once Europe opens, around ' + E(tIST(nyT(3, 0))) + '.</div>' + ev(true) + '</div>';
     US += '</div>';
