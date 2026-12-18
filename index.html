@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.47-2026-12-18">
+<meta name="ticker-version" content="v25.48-2026-12-18">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -813,6 +813,25 @@
   .setpanel .wchip button{border:0;background:transparent;padding:0 6px;font-size:15px;line-height:1;opacity:.6}
   .setpanel .wchip button:hover{opacity:1;color:#ff8a8a}
   .wadd input{flex:1;min-width:0;font-size:13px;color:#eef1f6;background:#262b36;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 8px;text-transform:uppercase}
+  /* load the portfolio from a CSV file (Settings → Stocks), v25.48 */
+  .csvimp{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
+  .csvimp .wlbl{font-weight:700}
+  .csvimp .setrow{justify-content:flex-start;flex-wrap:wrap}
+  .csvimp .note{display:block;opacity:.55;font-size:11px;line-height:1.35}
+  .csvlist{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px;max-height:170px;overflow-y:auto}
+  .csvlist .wchip{padding:2px 9px}
+  .csvlist .have{border-color:rgba(120,200,150,.35)} .csvlist .new{border-color:rgba(96,165,250,.6);background:rgba(59,130,246,.16)}
+  .csvlist .miss{opacity:.6;text-decoration:line-through} .csvlist .wait{opacity:.45}
+  .csvcount{font-size:12px;margin:4px 0} .csvcount b{font-weight:700}
+  .csvpop{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
+  .csvpop[hidden]{display:none}
+  .csvpop .box{width:min(400px,100%);background:#1d212a;color:#eef1f6;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px;font-family:"Space Grotesk",system-ui,sans-serif;font-size:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .csvpop h4{margin:0 0 8px;font-size:16px}
+  .csvpop .opt{display:block;width:100%;text-align:left;margin:8px 0 0;font:inherit;font-size:14px;color:#eef1f6;background:#262b36;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 12px;cursor:pointer}
+  .csvpop .opt small{display:block;opacity:.65;font-size:12px;margin-top:2px}
+  .csvpop .opt.pri{background:#3b82f6;border-color:#3b82f6}
+  .csvpop .opt:disabled{opacity:.4;cursor:default}
+  .csvpop .cancel{display:block;margin:12px auto 0;background:none;border:0;color:inherit;opacity:.7;font:inherit;font-size:13px;cursor:pointer}
   .runs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 12px;font-size:12px;margin-bottom:4px}
   .run small{opacity:.55} .run .ok{color:#3ddc84} .run .bad{color:#ff6b6b} .run span{opacity:.9}
   .viewbtn{font:inherit;font-size:clamp(10px,3vh,13px);color:inherit;background:var(--glass);border:1px solid var(--line);
@@ -1751,7 +1770,7 @@ body.anime .olk .mk2{text-shadow:0 1px 3px rgba(0,0,0,.75)}   /* readable over t
 <div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div><div class="vignette"></div>
-<div class="setwrap" id="setWrap" hidden><div class="setpanel" id="setPanel"></div></div>
+<div class="setwrap" id="setWrap" hidden><div class="setpanel" id="setPanel"></div><div class="csvpop" id="csvPop" hidden></div></div>
 <div class="ani" id="ani"></div><div class="ani-fx" id="aniFx"><div class="fx-rain" id="fxRain"></div></div>
 <div class="xdeco" id="xdeco"></div><div class="xfw" id="xfw"></div>
 
@@ -2734,6 +2753,13 @@ function pvSectorCheck() {
   try { if (sessionStorage.getItem('pvSecReload')) return; sessionStorage.setItem('pvSecReload', '1'); localStorage.setItem('deskTickerFeed', JSON.stringify(FEED)); } catch (e) { return; }
   setTimeout(() => location.reload(), 500);
 }
+// a stock drawn without an icon whose website has now arrived from the server: save the feed and rebuild once (at most once a session)
+function iconCheck() {
+  if (!FEED || !FEED.tech) return;
+  if (![...W_IN, ...W_US].some(st => !st.dom && !st.icon && webOf(st.sym, FEED.tech))) return;
+  try { if (sessionStorage.getItem('iconReload')) return; sessionStorage.setItem('iconReload', '1'); localStorage.setItem('deskTickerFeed', JSON.stringify(FEED)); } catch (e) { return; }
+  setTimeout(() => location.reload(), 500);
+}
 function pvInfo(st, data) {
   const d = data[st.sym] || {}, g = timingFor(st.sym), cur = mktOf(st.sym) === 'in' ? '₹' : '$', pc = d.pct != null && isFinite(d.pct) ? d.pct : null;
   const cc = pc == null || Math.abs(pc) < 0.05 ? '' : pc > 0 ? 'up' : 'dn';
@@ -2822,6 +2848,7 @@ function renderPortfolioLists(data) {
   data = data || wsData; if (!data) return;
   const sty = plStyle(), lad = sty === 'ladder', tiles = sty === 'tiles'; pvEmpty.changed = false;
   try { pvSectorCheck(); } catch (e) {}
+  try { iconCheck(); } catch (e) {}
   document.querySelectorAll('section.slide').forEach(sec => {
     if (sec._hm) { renderHeat(sec, data); return; }
     if (sec._pv) { renderPv(sec, data); return; }
@@ -2892,7 +2919,9 @@ const byName = l => l.slice().sort((a, b) => a.name.localeCompare(b.name, 'en', 
 // The watchlist is kept on the server (edited in ⚙ Settings); the lists above are the starting set and supply logos & events.
 let WATCH = null; try { const f = JSON.parse(localStorage.getItem('deskTickerFeed') || 'null'); if (f && f.watchlist) WATCH = f.watchlist; } catch (e) {}
 const KNOWN = {}; [...IN_STOCKS, ...LARGE_CAPS, ...US_STOCKS].forEach(x => { KNOWN[x.sym] = x; });
-const enrich = l => (l || []).map(x => Object.assign({}, KNOWN[x.sym] || { tv: x.sym }, x, { dom: x.dom || (KNOWN[x.sym] || {}).dom }));
+// dom (website, for the icon): the stock's own, else the starting list's, else the website the server read from Yahoo's company profile (v25.48)
+const webOf = (sym, tech) => { const t = (tech || {})[sigKey(sym)]; return (t && t.f && t.f.web) || ''; };
+const enrich = l => (l || []).map(x => Object.assign({}, KNOWN[x.sym] || { tv: x.sym }, x, { dom: x.dom || (KNOWN[x.sym] || {}).dom || webOf(x.sym, PV_TECH) || undefined }));
 // one Indian watchlist: the old separate "large caps" list is folded into it
 const oneIn = w => [...(w.in || []), ...(w.large || [])].filter((x, i, a) => a.findIndex(y => y.sym === x.sym) === i);
 const watchSig = w => w ? [oneIn(w), w.us || []].map(l => l.map(x => x.sym).join(',')).join('|') : '';
@@ -4633,6 +4662,109 @@ const SHOWS = [['Show Currencies slide', 'Currencies'], ['Show Weather slide', '
                ['Show India News slide', 'India News'], ['Show Global News slide', 'Global News'], ['Show Market outlook slide', 'Market outlook']];
 try { localStorage.removeItem('deskTickerPin'); } catch (e) {}     // older versions kept the PIN on the device; not any more
 let setNeedsReload = false, DEVS = null;
+/* ---------- LOAD THE PORTFOLIO FROM A CSV FILE (v25.48, Settings → Stocks; manual Add stays) ----------
+   Only the symbol column is read (found by its heading); quantities and prices never leave the phone.
+   Each symbol is checked with /v2/lookup, then a pop-up asks Merge (add the new ones) or Replace (the list becomes the file).
+   The list before the import is kept on this device for Undo (24 hours, or until the next import). */
+let CSVI = null;                     // { g, file, rows: [{ q, st: 'wait'|'have'|'new'|'miss', x }], phase: 'check'|'ready' }
+const CSV_UNDO_KEY = 'deskTickerCsvUndo', CSV_HEADS = ['symbol', 'tradingsymbol', 'ticker', 'instrument', 'nsesymbol', 'stocksymbol', 'tickersymbol', 'scrip', 'scripname', 'stock', 'security'];
+const csvUndo = () => { try { const u = JSON.parse(localStorage.getItem(CSV_UNDO_KEY) || 'null'); return u && Date.now() - u.at < 864e5 ? u : null; } catch (e) { return null; } };
+function csvRows(text) {             // a small CSV reader: commas, semicolons or tabs; quoted cells
+  text = String(text).replace(/^\uFEFF/, '');
+  const top = text.split(/\r?\n/).slice(0, 15);   // the separator most used in the first lines (some exports start with a title line)
+  const d = [',', ';', '\t'].map(c => [c, Math.max(...top.map(l => l.split(c).length))]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === d) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+function csvSymbols(text) {          // → { syms } or { error }
+  const rows = csvRows(text), key = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+  let hr = -1, col = -1;
+  for (let r = 0; r < Math.min(rows.length, 15) && col < 0; r++)
+    for (const h of CSV_HEADS) { const i = rows[r].findIndex(c => key(c) === h); if (i >= 0) { hr = r; col = i; break; } }
+  if (col < 0) return { error: 'Couldn’t find a symbol column. The file needs a heading like Symbol, Instrument or Ticker.' };
+  const seen = new Set(), syms = [];
+  rows.slice(hr + 1).forEach(r => {
+    let s = String(r[col] || '').trim().toUpperCase().replace(/^(NSE|BSE|NASDAQ|NYSE)\s*:\s*/, '').replace(/-(EQ|BE|BZ|SM|ST)$/, '');
+    if (!/^[A-Z0-9&._\-]{1,20}$/.test(s) || !/[A-Z]/.test(s) || seen.has(s)) return;   // skips blank and total rows
+    seen.add(s); syms.push(s);
+  });
+  return syms.length ? { syms } : { error: 'The symbol column is empty.' };
+}
+function csvHTML() {
+  const u = csvUndo(), mk = g => g === 'us' ? 'US' : 'India';
+  let h = '<div class="wlbl">Load from a file (CSV)</div>' +
+    '<small class="note">Kite or any broker’s export. Only the symbol column is read; quantities and prices stay on this phone.</small>' +
+    '<div class="setrow"><select id="csvGrp"' + (CSVI && CSVI.phase === 'check' ? ' disabled' : '') + '><option value="in"' + (CSVI && CSVI.g === 'us' ? '' : ' selected') + '>Portfolio · India</option><option value="us"' + (CSVI && CSVI.g === 'us' ? ' selected' : '') + '>Portfolio · US</option></select>' +
+    '<button data-act="csvpick"' + (CSVI && CSVI.phase === 'check' ? ' disabled' : '') + '>Choose CSV file…</button>' +
+    '<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></div>';
+  if (CSVI) {
+    const n = st => CSVI.rows.filter(r => r.st === st).length, done = CSVI.rows.length - n('wait');
+    h += '<div class="csvcount">' + esc(CSVI.file) + ' · ' + mk(CSVI.g) + ' · ' +
+      (CSVI.phase === 'check' ? 'checking ' + done + ' of ' + CSVI.rows.length + '…' :
+        '<b>' + n('have') + '</b> ✓ already in your list · <b>' + n('new') + '</b> + new · <b>' + n('miss') + '</b> ✗ not found') + '</div>' +
+      '<div class="csvlist">' + CSVI.rows.map(r => '<span class="wchip ' + r.st + '">' + ({ have: '✓ ', new: '+ ', miss: '✗ ', wait: '' }[r.st]) + esc(r.x ? r.x.name : r.q) + (r.x ? ' <small>' + esc(r.x.tick) + '</small>' : '') + '</span>').join('') + '</div>' +
+      (CSVI.phase === 'ready' ? (n('miss') ? '<small class="note">Not found are skipped (often gold bonds or ETFs Yahoo doesn’t know). You can add any of them by hand above.</small>' : '') +
+        '<div class="setrow"><button class="pri" data-act="csvask">Continue…</button><button data-act="csvcancel">Cancel</button></div>' : '');
+  }
+  if (u && !CSVI) h += '<div class="setrow"><button data-act="csvundo">↶ Undo import</button><small>Puts the ' + mk(u.g) + ' list back as it was before ' + new Date(u.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + ' (' + u.list.length + ' stocks)</small></div>';
+  return h + '<small id="csvMsg" class="setmsg"></small>';
+}
+const csvSay = (t, bad) => { setMsg(t, bad); const w = document.getElementById('wMsg'); if (w) w.textContent = ''; const c = document.getElementById('csvMsg'); if (c) { c.textContent = t; c.className = 'setmsg' + (bad ? ' bad' : ''); } };
+const csvRedraw = () => { const b = document.getElementById('csvBox'); if (b) b.innerHTML = csvHTML(); };
+async function csvStart(file, g) {
+  if (!file) return;
+  if (file.size > 1e6) { CSVI = null; csvRedraw(); return csvSay('That file is too big for a portfolio export (over 1 MB).', true); }
+  let text = ''; try { text = await file.text(); } catch (e) {}
+  const p = csvSymbols(text);
+  if (p.error) { CSVI = null; csvRedraw(); return csvSay(p.error, true); }
+  if (p.syms.length > 300) { CSVI = null; csvRedraw(); return csvSay('The file has ' + p.syms.length + ' symbols; 300 is the most one import takes.', true); }
+  const have = workingWatch()[g], run = CSVI = { g, file: file.name, rows: p.syms.map(q => ({ q, st: 'wait', x: null })), phase: 'check' };
+  csvRedraw(); csvSay('');
+  let next = 0;
+  const worker = async () => {
+    while (next < run.rows.length && CSVI === run) {
+      const r = run.rows[next++];
+      let x = null; try { x = await (await srv('/v2/lookup?q=' + encodeURIComponent(r.q) + '&mkt=' + (g === 'us' ? 'us' : 'in'))).json(); } catch (e) {}
+      if (x && x.sym) { const old = have.find(y => y.sym === x.sym); r.x = old || { sym: x.sym, name: x.name, tick: x.tick }; r.st = old ? 'have' : 'new'; }
+      else r.st = 'miss';
+      if (CSVI === run) csvRedraw();
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);   // four at a time
+  if (CSVI !== run) return;                                       // cancelled
+  run.rows = run.rows.filter((r, i, a) => !r.x || a.findIndex(y => y.x && y.x.sym === r.x.sym) === i);   // the same stock twice (e.g. NSE and BSE rows)
+  run.phase = 'ready'; csvRedraw();
+}
+function csvAsk() {
+  const pop = document.getElementById('csvPop'), w = workingWatch(), cur = w[CSVI.g];
+  const found = CSVI.rows.filter(r => r.x), add = CSVI.rows.filter(r => r.st === 'new').length;
+  const gone = cur.filter(y => !found.some(r => r.x.sym === y.sym)).length, mk = CSVI.g === 'us' ? 'US' : 'India';
+  const pl = n => n + (n === 1 ? ' stock' : ' stocks');
+  pop.innerHTML = '<div class="box"><h4>Update your ' + mk + ' list?</h4><small style="opacity:.7">Now ' + pl(cur.length) + ' · the file has ' + pl(found.length) + ' found</small>' +
+    '<button class="opt pri" data-csv="merge"' + (add ? '' : ' disabled') + '>Merge<small>' + (add ? 'Add ' + pl(add) + ', remove none → ' + pl(cur.length + add) : 'Nothing new to add') + '</small></button>' +
+    '<button class="opt" data-csv="replace"' + (found.length ? '' : ' disabled') + '>Replace<small>The list becomes exactly the file: add ' + add + ', remove ' + gone + ' → ' + pl(found.length) + '</small></button>' +
+    '<button class="cancel" data-csv="close">Cancel</button></div>';
+  pop.hidden = false;
+}
+async function csvSave(how) {
+  const w = workingWatch(), g = CSVI.g, before = w[g].slice(), found = CSVI.rows.filter(r => r.x).map(r => r.x);
+  w[g] = how === 'replace' ? found : before.concat(found.filter(x => !before.some(y => y.sym === x.sym)));
+  document.getElementById('csvPop').hidden = true;
+  const keep = CSVI; CSVI = null;
+  if (await saveShared({ watch: w })) {
+    try { localStorage.setItem(CSV_UNDO_KEY, JSON.stringify({ g, list: before, at: Date.now() })); } catch (e) {}
+    renderSettings(); csvSay((how === 'replace' ? 'Replaced' : 'Merged') + ' · prices show after Done; tags and news for new stocks fill in over 1–2 hours');
+  } else { CSVI = keep; csvRedraw(); }
+}
 const setMsg = (t, bad) => ['setMsg', 'wMsg', 'locMsg', 'devMsg'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = t; el.className = 'setmsg' + (bad ? ' bad' : ''); } });
 async function saveShared(body) {
   if (body.set) { Object.entries(body.set).forEach(([k, v]) => { if (v === null) delete sheetMap[k]; else sheetMap[k] = String(v); }); applyEff(); }
@@ -4721,7 +4853,8 @@ function renderSettings() {
       group('in', 'Portfolio · India') + group('us', 'Portfolio · US') +
       '<div class="setrow wadd"><input type="text" id="wAdd" placeholder="Ticker, e.g. ZOMATO or NVDA" autocomplete="off" autocapitalize="characters">' +
       '<select id="wGrp"><option value="in">Portfolio · India</option><option value="us">Portfolio · US</option></select>' +
-      '<button data-act="wadd">Add</button></div><small id="wMsg" class="setmsg"></small>') +
+      '<button data-act="wadd">Add</button></div><small id="wMsg" class="setmsg"></small>' +
+      '<div class="csvimp" id="csvBox">' + csvHTML() + '</div>') +
     sec_('dev', 'This screen only', [DEV.auto && 'Auto mode', DEV.fx && 'Effects'].filter(Boolean).join(' · ') || 'All off', '',
       chk('data-dev', 'auto', 'Auto stock mode', DEV.auto, 'Switch to Indian / US stock slides when that market opens') +
       chk('data-dev', 'fx', 'Anime effects', DEV.fx, 'Rain, petals and scanlines in the Anime 90s theme') +
@@ -4738,7 +4871,11 @@ function renderSettings() {
 }
 (function () {
   const wrap = document.getElementById('setWrap'), panel = document.getElementById('setPanel');
-  const close = () => { wrap.hidden = true; if (setNeedsReload) { setNeedsReload = false; location.reload(); } };
+  document.getElementById('csvPop').addEventListener('click', e => {
+    const b = e.target.closest('[data-csv]'); if (!b || b.disabled) return;
+    if (b.dataset.csv === 'close') e.currentTarget.hidden = true; else csvSave(b.dataset.csv);
+  });
+  const close = () => { CSVI = null; document.getElementById('csvPop').hidden = true; wrap.hidden = true; if (setNeedsReload) { setNeedsReload = false; location.reload(); } };
   document.getElementById('gearBtn').addEventListener('click', e => {
     e.stopPropagation(); document.getElementById('viewMenu').classList.remove('open'); renderSettings(); wrap.hidden = false;
   });
@@ -4748,6 +4885,8 @@ function renderSettings() {
     if (e.key === 'Enter' && e.target.id === 'wAdd') panel.querySelector('[data-act="wadd"]').click(); });
   panel.addEventListener('change', e => {
     const el = e.target;
+    if (el.id === 'csvFile') { csvStart(el.files && el.files[0], document.getElementById('csvGrp').value); el.value = ''; return; }
+    if (el.id === 'csvGrp') return;
     if (el.dataset.plst) { pvSetView(el.value); return; }
     if (el.dataset.set) {
       let v = el.type === 'checkbox' ? (el.checked ? 'TRUE' : 'FALSE') : el.value;
@@ -4772,6 +4911,14 @@ function renderSettings() {
     if (act === 'close') close();
     else if (act === 'plist') { DEV.plst = b.dataset.v; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {}
       panel.querySelectorAll('[data-act="plist"]').forEach(x => x.classList.toggle('on', x === b)); setTimeout(() => location.reload(), 300); }   // boxes and ladder are different slides: rebuild
+    else if (act === 'csvpick') document.getElementById('csvFile').click();
+    else if (act === 'csvask') csvAsk();
+    else if (act === 'csvcancel') { CSVI = null; csvRedraw(); }
+    else if (act === 'csvundo') {
+      const u = csvUndo(); if (!u) { renderSettings(); return; }
+      const w = workingWatch(); w[u.g] = u.list;
+      if (await saveShared({ watch: w })) { try { localStorage.removeItem(CSV_UNDO_KEY); } catch (x) {} renderSettings(); csvSay('Import undone · the list is back as it was'); }
+    }
     else if (act === 'devload') devicesCall();
     else if (act === 'devdel') devicesCall({ remove: b.dataset.id });
     else if (act === 'devothers') devicesCall({ removeOthers: true });
