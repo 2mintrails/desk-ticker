@@ -2753,6 +2753,13 @@ function pvSectorCheck() {
   try { if (sessionStorage.getItem('pvSecReload')) return; sessionStorage.setItem('pvSecReload', '1'); localStorage.setItem('deskTickerFeed', JSON.stringify(FEED)); } catch (e) { return; }
   setTimeout(() => location.reload(), 500);
 }
+// a stock drawn without an icon whose website has now arrived from the server: save the feed and rebuild once (at most once a session)
+function iconCheck() {
+  if (!FEED || !FEED.tech) return;
+  if (![...W_IN, ...W_US].some(st => !st.dom && !st.icon && webOf(st.sym, FEED.tech))) return;
+  try { if (sessionStorage.getItem('iconReload')) return; sessionStorage.setItem('iconReload', '1'); localStorage.setItem('deskTickerFeed', JSON.stringify(FEED)); } catch (e) { return; }
+  setTimeout(() => location.reload(), 500);
+}
 function pvInfo(st, data) {
   const d = data[st.sym] || {}, g = timingFor(st.sym), cur = mktOf(st.sym) === 'in' ? '₹' : '$', pc = d.pct != null && isFinite(d.pct) ? d.pct : null;
   const cc = pc == null || Math.abs(pc) < 0.05 ? '' : pc > 0 ? 'up' : 'dn';
@@ -2841,6 +2848,7 @@ function renderPortfolioLists(data) {
   data = data || wsData; if (!data) return;
   const sty = plStyle(), lad = sty === 'ladder', tiles = sty === 'tiles'; pvEmpty.changed = false;
   try { pvSectorCheck(); } catch (e) {}
+  try { iconCheck(); } catch (e) {}
   document.querySelectorAll('section.slide').forEach(sec => {
     if (sec._hm) { renderHeat(sec, data); return; }
     if (sec._pv) { renderPv(sec, data); return; }
@@ -2911,7 +2919,9 @@ const byName = l => l.slice().sort((a, b) => a.name.localeCompare(b.name, 'en', 
 // The watchlist is kept on the server (edited in ⚙ Settings); the lists above are the starting set and supply logos & events.
 let WATCH = null; try { const f = JSON.parse(localStorage.getItem('deskTickerFeed') || 'null'); if (f && f.watchlist) WATCH = f.watchlist; } catch (e) {}
 const KNOWN = {}; [...IN_STOCKS, ...LARGE_CAPS, ...US_STOCKS].forEach(x => { KNOWN[x.sym] = x; });
-const enrich = l => (l || []).map(x => Object.assign({}, KNOWN[x.sym] || { tv: x.sym }, x, { dom: x.dom || (KNOWN[x.sym] || {}).dom }));
+// dom (website, for the icon): the stock's own, else the starting list's, else the website the server read from Yahoo's company profile (v25.48)
+const webOf = (sym, tech) => { const t = (tech || {})[sigKey(sym)]; return (t && t.f && t.f.web) || ''; };
+const enrich = l => (l || []).map(x => Object.assign({}, KNOWN[x.sym] || { tv: x.sym }, x, { dom: x.dom || (KNOWN[x.sym] || {}).dom || webOf(x.sym, PV_TECH) || undefined }));
 // one Indian watchlist: the old separate "large caps" list is folded into it
 const oneIn = w => [...(w.in || []), ...(w.large || [])].filter((x, i, a) => a.findIndex(y => y.sym === x.sym) === i);
 const watchSig = w => w ? [oneIn(w), w.us || []].map(l => l.map(x => x.sym).join(',')).join('|') : '';
