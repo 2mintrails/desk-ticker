@@ -535,21 +535,19 @@ async function localHere(env, lat, lon, cityName) {
 
 /* ---------------- headline relevance: does this tell an investor something new about the company? (Shivam 8 Dec) ---------------- */
 // items: [{ t: headline, d: summary, co: [company names] }] → [{ keep: bool, why: '1–4 words' }] (null where the model gave no answer)
-// likely effect of a kept headline (14 Dec 2026): 'u2' up strong, 'u1' up mild, 'd2' / 'd1' down, 'm' mixed; '' = not given
-const impCode = (dir, str) => { dir = String(dir || '').toUpperCase(); if (dir === 'MIXED') return 'm'; if (dir !== 'UP' && dir !== 'DOWN') return ''; return (dir === 'UP' ? 'u' : 'd') + (String(str || '').toUpperCase() === 'STRONG' ? '2' : '1'); };
 async function judgeHeadlines(env, items, dbg) {
   const outv = items.map(() => null);
   for (let i = 0; i < items.length; i += 15) {
     const batch = items.slice(i, i + 15);
     const list = batch.map((x, k) => `${k + 1}. [${(x.co || []).join(', ')}] ${x.t}${x.d && x.d.toLowerCase() !== x.t.toLowerCase() ? ' — ' + String(x.d).slice(0, 260) : ''}`).join('\n');
-    const prompt = `You filter news for a long-term investor's stock ticker. For each headline, decide if it tells an investor something NEW and SPECIFIC about the named company: results or guidance, orders/contracts won or lost, deals, acquisitions or stake changes, fund-raising, management changes, regulatory or legal action, broker rating or target changes, dividends/buybacks/splits, capacity/plant/product news, or sector/policy news that clearly and directly affects that company. A named broker's or analyst firm's rating, target or upside/downside view on the company is always KEEP.\nDROP: price-move recaps without a company-specific reason, passing mentions inside market wraps or lists, news mainly about a different company (if the named company is only the customer, client or counterparty of another company's order, deal or news, DROP), opinion/tips/'stocks to buy'/technical chart patterns, consumer offers and discounts, generic sector commentary, quizzes, careers or personal finance, and anything vague. When unsure, DROP.\nFor each KEEP, also judge the likely effect of this news on the company's share price: UP-STRONG, UP-MILD, DOWN-STRONG, DOWN-MILD or MIXED (STRONG only for clearly material news such as a large order, a results beat/miss, a guidance change, a big deal, a rating change by a named broker, regulatory action; otherwise MILD; MIXED when it cuts both ways).\nAnswer ONLY with lines "n|KEEP|reason|EFFECT" or "n|DROP|reason" where reason is 1–4 words (e.g. "quarterly results", "order win", "broker downgrade", "price recap", "passing mention").\n\n${list}`;
+    const prompt = `You filter news for a long-term investor's stock ticker. For each headline, decide if it tells an investor something NEW and SPECIFIC about the named company: results or guidance, orders/contracts won or lost, deals, acquisitions or stake changes, fund-raising, management changes, regulatory or legal action, broker rating or target changes, dividends/buybacks/splits, capacity/plant/product news, or sector/policy news that clearly and directly affects that company. A named broker's or analyst firm's rating, target or upside/downside view on the company is always KEEP.\nDROP: price-move recaps without a company-specific reason, passing mentions inside market wraps or lists, news mainly about a different company (if the named company is only the customer, client or counterparty of another company's order, deal or news, DROP), opinion/tips/'stocks to buy'/technical chart patterns, consumer offers and discounts, generic sector commentary, quizzes, careers or personal finance, and anything vague. When unsure, DROP.\nAnswer ONLY with lines "n|KEEP|reason" or "n|DROP|reason" where reason is 1–4 words (e.g. "quarterly results", "order win", "broker downgrade", "price recap", "passing mention").\n\n${list}`;
     let r = null;
     for (const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct']) {
       try { r = await env.AI.run(model, { messages: [{ role: 'system', content: 'You judge news relevance strictly and briefly.' }, { role: 'user', content: prompt }], max_tokens: 900, temperature: 0 }); break; } catch (e) { if (dbg) dbg.push('error ' + model.split('/').pop() + ': ' + String(e.message || e).slice(0, 120)); }
     }
     const resp = typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response ?? r ?? null); if (dbg) dbg.push(resp.slice(0, 400));
-    for (const line of resp.split('\n')) { const m = line.replace(/[*`]/g, '').match(/^\s*(\d+)\s*[.)]?\s*(?:\d+\s*)?[|:\-–]\s*(KEEP|DROP)\s*[|:\-–]\s*([^|]+?)\s*(?:[|:]\s*(UP|DOWN|MIXED)(?:[\s\-_]*(STRONG|MILD))?\b.*)?$/i); /* '3|KEEP|x', '3. 3|KEEP|x', '3. |KEEP|x' */ let n = +(m?.[1] || 0); if (n > batch.length && n - i >= 1 && n - i <= batch.length) n -= i;   /* some answers keep counting across batches (16, 17…) */
-      if (m && batch[n - 1]) outv[i + n - 1] = { keep: m[2].toUpperCase() === 'KEEP', why: m[3].trim().slice(0, 40), imp: impCode(m[4], m[5]) }; }
+    for (const line of resp.split('\n')) { const m = line.replace(/[*`]/g, '').match(/^\s*(\d+)\s*[.)]?\s*(?:\d+\s*)?[|:\-–]\s*(KEEP|DROP)\s*[|:\-–]\s*([^|]+?)\s*(?:\|.*)?$/i); /* '3|KEEP|x', '3. 3|KEEP|x', '3. |KEEP|x' */ let n = +(m?.[1] || 0); if (n > batch.length && n - i >= 1 && n - i <= batch.length) n -= i;   /* some answers keep counting across batches (16, 17…) */
+      if (m && batch[n - 1]) outv[i + n - 1] = { keep: m[2].toUpperCase() === 'KEEP', why: m[3].trim().slice(0, 40) }; }
   }
   return outv;
 }
@@ -928,22 +926,20 @@ Object.assign(ALIAS, { 'NASDAQ:GOOGL': ['Alphabet', 'Google', 'Waymo', 'YouTube'
   'NASDAQ:NVDA': ['Nvidia'], 'NASDAQ:MSFT': ['Microsoft'], 'NASDAQ:AAPL': ['Apple', 'iPhone'], 'NASDAQ:AMZN': ['Amazon', 'AWS'], 'NYSE:CRM': ['Salesforce'], 'NASDAQ:TSLA': ['Tesla'] });
 const judgeKey = h => h.sym + '|' + String(h.title).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 70);
 // The news judge on its own (15 Dec 2026): India and US queues from jobWatch, newest first, at most 45 headlines a run
-// (3 AI calls). Verdicts in D1 'judged' {key: [keep, why, at, effect]} for 7 days; kept ones with an effect go to the hit-rate log.
+// (3 AI calls). Verdicts in D1 'judged' {key: [keep, why, at]} for 7 days; the effect/tag question was removed on 18 Dec 2026 (no tags in the app).
 async function jobJudge(env) {
   const d = await dbGet(env, ['judged', 'judge_q_in', 'judge_q_us']), J = d.judged?.v || {}, cutJ = Date.now() - 7 * 864e5;
   Object.keys(J).forEach(k => { if (!(J[k][2] > cutJ)) delete J[k]; });
   const q = [...(d.judge_q_in?.v || []), ...(d.judge_q_us?.v || [])].filter(h => !J[judgeKey(h)]);
   const todo = [...new Map(q.map(h => [judgeKey(h), h])).values()].sort((a, b) => b.t - a.t).slice(0, 45);
   if (!todo.length) return 'nothing to judge';
-  const dbg = [], v = await judgeHeadlines(env, todo.map(h => ({ t: h.title, d: h.desc || '', co: [h.name || h.tick] })), dbg), sig = [];
-  let kept = 0, tagged = 0, done = 0;
-  todo.forEach((h, i) => { if (!v[i]) return; done++; J[judgeKey(h)] = [v[i].keep ? 1 : 0, v[i].why, Date.now(), v[i].keep ? v[i].imp || '' : ''];
-    if (v[i].keep) { kept++; if (v[i].imp) { tagged++; sig.push([h.sym, v[i].imp, h.t || Date.now()]); } } });
+  const dbg = [], v = await judgeHeadlines(env, todo.map(h => ({ t: h.title, d: h.desc || '', co: [h.name || h.tick] })), dbg);
+  let kept = 0, done = 0;
+  todo.forEach((h, i) => { if (!v[i]) return; done++; J[judgeKey(h)] = [v[i].keep ? 1 : 0, v[i].why, Date.now()];
+    if (v[i].keep) kept++; });
   await dbPut(env, 'judged', J);
-  if (sig.length) { const L = (await dbGet(env, ['siglog'])).siglog?.v || [], cutL = Date.now() - 45 * 864e5, L2 = L.filter(x => x[2] > cutL);
-    sig.forEach(x => { if (!L2.some(y => y[0] === x[0] && y[2] === x[2])) L2.push(x); }); await dbPut(env, 'siglog', L2.slice(-3000)); }
   const err = dbg.find(x => x.startsWith('error'));
-  return `judged ${done}/${todo.length} (queue ${q.length}), kept ${kept}, tagged ${tagged}` + (err ? ' · AI ERROR ' + err.slice(0, 150) : '');
+  return `judged ${done}/${todo.length} (queue ${q.length}), kept ${kept}` + (err ? ' · AI ERROR ' + err.slice(0, 150) : '');
 }
 async function jobWatch(env, us) {
   const list = ((((await getCfg(env)).watch || {})[us ? 'us' : 'in']) || []).filter(x => !/^INDEX/.test(x.sym));
@@ -975,7 +971,7 @@ async function jobWatch(env, us) {
     await dbPut(env, qk, fresh.sort((a, b) => b.t - a.t).slice(0, 90).map(h => ({ sym: h.sym, tick: h.tick, name: nameOf[h.sym] || h.tick, title: h.title, desc: String(h.desc || '').slice(0, 300), t: h.t })));
     const before = hits.length, keepIt = h => { const v = J[judgeKey(h)]; return v ? v[0] === 1 : !(h.t > now - 30 * 60e3); };
     for (let i = hits.length - 1; i >= 0; i--) if (!keepIt(hits[i])) hits.splice(i, 1);
-    judgedNote = ` · waiting for judge ${fresh.length}, kept ${hits.length}/${before}, tagged ${hits.filter(h => J[judgeKey(h)]?.[3]).length}`;
+    judgedNote = ` · waiting for judge ${fresh.length}, kept ${hits.length}/${before}`;
   } catch (e) { judgedNote = ' · judge error ' + String(e.message || e).slice(0, 40); }
   const top = pickTop(hits, { keep: 8, per: 3, ageH: 48, skip: x => { if ((count[x.sym] || 0) >= 2) return true; count[x.sym] = (count[x.sym] || 0) + 1; return false; } });
   // remember each stock's headlines for a week (the daily theme line is written from these)
@@ -1007,13 +1003,12 @@ async function jobWatch(env, us) {
     await dbPut(env, sk, mem);
     // the Portfolio News slide comes from the same lists (27 Nov 2026): company news first (newest, one per stock), then sector
     // news (one per sector) to fill 8; last 4 days. Each item keeps its label so the slide shows "BEL" or "Defence".
-    const JI = (await dbGet(env, ['judged'])).judged?.v || {}, impOf = x => { if (x.kind !== 'co') return ''; const j = JI[x.sym + '|' + String(x.t).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 70)]; return j ? [j[3] || '', j[1] || ''] : ''; };
     const fresh = Date.now() - 4 * 864e5, tickOf = Object.fromEntries(list.map(x => [x.sym, x.tick])), all = [];
     Object.entries(mem).forEach(([sym, a]) => a.forEach(x => x.at > fresh && all.push({ ...x, sym })));
     all.sort((a, b) => b.at - a.at);
     const seen = new Set(), usedSym = new Set(), usedSec = new Set(), slide = [];
     const take = x => { const k = x.t.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 50); if (seen.has(k) || slide.length >= 8) return; seen.add(k);
-      slide.push({ text: x.t + (x.src ? ' - ' + x.src : ''), link: x.u, sym: x.sym, tick: x.kind === 'co' ? (tickOf[x.sym] || x.label) : '', kind: x.kind, label: x.label, at: x.at, imp: impOf(x) || undefined }); };
+      slide.push({ text: x.t + (x.src ? ' - ' + x.src : ''), link: x.u, sym: x.sym, tick: x.kind === 'co' ? (tickOf[x.sym] || x.label) : '', kind: x.kind, label: x.label, at: x.at }); };
     all.filter(x => x.kind === 'co').forEach(x => { if (!usedSym.has(x.sym)) { usedSym.add(x.sym); take(x); } });
     all.filter(x => x.kind === 'sec').forEach(x => { if (!usedSec.has(x.label)) { usedSec.add(x.label); take(x); } });
     top.length = 0; slide.forEach(x => top.push(x));
@@ -1576,12 +1571,12 @@ async function feed(env) {
   const news = {};
   { const L = d.news_Local, W = d.news_Watch;
     news.Local = { at: L?.at || null, city: L?.v?.city || '', items: (L?.v?.items || []).map(i => ({ t: i.text, u: i.link })) };
-    news.Watch = { at: W?.at || null, items: (W?.v || []).map(i => ({ t: i.text, u: i.link, sym: i.sym, tick: i.tick, kind: i.kind, label: i.label, imp: i.imp })) };
+    news.Watch = { at: W?.at || null, items: (W?.v || []).map(i => ({ t: i.text, u: i.link, sym: i.sym, tick: i.tick, kind: i.kind, label: i.label })) };
     news.Mood = { at: d.mood?.at || null, ...(d.mood?.v || {}) };
     news.Bullion = { at: d.news_Bullion?.at || null, sum: d.news_Bullion?.v?.sum || null };
     news.BySym = { ...(d.news_BySym?.v || {}), ...(d.news_BySymUS?.v || {}) };
     Object.values(news.BySym).forEach(a => a.forEach(x => delete x.k));
-    const WU = d.news_WatchUS; news.WatchUS = { at: WU?.at || null, items: (WU?.v || []).map(i => ({ t: i.text, u: i.link, sym: i.sym, tick: i.tick, kind: i.kind, label: i.label, imp: i.imp })) }; }
+    const WU = d.news_WatchUS; news.WatchUS = { at: WU?.at || null, items: (WU?.v || []).map(i => ({ t: i.text, u: i.link, sym: i.sym, tick: i.tick, kind: i.kind, label: i.label })) }; }
   ['India', 'World', 'Markets', 'USMarkets'].forEach(s => { const x = d['news_' + s]; news[s] = { at: x?.at || null, items: (x?.v || []).map(i => ({ t: i.text, u: i.link })) }; });
   const a = E.aqi;
   const ages = Object.fromEntries(Object.entries(d).filter(([k]) => !['log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'gold_read'].includes(k)).map(([k, x]) => [k, Math.round((Date.now() - x.at) / 1000)]));
