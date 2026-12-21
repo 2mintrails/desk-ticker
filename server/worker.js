@@ -1395,6 +1395,18 @@ async function getCfg(env) {
   return cfg;
 }
 const SETTING_KEYS = /^(Seconds per slide|Show .+ slide|Currency [123]|Night clock (starts|ends))$/;
+// saved cities (⚙ Settings → Location, 21 Dec 2026): one list for all of Shivam's screens; each screen still picks its own place
+function cleanPlaces(a) {
+  const out = [];
+  (Array.isArray(a) ? a : []).forEach(x => {
+    const lat = +(x && x.lat), lon = +(x && x.lon);
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return;
+    const name = String(x.name || '').trim().slice(0, 60); if (!name) return;
+    if (out.some(y => Math.abs(y.lat - lat) < 0.03 && Math.abs(y.lon - lon) < 0.03)) return;   // same place twice
+    out.push({ name, city: String(x.city || '').trim().slice(0, 40), lat: +lat.toFixed(3), lon: +lon.toFixed(3) });
+  });
+  return out.slice(0, 12);
+}
 function cleanWatch(w) {
   const one = x => x && typeof x.sym === 'string' && /^[A-Z]+:[A-Z0-9&._\-]{1,20}$/.test(x.sym) ? {
     sym: x.sym, name: String(x.name || x.sym.split(':')[1]).slice(0, 40), tick: String(x.tick || x.sym.split(':')[1]).slice(0, 20),
@@ -1487,9 +1499,10 @@ async function saveSettings(env, body) {
     if (v === null) delete cfg.settings[k]; else cfg.settings[k] = String(v).slice(0, 60);
   });
   if (body.watch) cfg.watch = cleanWatch(body.watch);
+  if (Array.isArray(body.places)) cfg.places = cleanPlaces(body.places);
   cfg.at = Date.now();
   await dbPut(env, 'cfg', cfg);
-  return [200, { ok: true, settings: cfg.settings, watch: cfg.watch, at: cfg.at }];
+  return [200, { ok: true, settings: cfg.settings, watch: cfg.watch, places: cfg.places || [], at: cfg.at }];
 }
 // find a stock by its ticker: NSE (then BSE) for India, US exchanges for the US
 async function lookup(q, mkt) {
@@ -1586,7 +1599,7 @@ async function feed(env) {
     aqi: a ? { aqi: num(a[0]), name: a[1], at: IST_DMY(a[2]), main: a[3], us: num(a[4]) } : null,
     metar: E.metar || [],
     airports: (E.airports || []).map(x => ({ code: x[0], lat: num(x[1]), lon: num(x[2]), name: x[3], raw: x[4] })),
-    settings: cfg.settings, watchlist: cfg.watch, settingsAt: cfg.at,
+    settings: cfg.settings, watchlist: cfg.watch, places: cfg.places || [], settingsAt: cfg.at,
     tech: d.tech?.v || {},
     outlook: d.outlook?.v || null,
     mkt: { events: mktEvents() },

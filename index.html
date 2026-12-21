@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.49-2026-12-18">
+<meta name="ticker-version" content="v25.50-2026-12-21">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1633,6 +1633,28 @@ body.fx2 .fxsp .mid i{font-style:normal;letter-spacing:0;font-size:1.15em}
 @media (max-aspect-ratio: 13/10){ body.retro .fx, body.fx2.swiss .fx, body.fx2.xmas .fx{height:calc(100% - 6.4vh)!important} body.fx2.anime .fx{height:calc(100% - 8.4vh)!important} body.fx2.anime .fxsp .ends{margin-top:0} }   /* Anime upright: the 1-month labels ran 2 px past the card (UI check, 10 Dec) */
 /* Anime: the small tag line under a stock name ("Falling · ★ $556") was a few px too tight on iPhone (WebKit) */
 body .pl-n small{line-height:1.45;padding-bottom:1px}   /* all themes: the iPhone clipped the tag line (Anime v25.9, E-ink + Calm v25.16) */
+/* Saved cities (21 Dec 2026): on the weather slide the top pill opens a city list (Ambient only, cityOn());
+   Settings → Location = Follow phone / Saved city switch + city chips. The list is shared, the choice is per screen. */
+body.wxcity #pill::after{content:'\25BE';opacity:.8;margin-left:-2px;flex:none}
+.citypop{position:fixed;z-index:30;width:min(240px,70vw);max-height:80vh;overflow-y:auto;box-sizing:border-box;padding:8px;border-radius:16px;
+  background:rgba(23,26,33,.96);color:#eef1f6;border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.45);
+  font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:0;text-transform:none;text-shadow:none}
+.citypop[hidden]{display:none}
+.citypop .mh{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;opacity:.5;padding:6px 8px 4px}
+.citypop button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:10px;font-size:14px;cursor:pointer}
+.citypop button small{display:block;font-size:11px;opacity:.55}
+.citypop button.on{box-shadow:inset 0 0 0 1.5px rgba(120,200,150,.6);color:#7fd6a0;font-weight:700}
+.citypop .sep{height:1px;background:rgba(255,255,255,.08);margin:4px 6px}
+.citypop .ft{font-size:11px;opacity:.5;padding:6px 10px 4px}
+@media (orientation:landscape){ .citypop button{padding:6px 10px;font-size:13px} .citypop .ft{display:none} }
+.setpanel .locseg{display:flex;background:#262b36;border-radius:10px;padding:3px;margin:8px 0}
+.setpanel .locseg button{flex:1;border:0;background:none;border-radius:8px;padding:7px 4px;opacity:.7}
+.setpanel .locseg button.on{background:#3b82f6;opacity:1;font-weight:700}
+.setpanel .locchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.setpanel .locchip{display:inline-flex;align-items:center;background:#222733;border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:0 2px 0 0}
+.setpanel .locchip button{border:0;background:none;padding:6px 4px 6px 12px;font-size:13px}
+.setpanel .locchip button.x{padding:6px 8px 6px 4px;font-size:15px;opacity:.55}
+.setpanel .locchip.on{border-color:#7fd6a0} .setpanel .locchip.on button:first-child{color:#7fd6a0;font-weight:700}
 /* Weather slide v3, Ambient (17 Dec 2026, Shivam picked mockup C "Tiles"): separate tiles for now, air quality, rain, sun,
    humidity and wind, the next 6 hours and the next 3 days. Built by renderWx2; only themes listed in wx2On() show it. */
 .wxn{display:none}
@@ -1913,6 +1935,7 @@ body.anime .olk .mk2{text-shadow:0 1px 3px rgba(0,0,0,.75)}   /* readable over t
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="citypop" id="cityPop" hidden></div>
 <button class="navbtn l" id="navPrev" aria-label="Previous slide">&#8249;</button>
 <button class="navbtn r" id="navNext" aria-label="Next slide">&#8250;</button>
 <i class="navhint l" aria-hidden="true"></i><i class="navhint r" aria-hidden="true"></i>
@@ -2004,6 +2027,19 @@ const LOC = (() => { let l = null; try { l = JSON.parse(localStorage.getItem('de
     l = h && isFinite(h.lat) ? { mode: 'fixed', lat: h.lat, lon: h.lon, name: h.name, city: '' } : { mode: 'follow' }; } catch (e) { l = { mode: 'follow' }; } }
   return l; })();
 const HOME = { lat: LOC.lat != null && isFinite(LOC.lat) ? +LOC.lat : null, lon: LOC.lon != null && isFinite(LOC.lon) ? +LOC.lon : null, name: LOC.name || 'Set your location' };   // the place this screen shows
+// saved cities: one list on the server for all screens (⚙ Settings → Location); FEED is defined later, so read it safely
+function placesList() { try { return FEED && Array.isArray(FEED.places) ? FEED.places : []; } catch (e) { return []; } }
+// once per screen: a city typed before 21 Dec 2026 joins the saved list (needs the updated server and an unlocked screen)
+function importFixedCity() {
+  importFixedCity.tried = true;
+  let done = false; try { done = localStorage.getItem('deskTickerLocImported') === '1'; } catch (e) {}
+  if (done || LOC.mode !== 'fixed' || LOC.lat == null || !FEED || !Array.isArray(FEED.places)) return;
+  const list = FEED.places, mark = () => { try { localStorage.setItem('deskTickerLocImported', '1'); } catch (e) {} };
+  if (list.some(isHerePlace) || list.length >= 12) return mark();
+  saveShared({ places: list.concat([{ name: LOC.name || HOME.name, city: LOC.city || '', lat: LOC.lat, lon: LOC.lon }]) }).then(ok => { if (ok) mark(); });
+}
+function cityOn() { return ['ambient'].includes(LOOK); }   // weather-slide pill opens the city list (Ambient first, 21 Dec 2026)
+function isHerePlace(x) { return LOC.mode === 'fixed' && LOC.lat != null && Math.abs(x.lat - LOC.lat) < 0.03 && Math.abs(x.lon - LOC.lon) < 0.03; }
 function nearBLR(lat, lon) { return lat != null && Math.hypot((lat - 12.95) * 111, (lon - 77.668) * 108) < 30; }   // Bengaluru: HAL's measured weather, the server's local news
 const SUNLAT = () => LAT ?? 21, SUNLON = () => LON ?? 79;   // sunrise maths before a location is chosen: middle of India
 const AWAY_KM = 20;   // further than this from home (by the phone's location) = show local weather instead of HAL
@@ -3583,6 +3619,7 @@ async function loadFeed() {
     const f = await r.json();
     if (!f || f.v !== 2 || !f.quotes || !Object.keys(f.quotes).length) throw new Error('empty feed');
     FEED = f; feedSavedAt = 0; feedErr = ''; dataFrom = 'server'; lastSheetOk = Date.now();
+    if (!importFixedCity.tried) setTimeout(importFixedCity, 3000);
     try { localStorage.setItem(FEED_KEY, JSON.stringify(f)); } catch (e) {}
   } catch (e) {
     feedErr = e.message || String(e);
@@ -4219,6 +4256,8 @@ function show(i) {
     if (k === i) { b.className = 'on'; fill.style.animationDuration = SLIDE_SECONDS + 's'; }
   });
   document.getElementById('title').textContent = slides[i].dataset.title;
+  document.body.classList.toggle('wxcity', cityOn() && slides[i].hasAttribute('data-wx'));
+  if (typeof closeCityPop === 'function') closeCityPop(true);
   document.getElementById('pill').dataset.ep = String(i + 1).padStart(2, '0');
   document.documentElement.style.setProperty('--accent', slides[i].dataset.accent);
   if (slides[i].querySelector('#sparkSvg, #spxSvg')) requestAnimationFrame(drawSpark);
@@ -4345,7 +4384,41 @@ bars.addEventListener('click', e => {
   [...bars.children].forEach((b, k) => { const r = b.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - e.clientX); if (d < bd) { bd = d; best = k; } });
   if (bd < 40) goManual(0, best);
 });
-document.getElementById('pill').addEventListener('click', e => { e.stopPropagation(); if (mode !== 'night') setLock(!locked); });
+document.getElementById('pill').addEventListener('click', e => { e.stopPropagation(); if (mode === 'night') return;
+  if (document.body.classList.contains('wxcity')) { const p = document.getElementById('cityPop'); if (p.hidden) openCityPop(); else closeCityPop(); return; }   // weather slide: city list (pin is in the list)
+  setLock(!locked); });
+// city list on the weather slide: Follow phone, saved cities, Pin. Slides stop while it is open; it closes by itself after 15 s.
+let cityPopTimer = null;
+function openCityPop() {
+  const p = document.getElementById('cityPop'), list = placesList(), r = document.getElementById('pill').getBoundingClientRect();
+  const row = (act, label, sub, on, extra) => '<button data-cact="' + act + '"' + (extra || '') + (on ? ' class="on"' : '') + '><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (on ? '<span>✓</span>' : '') + '</button>';
+  p.innerHTML = row('follow', '📍 Follow phone', LOC.mode === 'follow' ? (HOME.lat != null ? 'Now: ' + esc(HOME.name) : 'Finding where you are…') : 'Uses where this phone is', LOC.mode === 'follow') +
+    '<div class="sep"></div>' + (list.length ? '<div class="mh">Saved cities</div>' + list.map((x, i) => row('use', esc(x.name.split(',')[0]), '', isHerePlace(x), ' data-i="' + i + '"')).join('')
+      : '<div class="ft" style="display:block">No saved cities yet. Add them in ⚙ Settings → Location.</div>') +
+    '<div class="sep"></div>' + row('pin', locked ? '📌 Unpin' : '📌 Pin this slide', '', false) +
+    (list.length ? '<div class="ft">Add or remove cities in ⚙ Settings → Location</div>' : '');
+  p.hidden = false;
+  p.style.top = Math.round(r.bottom + 8) + 'px'; p.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px'; p.style.left = 'auto';
+  clearInterval(timer); clearTimeout(resumeTimer); document.body.classList.add('paused');   // hold the weather slide while choosing
+  clearTimeout(cityPopTimer); cityPopTimer = setTimeout(() => closeCityPop(), 15000);
+}
+function closeCityPop(quiet) {
+  const p = document.getElementById('cityPop'); if (!p || p.hidden) return;
+  p.hidden = true; clearTimeout(cityPopTimer);
+  if (!quiet) start();   // rotation carries on (start() does nothing while pinned)
+}
+document.getElementById('cityPop').addEventListener('click', e => {
+  e.stopPropagation();
+  const b = e.target.closest('[data-cact]'); if (!b) return;
+  const a = b.dataset.cact;
+  if (a === 'pin') { closeCityPop(true); setLock(!locked); return; }
+  if (a === 'use') { const x = placesList()[+b.dataset.i]; closeCityPop(); if (x && !isHerePlace(x)) { useCity(x.lat, x.lon, x.name, x.city); toast('Weather and local news: ' + x.name.split(',')[0]); } return; }
+  if (a === 'follow') { closeCityPop();
+    if (LOC.mode === 'follow') return;
+    if (!('geolocation' in navigator) || location.protocol !== 'https:') { toast('Location isn’t available in this browser'); return; }
+    saveLoc({ mode: 'follow' }); toast('Following this phone…'); checkLocation(true); }
+});
+document.addEventListener('click', e => { const p = document.getElementById('cityPop'); if (!p.hidden && !p.contains(e.target) && !e.target.closest('#pill')) { e.stopPropagation(); closeCityPop(); } }, true);   // tap outside: close only, don't change slide
 applyMode(true); setInterval(() => applyMode(false), 20 * 1000);
 aniUpdate();
 applyLight(); setInterval(applyLight, 20 * 1000);
@@ -4785,7 +4858,7 @@ async function saveShared(body) {
     j = await r.json().catch(() => ({}));
   } catch (e) { r = null; }
   if (r && r.ok) {
-    if (FEED) { FEED.settings = j.settings; FEED.watchlist = j.watch;
+    if (FEED) { FEED.settings = j.settings; FEED.watchlist = j.watch; if (Array.isArray(j.places)) FEED.places = j.places;
       try { localStorage.setItem(FEED_KEY, JSON.stringify(FEED)); } catch (e) {} }
     sheetMap = j.settings || sheetMap; applyEff();
     if (body.watch) setNeedsReload = true;
@@ -4812,7 +4885,7 @@ function saveLoc(o) {
 }
 function useCity(lat, lon, name, city) {
   saveLoc({ mode: 'fixed', lat: +(+lat).toFixed(3), lon: +(+lon).toFixed(3), name, city: city || '' });
-  locNote = ''; setPlace(LOC.lat, LOC.lon, name, LOC.city); renderSettings(); setMsg('Fixed city saved on this device');
+  locNote = ''; setPlace(LOC.lat, LOC.lon, name, LOC.city); renderSettings(); setMsg('This screen now shows ' + String(name).split(',')[0]);
 }
 function workingWatch() {
   const w = (FEED && FEED.watchlist) || { in: IN_STOCKS, large: LARGE_CAPS, us: US_STOCKS.filter(x => !/^INDEX/.test(x.sym)) };
@@ -4845,12 +4918,13 @@ function renderSettings() {
     sec_('night', 'Late-night clock', t12(MODES.night) + ' – ' + t12(MODES.day), '',
       '<label class="setrow"><span>Starts</span><input type="time" data-set="Night clock starts" value="' + MODES.night + '"></label>' +
       '<label class="setrow"><span>Ends</span><input type="time" data-set="Night clock ends" value="' + MODES.day + '"></label>') +
-    sec_('home', 'Location', HOME.lat == null ? '<span class="bad">Not set</span>' : esc(HOME.name) + (LOC.mode === 'fixed' ? ' · fixed' : ' · following'), '',
-      '<small style="opacity:.7">Weather, air quality and local news. Saved only on this device.</small>' +
-      '<div class="setrow locopt' + (LOC.mode === 'follow' ? ' on' : '') + '"><span>📍 Follow this phone<small>' + (LOC.mode === 'follow' ? (locNote ? 'Location ' + esc(locNote) : HOME.lat != null ? 'Now: ' + esc(HOME.name) : 'Finding where you are…') : 'Updates as you move. Good for a phone you carry.') + '</small></span>' +
-        (LOC.mode === 'follow' ? '<b class="ok">On</b>' : '<button data-act="locfollow">Use</button>') + '</div>' +
-      '<div class="setrow locopt' + (LOC.mode === 'fixed' ? ' on' : '') + '"><span>🏙 Fixed city<small>' + (LOC.mode === 'fixed' ? 'Always ' + esc(HOME.name) + ', wherever the phone is' : 'Always this city, wherever the phone is.') + '</small></span>' + (LOC.mode === 'fixed' ? '<b class="ok">On</b>' : '') + '</div>' +
-      '<div class="setrow wadd"><input type="text" id="cityIn" placeholder="Type a city, e.g. Aligarh" autocomplete="off" style="text-transform:none"><button data-act="city">Set city</button></div><small id="locMsg" class="setmsg"></small>') +
+    sec_('home', 'Location', HOME.lat == null ? '<span class="bad">Not set</span>' : esc(HOME.name.split(',')[0]) + (LOC.mode === 'fixed' ? ' · saved city' : ' · following'), '',
+      '<small style="opacity:.7">Weather, air quality and local news.' + (cityOn() ? ' Switch quickly by tapping the city name at the top of the weather slide.' : '') + ' Each screen picks its own; the saved cities are the same on all your screens.</small>' +
+      '<div class="locseg"><button data-act="locfollow"' + (LOC.mode === 'follow' ? ' class="on"' : '') + '>📍 Follow phone</button><button data-act="locsaved"' + (LOC.mode === 'fixed' ? ' class="on"' : '') + '>🏙 Saved city</button></div>' +
+      (LOC.mode === 'follow' ? '<div class="setrow"><small style="opacity:.8;font-size:12px">' + (locNote ? 'Location ' + esc(locNote) : HOME.lat != null ? 'Now: ' + esc(HOME.name) + ' · checked every 30 min' : 'Finding where you are…') + '</small></div>' : '') +
+      '<div class="locchips">' + (placesList().length ? placesList().map((x, i) => '<span class="locchip' + (isHerePlace(x) ? ' on' : '') + '"><button data-act="placeuse" data-i="' + i + '">' + (isHerePlace(x) ? '✓ ' : '') + esc(x.name.split(',')[0]) + '</button><button class="x" data-act="placedel" data-i="' + i + '" title="Remove">×</button></span>').join('')
+        : '<small style="opacity:.6">No saved cities yet. Add one below.</small>') + '</div>' +
+      '<div class="setrow wadd"><input type="text" id="cityIn" placeholder="Add a city, e.g. Noida" autocomplete="off" style="text-transform:none"><button data-act="city">+ Save</button></div><small id="locMsg" class="setmsg"></small>') +
     sec_('devs', 'Devices', DEVS ? DEVS.devices.length + ' unlocked' : 'Tap to see', '',
       (!DEVS ? '<div class="setrow"><button data-act="devload">Show unlocked devices</button></div>' :
         DEVS.devices.slice().sort((a, b) => (b.seen || 0) - (a.seen || 0)).map(d => '<div class="setrow"><span>' + esc(d.name) + (d.id === DEVS.me ? ' <small class="ok" style="display:inline">· this device</small>' : '') +
@@ -4943,10 +5017,28 @@ function renderSettings() {
       try {
         const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=' + encodeURIComponent(q))).json(), x = g.results && g.results[0];
         if (!x) return setMsg('Couldn’t find “' + q + '”. Try the nearest big town.', true);
-        useCity(x.latitude, x.longitude, [x.name, x.admin1].filter(Boolean).join(', '), x.name);
+        const pl = { name: [x.name, x.admin1].filter(Boolean).join(', '), city: x.name, lat: +(+x.latitude).toFixed(3), lon: +(+x.longitude).toFixed(3) }, list = placesList();
+        const have = list.find(y => Math.abs(y.lat - pl.lat) < 0.03 && Math.abs(y.lon - pl.lon) < 0.03);
+        if (!have && list.length >= 12) return setMsg('You can save up to 12 cities. Remove one first.', true);
+        if (!have && !(await saveShared({ places: list.concat([pl]) }))) return;   // saveShared says why it failed
+        const u = have || pl; useCity(u.lat, u.lon, u.name, u.city);
+        setMsg((have ? u.name.split(',')[0] + ' was already saved · ' : 'Saved · ') + 'this screen now shows ' + u.name.split(',')[0]);
       } catch (err) { setMsg('Couldn’t look that up just now. Try again.', true); }
     }
+    else if (act === 'placeuse') { const x = placesList()[+b.dataset.i]; if (x) useCity(x.lat, x.lon, x.name, x.city); }
+    else if (act === 'placedel') {
+      const list = placesList(), x = list[+b.dataset.i]; if (!x) return;
+      if (!confirm('Remove ' + x.name.split(',')[0] + ' from saved cities? Screens showing it keep it until you pick another.')) return;
+      saveShared({ places: list.filter((y, k) => k !== +b.dataset.i) });
+    }
+    else if (act === 'locsaved') {
+      if (LOC.mode === 'fixed') return;
+      const x = placesList()[0];
+      if (x) useCity(x.lat, x.lon, x.name, x.city);
+      else { setMsg('Add a city below first.', true); const el = document.getElementById('cityIn'); if (el) el.focus(); }
+    }
     else if (act === 'locfollow') {
+      if (LOC.mode === 'follow') return;
       if (!('geolocation' in navigator) || location.protocol !== 'https:') return setMsg('Location isn’t available in this browser.', true);
       saveLoc({ mode: 'follow' }); renderSettings(); setMsg('Finding where you are…'); checkLocation(true);
     }
