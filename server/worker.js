@@ -1342,16 +1342,24 @@ function analysts(j, f, n) {
 }
 // the company's website domain (for the stock's icon in the app), e.g. 'https://www.example.com/' → 'example.com'; '' when Yahoo has none
 const webDomain = u => { if (!u) return ''; try { return new URL(/^https?:/i.test(String(u || '')) ? u : 'https://' + u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+// the stock's own dates for the pop-up's Events tab (21 Dec 2026): next results, ex-dividend, dividend paid, last dividend; Yahoo's calendarEvents.
+// Times are ms; er = results date(s) (two = a window), est = Yahoo marks the date as an estimate. Only what Yahoo gives; nothing made up.
+function stockEvents(j, n) {
+  const c = j.calendarEvents || {}, e = c.earnings || {}, ks = j.defaultKeyStatistics || {}, ms = x => { const v = n(x); return v != null && v > 0 ? v * 1000 : null; };
+  const er = (e.earningsDate || []).map(ms).filter(Boolean).sort((a, b) => a - b).slice(0, 2);
+  return { er, est: typeof e.isEarningsDateEstimate === 'boolean' ? e.isEarningsDateEstimate : null, exd: ms(c.exDividendDate), divd: ms(c.dividendDate),
+    last: n(ks.lastDividendValue), lastAt: ms(ks.lastDividendDate) };
+}
 async function fundamentals(env, ys) {
   for (let k = 0; k < 2; k++) {
     const S = await yahooSession(env, k > 0);
-    const r = await fetch('https://query2.finance.yahoo.com/v10/finance/quoteSummary/' + encodeURIComponent(ys) + '?modules=summaryDetail,financialData,defaultKeyStatistics,price,recommendationTrend,upgradeDowngradeHistory,assetProfile&crumb=' + encodeURIComponent(S.crumb), { headers: { 'User-Agent': UA, Cookie: S.cookie } });
+    const r = await fetch('https://query2.finance.yahoo.com/v10/finance/quoteSummary/' + encodeURIComponent(ys) + '?modules=summaryDetail,financialData,defaultKeyStatistics,price,recommendationTrend,upgradeDowngradeHistory,assetProfile,calendarEvents&crumb=' + encodeURIComponent(S.crumb), { headers: { 'User-Agent': UA, Cookie: S.cookie } });
     if (r.status === 401 || r.status === 403) continue;            // session expired: get a new one and try once more
     if (!r.ok) throw new Error('fundamentals ' + r.status);
     const j = (await r.json()).quoteSummary.result[0], f = j.financialData || {}, sd = j.summaryDetail || {}, ks = j.defaultKeyStatistics || {}, pr = j.price || {};
     const n = x => x && x.raw != null && isFinite(x.raw) ? x.raw : null;
     return { pe: n(sd.trailingPE), fpe: n(sd.forwardPE), pb: n(ks.priceToBook), roe: n(f.returnOnEquity), de: n(f.debtToEquity) != null ? n(f.debtToEquity) / 100 : null,
-      rev: n(f.revenueGrowth), margin: n(f.profitMargins), mcap: n(sd.marketCap) ?? n(pr.marketCap), div: n(sd.dividendYield), cur: pr.currency || sd.currency || '', sec: (j.assetProfile || {}).sector || '', web: webDomain((j.assetProfile || {}).website), an: analysts(j, f, n), at: Date.now() };   // sec: Yahoo's sector, for the By sector slides
+      rev: n(f.revenueGrowth), margin: n(f.profitMargins), mcap: n(sd.marketCap) ?? n(pr.marketCap), div: n(sd.dividendYield), cur: pr.currency || sd.currency || '', sec: (j.assetProfile || {}).sector || '', web: webDomain((j.assetProfile || {}).website), an: analysts(j, f, n), ev: stockEvents(j, n), at: Date.now() };   // sec: Yahoo's sector, for the By sector slides
   }
   throw new Error('Yahoo session refused');
 }
@@ -1376,7 +1384,7 @@ async function jobTech(env) {
   const all = [...((cfg.watch || {}).in || []), ...((cfg.watch || {}).us || [])].filter(x => !/^INDEX/.test(x.sym));
   const want = all;
   const old = (await dbGet(env, ['tech'])).tech?.v || {}, out = { ...old }, now = Date.now(), notes = [];
-  const stale = want.filter(x => { const o = old[tickKey(x.sym)]; return !o || now - o.at > 10 * 3600e3 || !o.f || now - (o.f.at || 0) > 24 * 3600e3 || o.f.an === undefined || o.f.sec === undefined || o.f.web === undefined; }).slice(0, 6);
+  const stale = want.filter(x => { const o = old[tickKey(x.sym)]; return !o || now - o.at > 10 * 3600e3 || !o.f || now - (o.f.at || 0) > 24 * 3600e3 || o.f.an === undefined || o.f.sec === undefined || o.f.web === undefined || o.f.ev === undefined; }).slice(0, 6);
   const hm = await dbGet(env, ['heads_in', 'heads_us']), heads = { ...(hm.heads_in?.v || {}), ...(hm.heads_us?.v || {}) };
   for (const x of stale) {
     const k = tickKey(x.sym), ys = yahooSym(x.sym);
@@ -1388,7 +1396,7 @@ async function jobTech(env) {
       let g = 0, l = 0; for (let i = 1; i <= 14; i++) { const d = c[i] - c[i - 1]; if (d > 0) g += d; else l -= d; } g /= 14; l /= 14;
       for (let i = 15; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14; }
       const last = c[c.length - 1];
-      let fz = old[k] && old[k].f && old[k].f.an !== undefined && old[k].f.sec !== undefined && old[k].f.web !== undefined && now - (old[k].f.at || 0) < 24 * 3600e3 ? old[k].f : null, fnote = '';
+      let fz = old[k] && old[k].f && old[k].f.an !== undefined && old[k].f.sec !== undefined && old[k].f.web !== undefined && old[k].f.ev !== undefined && now - (old[k].f.at || 0) < 24 * 3600e3 ? old[k].f : null, fnote = '';
       if (!fz) { try { fz = await fundamentals(env, ys); } catch (e) { fz = (old[k] && old[k].f) || null; fnote = ' (fundamentals: ' + String(e.message || e).slice(0, 30) + ')'; } }
       let th = old[k] && old[k].th && now - old[k].th.at < 24 * 3600e3 ? old[k].th : null;
       if (!th) { th = { text: '', at: now }; const hl = (heads[x.sym] || []).slice(0, 8);
@@ -1409,6 +1417,11 @@ async function jobTech(env) {
   }
   out._mkt = mk; notes.push('market P/E in ' + (mk.in ? mk.in.pe : '-') + ' us ' + (mk.us ? mk.us.pe : '-'));
   await dbPut(env, 'tech', out);
+  // counts only (no names) for the live check: how many stocks have dates for the Events tab
+  try { const day = 864e5, ev = want.map(x => (out[tickKey(x.sym)] || {}).f).filter(f => f && f.ev).map(f => f.ev), up = t => t && t > now - day;
+    await logRun(env, 'events', true, 'checked ' + ev.length + '/' + want.length + ' · results ahead ' + ev.filter(e => up(e.er[e.er.length - 1])).length + ' (estimate ' + ev.filter(e => up(e.er[e.er.length - 1]) && e.est).length + ', window ' + ev.filter(e => e.er.length > 1).length + ')' +
+      ' · ex-dividend ahead ' + ev.filter(e => up(e.exd)).length + ' · dividend paid ahead ' + ev.filter(e => up(e.divd)).length + ' · last dividend known ' + ev.filter(e => e.last).length +
+      ' · results dates within 120 d ' + ev.filter(e => up(e.er[0]) && e.er[0] - now < 120 * day).length + ' · stale (past) results dates ' + ev.filter(e => e.er.length && !up(e.er[e.er.length - 1])).length); } catch (e) {}
   return want.length + ' stocks, ' + stale.length + ' refreshed' + (notes.length ? ': ' + notes.join(', ') : '');
 }
 async function getCfg(env) {
