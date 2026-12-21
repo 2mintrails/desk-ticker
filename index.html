@@ -926,6 +926,25 @@
   /* =================== AMBIENT (smart-display style; no third-party logos or names) =================== */
   .scene{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 1.6s ease;background-size:cover}
   .scene.on{opacity:1}
+  /* Weather slide effects (Ambient only, 22 Dec 2026): clouds, rain, mist, stars and a storm flash sit on the scene colour. They move for a few seconds
+     each time the slide comes into view (class .play), then stay still. */
+  #wxfx{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+  #wxfx.show{opacity:1} body:not(.amb) #wxfx, body.amb.night #wxfx{display:none}
+  #wxfx .fc{position:absolute;border-radius:999px;background:#fff;filter:blur(7px)} #wxfx .fc.d{background:#171e28;filter:blur(14px)}
+  #wxfx .fm{position:absolute;left:-10%;right:-10%;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.95) 50%,rgba(255,255,255,0));filter:blur(6px)}
+  #wxfx[data-k=haze] .fm{filter:blur(14px)}
+  #wxfx .fr{position:absolute;inset:0;background:repeating-linear-gradient(104deg,rgba(190,215,240,0) 0 9px,rgba(190,215,240,.30) 9px 10px,rgba(190,215,240,0) 10px 21px),repeating-linear-gradient(101deg,rgba(190,215,240,0) 0 31px,rgba(190,215,240,.22) 31px 32px,rgba(190,215,240,0) 32px 47px);-webkit-mask:linear-gradient(180deg,transparent 0,#000 18%);mask:linear-gradient(180deg,transparent 0,#000 18%)}
+  #wxfx .fs{position:absolute;inset:0;background-image:radial-gradient(1.3px 1.3px at 12% 22%,#fff,transparent),radial-gradient(1.1px 1.1px at 27% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 41% 30%,#fff,transparent),radial-gradient(1px 1px at 55% 14%,#fff,transparent),radial-gradient(1.2px 1.2px at 66% 36%,#fff,transparent),radial-gradient(1px 1px at 8% 48%,#fff,transparent),radial-gradient(1.4px 1.4px at 90% 44%,#fff,transparent),radial-gradient(1px 1px at 35% 55%,#fff,transparent),radial-gradient(1.2px 1.2px at 72% 8%,#fff,transparent)}
+  #wxfx .ff{position:absolute;left:52%;top:-4%;width:30%;height:46%;opacity:0;background:radial-gradient(ellipse at 50% 0%,rgba(210,200,255,.55),rgba(210,200,255,0) 70%)}
+  @keyframes wxdrift{from{transform:translateX(-5vw)}to{transform:none}}
+  @keyframes wxmist{from{transform:translateX(-6vw)}to{transform:none}}
+  @keyframes wxrain{from{background-position:0 -140px,0 -180px}to{background-position:0 0,0 0}}
+  @keyframes wxtwk{0%{opacity:.3}55%{opacity:1}100%{opacity:.9}}
+  @keyframes wxflash{0%,100%{opacity:0}8%{opacity:.9}14%{opacity:.15}22%{opacity:.75}34%{opacity:0}}
+  #wxfx.play .fc{animation:wxdrift 7s ease-out 1 both} #wxfx.play .fm{animation:wxmist 8s ease-out 1 both}
+  #wxfx.play .fr{animation:wxrain 4.5s cubic-bezier(.2,.7,.3,1) 1 both} #wxfx.play .fs{animation:wxtwk 4s ease-out 1 both}
+  #wxfx.play .ff{animation:wxflash 2.4s ease-out .5s 1 both}
+  @media (prefers-reduced-motion:reduce){ #wxfx *{animation:none!important} }
   body:not(.amb) .scene{display:none}
   .hwx{display:none}
   body.amb{--fg:#fff;--dim:rgba(255,255,255,.72);--line:rgba(255,255,255,.14);--up:#6ee7a8;--down:#ff8f94;--grid:rgba(255,255,255,.35);--gridtxt:rgba(255,255,255,.7);
@@ -1805,7 +1824,7 @@ body.anime .olk .mk2{text-shadow:0 1px 3px rgba(0,0,0,.75)}   /* readable over t
 </style>
 </head>
 <body>
-<div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div>
+<div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxfx" aria-hidden="true"></div>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div><div class="vignette"></div>
 <div class="setwrap" id="setWrap" hidden><div class="setpanel" id="setPanel"></div><div class="csvpop" id="csvPop" hidden></div></div>
@@ -2651,7 +2670,7 @@ function dsWeather() {
   const wind = wxModel && wxModel.current && wxModel.current.wind_speed_10m; if (wind != null) nudges.push('💨 Wind ' + Math.round(wind) + ' km/h');
   const aqi = txt('wAqi'); if (aqi && aqi !== '--') nudges.push('🌫️ AQI ' + aqi + ' ' + txt('wAqiCat'));
   DS.sym = null;
-  dsShell('<div class="hd"><div class="lg" style="background:#2f7fe0">' + esc(txt('wIcon') || '⛅') + '</div><div class="nm">' + esc(place) + '<small>' + esc(txt('wFeel') || 'Now') + '</small></div>' +
+  dsShell('<div class="hd"><div class="lg" style="background:#2f7fe0">' + icoH(esc((document.getElementById('wIcon') || { dataset: {} }).dataset.raw || '⛅')) + '</div><div class="nm">' + esc(place) + '<small>' + esc(txt('wFeel') || 'Now') + '</small></div>' +
     '<div class="px"><b>' + esc(txt('wTemp')) + '</b><span style="color:#8cc8ff">' + esc(txt('wDesc')) + '</span></div><button class="x" aria-label="Close">✕</button></div>' +
     '<div class="wtl"><h4>Next ' + n + ' hours</h4><svg viewBox="0 0 600 70" preserveAspectRatio="none"><polyline points="' + pl + '" fill="none" stroke="#ffb347" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>' +
     '<div class="hrs">' + H.map(x => '<div class="hc"><small>' + x.lbl + '</small><span>' + x.ic + '</span><b>' + Math.round(x.t) + '°</b><i style="height:' +
@@ -4091,19 +4110,23 @@ const SCENES = {
   news:   'linear-gradient(135deg,#17151f 0%,#36324a 55%,#5f5a7d 100%)',
   gold:   'linear-gradient(135deg,#1d1507 0%,#4d3a12 55%,#86641f 100%)',
   clear:  'linear-gradient(160deg,#164a7a 0%,#2f80c4 55%,#7dbdea 100%)',
-  night:  'linear-gradient(160deg,#070b1f 0%,#17214a 55%,#2b3c78 100%)',
+  night:  'radial-gradient(circle at 56% 7%,rgba(235,240,255,.95) 0 1.1%,rgba(190,205,255,.30) 3.2%,rgba(190,205,255,0) 13%),linear-gradient(180deg,#0b1226 0%,#17213f 60%,#232a4d 100%)',
   cloud:  'linear-gradient(160deg,#252c36 0%,#46525f 55%,#6c7a89 100%)',
-  rain:   'linear-gradient(160deg,#16222c 0%,#2a4558 55%,#3f6680 100%)',
-  storm:  'linear-gradient(160deg,#150f22 0%,#33244c 55%,#58406f 100%)',
+  rain:   'linear-gradient(180deg,#232c38 0%,#364352 55%,#4b5a6a 100%)',
+  storm:  'linear-gradient(180deg,#14131f 0%,#262637 55%,#3a3a50 100%)',
+  mist:   'linear-gradient(180deg,#2e343d 0%,#4a525d 55%,#68707b 100%)',
+  haze:   'linear-gradient(180deg,#2f2a25 0%,#4a4036 55%,#6b5d4c 100%)',
 };
 // Daytime (sunrise → sunset) uses these lighter scenes with dark text.
 const SCENES_LIGHT = {
   nifty:'linear-gradient(135deg,#e6f0fb 0%,#c9def5 55%,#9fc4ec 100%)',  india:'linear-gradient(135deg,#fdf0e3 0%,#f9d9b8 55%,#f2b98a 100%)',
   us:'linear-gradient(135deg,#ecebfb 0%,#d4d2f5 55%,#b3b0ea 100%)',     fx:'linear-gradient(135deg,#e3f7f3 0%,#bfeee4 55%,#8fdccd 100%)',
   news:'linear-gradient(135deg,#f3f4f7 0%,#e2e5ec 55%,#c9cfdb 100%)',   gold:'linear-gradient(135deg,#fdf6e3 0%,#f7e5b5 55%,#ecd083 100%)',
-  clear:'linear-gradient(160deg,#e3f2fd 0%,#bfe3fb 55%,#8ccdf5 100%)',  night:'linear-gradient(160deg,#e9ecf5 0%,#d3d9ea 55%,#b7c1dc 100%)',
+  clear:'radial-gradient(circle at 82% 14%,rgba(255,236,170,.95) 0 3%,rgba(255,226,140,.45) 9%,rgba(255,226,140,0) 28%),linear-gradient(180deg,#6fb4ec 0%,#a5d3f4 55%,#d9ecfa 100%)',  night:'linear-gradient(160deg,#e9ecf5 0%,#d3d9ea 55%,#b7c1dc 100%)',
   cloud:'linear-gradient(160deg,#f0f2f5 0%,#dde2e8 55%,#c3cbd5 100%)',  rain:'linear-gradient(160deg,#e6edf3 0%,#cbd8e3 55%,#a8bccd 100%)',
   storm:'linear-gradient(160deg,#efeaf8 0%,#dcd2f0 55%,#bfb0e2 100%)',
+  mist:'linear-gradient(180deg,#98a3b3 0%,#b9c2cf 55%,#d3d9e2 100%)',
+  haze:'radial-gradient(circle at 78% 16%,rgba(255,214,150,.85) 0 3%,rgba(240,190,130,.40) 11%,rgba(240,190,130,0) 30%),linear-gradient(180deg,#c9b79e 0%,#dccdb8 55%,#ebe1d2 100%)',
 };
 const GLOSS_LIGHT = 'radial-gradient(90% 70% at 85% 0%,rgba(255,255,255,.55),transparent 60%),';
 let isLight = false;
@@ -4112,7 +4135,8 @@ function daylightNow() {
   return now >= t.rise && now < t.set;
 }
 function applyLight(force) {
-  const want = THEME === 'ambient' && mode !== 'night' && (XM || daylightNow());   // winter themes keep light cards all day
+  const wxDark = THEME === 'ambient' && slides[idx] && slides[idx].hasAttribute('data-wx') && (wxKind === 'rain' || wxKind === 'storm');   // dark sky, light text, even by day (22 Dec 2026)
+  const want = THEME === 'ambient' && mode !== 'night' && !wxDark && (XM || daylightNow());   // winter themes keep light cards all day
   if (want === isLight && !force) return;
   isLight = want; document.body.classList.toggle('light', want);
   sceneNow = ''; if (slides[idx]) setScene(sceneFor(slides[idx]));
@@ -4138,6 +4162,22 @@ function setScene(name) {
   next.style.backgroundImage = XM ? XSKY[LOOK][name.slice(1)] : isLight ? GLOSS_LIGHT + SCENES_LIGHT[name] : GLOSS + SCENES[name];
   next.classList.add('on'); cur.classList.remove('on');
   sceneOn = sceneOn === 'A' ? 'B' : 'A';
+}
+
+/* ---------- Weather slide effects: which layer for which sky; the short movement is restarted every time the slide appears ---------- */
+const WXFX = {
+  clear: '<i class="fc" style="left:8%;top:18%;width:34vmin;height:9vmin;opacity:.85"></i><i class="fc" style="left:46%;top:36%;width:26vmin;height:7vmin;opacity:.7"></i><i class="fc" style="left:-4%;top:52%;width:30vmin;height:8vmin;opacity:.6"></i>',
+  rain:  '<i class="fc d" style="left:-6%;top:-3%;width:60vmin;height:16vmin;opacity:.75"></i><i class="fc d" style="left:38%;top:-5%;width:70vmin;height:18vmin;opacity:.75"></i><i class="fc d" style="left:72%;top:-2%;width:50vmin;height:14vmin;opacity:.75"></i><i class="fr"></i>',
+  storm: '<i class="fc d" style="left:-8%;top:-6%;width:70vmin;height:20vmin;opacity:.9"></i><i class="fc d" style="left:34%;top:-8%;width:80vmin;height:22vmin;opacity:.95"></i><i class="fc d" style="left:70%;top:-5%;width:60vmin;height:18vmin;opacity:.9"></i><i class="fr" style="opacity:1"></i><i class="ff"></i>',
+  mist:  '<i class="fm" style="top:8%;height:22%;opacity:.55"></i><i class="fm" style="top:34%;height:26%;opacity:.7"></i><i class="fm" style="top:62%;height:30%;opacity:.85"></i>',
+  haze:  '<i class="fm" style="top:6%;height:30%;opacity:.45"></i><i class="fm" style="top:40%;height:30%;opacity:.5"></i><i class="fm" style="top:68%;height:30%;opacity:.55"></i>',
+  night: '<i class="fs"></i>' };
+function wxFxUpdate(replay) {
+  const el = document.getElementById('wxfx'); if (!el) return;
+  const sl = slides[idx], k = THEME === 'ambient' && sl && sl.hasAttribute('data-wx') && WXFX[wxKind] ? wxKind : '';
+  if (k && el.dataset.k !== k) { el.dataset.k = k; el.innerHTML = WXFX[k]; replay = true; }
+  el.classList.toggle('show', !!k);
+  if (k && replay) { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); }
 }
 
 /* ---------- 90s ANIME look: a painted scene behind the cards that follows the weather and the sun ----------
@@ -4302,7 +4342,7 @@ function show(i) {
   document.getElementById('pill').dataset.ep = String(i + 1).padStart(2, '0');
   document.documentElement.style.setProperty('--accent', slides[i].dataset.accent);
   if (slides[i].querySelector('#sparkSvg, #spxSvg')) requestAnimationFrame(drawSpark);
-  setScene(sceneFor(slides[i]));
+  applyLight(false); setScene(sceneFor(slides[i])); wxFxUpdate(true);
   if (XM) { document.body.classList.toggle('xnews', slides[i].dataset.needs === 'news'); xPops(); }
   clearInterval(newsPageTimer);
   const here = slides[i];
@@ -5261,8 +5301,14 @@ function everySecond(fn) { fn(); setTimeout(() => { fn(); setInterval(fn, 1000);
 everySecond(tick);
 
 /* ---------- WEATHER (Open-Meteo, no key) ---------- */
+// drawn icons for mist and haze (22 Dec 2026): the 🌫️ emoji is a faint grey blur on Apple screens. Private-use characters stand in for them
+// in the icon strings; icoH() turns them into inline SVG wherever an icon is shown.
+const IC_MIST = '\uE000', IC_HAZE = '\uE001';
+const SVG_MIST = '<svg class="wxi" viewBox="0 0 64 64" aria-hidden="true" style="width:1em;height:1em;vertical-align:-.12em"><path d="M18 36a10 10 0 0 1 2-19.8A14 14 0 0 1 47 20a9 9 0 0 1 1 16z" fill="#c9d1de" stroke="#9aa6b8" stroke-width="1.5"/><g stroke="#aeb9ca" stroke-width="4" stroke-linecap="round"><path d="M12 44h40"/><path d="M18 51h34"/><path d="M12 58h28"/></g></svg>';
+const SVG_HAZE = '<svg class="wxi" viewBox="0 0 64 64" aria-hidden="true" style="width:1em;height:1em;vertical-align:-.12em"><circle cx="32" cy="26" r="12" fill="#e7b86a"/><g stroke="#b8ad9c" stroke-width="4" stroke-linecap="round"><path d="M10 34h44"/><path d="M16 42h38"/><path d="M10 50h30"/><path d="M18 58h34"/></g></svg>';
+const icoH = e => String(e == null ? '' : e).replace(/\uE000/g, SVG_MIST).replace(/\uE001/g, SVG_HAZE);
 const WMO = {0:['Clear sky','☀️'],1:['Mostly clear','🌤️'],2:['Partly cloudy','⛅'],3:['Overcast','☁️'],
-  45:['Fog','🌫️'],48:['Fog','🌫️'],51:['Light drizzle','🌦️'],53:['Drizzle','🌦️'],55:['Heavy drizzle','🌧️'],
+  45:['Fog',IC_MIST],48:['Fog',IC_MIST],51:['Light drizzle','🌦️'],53:['Drizzle','🌦️'],55:['Heavy drizzle','🌧️'],
   61:['Light rain','🌦️'],63:['Rain','🌧️'],65:['Heavy rain','🌧️'],80:['Rain showers','🌦️'],
   81:['Rain showers','🌧️'],82:['Heavy showers','⛈️'],95:['Thunderstorm','⛈️'],96:['Thunderstorm','⛈️'],99:['Thunderstorm','⛈️']};
 // Forecast (high/low, rain chance, next hours) from Open-Meteo; "now" from a real station report
@@ -5291,9 +5337,9 @@ function parseMetar(line) {
   else if (/\s(VC)?TS(\s|$)/.test(cur)) wx = ['Thunder nearby', '🌩️'];                // thunder heard, no rain falling there
   else if (/\s[-+]?(VC)?(SH)?RA/.test(cur) || /\sSHRA/.test(cur)) wx = [/\s-/.test(cur.match(/\s[-+]?(VC)?(SH)?RA/)?.[0] || '') ? 'Light rain' : 'Rain', '🌧️'];
   else if (/\s[-+]?DZ/.test(cur)) wx = ['Drizzle', '🌦️'];
-  else if (/\sFG\b/.test(cur)) wx = ['Fog', '🌫️'];
-  else if (/\sBR\b/.test(cur)) wx = ['Mist', '🌫️'];
-  else if (/\sHZ\b/.test(line)) wx = ['Haze', '🌫️'];
+  else if (/\sFG\b/.test(cur)) wx = ['Fog', IC_MIST];
+  else if (/\sBR\b/.test(cur)) wx = ['Mist', IC_MIST];
+  else if (/\sHZ\b/.test(line)) wx = ['Haze', IC_HAZE];
   if (!wx) {
     const L = String(line);
     if (/\bOVC\d/.test(L)) wx = ['Overcast', '☁️'];
@@ -5321,7 +5367,8 @@ const WX_GLOW = { clear:'radial-gradient(120% 90% at 10% 0%,rgba(255,190,90,.20)
   night:'radial-gradient(120% 90% at 10% 0%,rgba(110,120,255,.20),transparent 60%)',
   cloud:'radial-gradient(120% 90% at 10% 0%,rgba(170,185,210,.16),transparent 60%)',
   rain:'radial-gradient(120% 90% at 10% 0%,rgba(60,140,255,.24),transparent 60%)',
-  storm:'radial-gradient(120% 90% at 10% 0%,rgba(150,95,255,.26),transparent 60%)' };
+  storm:'radial-gradient(120% 90% at 10% 0%,rgba(150,95,255,.26),transparent 60%)',
+  mist:'radial-gradient(120% 90% at 10% 0%,rgba(170,185,210,.16),transparent 60%)', haze:'radial-gradient(120% 90% at 10% 0%,rgba(230,180,110,.18),transparent 60%)' };
 function nightIcon(ic, day) {          // no sun icons after dark
   if (day) return ic;
   return { '☀️':'🌙', '🌤️':'🌙', '⛅':'☁️', '🌦️':'🌧️' }[ic] || ic;
@@ -5345,7 +5392,7 @@ function renderWeather() {
   const t = o ? o.t : avg('temperature_2m'), rh = Math.round(o ? o.rh : avg('relative_humidity_2m'));
   const wind = o && o.wind != null ? o.wind : Math.round(avg('wind_speed_10m'));
   const feels = o ? heatIndex(t, rh) : alt ? heatIndex(t, rh) : (c.apparent_temperature ?? heatIndex(t, rh));
-  document.getElementById('wIcon').textContent = icon;
+  { const wi = document.getElementById('wIcon'); wi.dataset.raw = icon; wi.innerHTML = icoH(icon); }
   document.getElementById('wTemp').textContent = Math.round(t) + '°';
   // say when the measured "now" is from, right next to it, once the report is more than 20 minutes old
   document.getElementById('wDesc').textContent = desc + (o && o.age > 20 ? ' · ' + o.name + ' ' + new Date(o.at).toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' }) : '');
@@ -5382,12 +5429,12 @@ function renderWeather() {
   document.getElementById('wHum').textContent = rh + '%';
   WX2 = { icon, t, feels, rh, wind, dir: o ? null : c.wind_direction_10m, desc, wetNow: !!(o && /rain|drizzle|shower|^thunderstorm/i.test(desc)), adj, met, dl, hb };
   try { renderWx2(); } catch (e) {}
-  const kind = /Thunder/.test(desc) ? 'storm' : /rain|drizzle|shower/i.test(desc) ? 'rain' : /cloud|overcast|fog|mist|haze/i.test(desc) ? 'cloud' : isDay ? 'clear' : 'night';
+  const kind = /Thunder/.test(desc) ? 'storm' : /rain|drizzle|shower/i.test(desc) ? 'rain' : /fog|mist/i.test(desc) ? (isDay ? 'mist' : 'cloud') : /haze|smoke/i.test(desc) ? (isDay ? 'haze' : 'cloud') : /cloud|overcast/i.test(desc) ? 'cloud' : isDay ? 'clear' : 'night';
   document.getElementById('wxCard').style.setProperty('--wxglow', WX_GLOW[kind]);
   wxKind = kind; aniFog = /fog|mist|haze|smoke/i.test(desc); aniTemp = isFinite(t) ? t : null;
   aniUpdate();
-  const hw = document.getElementById('hWx'); if (hw) hw.textContent = icon + ' ' + Math.round(t) + '°';
-  if (THEME === 'ambient' && slides[idx] && slides[idx].dataset.wx) setScene(sceneFor(slides[idx]));
+  const hw = document.getElementById('hWx'); if (hw) hw.innerHTML = icoH(icon) + ' ' + Math.round(t) + '°';
+  if (THEME === 'ambient' && slides[idx] && slides[idx].dataset.wx) { applyLight(false); setScene(sceneFor(slides[idx])); wxFxUpdate(false); }
   const fmt = d => d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
   document.getElementById('wSrc').textContent =
     ((away || !homeHAL()) && o ? 'Now: measured at ' + o.name + ' airport (' + Math.round(o.km) + ' km away), ' + fmt(o.at)
@@ -5414,7 +5461,7 @@ function renderWeather() {
     const d = document.createElement('div'); d.className = 'hr';
     d.innerHTML = '<span class="tm"></span><span class="ic"></span><span class="tp"></span><span class="rn"></span>';
     d.querySelector('.tm').textContent = (hh % 12 || 12) + (hh < 12 ? 'am' : 'pm');
-    d.querySelector('.ic').textContent = ic;
+    d.querySelector('.ic').innerHTML = icoH(ic);
     d.querySelector('.tp').textContent = Math.round(adj(h.temperature_2m[i], (hrT - Date.now()) / 3600e3)) + '°';
     d.querySelector('.rn').textContent = met
       ? (h.rain_mm[i] >= 0.2 ? h.rain_mm[i].toFixed(1) + 'mm' : '')
@@ -5509,20 +5556,20 @@ function renderWx2() {
     if (ix.length) {
       const lo = Math.min(...ix.map(k => D.temperature_2m_min[k])), hi = Math.max(...ix.map(k => D.temperature_2m_max[k])), sp = (hi - lo) || 1;
       daysHtml = '<div class="r">' + ix.map(k => '<div><b>' + new Date(D.time[k] + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday:'short', timeZone:'Asia/Kolkata' }) + '</b>' +
-        '<i>' + ((WMO[D.weather_code ? D.weather_code[k] : null] || ['', '🌡️'])[1]) + '</i>' +
+        '<i>' + icoH((WMO[D.weather_code ? D.weather_code[k] : null] || ['', '🌡️'])[1]) + '</i>' +
         '<div class="rg"><i style="left:' + ((D.temperature_2m_min[k] - lo) / sp * 100).toFixed(0) + '%;right:' + ((hi - D.temperature_2m_max[k]) / sp * 100).toFixed(0) + '%"></i></div>' +
         '<span class="lh">' + Math.round(D.temperature_2m_max[k]) + '° <span>' + Math.round(D.temperature_2m_min[k]) + '°</span></span></div>').join('') + '</div>';
     }
   }
   box.innerHTML =
-    '<div class="wt w-now"><span class="e">' + W.icon + '</span><div class="t">' + Math.round(W.t) + '°</div><div class="tx"><div class="d">' + esc(txt('wDesc')) + '</div>' +
+    '<div class="wt w-now"><span class="e">' + icoH(W.icon) + '</span><div class="t">' + Math.round(W.t) + '°</div><div class="tx"><div class="d">' + esc(txt('wDesc')) + '</div>' +
       '<div class="f">Feels ' + Math.round(W.feels) + '°' + (hasHL ? '<span class="ps"><br>High ' + hl[0] + '<br>Low ' + hl[1] + '</span><span class="ls"><br>High ' + hl[0] + ' · Low ' + hl[1] + '</span>' : '') +
       '<span class="ls"><br>Humidity ' + W.rh + '% · Wind ' + W.wind + ' km/h</span></div></div></div>' +
     '<div class="wt w-air" style="' + aqStyle + '"><div class="wlab">Air quality' + (aqI >= 0 ? '<i></i>' : '') + '</div><div class="w">' + esc(aqW) + '</div><div class="n">' + esc(aqN) + '</div></div>' +
     '<div class="wt w-rain"><div class="wlab">Rain</div><div class="bigv">' + esc(rainV) + '</div><div class="sm">' + esc(rainS) + '</div></div>' +
     '<div class="wt w-sun"><div class="wlab">Sun</div><div class="arc">' + arc + '</div><div class="sunr"><span>↑ ' + tf(rise) + '</span><span>↓ ' + tf(set) + '</span></div></div>' +
     '<div class="wt w-hw"><div class="two"><div><div class="wlab">Humidity</div><div class="v">' + W.rh + '%</div></div><div><div class="wlab">Wind</div><div class="v">' + W.wind + '<small>km/h' + dir + '</small></div></div></div></div>' +
-    '<div class="wt w-hrs"><div class="wlab">Next 6 hours</div><div class="r">' + hrs6.map(p => '<div><span>' + hlbl(p.h) + '</span><i>' + p.ic + '</i><b>' + Math.round(p.t) + '°</b></div>').join('') + '</div></div>' +
+    '<div class="wt w-hrs"><div class="wlab">Next 6 hours</div><div class="r">' + hrs6.map(p => '<div><span>' + hlbl(p.h) + '</span><i>' + icoH(p.ic) + '</i><b>' + Math.round(p.t) + '°</b></div>').join('') + '</div></div>' +
     '<div class="wt w-days"><div class="wlab">Next 3 days</div>' + daysHtml + '</div>';
 }
 // MET Norway symbol → our weather codes (for the backup forecast)
