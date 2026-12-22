@@ -1,0 +1,346 @@
+/* Archived 22 Dec 2026 from v25.54 (git tag archive/themes-before-removal). Rules only used by this theme; shared rules stayed in index.html. */
+body.anime .metal .chip {color:var(--fg);font-weight:700;font-size:clamp(12px,3.9vh,16px);letter-spacing:1.2px;opacity:1}
+
+html body.anime .bull .metal.mt2 .price {font-size:clamp(24px,min(8.5vh,10.5vw),46px)}
+
+html body.anime .bull .metal .price {font-size:clamp(28px,min(10vh,12vw),54px)}
+
+body.night.anime,
+body.night.anime.anidark {background:#000!important}
+
+body.night.anime .nightv {background:linear-gradient(180deg,#04051a 0%,#0b0a2a 70%,#140c33 100%)}
+
+body.night.anime .n-scene {display:block}
+
+body.night.anime .n-box {color:rgb(255,215,235);opacity:.6}
+
+body.night.anime .n-time {font-weight:800}
+
+body.anime .nightv {--fc:#ff8fc4}
+
+body.anime:not(.anidark) .tag {border-width:2px}
+
+body.anime:not(.anidark) .tag.good {color:#047857;background:rgba(16,185,129,.16);border-color:#059669}
+
+body.anime:not(.anidark) .tag.hot {color:#b45309;background:rgba(245,158,11,.18);border-color:#d97706}
+
+body.anime:not(.anidark) .tag.weak {color:#1d4ed8;background:rgba(59,130,246,.14);border-color:#2563eb}
+
+body.anime:not(.anidark) .tag.high {color:#5b21b6;background:rgba(139,92,246,.14);border-color:#7c3aed}
+
+body.anime:not(.anidark) .tag.pricey {color:#854d0e;background:rgba(234,179,8,.2);border-color:#ca8a04}
+
+body.anime:not(.anidark) .tag.mid {color:#334155;background:rgba(15,23,42,.06);border-color:#64748b}
+
+body.anime:not(.anidark) .tag span {color:#475569;opacity:1}
+
+body.anime:not(.anidark) .tag .anb.g {color:#047857}
+
+body.anime:not(.anidark) .tag .anb.a {color:#92400e}
+
+body.anime:not(.anidark) .tag .anb.r {color:#b91c1c}
+
+body.anime #dsheet {--tbOn:#ff9ad0;--tbTx:#3a0d26;--tbOff:#d8c6ff}
+
+body.anime .gearbtn {color:#fff;opacity:.95;filter:drop-shadow(1.5px 1.5px 0 var(--ink))}
+
+html body.anime .ix-p,
+html body.anime .spx-p {font-size:clamp(34px,12.5vw,60px)}
+
+html body.anime .fx-p {font-size:clamp(30px,11vw,50px)}
+
+html body.anime .metal .price {font-size:clamp(32px,12vw,58px)}
+
+html body.anime .pill {font-size:clamp(10px,3vw,12px)}
+
+.ani,
+.ani-fx {display:none}
+
+body.nofx .ani-fx {display:none!important}
+
+body.anime {--ink:#2a1a5c;--cel:#fff8f1;--fg:#2a1a5c;--dim:#6b5a92;--line:rgba(42,26,92,.22);--up:#14a35a;--down:#e0457b;--grid:rgba(42,26,92,.35);--gridtxt:#6b5a92;--edge:#2a1a5c;--band:rgba(42,26,92,.07);--hd:#fff;background:#5aa8f0;color:var(--fg);font-family:"Zen Maru Gothic","Space Grotesk",sans-serif}
+
+body.anime.anidark {--ink:#120a35;--cel:rgba(20,12,58,.88);--fg:#fff;--dim:#c9b9ff;--line:rgba(255,111,181,.3);--up:#5dff9d;--down:#ff7aa8;--grid:rgba(255,255,255,.3);--gridtxt:#c9b9ff;--edge:#ff6fb5;--band:rgba(255,111,181,.07);background:#140c3a}
+
+body.anime * {font-family:inherit}
+
+body.anime .ani {display:block;position:fixed;inset:0;z-index:0;overflow:hidden}
+
+body.anime .ani-fx {display:block;position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+
+body.anime.night .ani,
+body.anime.night .ani-fx {display:none}
+
+.ani-s {position:absolute;inset:0;opacity:0;transition:opacity 2.5s ease}
+
+.ani-s.on {opacity:1}
+
+.ani-s svg {position:absolute;display:block}
+
+.ani-s .skyl {left:0;bottom:0;width:100%;height:30vh}
+
+.ani-s .wires {left:0;top:3vh;width:100%;height:14vh}
+
+.ani-s .bolt {opacity:0;animation:aniBolt 7s linear infinite}
+
+.ani-s .bolt.bl2 {animation-delay:-3.4s;animation-duration:9s}
+
+.ani-s .flash {position:absolute;inset:0;background:radial-gradient(ellipse at 25% 8%,rgba(225,232,255,.55),transparent 60%);opacity:0;animation:aniBolt 7s linear infinite}
+
+.ani-s .fogb {position:absolute;left:-10%;right:-10%;filter:blur(6px)}
+
+body.anime::after {content:"";position:fixed;inset:0;pointer-events:none;z-index:7;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)}
+
+body.anime.night::after {display:none}
+
+.fx-rain {position:absolute;left:-10%;width:120%;top:-120px;bottom:-120px;opacity:0;transition:opacity 2s;will-change:transform;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='%23d2e6ff' stroke-width='1.2' stroke-linecap='round'%3E%3Cline x1='10' y1='4' x2='6' y2='30'/%3E%3Cline x1='52' y1='50' x2='48' y2='76'/%3E%3Cline x1='94' y1='14' x2='90' y2='40'/%3E%3Cline x1='30' y1='84' x2='26' y2='110'/%3E%3Cline x1='76' y1='92' x2='72' y2='118'/%3E%3C/g%3E%3C/svg%3E") 0 0/120px 120px;animation:aniRain .7s linear infinite;animation-play-state:paused}
+
+.fx-rain.on {animation-play-state:running}
+
+.fx-rain.on {opacity:.45}
+
+.ani-fx.petals .petal {opacity:.9;animation:aniPetal linear infinite}
+
+body.anime .time {font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:0;color:#fff;text-shadow:2px 2px 0 var(--ink),0 0 10px rgba(255,255,255,.35)}
+
+body.anime .time .sec {color:#fff}
+
+body.anime .date,
+body.anime .pan,
+body.anime .pfest,
+body.anime .mkt,
+body.anime .hwx {color:#fff;font-weight:900;text-shadow:1px 1px 0 var(--ink),0 0 6px rgba(0,0,0,.25)}
+
+body.anime .pan b,
+body.anime .pfest b {color:#ffe36e}
+
+body.anime .mkt .open {color:#5dff9d}
+
+body.anime .mkt .shut {color:#ff8a8a}
+
+body.anime .pill {font-family:"Dela Gothic One",sans-serif;background:#ffe36e;color:#2a1a5c;border:2.5px solid #2a1a5c;border-radius:5px;box-shadow:3px 3px 0 #2a1a5c;padding:3px 10px;letter-spacing:1px;backdrop-filter:none;text-transform:uppercase;font-size:clamp(10px,3.2vh,14px)}
+
+body.anime .pill::before {content:"EP." attr(data-ep) " ·";margin-right:-4px}
+
+body.anime .pill i {display:none}
+
+body.anime.anidark .pill {background:#7ff3ff}
+
+body.anime .viewbtn {background:#fff;color:#2a1a5c;border:2.5px solid #2a1a5c;border-radius:14px;box-shadow:3px 3px 0 #2a1a5c;font-weight:900}
+
+body.anime .viewmenu {background:#fff8f1;border:3px solid #2a1a5c;border-radius:14px;box-shadow:5px 5px 0 #2a1a5c}
+
+body.anime .viewmenu button {color:#2a1a5c;font-weight:700}
+
+body.anime .viewmenu button.on {background:#ffe36e;font-weight:900}
+
+body.anime .viewmenu .mh {color:#2a1a5c}
+
+body.anime .navbtn {background:#fff;color:#2a1a5c;border:2.5px solid #2a1a5c;box-shadow:3px 3px 0 #2a1a5c;backdrop-filter:none}
+
+body.anime .toast {background:#fff;color:#2a1a5c;border:2.5px solid #2a1a5c;box-shadow:3px 3px 0 #2a1a5c;font-weight:900}
+
+body.anime .card {background:linear-gradient(115deg,transparent 64%,var(--band) 64%),var(--cel);border:3px solid var(--edge);border-radius:18px;box-shadow:5px 5px 0 var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--fg)}
+
+body.anime.anidark .card {box-shadow:5px 5px 0 var(--ink),0 0 16px rgba(255,111,181,.35)}
+
+body.anime .slide {transform:none;transition:opacity 1s ease}
+
+body.anime .ix-p,
+body.anime .p,
+body.anime .fx-p,
+body.anime .wx-temp,
+body.anime .metal .price,
+body.anime .spx-p,
+body.anime .mood-k,
+body.anime .stat .v,
+body.anime .ix-sub b,
+body.anime .hr .tp,
+body.anime .n-time,
+body.anime .chg,
+body.anime .fx-c,
+body.anime .dchg,
+body.anime .spx-c {font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:0}
+
+body.anime .ix-p,
+body.anime .wx-temp,
+body.anime .spx-p,
+body.anime .metal .price,
+body.anime .fx-p {background:linear-gradient(180deg,#fff7a8 0%,#ffd23f 45%,#ff8a2a 53%,#ff5a3a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;filter:drop-shadow(3px 3px 0 var(--ink));animation:none}
+
+body.anime .wx-temp {background-image:linear-gradient(180deg,#fff 0%,#fff 50%,#cfe6ff 51%,#8fc0ff 100%)}
+
+body.anime .metal.silver .price {background-image:linear-gradient(180deg,#fff 0%,#e9eef5 50%,#aab4c3 52%,#d7dee8 100%)}
+
+body.anime .fx-p {background-image:linear-gradient(180deg,#fff 0%,#d9fff6 48%,#5fd6be 52%,#2fb39a 100%)}
+
+body.anime.anidark .ix-p,
+body.anime.anidark .spx-p {background-image:linear-gradient(180deg,#fff 0%,#bfe9ff 40%,#4a4aa0 50%,#ff8ad1 62%,#ffe3f3 100%)}
+
+body.anime .p {color:var(--fg)}
+
+body.anime .ix-p,
+body.anime .fx-p,
+body.anime .metal .price,
+body.anime .spx-p,
+body.anime .wx-temp {padding-right:.1em;width:fit-content;max-width:none;white-space:nowrap}
+
+body.anime .ix-p {font-size:clamp(26px,min(14vh,6.6vw),64px)}
+
+body.anime .fx-p {font-size:clamp(22px,min(11vh,5.2vw),50px)}
+
+body.anime .metal .price {font-size:clamp(24px,min(13vh,5.2vw),58px)}
+
+body.anime .label {letter-spacing:1px}
+
+body.anime .time {text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+
+body.anime .chg.up,
+body.anime .fx-c.up,
+body.anime .dchg.up,
+body.anime .spx-c.up,
+body.anime .mood-v .chg.up {color:var(--up)}
+
+body.anime .chg.down,
+body.anime .fx-c.down,
+body.anime .dchg.down,
+body.anime .spx-c.down,
+body.anime .mood-v .chg.down {color:var(--down)}
+
+body.anime .chg.big {display:inline-block;color:#fff!important;border:3px solid var(--ink);border-radius:30px;padding:2px 16px 3px;box-shadow:3px 3px 0 var(--ink);background:#23b26d}
+
+body.anime .chg.big.down {background:#e0457b}
+
+body.anime .chg.big:empty {display:none}
+
+body.anime .ix-sub b {color:var(--fg)}
+
+body.anime .ix-name,
+body.anime .fx-k,
+body.anime .tk,
+body.anime .k,
+body.anime .label,
+body.anime .spx-k,
+body.anime .nhead,
+body.anime .chip,
+body.anime .nm,
+body.anime .wx-desc,
+body.anime .mood-v,
+body.anime .per {font-weight:900}
+
+body.anime .ix-name,
+body.anime .fx-k,
+body.anime .tk,
+body.anime .k,
+body.anime .label,
+body.anime .spx-k,
+body.anime .chip,
+body.anime .wx-feel,
+body.anime .wx-sun,
+body.anime .src,
+body.anime .wx-src,
+body.anime .nlist .sr,
+body.anime .mood-s,
+body.anime .mood-leg,
+body.anime .spx-s,
+body.anime .ix-sub,
+body.anime .per span,
+body.anime .tev {color:var(--dim)}
+
+body.anime .ix-name {color:#e0457b;letter-spacing:3px}
+
+body.anime.anidark .ix-name {color:#7ff3ff}
+
+body.anime .chip {background:transparent;border:2px solid var(--ink);color:var(--fg);padding:3px 12px 3px 13px}
+
+body.anime .chip .dot {background:#e0457b}
+
+body.anime .mnote {color:#ffe94a;font-weight:900;font-size:clamp(11px,3.4vh,15px);letter-spacing:.3px;text-shadow:-1.5px -1.5px 0 #111,1.5px -1.5px 0 #111,-1.5px 1.5px 0 #111,1.5px 1.5px 0 #111,0 1.5px 0 #111,0 -1.5px 0 #111}
+
+body.anime .mnote::before {content:"[ "}
+
+body.anime .mnote::after {content:" ]"}
+
+body.anime .mnote:empty::before,
+body.anime .mnote:empty::after {content:none}
+
+body.anime .tile,
+body.anime .tile.up,
+body.anime .tile.down {border-color:var(--edge)}
+
+body.anime .tile.up {background:linear-gradient(160deg,rgba(35,178,109,.20),transparent 55%),var(--cel)}
+
+body.anime .tile.down {background:linear-gradient(160deg,rgba(224,69,123,.20),transparent 55%),var(--cel)}
+
+body.anime .tile.up::before,
+body.anime .tile.down::before {display:none}
+
+body.anime .logo {border:2px solid var(--ink);border-radius:8px!important}
+
+body.anime .badge {background:#ffe36e;color:#2a1a5c;border:2px solid var(--ink);border-radius:8px!important;font-weight:900}
+
+body.anime .badge.emo {background:transparent!important;border:0}
+
+body.anime .fxc,
+body.anime .fxc.up,
+body.anime .fxc.down {border-color:var(--edge)}
+
+body.anime .wx2 {background-image:linear-gradient(115deg,transparent 64%,var(--band) 64%)!important}
+
+body.anime .wx2 .wx-temp {font-size:min(clamp(44px,22vh,112px),23vw)}
+
+body.anime .stat,
+body.anime .hr {background:rgba(255,255,255,.55);border:2.5px solid var(--ink);border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
+
+body.anime.anidark .stat,
+body.anime.anidark .hr {background:rgba(255,255,255,.06);border-color:rgba(255,111,181,.7)}
+
+body.anime .hr .rn {color:#2f7fe0}
+
+body.anime.anidark .hr .rn {color:#7ff3ff}
+
+body.anime .nhead {font-family:"Dela Gothic One",sans-serif;font-weight:400;border-bottom:3px solid var(--edge)}
+
+body.anime .nlist .no {font-family:"Dela Gothic One",sans-serif;color:#fff;background:#e0457b;border:2px solid var(--ink);border-radius:6px;padding:0 5px;font-size:clamp(10px,3vh,13px)}
+
+body.anime .nlist .tt {font-weight:900}
+
+body.anime .metal::before {display:none}
+
+body.anime .gauge {color:var(--fg)}
+
+body.anime .gauge .gl {font-family:"Zen Maru Gothic",sans-serif;font-weight:900}
+
+body.anime #vixMood {filter:none}
+
+body.anime .spark svg circle {stroke:var(--ink)!important}
+
+body.anime .spark svg text {font-family:"Zen Maru Gothic",sans-serif;font-weight:700}
+
+body.anime .w52 {font-weight:900}
+
+body.anime footer {justify-content:center;gap:9px;padding-top:6px}
+
+body.anime footer span {flex:none;width:12px;height:12px;border-radius:0;background:#fff;overflow:visible;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+
+body.anime footer span b {display:none}
+
+body.anime footer span.on {background:#ffe36e;transform:scale(1.45)}
+
+body.anime .n-box {color:#ff9ad0}
+
+@keyframes aniBolt{0%,86%{opacity:0} 87%{opacity:1} 89%{opacity:.15} 91%{opacity:.9} 95%,100%{opacity:0}}
+
+@keyframes aniRain{from{transform:translate3d(0,-120px,0)}to{transform:translate3d(0,0,0)}}
+
+@keyframes aniPetal{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-6vw,55vh) rotate(200deg)}100%{transform:translate(4vw,112vh) rotate(420deg)}}
+
+body.fx2.anime .fx {height:calc(100% - 8.4vh)!important}
+
+body.fx2.anime .fxsp .ends {margin-top:0}
+
+body.anime .navbtn {border:2.5px solid #2a1a5c;box-shadow:3px 3px 0 #2a1a5c}
+
+body.anime .navhint {background:rgba(255,255,255,.7);box-shadow:0 0 0 1.5px #2a1a5c}
+
+body.anime .olk .mk2 {text-shadow:0 1px 3px rgba(0,0,0,.75)}

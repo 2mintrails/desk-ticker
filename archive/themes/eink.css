@@ -1,0 +1,293 @@
+/* Archived 22 Dec 2026 from v25.54 (git tag archive/themes-before-removal). Rules only used by this theme; shared rules stayed in index.html. */
+body.night.swiss .n-box {color:#fff;opacity:.62}
+
+body.night.swiss .n-time::after {content:'';display:block;width:120px;height:2px;background:#e3262f;margin:1.4vh auto 0}
+
+body.swiss .nightv {--fc:#e3262f}
+
+body.swiss #dsheet {--tbOn:#fff;--tbTx:#111;--tbOff:#e4e4e4}
+
+body.swiss #dsheet .dvt button,
+body.swiss #dsheet .dvt button.on {transition:none}
+
+body.swiss .viewmenu .swatches button {border-color:rgba(0,0,0,.15)}
+
+body.swiss .viewmenu .swatches button.on {border-color:#1d2230;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+
+body.swiss .mnote {letter-spacing:1px}
+
+body.swiss {background:#efeae2;--fg:#151515;--dim:#7a746b;--line:rgba(21,21,21,.14);--up:#0f7b4a;--down:#d6452f;--grid:rgba(21,21,21,.25);--gridtxt:#7a746b;color:var(--fg);font-family:"Space Grotesk",Helvetica,Arial,sans-serif}
+
+body.swiss .card {background:transparent;border:0;border-top:2px solid var(--fg);border-radius:0}
+
+body.swiss .card,
+body.swiss .tile,
+body.swiss .fxc,
+body.swiss .stat,
+body.swiss .hr {box-shadow:none}
+
+body.swiss .time,
+body.swiss .p,
+body.swiss .ix-p,
+body.swiss .fx-p,
+body.swiss .wx-temp,
+body.swiss .metal .price,
+body.swiss .spx-p,
+body.swiss .mood-k,
+body.swiss .n-time {font-family:Fraunces,Georgia,serif;font-weight:300;letter-spacing:-1px}
+
+body.swiss .ix-p {font-size:clamp(40px,min(22vh,11vw),110px);letter-spacing:-4px}
+
+body.swiss .pill,
+body.swiss .nhd,
+body.swiss .tk,
+body.swiss .k,
+body.swiss .ix-name,
+body.swiss .spx-k,
+body.swiss .mnote,
+body.swiss .stat .k {letter-spacing:3px;text-transform:uppercase;color:var(--dim);font-weight:500}
+
+body.swiss .pill i {background:#d6452f!important}
+
+body.swiss .nhead {font-weight:700;border-bottom:2px solid var(--fg)}
+
+body.swiss .nlist .tt {font-weight:500}
+
+body.swiss .chg,
+body.swiss .fx-c,
+body.swiss .dchg,
+body.swiss .spx-c {font-weight:500}
+
+body.swiss .tile.up::before,
+body.swiss .tile.down::before {display:none}
+
+body.swiss .tile {border:0!important;border-top:2px solid var(--fg)!important;border-radius:0!important;background:transparent!important}
+
+body.swiss footer span {background:rgba(21,21,21,.12);height:2px}
+
+body.swiss footer span b {background:#d6452f}
+
+body.swiss .badge {background:#151515;color:#efeae2;border-radius:50%}
+
+body.swiss .badge.emo {background:transparent!important}
+
+body.swiss .gold .price {color:#151515}
+
+body.swiss .silver .price {color:#151515}
+
+body.swiss .stat,
+body.swiss .hr {border:0;border-top:1px solid var(--fg);border-radius:0}
+
+body.swiss .viewbtn {background:#151515;color:#efeae2;border:0;border-radius:999px}
+
+body.swiss .viewmenu {background:#f7f3ec;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.14)}
+
+body.swiss .viewmenu button {color:#151515}
+
+body.swiss .viewmenu button.on {background:#e6dfd3}
+
+body.swiss .navbtn {background:#151515;color:#efeae2;backdrop-filter:none}
+
+body.swiss .pan b,
+body.swiss .pfest b {color:#d6452f}
+
+body.swiss .mood-v.vixrow .chg {opacity:.7}
+
+body.swiss .mood-leg,
+body.swiss .mood-s {color:var(--dim)}
+
+body.swiss * {font-family:inherit}
+
+body.swiss .chg,
+body.swiss .fx-c,
+body.swiss .dchg,
+body.swiss .stat .v,
+body.swiss .hr .tp {font-family:"Space Grotesk",sans-serif;font-weight:500}
+
+body.swiss #vixMood {filter:brightness(.72) saturate(1.2)}
+
+body.swiss {--up:#151515;--down:#d6452f}
+
+body.swiss .gauge .z-greed {stroke:#ddd6ca}
+
+body.swiss .gauge .z-neutral {stroke:#a59d91}
+
+body.swiss .gauge .z-fear {stroke:#d6452f}
+
+body.swiss .mood-leg .z-greed {background:#ddd6ca!important}
+
+body.swiss .mood-leg .z-neutral {background:#a59d91!important}
+
+body.swiss .mood-leg .z-fear {background:#d6452f!important}
+
+body.swiss #vixMood {color:#151515!important;filter:none;font-weight:300}
+
+body.swiss #vixMood[data-zone=fear] {color:#d6452f!important}
+
+body.swiss .spark svg circle {stroke:#efeae2!important}
+
+body.swiss .pfest b {color:#151515;font-weight:600}
+
+body.swiss .tile,
+body.swiss .tile.up,
+body.swiss .tile.down,
+body.swiss .tile.big {box-shadow:none!important;outline:0!important}
+
+body.swiss .gauge .gl {font-family:"Space Grotesk",sans-serif;letter-spacing:1px}
+
+body.swiss .pill i {background:#d6452f!important}
+
+body.swiss .hr .rn {color:#151515}
+
+body.swiss .gold .price,
+body.swiss .silver .price {color:#151515}
+
+body.swiss .w52.hi {color:#151515}
+
+body.swiss .w52.lo {color:#d6452f}
+
+body.swiss {background:#ecebe6;--fg:#111;--dim:#555;--line:rgba(17,17,17,.18);--up:#111;--down:#111;--grid:rgba(17,17,17,.3);--gridtxt:#555;--accent:#333}
+
+body.swiss .app,
+body.swiss .viewmenu {filter:grayscale(1)}
+
+body.swiss *,
+body.swiss *::before,
+body.swiss *::after {animation:none!important;transition:none!important}
+
+body.swiss .scene,
+body.swiss .vignette,
+body.swiss .gloss {display:none!important}
+
+body.swiss .time,
+body.swiss .p,
+body.swiss .ix-p,
+body.swiss .fx-p,
+body.swiss .wx-temp,
+body.swiss .metal .price,
+body.swiss .spx-p,
+body.swiss .mood-k,
+body.swiss .n-time {font-family:"Space Grotesk",Helvetica,Arial,sans-serif;font-weight:500;letter-spacing:-1px}
+
+body.swiss .nlist .tt,
+body.swiss .why,
+body.swiss .mood-why {font-family:Georgia,"Times New Roman",serif}
+
+body.swiss .card {border-top:1.5px solid #111;box-shadow:none!important}
+
+body.swiss .pill i,
+body.swiss .pill i.open,
+body.swiss .pill i.shut {background:#111!important}
+
+body.swiss footer span {background:rgba(17,17,17,.15)}
+
+body.swiss footer span b {background:#111}
+
+body.swiss .pan b,
+body.swiss .pfest b,
+body.swiss .w52.lo,
+body.swiss .w52.hi,
+body.swiss .tev,
+body.swiss .gold .price,
+body.swiss .silver .price {color:#111!important}
+
+body.swiss .gauge .z-fear {stroke:#555}
+
+body.swiss .mood-leg .z-fear {background:#555!important}
+
+body.swiss #vixMood[data-zone=fear] {color:#111!important}
+
+body.swiss .grid6 {gap:0;border-top:1.5px solid #111;clip-path:inset(0 1px 1px 0)}
+
+body.swiss .grid6 .tile {border:0!important;border-right:1px solid #c9c7bf!important;border-bottom:1px solid #c9c7bf!important;border-radius:0!important;background:transparent!important;padding-left:12px;padding-right:12px}
+
+body.swiss .tag,
+body.swiss .tag.good,
+body.swiss .tag.hot,
+body.swiss .tag.weak,
+body.swiss .tag.mid,
+body.swiss .tag.high,
+body.swiss .tag.pricey {background:transparent!important;border:1px solid #111!important;border-radius:3px;color:#111!important}
+
+body.swiss .tag *,
+body.swiss .tag .anb {color:#111!important}
+
+body.swiss .tag span,
+body.swiss .tag .anb {color:#555!important}
+
+body.swiss .badge {background:#111;color:#ecebe6}
+
+body.swiss #wAqi,
+body.swiss #wAqi *,
+body.swiss .stat .v,
+body.swiss .stat .v * {color:#111!important}
+
+body.swiss #dsheet {background:rgba(236,235,230,.75)}
+
+body.swiss #dsheet .box {filter:invert(.92) grayscale(1);box-shadow:none}
+
+body.swiss #dsheet .box img {filter:invert(1)}
+
+body.swiss.night .nightv,
+body.swiss .nightv {background:#23221f;--fc:#a8a49a}
+
+body.swiss .grid6,
+body.swiss .grid6.g4 {grid-template-columns:repeat(2,minmax(0,1fr))}
+
+body.swiss .grid6 .tile,
+body.swiss .grid6.g56 .tile {display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;gap:.5vh;padding:1.2vh 3.5vw!important;min-width:0}
+
+body.swiss .grid6 .tile .hd {width:100%;min-width:0}
+
+body.swiss .grid6 .tile .nm {font-size:clamp(12px,3.6vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+body.swiss .grid6 .tile .p {font-size:clamp(18px,6vw,24px);text-align:left}
+
+body.swiss .grid6 .tile .chg {font-size:clamp(11px,3.4vw,14px);justify-self:start}
+
+body.swiss .grid6 .tile .tag {align-self:flex-start;max-width:100%}
+
+body.swiss .grid6 .tile .tag span {display:none}
+
+body.swiss .grid6.g4 > .tile:nth-child(3):last-child,
+body.swiss .grid6.g4 > .tile:only-child,
+body.swiss .grid6:not(.g4) > .tile:nth-child(5):last-child {grid-column:span 2!important}
+
+body.fx2.swiss .fx {height:calc(100% - 6.4vh)!important}
+
+body.swiss .navbtn {border:0;box-shadow:none}
+
+body.swiss .navhint {background:rgba(21,21,21,.35);box-shadow:none}
+
+html body.swiss {--up:#1e7a3a;--down:#c0392b}
+
+html body.swiss .app,
+html body.swiss .viewmenu {filter:none!important}
+
+html body.swiss .logo,
+html body.swiss .badge,
+html body.swiss .flag,
+html body.swiss .nflag,
+html body.swiss .wx-icon,
+html body.swiss .hr .ic,
+html body.swiss .emo,
+html body.swiss img,
+html body.swiss .pfest,
+html body.swiss .viewbtn,
+html body.swiss header .left,
+html body.swiss #pill,
+html body.swiss .mev,
+html body.swiss .ws-h {filter:grayscale(1)}
+
+html body.swiss .vchip,
+html body.swiss .mev,
+html body.swiss .mev .mt,
+html body.swiss .dataline {color:var(--fg)!important;background:transparent!important;border-color:var(--line)!important}
+
+html body.swiss .chip .dot,
+html body.swiss .mev .dot,
+html body.swiss .mev i,
+html body.swiss .mevl .dot,
+html body.swiss .mevl i {background:var(--fg)!important}
+
+html body.swiss .viewbtn {opacity:1!important}

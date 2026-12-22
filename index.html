@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.54-2026-12-22">
+<meta name="ticker-version" content="v25.55-2026-12-22">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -198,7 +198,7 @@
     font-size:clamp(10px,3vh,12px);letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--line);color:var(--dim)}
   .chip .dot{width:6px;height:6px;border-radius:50%;flex:none}
   /* gold & silver labels: easy to read from a distance; units stay lowercase */
-  .metal .chip, body.calm .metal .chip, body.anime .metal .chip{color:var(--fg);font-weight:700;font-size:clamp(12px,3.9vh,16px);letter-spacing:1.2px;opacity:1}
+  .metal .chip, body.calm .metal .chip{color:var(--fg);font-weight:700;font-size:clamp(12px,3.9vh,16px);letter-spacing:1.2px;opacity:1}
   .metal .chip .u{text-transform:none;letter-spacing:.3px}
   .chip{white-space:nowrap;width:max-content;max-width:100%;flex:none}
   .gold .chip .dot{background:var(--gold2)} .silver .chip .dot{background:var(--silver2)}
@@ -216,10 +216,10 @@
   .nlist .tk.sec{background:#2f6fd6!important;color:#fff!important;border-color:#2f6fd6!important}
   .bull .metal > *{flex-shrink:0} .bull .metal > .wk{flex-shrink:1}
   .bull .metal .per{display:none}   /* per-gram removed (27 Nov 2026): the 10g / 1kg price is enough, and it frees space */
-  html body .bull .metal.mt2 .price, html body.anime .bull .metal.mt2 .price{font-size:clamp(24px,min(8.5vh,10.5vw),46px)} .bull .metal.mt3 .dchg{display:none}
+  html body .bull .metal.mt2 .price{font-size:clamp(24px,min(8.5vh,10.5vw),46px)} .bull .metal.mt3 .dchg{display:none}
   .dipv .mo2{display:none} .dipv .mo2.down{color:var(--down,#ff5a5f)} .dipv .mo2.up{color:var(--up,#3ddc84)}
   @media (orientation:portrait) and (max-height:760px){ .bull .dipv .mo{display:none} .bull .dipv .mo2{display:inline} .bull .dipv .dv{margin-bottom:.4vh}
-    .bull .dipv .e1p{display:none} .bull .dipv .mo2::before{content:'to today '} .bull .metal .price, html body.anime .bull .metal .price{font-size:clamp(28px,min(10vh,12vw),54px)} }   /* small iPhones: the big price already says today's rate */   /* small iPhones: the month change joins the "today" label */
+    .bull .dipv .e1p{display:none} .bull .dipv .mo2::before{content:'to today '} .bull .metal .price{font-size:clamp(28px,min(10vh,12vw),54px)} }   /* small iPhones: the big price already says today's rate */   /* small iPhones: the month change joins the "today" label */
   .slide.active > .mevl{animation:none} .mev.now .mt, .mev.soon .mt{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   .wk.dipv.pricey{--wkc:#f5b84a;--wkbg:rgba(245,184,74,.14)}
   .dipv .dv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:.8vh}
@@ -316,7 +316,7 @@
 
   /* ---------- night mode: dim, warm, black (easy on the eyes, OLED friendly) ---------- */
   .nightv{display:none}
-  html:has(body.night), body.night, body.night.anime, body.night.anime.anidark{background:#000!important}   /* every look: pure black edges too (Chrome's bar showing/hiding) */
+  html:has(body.night), body.night{background:#000!important}   /* every look: pure black edges too (Chrome's bar showing/hiding) */
   body.night .bg, body.night .grain, body.night .vignette, body.night .app{display:none}
   body.night .nightv{display:flex;position:fixed;inset:-4px;min-height:100lvh;align-items:center;justify-content:center;background:#000}
   .n-box{text-align:center;color:#c8935a;opacity:.5;transition:transform 2s ease}
@@ -334,18 +334,14 @@
   .n-scene{position:absolute;inset:0;pointer-events:none;display:none}
   body.night.amb .nightv{background:radial-gradient(circle at 28% 35%,rgba(70,160,150,.16),transparent 45%),radial-gradient(circle at 75% 70%,rgba(130,100,220,.14),transparent 45%),#030407}
   body.night.amb .n-box{color:rgb(190,230,225);opacity:.55} body.night.amb .n-time{font-weight:300}
-  body.night.anime .nightv{background:linear-gradient(180deg,#04051a 0%,#0b0a2a 70%,#140c33 100%)}
-  body.night.anime .n-scene{display:block}
-  body.night.anime .n-box{color:rgb(255,215,235);opacity:.6} body.night.anime .n-time{font-weight:800}
   body.night.retro .n-box{color:#ff4b3a;opacity:.85} body.night.retro .n-time{text-shadow:0 0 18px rgba(255,75,58,.7),0 0 4px rgba(255,75,58,.9)}
-  body.night.swiss .n-box{color:#fff;opacity:.62} body.night.swiss .n-time::after{content:'';display:block;width:120px;height:2px;background:#e3262f;margin:1.4vh auto 0}
-  body.night.calm:not(.amb):not(.anime):not(.retro):not(.swiss) .n-box{color:rgb(200,200,210);opacity:.45}
+  body.night.calm:not(.amb):not(.retro) .n-box{color:rgb(200,200,210);opacity:.45}
   /* ---------- focus: a dashed border fills clockwise as the minutes pass ---------- */
   .n-border{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;z-index:1}
   body.night.focus .n-border{display:block}
   .n-border .nb-bg{fill:none;stroke:var(--fc,#c8935a);stroke-opacity:.35;stroke-width:6;stroke-dasharray:14 6}
   .n-border .nb-on{fill:none;stroke:var(--fc,#c8935a);stroke-width:7;stroke-dasharray:14 6;filter:drop-shadow(0 0 3px var(--fc,#c8935a))}
-  body.amb .nightv{--fc:#7fd3c8} body.anime .nightv{--fc:#ff8fc4} body.retro .nightv{--fc:#ff4b3a} body.swiss .nightv{--fc:#e3262f} body.calm:not(.amb):not(.anime):not(.retro):not(.swiss) .nightv{--fc:#6f7f99}
+  body.amb .nightv{--fc:#7fd3c8} body.retro .nightv{--fc:#ff4b3a} body.calm:not(.amb):not(.retro) .nightv{--fc:#6f7f99}
   .n-info .fdot{color:var(--fc,#c8935a)}
   body.night.focus .n-date, body.night.focus #nSky{display:none}
   .n-hint{position:fixed;left:50%;bottom:max(24px,6vh);transform:translate(-50%,10px);z-index:3;opacity:0;transition:.35s;pointer-events:none;
@@ -373,15 +369,6 @@
   .tag{max-width:100%;box-sizing:border-box} .tag .anb{font-style:normal;margin-left:auto;padding-left:8px;white-space:nowrap;font-size:.88em;opacity:.9;min-width:0;overflow:hidden;text-overflow:ellipsis} .tag .anb.g{color:#7ee2a8} .tag .anb.a{color:#fcd34d} .tag .anb.r{color:#fca5a5}
   body.amb.light .tag .anb.g{color:#047857} body.amb.light .tag .anb.a{color:#92400e} body.amb.light .tag .anb.r{color:#b91c1c}
   /* Anime 90s by day: cream tiles, so tags get dark ink (strong borders to match the comic look) */
-  body.anime:not(.anidark) .tag{border-width:2px}
-  body.anime:not(.anidark) .tag.good{color:#047857;background:rgba(16,185,129,.16);border-color:#059669}
-  body.anime:not(.anidark) .tag.hot{color:#b45309;background:rgba(245,158,11,.18);border-color:#d97706}
-  body.anime:not(.anidark) .tag.weak{color:#1d4ed8;background:rgba(59,130,246,.14);border-color:#2563eb}
-  body.anime:not(.anidark) .tag.high{color:#5b21b6;background:rgba(139,92,246,.14);border-color:#7c3aed}
-  body.anime:not(.anidark) .tag.pricey{color:#854d0e;background:rgba(234,179,8,.2);border-color:#ca8a04}
-  body.anime:not(.anidark) .tag.mid{color:#334155;background:rgba(15,23,42,.06);border-color:#64748b}
-  body.anime:not(.anidark) .tag span{color:#475569;opacity:1}
-  body.anime:not(.anidark) .tag .anb.g{color:#047857} body.anime:not(.anidark) .tag .anb.a{color:#92400e} body.anime:not(.anidark) .tag .anb.r{color:#b91c1c}
   #dsheet .anl{margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
   #dsheet .anl .ah{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;opacity:.6;margin-bottom:6px}
   #dsheet .anl .av b{font-size:18px} #dsheet .anl .av span{opacity:.65;margin-left:6px;font-size:13px}
@@ -479,8 +466,7 @@
   .holdhint.on{opacity:1;transform:translate(-50%,0)}
   /* Overview / Analysis tabs on the stock card: the selected tab takes the theme's colour */
   #dsheet{--tbOn:#9db8ff;--tbTx:#0c1430;--tbOff:#c9cfe6}
-  body.calm:not(.amb):not(.anime):not(.retro):not(.swiss):not(.xmas) #dsheet{--tbOn:#c9d1e0;--tbTx:#151922;--tbOff:#b4bccb} body.retro #dsheet{--tbOn:#39ff6a;--tbTx:#04210c;--tbOff:#8fe8a8}
-  body.anime #dsheet{--tbOn:#ff9ad0;--tbTx:#3a0d26;--tbOff:#d8c6ff} body.swiss #dsheet{--tbOn:#fff;--tbTx:#111;--tbOff:#e4e4e4}
+  body.calm:not(.amb):not(.retro):not(.xmas) #dsheet{--tbOn:#c9d1e0;--tbTx:#151922;--tbOff:#b4bccb} body.retro #dsheet{--tbOn:#39ff6a;--tbTx:#04210c;--tbOff:#8fe8a8}
   body.xsnow #dsheet{--tbOn:#e6f1fb;--tbTx:#0c447c;--tbOff:#b5d4f4}
   #dsheet .dvt{grid-column:1/-1;display:flex;gap:6px;padding:4px;border-radius:12px;background:rgba(255,255,255,.07)}
   #dsheet .dvt button{flex:1;font:inherit;font-size:15px;font-weight:700;padding:9px 0;border:0;border-radius:9px;background:none;color:var(--tbOff);cursor:pointer}
@@ -504,7 +490,6 @@
   #dsheet .dpane.ov.on{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.6vh 2.6vw}
   @media (orientation:landscape){ #dsheet .dnwt{grid-column:1/-1} #dsheet .dnw a{padding:4px 0} #dsheet .dnw a:nth-child(n+3){display:none}
     #dsheet .dnw a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} }   /* landscape: two one-line headlines so the chart keeps its room */
-  body.swiss #dsheet .dvt button, body.swiss #dsheet .dvt button.on{transition:none}
   @media (orientation:portrait) and (max-aspect-ratio: 4/5){
     #dsheet .dpane.ov.on{grid-template-columns:minmax(0,1fr);gap:1.4vh}
     #dsheet .box{grid-template-columns:minmax(0,1fr);width:94vw;padding:2vh 4.5vw;gap:1.4vh}
@@ -770,7 +755,6 @@
   .gearbtn svg{width:18px;height:18px;display:block}
   .gearbtn::after{content:"";position:absolute;inset:-12px}         /* a comfortable tap area */
   .gearbtn:hover, .gearbtn:active{opacity:1;transform:rotate(60deg)}
-  body.anime .gearbtn{color:#fff;opacity:.95;filter:drop-shadow(1.5px 1.5px 0 var(--ink))}
   /* settings panel (same plain look in every theme) */
   .setwrap{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;
     padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
@@ -864,8 +848,8 @@
   .viewmenu .swatches{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:6px 12px 10px;min-width:290px}
   .viewmenu .swatches button{flex:none;width:28px!important;height:28px;margin:0!important;padding:0!important;border-radius:50%!important;background:var(--sw)!important;border:2px solid rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);cursor:pointer}
   .viewmenu .swatches button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
-  body.light .viewmenu .swatches button, body.swiss .viewmenu .swatches button{border-color:rgba(0,0,0,.15)}
-  body.light .viewmenu .swatches button.on, body.swiss .viewmenu .swatches button.on{border-color:#1d2230;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+  body.light .viewmenu .swatches button{border-color:rgba(0,0,0,.15)}
+  body.light .viewmenu .swatches button.on{border-color:#1d2230;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
   .viewmenu .swatches .ssep{width:1px;height:22px;background:currentColor;opacity:.25}
   .viewmenu .devs{grid-template-columns:1fr 1fr 1fr} .viewmenu .devs button{padding:7px 6px;font-size:12px;text-align:center}
   @media (max-height:520px){ .viewmenu button{padding:6px 12px} .viewmenu .sep{margin:2px 0} }
@@ -1215,73 +1199,15 @@
   .viewmenu .sep{height:1px;margin:6px 4px;background:rgba(127,127,127,.25)}
 
   /* ===================== NEWSPAPER (editorial / broadsheet) ===================== */
-  body.swiss .mnote{letter-spacing:1px}
 
   /* ===================== SWISS (International Typographic Style) ===================== */
-  body.swiss{background:#efeae2;--fg:#151515;--dim:#7a746b;--line:rgba(21,21,21,.14);--up:#0f7b4a;--down:#d6452f;--grid:rgba(21,21,21,.25);--gridtxt:#7a746b;color:var(--fg);font-family:"Space Grotesk",Helvetica,Arial,sans-serif}
-  body.swiss .card{background:transparent;border:0;border-top:2px solid var(--fg);border-radius:0}
-  body.swiss .card, body.swiss .tile, body.swiss .fxc, body.swiss .stat, body.swiss .hr{box-shadow:none}
-  body.swiss .time, body.swiss .p, body.swiss .ix-p, body.swiss .fx-p, body.swiss .wx-temp, body.swiss .metal .price, body.swiss .spx-p, body.swiss .mood-k, body.swiss .n-time{font-family:Fraunces,Georgia,serif;font-weight:300;letter-spacing:-1px}
-  body.swiss .ix-p{font-size:clamp(40px,min(22vh,11vw),110px);letter-spacing:-4px}
-  body.swiss .pill, body.swiss .nhd, body.swiss .tk, body.swiss .k, body.swiss .ix-name, body.swiss .spx-k, body.swiss .mnote, body.swiss .stat .k{letter-spacing:3px;text-transform:uppercase;color:var(--dim);font-weight:500}
-  body.swiss .pill i{background:#d6452f!important}
-  body.swiss .nhead{font-weight:700;border-bottom:2px solid var(--fg)}
-  body.swiss .nlist .tt{font-weight:500}
-  body.swiss .chg, body.swiss .fx-c, body.swiss .dchg, body.swiss .spx-c{font-weight:500}
-  body.swiss .tile.up::before, body.swiss .tile.down::before{display:none}
-  body.swiss .tile{border:0!important;border-top:2px solid var(--fg)!important;border-radius:0!important;background:transparent!important}
-  body.swiss footer span{background:rgba(21,21,21,.12);height:2px} body.swiss footer span b{background:#d6452f}
-  body.swiss .badge{background:#151515;color:#efeae2;border-radius:50%} body.swiss .badge.emo{background:transparent!important}
-  body.swiss .gold .price{color:#151515} body.swiss .silver .price{color:#151515}
-  body.swiss .stat, body.swiss .hr{border:0;border-top:1px solid var(--fg);border-radius:0}
-  body.swiss .viewbtn{background:#151515;color:#efeae2;border:0;border-radius:999px}
-  body.swiss .viewmenu{background:#f7f3ec;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.14)}
-  body.swiss .viewmenu button{color:#151515} body.swiss .viewmenu button.on{background:#e6dfd3}
-  body.swiss .navbtn{background:#151515;color:#efeae2;backdrop-filter:none}
-  body.swiss .pan b, body.swiss .pfest b{color:#d6452f}
-  body.swiss .mood-v.vixrow .chg{opacity:.7}
-  body.swiss .mood-leg, body.swiss .mood-s{color:var(--dim)}
   /* one family of type per look: no monospace anywhere (number rules above are more specific and still apply) */
-  body.swiss *{font-family:inherit}
-  body.swiss .chg, body.swiss .fx-c, body.swiss .dchg, body.swiss .stat .v, body.swiss .hr .tp{font-family:"Space Grotesk",sans-serif;font-weight:500}
-  body.swiss #vixMood{filter:brightness(.72) saturate(1.2)}
 
   /* ---- Swiss: ink, warm greys and one red accent — no other colours ---- */
-  body.swiss{--up:#151515;--down:#d6452f}
-  body.swiss .gauge .z-greed{stroke:#ddd6ca} body.swiss .gauge .z-neutral{stroke:#a59d91} body.swiss .gauge .z-fear{stroke:#d6452f}
-  body.swiss .mood-leg .z-greed{background:#ddd6ca!important} body.swiss .mood-leg .z-neutral{background:#a59d91!important} body.swiss .mood-leg .z-fear{background:#d6452f!important}
-  body.swiss #vixMood{color:#151515!important;filter:none;font-weight:300} body.swiss #vixMood[data-zone=fear]{color:#d6452f!important}
-  body.swiss .spark svg circle{stroke:#efeae2!important}
-  body.swiss .pfest b{color:#151515;font-weight:600}
-  body.swiss .tile, body.swiss .tile.up, body.swiss .tile.down, body.swiss .tile.big{box-shadow:none!important;outline:0!important}
-  body.swiss .gauge .gl{font-family:"Space Grotesk",sans-serif;letter-spacing:1px}
-  body.swiss .pill i{background:#d6452f!important}
-  body.swiss .hr .rn{color:#151515} body.swiss .gold .price, body.swiss .silver .price{color:#151515}
-  body.swiss .w52.hi{color:#151515} body.swiss .w52.lo{color:#d6452f}
-  /* ===== E-INK (replaces Swiss; keeps the 'swiss' key so phones already on Swiss move over): ink on paper, no colour, no motion ===== */
-  body.swiss{background:#ecebe6;--fg:#111;--dim:#555;--line:rgba(17,17,17,.18);--up:#111;--down:#111;--grid:rgba(17,17,17,.3);--gridtxt:#555;--accent:#333}
-  body.swiss .app, body.swiss .viewmenu{filter:grayscale(1)}                  /* logos, emoji and icons in greys too */
-  body.swiss *, body.swiss *::before, body.swiss *::after{animation:none!important;transition:none!important}   /* page-turn cuts, nothing moves */
-  body.swiss .scene, body.swiss .vignette, body.swiss .gloss{display:none!important}
-  body.swiss .time, body.swiss .p, body.swiss .ix-p, body.swiss .fx-p, body.swiss .wx-temp, body.swiss .metal .price, body.swiss .spx-p, body.swiss .mood-k, body.swiss .n-time{font-family:"Space Grotesk",Helvetica,Arial,sans-serif;font-weight:500;letter-spacing:-1px}
-  body.swiss .nlist .tt, body.swiss .why, body.swiss .mood-why{font-family:Georgia,"Times New Roman",serif}
-  body.swiss .card{border-top:1.5px solid #111;box-shadow:none!important}
-  body.swiss .pill i, body.swiss .pill i.open, body.swiss .pill i.shut{background:#111!important}
-  body.swiss footer span{background:rgba(17,17,17,.15)} body.swiss footer span b{background:#111}
-  body.swiss .pan b, body.swiss .pfest b, body.swiss .w52.lo, body.swiss .w52.hi, body.swiss .tev, body.swiss .gold .price, body.swiss .silver .price{color:#111!important}
-  body.swiss .gauge .z-fear{stroke:#555} body.swiss .mood-leg .z-fear{background:#555!important} body.swiss #vixMood[data-zone=fear]{color:#111!important}
-  /* portfolio: ink grid, ruled cells instead of boxes */
-  body.swiss .grid6{gap:0;border-top:1.5px solid #111;clip-path:inset(0 1px 1px 0)}
-  body.swiss .grid6 .tile{border:0!important;border-right:1px solid #c9c7bf!important;border-bottom:1px solid #c9c7bf!important;border-radius:0!important;background:transparent!important;padding-left:12px;padding-right:12px}
-  body.swiss .tag, body.swiss .tag.good, body.swiss .tag.hot, body.swiss .tag.weak, body.swiss .tag.mid, body.swiss .tag.high, body.swiss .tag.pricey{background:transparent!important;border:1px solid #111!important;border-radius:3px;color:#111!important}
-  body.swiss .tag *, body.swiss .tag .anb{color:#111!important} body.swiss .tag span, body.swiss .tag .anb{color:#555!important}
-  body.swiss .badge{background:#111;color:#ecebe6}
-  body.swiss #wAqi, body.swiss #wAqi *, body.swiss .stat .v, body.swiss .stat .v *{color:#111!important}   /* coloured readings (AQI) stay dark ink */
+  /* ===== E-INK (replaces Swiss; keeps the 'swiss' key so phones already on Swiss move over): ink on paper, no colour, no motion ===== */                  /* logos, emoji and icons in greys too */   /* page-turn cuts, nothing moves */
+  /* portfolio: ink grid, ruled cells instead of boxes */   /* coloured readings (AQI) stay dark ink */
   /* tap-open card: the same paper and ink */
-  body.swiss #dsheet{background:rgba(236,235,230,.75)}
-  body.swiss #dsheet .box{filter:invert(.92) grayscale(1);box-shadow:none} body.swiss #dsheet .box img{filter:invert(1)}
   /* night: just the clock, grey on darker paper */
-  body.swiss.night .nightv, body.swiss .nightv{background:#23221f;--fc:#a8a49a}
   /* pixel look: the newer parts of the display */
   body.led .viewbtn{font-family:Silkscreen,monospace;text-transform:uppercase;border-radius:0;background:transparent;border:1px solid var(--cyan);color:var(--cyan)}
   body.led .viewmenu{border-radius:0;background:#000;border:1px solid var(--cyan);box-shadow:none}
@@ -1323,12 +1249,6 @@
     .grid6, .grid6.g4{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:minmax(0,1fr);gap:10px}
     .grid6 > .tile{grid-column:auto!important}   /* one column here: nothing to stretch */
     /* e-ink: two columns of ruled cells on the phone too (the ink-grid layout) */
-    body.swiss .grid6, body.swiss .grid6.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
-    body.swiss .grid6 .tile, body.swiss .grid6.g56 .tile{display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;gap:.5vh;padding:1.2vh 3.5vw!important;min-width:0}
-    body.swiss .grid6 .tile .hd{width:100%;min-width:0} body.swiss .grid6 .tile .nm{font-size:clamp(12px,3.6vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    body.swiss .grid6 .tile .p{font-size:clamp(18px,6vw,24px);text-align:left} body.swiss .grid6 .tile .chg{font-size:clamp(11px,3.4vw,14px);justify-self:start}
-    body.swiss .grid6 .tile .tag{align-self:flex-start;max-width:100%} body.swiss .grid6 .tile .tag span{display:none}
-    body.swiss .grid6.g4 > .tile:nth-child(3):last-child, body.swiss .grid6.g4 > .tile:only-child, body.swiss .grid6:not(.g4) > .tile:nth-child(5):last-child{grid-column:span 2!important}
     .grid6 .tile{padding:1.4vh 5vw;gap:.6vh}
     .tile .p{font-size:clamp(22px,8vw,34px)} .tile .nm{font-size:clamp(14px,4.4vw,18px)} .tile .chg{font-size:clamp(13px,4vw,17px)}
     /* five or six stocks on a slide: each tile is one compact row (name left, price and move right) so nothing is cut */
@@ -1385,139 +1305,27 @@
     .mrange{right:2vw}
     .mrange button{font-size:clamp(11px,3.2vw,13px);padding:3px 10px}
     /* themes that size their big numbers by screen width need a portrait size too */
-    html body.anime .ix-p, html body.anime .spx-p{font-size:clamp(34px,12.5vw,60px)}
-    html body.anime .fx-p{font-size:clamp(30px,11vw,50px)}
-    html body.anime .metal .price{font-size:clamp(32px,12vw,58px)}
-    html body.anime .pill{font-size:clamp(10px,3vw,12px)}
-  }
-  .ani, .ani-fx{display:none}
-  body.nofx .ani-fx{display:none!important} body.nofx::after{display:none!important}
-  body.anime{--ink:#2a1a5c;--cel:#fff8f1;--fg:#2a1a5c;--dim:#6b5a92;--line:rgba(42,26,92,.22);--up:#14a35a;--down:#e0457b;
-    --grid:rgba(42,26,92,.35);--gridtxt:#6b5a92;--edge:#2a1a5c;--band:rgba(42,26,92,.07);--hd:#fff;
-    background:#5aa8f0;color:var(--fg);font-family:"Zen Maru Gothic","Space Grotesk",sans-serif}
-  body.anime.anidark{--ink:#120a35;--cel:rgba(20,12,58,.88);--fg:#fff;--dim:#c9b9ff;--line:rgba(255,111,181,.3);--up:#5dff9d;--down:#ff7aa8;
-    --grid:rgba(255,255,255,.3);--gridtxt:#c9b9ff;--edge:#ff6fb5;--band:rgba(255,111,181,.07);background:#140c3a}
-  body.anime *{font-family:inherit}
-  body.anime .ani{display:block;position:fixed;inset:0;z-index:0;overflow:hidden}
-  body.anime .ani-fx{display:block;position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
-  body.anime.night .ani, body.anime.night .ani-fx{display:none}
-  .ani-s{position:absolute;inset:0;opacity:0;transition:opacity 2.5s ease}
-  .ani-s.on{opacity:1}
-  .ani-s svg{position:absolute;display:block}
-  .ani-s .skyl{left:0;bottom:0;width:100%;height:30vh}
-  .ani-s .wires{left:0;top:3vh;width:100%;height:14vh}
+  } body.nofx::after{display:none!important}
   /* storm: the bolts and the sky light up for a moment every few seconds */
-  .ani-s .bolt{opacity:0;animation:aniBolt 7s linear infinite} .ani-s .bolt.bl2{animation-delay:-3.4s;animation-duration:9s}
-  .ani-s .flash{position:absolute;inset:0;background:radial-gradient(ellipse at 25% 8%,rgba(225,232,255,.55),transparent 60%);opacity:0;animation:aniBolt 7s linear infinite}
-  @keyframes aniBolt{0%,86%{opacity:0} 87%{opacity:1} 89%{opacity:.15} 91%{opacity:.9} 95%,100%{opacity:0}}
-  .ani-s .fogb{position:absolute;left:-10%;right:-10%;filter:blur(6px)}
   /* scanlines, like an old tape */
-  body.anime::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:7;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)}
-  body.anime.night::after{display:none}
   /* rain and petals drift over everything, very faintly */
-  .fx-rain{position:absolute;left:-10%;width:120%;top:-120px;bottom:-120px;opacity:0;transition:opacity 2s;will-change:transform;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg stroke='%23d2e6ff' stroke-width='1.2' stroke-linecap='round'%3E%3Cline x1='10' y1='4' x2='6' y2='30'/%3E%3Cline x1='52' y1='50' x2='48' y2='76'/%3E%3Cline x1='94' y1='14' x2='90' y2='40'/%3E%3Cline x1='30' y1='84' x2='26' y2='110'/%3E%3Cline x1='76' y1='92' x2='72' y2='118'/%3E%3C/g%3E%3C/svg%3E") 0 0/120px 120px;
-    animation:aniRain .7s linear infinite;animation-play-state:paused}
-  @keyframes aniRain{from{transform:translate3d(0,-120px,0)}to{transform:translate3d(0,0,0)}}
-  .fx-rain.on{animation-play-state:running}
-  .fx-rain.on{opacity:.45}
   .petal{position:absolute;top:-4vh;will-change:transform;width:12px;height:8px;border-radius:70% 0 70% 0;background:#ffc2da;border:1px solid #c2457e;opacity:0;transition:opacity 2s}
-  .ani-fx.petals .petal{opacity:.9;animation:aniPetal linear infinite}
-  @keyframes aniPetal{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-6vw,55vh) rotate(200deg)}100%{transform:translate(4vw,112vh) rotate(420deg)}}
   /* header sits on the sky: white type with an ink outline */
-  body.anime .time{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:0;color:#fff;text-shadow:2px 2px 0 var(--ink),0 0 10px rgba(255,255,255,.35)}
-  body.anime .time .sec{color:#fff}
-  body.anime .date, body.anime .pan, body.anime .pfest, body.anime .mkt, body.anime .hwx{color:#fff;font-weight:900;text-shadow:1px 1px 0 var(--ink),0 0 6px rgba(0,0,0,.25)}
-  body.anime .pan b, body.anime .pfest b{color:#ffe36e}
-  body.anime .mkt .open{color:#5dff9d} body.anime .mkt .shut{color:#ff8a8a}
-  body.anime .pill{font-family:"Dela Gothic One",sans-serif;background:#ffe36e;color:#2a1a5c;border:2.5px solid #2a1a5c;border-radius:5px;box-shadow:3px 3px 0 #2a1a5c;
-    padding:3px 10px;letter-spacing:1px;backdrop-filter:none;text-transform:uppercase;font-size:clamp(10px,3.2vh,14px)}
-  body.anime .pill::before{content:"EP." attr(data-ep) " ·";margin-right:-4px}
-  body.anime .pill i{display:none}
-  body.anime.anidark .pill{background:#7ff3ff}
-  body.anime .viewbtn{background:#fff;color:#2a1a5c;border:2.5px solid #2a1a5c;border-radius:14px;box-shadow:3px 3px 0 #2a1a5c;font-weight:900}
-  body.anime .viewmenu{background:#fff8f1;border:3px solid #2a1a5c;border-radius:14px;box-shadow:5px 5px 0 #2a1a5c}
-  body.anime .viewmenu button{color:#2a1a5c;font-weight:700} body.anime .viewmenu button.on{background:#ffe36e;font-weight:900}
-  body.anime .viewmenu .mh{color:#2a1a5c}
-  body.anime .navbtn{background:#fff;color:#2a1a5c;border:2.5px solid #2a1a5c;box-shadow:3px 3px 0 #2a1a5c;backdrop-filter:none}
-  body.anime .toast{background:#fff;color:#2a1a5c;border:2.5px solid #2a1a5c;box-shadow:3px 3px 0 #2a1a5c;font-weight:900}
   /* cel-shaded cards: flat fill, thick ink outline, hard shadow, one diagonal shade band */
-  body.anime .card{background:linear-gradient(115deg,transparent 64%,var(--band) 64%),var(--cel);border:3px solid var(--edge);border-radius:18px;
-    box-shadow:5px 5px 0 var(--ink);backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--fg)}
-  body.anime.anidark .card{box-shadow:5px 5px 0 var(--ink),0 0 16px rgba(255,111,181,.35)}
-  body.anime .slide{transform:none;transition:opacity 1s ease}
   /* numbers: chunky title-card type */
-  body.anime .ix-p, body.anime .p, body.anime .fx-p, body.anime .wx-temp, body.anime .metal .price, body.anime .spx-p, body.anime .mood-k,
-  body.anime .stat .v, body.anime .ix-sub b, body.anime .hr .tp, body.anime .n-time, body.anime .chg, body.anime .fx-c, body.anime .dchg, body.anime .spx-c{
-    font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:0}
-  body.anime .ix-p, body.anime .wx-temp, body.anime .spx-p, body.anime .metal .price, body.anime .fx-p{
-    background:linear-gradient(180deg,#fff7a8 0%,#ffd23f 45%,#ff8a2a 53%,#ff5a3a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-    -webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;filter:drop-shadow(3px 3px 0 var(--ink));animation:none}
-  body.anime .wx-temp{background-image:linear-gradient(180deg,#fff 0%,#fff 50%,#cfe6ff 51%,#8fc0ff 100%)}
-  body.anime .metal.silver .price{background-image:linear-gradient(180deg,#fff 0%,#e9eef5 50%,#aab4c3 52%,#d7dee8 100%)}
-  body.anime .fx-p{background-image:linear-gradient(180deg,#fff 0%,#d9fff6 48%,#5fd6be 52%,#2fb39a 100%)}
-  body.anime.anidark .ix-p, body.anime.anidark .spx-p{background-image:linear-gradient(180deg,#fff 0%,#bfe9ff 40%,#4a4aa0 50%,#ff8ad1 62%,#ffe3f3 100%)}
-  body.anime .p{color:var(--fg)}
-  body.anime .ix-p, body.anime .fx-p, body.anime .metal .price, body.anime .spx-p, body.anime .wx-temp{padding-right:.1em;width:fit-content;max-width:none;white-space:nowrap}
-  body.anime .ix-p{font-size:clamp(26px,min(14vh,6.6vw),64px)}
-  body.anime .fx-p{font-size:clamp(22px,min(11vh,5.2vw),50px)}
-  body.anime .metal .price{font-size:clamp(24px,min(13vh,5.2vw),58px)}
-  body.anime .label{letter-spacing:1px}
-  body.anime .time{text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
-  body.anime .chg.up, body.anime .fx-c.up, body.anime .dchg.up, body.anime .spx-c.up, body.anime .mood-v .chg.up{color:var(--up)}
-  body.anime .chg.down, body.anime .fx-c.down, body.anime .dchg.down, body.anime .spx-c.down, body.anime .mood-v .chg.down{color:var(--down)}
-  body.anime .chg.big{display:inline-block;color:#fff!important;border:3px solid var(--ink);border-radius:30px;padding:2px 16px 3px;box-shadow:3px 3px 0 var(--ink);background:#23b26d}
-  body.anime .chg.big.down{background:#e0457b} body.anime .chg.big:empty{display:none}
-  body.anime .ix-sub b{color:var(--fg)}
   /* labels */
-  body.anime .ix-name, body.anime .fx-k, body.anime .tk, body.anime .k, body.anime .label, body.anime .spx-k, body.anime .nhead, body.anime .chip,
-  body.anime .nm, body.anime .wx-desc, body.anime .mood-v, body.anime .per{font-weight:900}
-  body.anime .ix-name, body.anime .fx-k, body.anime .tk, body.anime .k, body.anime .label, body.anime .spx-k, body.anime .chip, body.anime .wx-feel, body.anime .wx-sun,
-  body.anime .src, body.anime .wx-src, body.anime .nlist .sr, body.anime .mood-s, body.anime .mood-leg, body.anime .spx-s, body.anime .ix-sub, body.anime .per span, body.anime .tev{color:var(--dim)}
-  body.anime .ix-name{color:#e0457b;letter-spacing:3px} body.anime.anidark .ix-name{color:#7ff3ff}
-  body.anime .chip{background:transparent;border:2px solid var(--ink);color:var(--fg);padding:3px 12px 3px 13px} body.anime .chip .dot{background:#e0457b}
   /* subtitles: the yellow outlined line of an old subtitled tape */
-  body.anime .mnote{color:#ffe94a;font-weight:900;font-size:clamp(11px,3.4vh,15px);letter-spacing:.3px;
-    text-shadow:-1.5px -1.5px 0 #111,1.5px -1.5px 0 #111,-1.5px 1.5px 0 #111,1.5px 1.5px 0 #111,0 1.5px 0 #111,0 -1.5px 0 #111}
-  body.anime .mnote::before{content:"[ "} body.anime .mnote::after{content:" ]"} body.anime .mnote:empty::before, body.anime .mnote:empty::after{content:none}
   /* stock tiles */
-  body.anime .tile, body.anime .tile.up, body.anime .tile.down{border-color:var(--edge)}
-  body.anime .tile.up{background:linear-gradient(160deg,rgba(35,178,109,.20),transparent 55%),var(--cel)}
-  body.anime .tile.down{background:linear-gradient(160deg,rgba(224,69,123,.20),transparent 55%),var(--cel)}
-  body.anime .tile.up::before, body.anime .tile.down::before{display:none}
-  body.anime .logo{border:2px solid var(--ink);border-radius:8px!important}
-  body.anime .badge{background:#ffe36e;color:#2a1a5c;border:2px solid var(--ink);border-radius:8px!important;font-weight:900}
-  body.anime .badge.emo{background:transparent!important;border:0}
   /* currencies */
-  body.anime .fxc, body.anime .fxc.up, body.anime .fxc.down{border-color:var(--edge)}
   /* weather */
-  body.anime .wx2{background-image:linear-gradient(115deg,transparent 64%,var(--band) 64%)!important}
   /* phone held upright: the big temperature + icon were wider than the card, pushing its right side off the screen (Anime by day, 30 Nov 2026) */
   @media (max-aspect-ratio: 13/10){ .wx2 .wx-top{grid-template-columns:minmax(0,1fr)} .wx2 .wx-main>div{min-width:0;flex:1 1 auto}
-    .wx2 .wx-icon{font-size:clamp(40px,min(20vh,22vw),104px)} body.anime .wx2 .wx-temp{font-size:min(clamp(44px,22vh,112px),23vw)} }
-  body.anime .stat, body.anime .hr{background:rgba(255,255,255,.55);border:2.5px solid var(--ink);border-radius:12px;box-shadow:2px 2px 0 var(--ink)}
-  body.anime.anidark .stat, body.anime.anidark .hr{background:rgba(255,255,255,.06);border-color:rgba(255,111,181,.7)}
-  body.anime .hr .rn{color:#2f7fe0} body.anime.anidark .hr .rn{color:#7ff3ff}
+    .wx2 .wx-icon{font-size:clamp(40px,min(20vh,22vw),104px)} }
   /* news */
-  body.anime .nhead{font-family:"Dela Gothic One",sans-serif;font-weight:400;border-bottom:3px solid var(--edge)}
-  body.anime .nlist .no{font-family:"Dela Gothic One",sans-serif;color:#fff;background:#e0457b;border:2px solid var(--ink);border-radius:6px;padding:0 5px;font-size:clamp(10px,3vh,13px)}
-  body.anime .nlist .tt{font-weight:900}
   /* metals */
-  body.anime .metal::before{display:none}
   /* market mood, S&P */
-  body.anime .gauge{color:var(--fg)} body.anime .gauge .gl{font-family:"Zen Maru Gothic",sans-serif;font-weight:900}
-  body.anime #vixMood{filter:none}
-  body.anime .spark svg circle{stroke:var(--ink)!important}
-  body.anime .spark svg text{font-family:"Zen Maru Gothic",sans-serif;font-weight:700}
-  body.anime .w52{font-weight:900}
   /* progress: little stars */
-  body.anime footer{justify-content:center;gap:9px;padding-top:6px}
-  body.anime footer span{flex:none;width:12px;height:12px;border-radius:0;background:#fff;overflow:visible;
-    clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-  body.anime footer span b{display:none}
-  body.anime footer span.on{background:#ffe36e;transform:scale(1.45)}
   /* late-night clock: soft pink title-card numerals on black */
-  body.anime .n-box{color:#ff9ad0}
   /* ===== WINTER THEMES — Snowy Santa / Christmas market (Ambient underneath). Offered until 6 Jan 2027, then archived. ===== */
   .xdeco, .xspot, .xperch, .xfw{display:none}
   body.xmas .xdeco{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
@@ -1543,7 +1351,7 @@
   /* cards: opaque enough to read on any sky; snow drift (snowy) or a striped awning (market) along the top */
   body.amb.xsnow .card{background-color:rgba(255,255,255,.94)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0H200V5Q190 11 178 7Q160 12 140 6Q120 11 100 7Q80 12 60 6Q40 11 20 7Q8 11 0 5Z' fill='%23E6F1FB'/%3E%3Cpath d='M0 5Q8 11 20 7Q40 11 60 6Q80 12 100 7Q120 11 140 6Q160 12 178 7Q190 11 200 5' fill='none' stroke='%2385B7EB' stroke-width='1'/%3E%3C/svg%3E")!important;
     background-repeat:no-repeat!important;background-size:100% 8px!important;background-position:top!important;backdrop-filter:none;-webkit-backdrop-filter:none}
-    background-repeat:no-repeat!important;background-size:100% 5px!important;background-position:top!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+    background-repeat:no-repeat!important;background-size:100% 5px!important;background-position:top!important;backdrop-filter:none;-webkit-backdrop-filter:none;
   body.amb.xmas .metal::before{display:none}
   body.amb.xmas .stat, body.amb.xmas .hr{background:rgba(15,23,42,.05)}
   /* evening sky is dark: header text turns light (cards stay light) */
@@ -1589,61 +1397,61 @@
   #unlock .ulmsg{font-size:12px;opacity:.55;min-height:16px;margin-bottom:10px} #unlock .ulmsg.bad{opacity:1;color:#ff7b7b}
   #unlock .ulpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} #unlock .ulpad button{font:inherit;font-size:20px;padding:10px 0;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff}
   #unlock .ulpad button:active{background:rgba(255,255,255,.18)} #unlock .ulpad .ulok{background:#2f7d55;border-color:#2f7d55}
-  @media (orientation:landscape) and (max-height:500px){ #unlock .ulcard{width:min(560px,92vw);display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:center} #unlock .ulpad{grid-row:1/7;grid-column:2} #unlock .ulpad button{padding:6px 0;font-size:17px} }
+  @media (orientation:landscape) and (max-height:500px){ #unlock .ulcard{width:min(560px,92vw);display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:center} #unlock .ulpad{grid-row:1/7;grid-column:2} #unlock .ulpad button{padding:6px 0;font-size:17px} }}
 </style>
 <style id="canvas">
 /* ===== FULL CANVAS (4 Dec 2026 Ambient; 5 Dec 2026 Calm): no card frames, slim header, content uses the whole screen ===== */
-html body:is(.amb,.calmlook):not(.xmas) .app{padding:max(6px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+html body.amb:not(.xmas) .app{padding:max(6px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 /* header: one slim line — time · date · ● slide name · menu */
-html body:is(.amb,.calmlook):not(.xmas) header{height:34px!important;flex-wrap:nowrap!important;gap:10px!important;padding:0!important;border:0!important}
-html body:is(.amb,.calmlook):not(.xmas) header .left{flex:0 1 auto!important;min-width:0}
-html body:is(.amb,.calmlook):not(.xmas) .time{letter-spacing:-.5px}
-html body:is(.amb,.calmlook):not(.xmas) .datebox{line-height:1.1}
-html body:is(.amb,.calmlook):not(.xmas) .date{font-size:13px!important;margin-left:8px}
-html body:is(.amb,.calmlook):not(.xmas) .pan{display:none!important}
-html body:is(.amb,.calmlook):not(.xmas) .pfest{font-size:12px!important}
-html body:is(.amb,.calmlook):not(.xmas) header .right{flex:1 1 auto!important;justify-content:flex-end!important;gap:10px!important;min-width:0}
-html body:is(.amb,.calmlook):not(.xmas) .mkt{display:none!important}
-html body:is(.amb,.calmlook):not(.xmas) #pill{background:none;box-shadow:none!important;backdrop-filter:none!important;padding:3px 9px!important;
+html body.amb:not(.xmas) header{height:34px!important;flex-wrap:nowrap!important;gap:10px!important;padding:0!important;border:0!important}
+html body.amb:not(.xmas) header .left{flex:0 1 auto!important;min-width:0}
+html body.amb:not(.xmas) .time{letter-spacing:-.5px}
+html body.amb:not(.xmas) .datebox{line-height:1.1}
+html body.amb:not(.xmas) .date{font-size:13px!important;margin-left:8px}
+html body.amb:not(.xmas) .pan{display:none!important}
+html body.amb:not(.xmas) .pfest{font-size:12px!important}
+html body.amb:not(.xmas) header .right{flex:1 1 auto!important;justify-content:flex-end!important;gap:10px!important;min-width:0}
+html body.amb:not(.xmas) .mkt{display:none!important}
+html body.amb:not(.xmas) #pill{background:none;box-shadow:none!important;backdrop-filter:none!important;padding:3px 9px!important;
   font-size:11.5px!important;letter-spacing:.8px!important;min-width:0;flex:0 1 auto!important;overflow:hidden}
-html body:is(.amb,.calmlook):not(.xmas) #pill #title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (orientation:portrait){ html body:is(.amb,.calmlook):not(.xmas) header .hwx{display:none!important} }
-html body:is(.amb,.calmlook):not(.xmas) .viewbtn{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0 2px 6px!important;font-size:12px!important;opacity:.7}
-html body:is(.amb,.calmlook):not(.xmas) .stage{margin-top:4px!important}
+html body.amb:not(.xmas) #pill #title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (orientation:portrait){ html body.amb:not(.xmas) header .hwx{display:none!important} }
+html body.amb:not(.xmas) .viewbtn{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0 2px 6px!important;font-size:12px!important;opacity:.7}
+html body.amb:not(.xmas) .stage{margin-top:4px!important}
 /* cards become plain areas of the canvas */
-html body:is(.amb,.calmlook):not(.xmas) .card:not(.tile){background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+html body.amb:not(.xmas) .card:not(.tile){background:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;outline:0!important}
-html body:is(.amb,.calmlook):not(.xmas) .card:not(.tile)::before, html body:is(.amb,.calmlook):not(.xmas) .card:not(.tile)::after{display:none!important}
+html body.amb:not(.xmas) .card:not(.tile)::before, html body.amb:not(.xmas) .card:not(.tile)::after{display:none!important}
 /* things that sat in separate boxes are split by a hairline instead of a gap */
-html body:is(.amb,.calmlook):not(.xmas) .fx, html body:is(.amb,.calmlook):not(.xmas) .metals{gap:0!important}
-html body:is(.amb,.calmlook):not(.xmas) .fx > * + *, html body:is(.amb,.calmlook):not(.xmas) .metals > * + *{border-top:1px solid var(--line)!important}
+html body.amb:not(.xmas) .fx, html body.amb:not(.xmas) .metals{gap:0!important}
+html body.amb:not(.xmas) .fx > * + *, html body.amb:not(.xmas) .metals > * + *{border-top:1px solid var(--line)!important}
 @media (orientation:landscape){
-  html body:is(.amb,.calmlook):not(.xmas) .fx > * + *, html body:is(.amb,.calmlook):not(.xmas) .metals > * + *{border-top:0!important;border-left:1px solid var(--line)!important}
+  html body.amb:not(.xmas) .fx > * + *, html body.amb:not(.xmas) .metals > * + *{border-top:0!important;border-left:1px solid var(--line)!important}
 }
 /* stock tiles keep their own boxes with the green / red edge (Shivam 5 Dec) */
 /* inner padding trimmed: the slide edge is the screen edge */
-html body:is(.amb,.calmlook):not(.xmas) .idx, html body:is(.amb,.calmlook):not(.xmas) .ws, html body:is(.amb,.calmlook):not(.xmas) .wx2, html body:is(.amb,.calmlook):not(.xmas) .fxc, html body:is(.amb,.calmlook):not(.xmas) .metal{padding-left:4px!important;padding-right:4px!important}
-html body:is(.amb,.calmlook):not(.xmas) .fxc, html body:is(.amb,.calmlook):not(.xmas) .metal{padding-left:2vw!important;padding-right:2vw!important}
+html body.amb:not(.xmas) .idx, html body.amb:not(.xmas) .ws, html body.amb:not(.xmas) .wx2, html body.amb:not(.xmas) .fxc, html body.amb:not(.xmas) .metal{padding-left:4px!important;padding-right:4px!important}
+html body.amb:not(.xmas) .fxc, html body.amb:not(.xmas) .metal{padding-left:2vw!important;padding-right:2vw!important}
 /* weather stat boxes lose their own tiles too */
-html body:is(.amb,.calmlook):not(.xmas) .stat{background:transparent!important;border:0!important;box-shadow:none!important;border-top:1px solid var(--line)!important;border-radius:0!important}
-html body:is(.amb,.calmlook):not(.xmas) .fxc.up, html body:is(.amb,.calmlook):not(.xmas) .fxc.down{box-shadow:none!important}
+html body.amb:not(.xmas) .stat{background:transparent!important;border:0!important;box-shadow:none!important;border-top:1px solid var(--line)!important;border-radius:0!important}
+html body.amb:not(.xmas) .fxc.up, html body.amb:not(.xmas) .fxc.down{box-shadow:none!important}
 /* header keeps everything: calendar line under the date; NSE status + menu under the slide name */
-html body:is(.amb,.calmlook):not(.xmas) .pan{display:block!important;font-size:11px!important;margin-left:8px!important}
-html body:is(.amb,.calmlook):not(.xmas) .mkt{display:block!important;font-size:10px!important;letter-spacing:.6px!important;margin:0!important}
+html body.amb:not(.xmas) .pan{display:block!important;font-size:11px!important;margin-left:8px!important}
+html body.amb:not(.xmas) .mkt{display:block!important;font-size:10px!important;letter-spacing:.6px!important;margin:0!important}
 @media (orientation:portrait){
-  html body:is(.amb,.calmlook):not(.xmas) header{height:48px!important}
-  html body:is(.amb,.calmlook):not(.xmas) header .left{flex:1 1 auto!important}
-  html body:is(.amb,.calmlook):not(.xmas) header .right{display:grid!important;grid-template-columns:auto auto;grid-template-areas:"pill pill" "mkt menu";justify-items:end;align-items:center;row-gap:3px!important;column-gap:10px!important;flex:none!important}
-  html body:is(.amb,.calmlook):not(.xmas) #pill{grid-area:pill;max-width:142px}
-  html body:is(.amb,.calmlook):not(.xmas) .dline{overflow:hidden}
-  html body:is(.amb,.calmlook):not(.xmas) .date{overflow:hidden;text-overflow:ellipsis}
-  html body:is(.amb,.calmlook):not(.xmas) header .mkt{grid-area:mkt}
-  html body:is(.amb,.calmlook):not(.xmas) header .viewsel{grid-area:menu}
-  html body:is(.amb,.calmlook):not(.xmas) .viewbtn{padding:0!important;font-size:10.5px!important}
+  html body.amb:not(.xmas) header{height:48px!important}
+  html body.amb:not(.xmas) header .left{flex:1 1 auto!important}
+  html body.amb:not(.xmas) header .right{display:grid!important;grid-template-columns:auto auto;grid-template-areas:"pill pill" "mkt menu";justify-items:end;align-items:center;row-gap:3px!important;column-gap:10px!important;flex:none!important}
+  html body.amb:not(.xmas) #pill{grid-area:pill;max-width:142px}
+  html body.amb:not(.xmas) .dline{overflow:hidden}
+  html body.amb:not(.xmas) .date{overflow:hidden;text-overflow:ellipsis}
+  html body.amb:not(.xmas) header .mkt{grid-area:mkt}
+  html body.amb:not(.xmas) header .viewsel{grid-area:menu}
+  html body.amb:not(.xmas) .viewbtn{padding:0!important;font-size:10.5px!important}
 }
-@media (orientation:landscape){ html body:is(.amb,.calmlook):not(.xmas) header .mkt{margin-right:4px!important} }
+@media (orientation:landscape){ html body.amb:not(.xmas) header .mkt{margin-right:4px!important} }
 /* sideways: header a little lower so it doesn't hug the top edge (4 Dec 2026) */
-@media (orientation:landscape){ html body:is(.amb,.calmlook):not(.xmas) .app{padding-top:max(14px,env(safe-area-inset-top))!important} }
+@media (orientation:landscape){ html body.amb:not(.xmas) .app{padding-top:max(14px,env(safe-area-inset-top))!important} }
 /* sideways arrows: the one away from the camera cut-out goes to the screen edge (cam-l / cam-r set from the phone's turn) */
 @media (orientation:landscape){ html body.cam-l .navbtn.r{right:6px!important} html body.cam-r .navbtn.l{left:6px!important} }
 </style>
@@ -1666,7 +1474,7 @@ body.fx2 .fxsp .mid i{font-style:normal;letter-spacing:0;font-size:1.15em}
 }
 .fxsp{display:none}
 /* Retro upright: its two-line source note ran 9 px into the last currency card; leave room for it */
-@media (max-aspect-ratio: 13/10){ body.retro .fx, body.fx2.swiss .fx, body.fx2.xmas .fx{height:calc(100% - 6.4vh)!important} body.fx2.anime .fx{height:calc(100% - 8.4vh)!important} body.fx2.anime .fxsp .ends{margin-top:0} }   /* Anime upright: the 1-month labels ran 2 px past the card (UI check, 10 Dec) */
+@media (max-aspect-ratio: 13/10){ body.retro .fx, body.fx2.xmas .fx{height:calc(100% - 6.4vh)!important} }   /* Anime upright: the 1-month labels ran 2 px past the card (UI check, 10 Dec) */
 /* Anime: the small tag line under a stock name ("Falling · ★ $556") was a few px too tight on iPhone (WebKit) */
 body .pl-n small{line-height:1.45;padding-bottom:1px}   /* all themes: the iPhone clipped the tag line (Anime v25.9, E-ink + Calm v25.16) */
 /* Saved cities (21 Dec 2026): on the weather slide the top pill opens a city list (Ambient only, cityOn());
@@ -1758,18 +1566,14 @@ body.amb.light .wxn .w-air .w{color:var(--aqd)} body.amb.light .wxn .w-air .wlab
 /* Slide arrows, all themes (4 Dec, option C): bigger 64 px buttons on tap + small always-on markers at both edges showing where to tap.
    The arrow is a drawn shape centred in the button (the ‹ › characters sat off-centre in the iPhone font). Each theme keeps its own colours. */
 body .navbtn{width:64px;height:64px;margin-top:-32px;font-size:0;background:rgba(8,14,22,.45);color:#fff;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(0,0,0,.25)}
-body.light:not(.anime):not(.retro):not(.swiss):not(.led) .navbtn{background:rgba(255,255,255,.62);color:#1d2230;border-color:rgba(29,34,48,.18);box-shadow:0 6px 18px rgba(20,30,60,.15)}
+body.light:not(.retro):not(.led) .navbtn{background:rgba(255,255,255,.62);color:#1d2230;border-color:rgba(29,34,48,.18);box-shadow:0 6px 18px rgba(20,30,60,.15)}
 body.retro .navbtn{border:1.5px solid var(--fg);box-shadow:0 0 10px rgba(57,255,106,.35)}
-body.swiss .navbtn{border:0;box-shadow:none}
-body.anime .navbtn{border:2.5px solid #2a1a5c;box-shadow:3px 3px 0 #2a1a5c}
 body .navbtn::before{content:'';position:absolute;left:50%;top:50%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;box-sizing:border-box;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:1px}
 body .navbtn.l::before{transform:translateX(5.3px) rotate(45deg)}
 body .navbtn.r::before{transform:translateX(-5.3px) rotate(-135deg)}
 .navhint{display:block;position:fixed;top:50%;width:6px;height:28px;margin-top:-14px;border-radius:3px;background:rgba(255,255,255,.45);box-shadow:0 0 6px rgba(255,255,255,.25);z-index:39;pointer-events:none;transition:opacity .35s}
 body.light .navhint{background:rgba(29,34,48,.3);box-shadow:none}
 body.retro .navhint{background:rgba(57,255,106,.5);box-shadow:0 0 6px rgba(57,255,106,.4);border-radius:0}
-body.swiss .navhint{background:rgba(21,21,21,.35);box-shadow:none}
-body.anime .navhint{background:rgba(255,255,255,.7);box-shadow:0 0 0 1.5px #2a1a5c}
 .navhint.l{left:calc(max(4px,env(safe-area-inset-left)) + 2px)} .navhint.r{right:calc(max(4px,env(safe-area-inset-right)) + 2px)}
 @media (orientation:landscape){ body.cam-l .navhint.r{right:8px} body.cam-r .navhint.l{left:8px} }
 body.xsnow .navbtn{background:rgba(20,28,44,.62)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.55)!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
@@ -1777,13 +1581,7 @@ body.xsnow .navhint{background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0
 body.navshow .navhint, body.night .navhint{opacity:0!important}
 </style>
 <style id="eink-rg">
-/* E-ink (5 Dec 2026, Shivam): same ink-on-paper look, only up = green and down = red. Logos, flags and emoji stay grey; other colour hints back to ink. */
-html body.swiss{--up:#1e7a3a;--down:#c0392b}
-html body.swiss .app, html body.swiss .viewmenu{filter:none!important}
-html body.swiss .logo, html body.swiss .badge, html body.swiss .flag, html body.swiss .nflag, html body.swiss .wx-icon, html body.swiss .hr .ic, html body.swiss .emo, html body.swiss img, html body.swiss .pfest, html body.swiss .viewbtn, html body.swiss header .left, html body.swiss #pill, html body.swiss .mev, html body.swiss .ws-h{filter:grayscale(1)}
-html body.swiss .vchip, html body.swiss .mev, html body.swiss .mev .mt, html body.swiss .dataline{color:var(--fg)!important;background:transparent!important;border-color:var(--line)!important}
-html body.swiss .chip .dot, html body.swiss .mev .dot, html body.swiss .mev i, html body.swiss .mevl .dot, html body.swiss .mevl i{background:var(--fg)!important}
-html body.swiss .viewbtn{opacity:1!important}   /* E-ink's own black pill with cream text (its frames are back, v25.32) */
+/* E-ink (5 Dec 2026, Shivam): same ink-on-paper look, only up = green and down = red. Logos, flags and emoji stay grey; other colour hints back to ink. */   /* E-ink's own black pill with cream text (its frames are back, v25.32) */
 /* gold & silver: today's dot sat half outside the card and got cut (all themes) */
 .dipv .plot{margin-right:9px}
 </style>
@@ -1819,8 +1617,7 @@ html body.swiss .viewbtn{opacity:1!important}   /* E-ink's own black pill with c
 .olk .mk2 .z{font-size:clamp(20px,3.6vh,30px);font-weight:600;font-variant-numeric:tabular-nums;margin-top:.4vh}
 .olk .mk2 .z small{display:block;font-size:clamp(11px,1.6vh,13px);font-weight:400;color:var(--dim)}
 .olk .mk2 .chips{display:flex;flex-wrap:wrap;gap:.4vh 12px;margin-top:.6vh;font-size:clamp(12px,1.7vh,14px)}
-.olk .mk2 .chips span{white-space:nowrap} .olk .mk2 .chips b{font-weight:600}
-body.anime .olk .mk2{text-shadow:0 1px 3px rgba(0,0,0,.75)}   /* readable over the skyline */
+.olk .mk2 .chips span{white-space:nowrap} .olk .mk2 .chips b{font-weight:600}   /* readable over the skyline */
 @media (orientation:landscape){ .olk .mk2{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw;align-content:start;padding-top:2vh}
   .olk .mk2 .m{border-top:0;padding-top:0} .olk .mk2 .m + .m{border-left:1px solid var(--line);padding-left:3vw} .olk .mk2 .t{font-size:clamp(13px,3.8vh,18px)} }
 </style>
@@ -1830,7 +1627,6 @@ body.anime .olk .mk2{text-shadow:0 1px 3px rgba(0,0,0,.75)}   /* readable over t
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div><div class="vignette"></div>
 <div class="setwrap" id="setWrap" hidden><div class="setpanel" id="setPanel"></div><div class="csvpop" id="csvPop" hidden></div></div>
-<div class="ani" id="ani"></div><div class="ani-fx" id="aniFx"><div class="fx-rain" id="fxRain"></div></div>
 <div class="xdeco" id="xdeco"></div><div class="xfw" id="xfw"></div>
 
 <div class="app">
@@ -1841,7 +1637,7 @@ body.anime .olk .mk2{text-shadow:0 1px 3px rgba(0,0,0,.75)}   /* readable over t
       <div class="mkt" id="mkt"></div>
       <div class="pill" id="pill"><i></i><span id="lockIc"></span><span id="title">Nifty 50</span></div>
       <div class="viewsel"><button class="viewbtn" id="viewBtn">All ▾</button>
-        <div class="viewmenu" id="viewMenu"><div class="mh">Slides</div><button data-v="all">All</button><button data-v="in">🇮🇳 Indian stock mode</button><button data-v="us">🇺🇸 US stock mode</button><div class="sep"></div><div class="mh">Focus</div><div class="looks"><button data-focus="15">🎯 15 min</button><button data-focus="30">🎯 30 min</button><button data-focus="45">🎯 45 min</button><button data-off="1">🌙 Screen off</button></div><div class="sep"></div><div class="mh" id="lookName">Theme</div><div class="swatches"><button data-look="ambient" title="✨ Ambient" aria-label="✨ Ambient" style="--sw:linear-gradient(135deg,#7fb4e6,#c7a7f0)"></button><button data-look="swiss" title="📄 E-ink" aria-label="📄 E-ink" style="--sw:linear-gradient(135deg,#ecebe6 55%,#111 55%)"></button><button data-look="retro" title="📟 Retro" aria-label="📟 Retro" style="--sw:radial-gradient(circle,#39ff6a 30%,#0a0a0a 34%)"></button><button data-look="calm" title="🌑 Calm dark" aria-label="🌑 Calm dark" style="--sw:linear-gradient(135deg,#2a3142,#10131a)"></button><button data-look="anime" title="🌸 Anime 90s" aria-label="🌸 Anime 90s" style="--sw:linear-gradient(135deg,#ff9ad0,#8ec5ff)"></button></div><div class="pvmw" id="pvMenu" hidden><div class="mh">View as · portfolio slides</div><div class="looks pvm"><button data-pv="compact">▦ Compact</button><button data-pv="range">▭ Range</button><button data-pv="sector">▤ By sector</button></div></div><div class="dataline" id="dataLine"></div><div class="diag" id="diag"></div></div></div>
+        <div class="viewmenu" id="viewMenu"><div class="mh">Slides</div><button data-v="all">All</button><button data-v="in">🇮🇳 Indian stock mode</button><button data-v="us">🇺🇸 US stock mode</button><div class="sep"></div><div class="mh">Focus</div><div class="looks"><button data-focus="15">🎯 15 min</button><button data-focus="30">🎯 30 min</button><button data-focus="45">🎯 45 min</button><button data-off="1">🌙 Screen off</button></div><div class="sep"></div><div class="mh" id="lookName">Theme</div><div class="swatches"><button data-look="ambient" title="✨ Ambient" aria-label="✨ Ambient" style="--sw:linear-gradient(135deg,#7fb4e6,#c7a7f0)"></button><button data-look="retro" title="📟 Retro" aria-label="📟 Retro" style="--sw:radial-gradient(circle,#39ff6a 30%,#0a0a0a 34%)"></button></div><div class="pvmw" id="pvMenu" hidden><div class="mh">View as · portfolio slides</div><div class="looks pvm"><button data-pv="compact">▦ Compact</button><button data-pv="range">▭ Range</button><button data-pv="sector">▤ By sector</button></div></div><div class="dataline" id="dataLine"></div><div class="diag" id="diag"></div></div></div>
     </div>
   </header>
 
@@ -2029,12 +1825,11 @@ let SLIDE_SECONDS = 15;
 // Look: 'calm' (minimal, quiet) or 'vivid' (glows, tints, animated background).
 // Look (each phone remembers its choice): 'pixel' LED-matrix panel like a Tidbyt/Radar, 'ambient' smart-display,
 // 'retro' green CRT terminal, 'calm' minimal dark.
-const LOOKS = { ambient: 'ambient', swiss: 'swiss', retro: 'retro', calm: 'calm', anime: 'anime' };   // 'pixel' (led) is parked for now
+const LOOKS = { ambient: 'ambient', retro: 'retro' };   // E-ink, Calm dark and Anime 90s were archived 22 Dec 2026 (archive/themes); a phone set to one of them opens in Ambient   // 'pixel' (led) is parked for now
 const XMAS_END = '2027-01-06', XMAS_ON = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) <= XMAS_END;   // winter themes: offered until 6 Jan
 if (XMAS_ON) { LOOKS.xsnow = 'ambient'; }   // Christmas market removed 5 Dec; a phone set to it falls back to Ambient
 let LOOK = 'ambient';
-try { let l = localStorage.getItem('deskTickerLook'); if (l === 'paper') { l = 'swiss'; localStorage.setItem('deskTickerLook', l); }   // Newspaper was retired: Swiss is the light theme
-  if (LOOKS[l]) LOOK = l; } catch (e) {}
+try { const l = localStorage.getItem('deskTickerLook'); if (LOOKS[l]) LOOK = l; } catch (e) {}
 const THEME = LOOKS[LOOK];
 // Winter themes (Snowy Santa / Christmas market) sit on top of Ambient. Offered until 6 Jan 2027 (IST); after that a phone
 // still set to one falls back to Ambient by itself, and the code gets archived.
@@ -2097,7 +1892,7 @@ function paintFxCards() {
   drawFxSparks();
 }
 // Currencies v2: themes that show the centred layout + 1-month line (released theme by theme)
-function fx2On() { return ['ambient', 'calm', 'retro', 'anime', 'swiss', 'xsnow'].includes(LOOK); }   // all themes since v25.15
+function fx2On() { return ['ambient', 'retro', 'xsnow'].includes(LOOK); }   // all themes since v25.15
 if (document.body) document.body.classList.toggle('fx2', fx2On());
 function drawFxSparks() {
   if (!document.body) return;
@@ -2151,7 +1946,6 @@ function applyEff(init) {
   const list = [...new Set(['Currency 1', 'Currency 2', 'Currency 3'].map(k => String(map[k] || '').trim().toUpperCase()).filter(c => CUR[c]))];
   if (list.length && list.join() !== FX_LIST.join()) { FX_LIST = list; paintFxCards(); }
   const sec = parseFloat(map['Seconds per slide']); if (sec >= 5 && sec <= 120) SLIDE_SECONDS = sec;
-  if (THEME === 'swiss') SLIDE_SECONDS = Math.max(SLIDE_SECONDS, 30);   // e-ink: slower pages
   const tm = v => { const m = String(v || '').trim().match(/^(\d{1,2}):(\d{2})/); return m && +m[1] < 24 && +m[2] < 60 ? m[1].padStart(2, '0') + ':' + m[2] : null; };
   if (tm(map['Night clock starts'])) MODES.night = tm(map['Night clock starts']);
   if (tm(map['Night clock ends'])) MODES.day = tm(map['Night clock ends']);
@@ -2801,7 +2595,7 @@ function plLogo(st, cls) {
   return '<span class="pl-lg">' + lg + '<i class="' + (cls || '') + '"></i></span>';
 }
 /* ---------- PORTFOLIO LAYOUTS v2 (Dec 2026): Compact boxes / By tag / By sector, one "This screen only" setting. Ambient and Calm first. ---------- */
-const PV_LOOKS = ['ambient', 'calm'];
+const PV_LOOKS = ['ambient'];
 const PV_VIEWS = [['compact', '▦ Compact boxes'], ['range', '▭ Range'], ['sector', '▤ By sector']];   // Range replaced By tag (Shivam 16 Dec)
 // one choice for every theme (Shivam 9 Dec); the layouts are different slides, so the page rebuilds
 function pvSetView(v) { if (v === plStyle()) return; DEV.plst = v; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {} setTimeout(() => location.reload(), 250); }
@@ -3249,7 +3043,7 @@ function drawChart(c) {
   const line = solid.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
   const sl = solid[solid.length - 1];
   const up = prev == null || live >= prev;
-  const col = THEME === 'swiss' ? '#111' : THEME === 'anime' && !document.body.classList.contains('anidark') ? (up ? '#14a35a' : '#e0457b') : up ? '#3ddc84' : '#ff5a5f';   // Swiss: a calmer green, its own red
+  const col = up ? '#3ddc84' : '#ff5a5f';
   const lp = pts[pts.length - 1], lx = X(lp[0]), ly = Y(lp[1]), gid = 'sg-' + c.svg;
   // dotted link from prev close at the open to the first recorded point, if the page started late
   const gap = prev != null && pts[0][0] > 2
@@ -3258,12 +3052,12 @@ function drawChart(c) {
   const tick = (m, t) => `<text x="${X(m)}" y="${H - 4}" fill="var(--gridtxt,rgba(255,255,255,.4))" font-size="10" font-family="Manrope, Space Grotesk" text-anchor="${m === 0 ? 'start' : m === L ? 'end' : 'middle'}">${t}</text>`;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML =
-    `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="${THEME === 'calm' ? .12 : .28}"/>` +
+    `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/>` +
     `<stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>` +
     (prev != null ? `<line x1="${padL}" x2="${W - padR}" y1="${Y(prev)}" y2="${Y(prev)}" stroke="var(--grid,rgba(255,255,255,.25))" stroke-dasharray="4 5"/>` : '') +
     (solid.length > 1 ? `<path d="${line} L${X(sl[0]).toFixed(1)} ${H - padB} L${X(pts[0][0]).toFixed(1)} ${H - padB} Z" fill="url(#${gid})"/>` : '') +
     gap + tail +
-    `<path id="xp-${c.svg}" d="${line}" fill="none" stroke="${col}" stroke-width="${THEME === 'calm' ? 1.8 : 2.5}" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<path id="xp-${c.svg}" d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` +
     (open ? `<circle class="ring" cx="${lx}" cy="${ly}" r="5" fill="${col}"/>` : '') +
     `<circle cx="${lx}" cy="${ly}" r="5.5" fill="${col}" stroke="#0b0d12" stroke-width="2"/>` +
     (prev != null ? `<text x="${W - padR}" y="${Y(prev) - 6}" text-anchor="end" fill="var(--gridtxt,rgba(255,255,255,.45))" font-size="11" font-family="Manrope, Space Grotesk"${XM ? ' paint-order="stroke" stroke="rgba(255,255,255,.85)" stroke-width="3"' : ''}>Prev close ${prev.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</text>` : '') +
@@ -4104,13 +3898,10 @@ function renderTileEvents() {
 }
 renderEvents(); renderTileEvents(); setInterval(() => { renderEvents(); renderTileEvents(); }, 60 * 60 * 1000);
 
-document.body.classList.toggle('calm', true); document.body.classList.toggle('calmlook', THEME === 'calm');   // the Calm theme itself ('calm' is on in every theme)
+document.body.classList.toggle('calm', true);   // 'calm' is the shared base style, on in every theme
 document.body.classList.toggle('retro', THEME === 'retro');
-document.body.classList.toggle('swiss', THEME === 'swiss');
-if (THEME === 'swiss') SLIDE_SECONDS = Math.max(SLIDE_SECONDS, 30);
 document.body.classList.toggle('amb', THEME === 'ambient');
 document.body.classList.toggle('led', THEME === 'led');
-document.body.classList.toggle('anime', THEME === 'anime');
 document.body.classList.toggle('xmas', XM); document.body.classList.toggle('xsnow', XM && XSNOW); 
 
 /* ---------- AMBIENT SCENES: a soft full-screen colour scene per slide, cross-faded ---------- */
@@ -4193,124 +3984,7 @@ function wxFxUpdate(replay) {
   if (k && replay) { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); }
 }
 
-/* ---------- 90s ANIME look: a painted scene behind the cards that follows the weather and the sun ----------
-   morning (sunrise → 11:00, clear) cherry blossom · day (clear) summer sky · cloudy · rain (day or night) · dusk · night city */
-var ANI_SKY = {
-  morning: 'linear-gradient(180deg,#8fc8ff 0%,#c8e4ff 50%,#ffe0ec 100%)',
-  day:     'linear-gradient(180deg,#1d5fd6 0%,#3d8ff0 45%,#9fd4ff 82%,#e8f6ff 100%)',
-  cloud:   'linear-gradient(180deg,#7f93b8 0%,#a9b8d4 50%,#dfe6f2 100%)',
-  rain:    'linear-gradient(180deg,#4d5f80 0%,#6e7f9e 55%,#a3b0c6 100%)',
-  dusk:    'linear-gradient(180deg,#1d1647 0%,#4a2a7a 30%,#b6489a 62%,#ff8a6a 86%,#ffc27a 100%)',
-  storm:   'linear-gradient(180deg,#141a2e 0%,#262c48 45%,#3d3f5e 80%,#4f4a66 100%)',
-  fog:     'linear-gradient(180deg,#c9ccd6 0%,#d9dbe2 45%,#e8e8ec 100%)',
-  hot:     'linear-gradient(180deg,#ff9a3c 0%,#ffc35a 40%,#ffe39a 75%,#fff4d6 100%)',
-  japan:   'linear-gradient(180deg,#7cc0ff 0%,#b9dcff 55%,#ffe2ee 100%)',
-  japanN:  'linear-gradient(180deg,#0b0b2b 0%,#22104f 50%,#6a1d6e 82%,#c24a7a 100%)',
-  night:   'linear-gradient(180deg,#0b0b2b 0%,#22104f 50%,#6a1d6e 82%,#c24a7a 100%)',
-  rainN:   'linear-gradient(180deg,#0e1a33 0%,#1e2f55 55%,#3a3566 100%)',
-};
-var ANI_DARK = { dusk: 1, night: 1, rainN: 1, storm: 1, japanN: 1 };
-var aniFog = false, aniTemp = null;
-var aniNow = '';
-function aniSkyline(win, body, seed) {           // a city row with lit windows, drawn once
-  let s = seed, x = -10, out = '';
-  const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  while (x < 1010) {
-    const w = 34 + R() * 56, h = 50 + R() * 120;
-    out += `<rect x="${x.toFixed(0)}" y="${(200 - h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${body}"/>`;
-    if (win) for (let wy = 210 - h; wy < 192; wy += 11) for (let wx = x + 5; wx < x + w - 7; wx += 9)
-      if (R() < .33) out += `<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="4" height="5" fill="${win[(R() * win.length) | 0]}" opacity=".85"/>`;
-    x += w + 2;
-  }
-  return `<svg class="skyl" viewBox="0 0 1000 200" preserveAspectRatio="none">${out}</svg>`;
-}
-function aniCloud(x, y, w, ink, shade) {
-  return `<svg style="left:${x};top:${y};width:${w}" viewBox="0 0 260 120"><g stroke="${ink}" stroke-width="4">` +
-    `<path fill="#fff" d="M40,112 c-40,0 -45,-46 -8,-56 c-6,-44 58,-62 82,-30 c18,-48 104,-42 108,10 c42,-4 50,62 12,76 z"/></g>` +
-    `<path fill="${shade}" d="M52,112 c34,-10 120,-6 178,0 c14,-11 18,-30 6,-44 c-10,26 -66,36 -184,44 z"/></svg>`;
-}
-function aniBuild() {
-  const box = document.getElementById('ani'); if (!box || box.children.length) return;
-  const wires = ink => `<svg class="wires" viewBox="0 0 1000 100" preserveAspectRatio="none"><g stroke="${ink}" stroke-width="2" fill="none" opacity=".65">` +
-    `<path d="M0,20 Q450,80 1000,14" vector-effect="non-scaling-stroke"/><path d="M0,36 Q450,96 1000,30" vector-effect="non-scaling-stroke"/></g></svg>`;
-  let st = ''; for (let i = 0; i < 70; i++) st += `<circle cx="${(i * 137.5) % 1000}" cy="${(i * 61.3) % 230}" r="${(i % 3) * .5 + .6}" fill="#fff" opacity="${.35 + (i % 5) * .13}"/>`;
-  const stars = `<svg style="left:0;top:0;width:100%;height:60vh" viewBox="0 0 1000 230" preserveAspectRatio="none">${st}</svg>`;
-  const moon = `<svg style="left:46%;top:1.2vh;width:5.5vh;height:5.5vh" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff6d8" style="filter:drop-shadow(0 0 6px #fff6d8)"/><circle cx="27" cy="15" r="14" fill="#0c0b2c"/></svg>`;
-  let fl = '';                                   // a blossom branch hanging from the top-right corner
-  [[40,40],[70,62],[100,38],[130,70],[160,48],[190,80],[215,58],[240,96],[262,74],[285,112],[118,18],[176,22]].forEach(([x, y], k) => {
-    fl += `<g transform="translate(${x},${y}) rotate(${k * 23}) scale(${.8 + (k % 3) * .2})">` +
-      [0, 72, 144, 216, 288].map(r => `<ellipse cx="0" cy="-8" rx="6" ry="9" fill="#ffd1e3" stroke="#c2457e" stroke-width="1.6" transform="rotate(${r})"/>`).join('') +
-      `<circle r="3" fill="#ff6f9f"/></g>`;
-  });
-  const branch = `<svg style="right:0;top:0;width:34vw;max-width:340px" viewBox="0 0 320 140"><g transform="scale(-1,1) translate(-320,0)">` +
-    `<path d="M-10,30 C60,40 120,20 180,50 S260,100 300,110" stroke="#5a3a3a" stroke-width="8" fill="none" stroke-linecap="round"/>` +
-    `<path d="M110,30 C130,10 150,4 180,4" stroke="#5a3a3a" stroke-width="4" fill="none" stroke-linecap="round"/>${fl}</g></svg>`;
-  // new scenes: storm, fog, hot day, and Japan by day and by night (mixed in with the city on clear hours)
-  const bolt = (x, h, cls) => `<svg class="bolt ${cls}" style="left:${x};top:0;width:${h / 3}vh;height:${h}vh" viewBox="0 0 100 300"><path d="M60,0 L34,120 L58,120 L28,300 L80,96 L54,96 L74,0 Z" fill="#fffbe0" stroke="#ffe36e" stroke-width="3" style="filter:drop-shadow(0 0 12px #fff6a8) drop-shadow(0 0 30px #b9c8ff)"/></svg>`;
-  const fogBand = (top, op, h) => `<div class="fogb" style="top:${top};height:${h};background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,${op}) 45%,rgba(255,255,255,0))"></div>`;
-  let rays = ''; for (let i = 0; i < 16; i++) rays += `<line x1="100" y1="100" x2="${(100 + 95 * Math.cos(i * Math.PI / 8)).toFixed(1)}" y2="${(100 + 95 * Math.sin(i * Math.PI / 8)).toFixed(1)}" stroke="#fff3b0" stroke-width="${i % 2 ? 3 : 6}" stroke-linecap="round" opacity=".8"/>`;
-  const sun = `<svg style="left:62%;top:-4vh;width:34vh;height:34vh" viewBox="0 0 200 200">${rays}<circle cx="100" cy="100" r="44" fill="#fff6c8" stroke="#ff8a1e" stroke-width="5" style="filter:drop-shadow(0 0 18px #ffd36b)"/></svg>`;
-  const wave = 'q25,-8 50,0' + ' t50,0'.repeat(19);
-  const shimmer = `<svg style="left:0;bottom:24vh;width:100%;height:10vh" viewBox="0 0 1000 60" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-width="2" opacity=".35"><path d="M0,15 ${wave}"/><path d="M0,40 ${wave}"/></g></svg>`;
-  const fuji = (ink, snow, op) => `<svg style="left:4%;bottom:14vh;width:62vw;height:40vh" viewBox="0 0 600 240" preserveAspectRatio="none"><path d="M0,240 L250,30 L350,30 L600,240 Z" fill="${ink}" opacity="${op}"/><path d="M250,30 L350,30 L398,70 L372,62 L352,84 L330,64 L306,90 L284,66 L262,82 L246,64 L202,70 Z" fill="${snow}"/></svg>`;
-  const torii = ink => `<svg style="right:6%;bottom:9vh;width:22vh;height:24vh" viewBox="0 0 120 130"><g fill="${ink}"><path d="M2,14 Q60,2 118,14 L118,22 Q60,12 2,22 Z"/><rect x="10" y="30" width="100" height="8"/><rect x="22" y="18" width="9" height="112"/><rect x="89" y="18" width="9" height="112"/><rect x="56" y="22" width="8" height="12"/></g></svg>`;
-  const pagoda = (ink, lit) => { let t = ''; [0, 1, 2, 3, 4].forEach(i => { const w = 70 - i * 11, y = 110 - i * 20;
-      t += `<path d="M${50 - w / 2 - 8},${y} Q50,${y - 7} ${50 + w / 2 + 8},${y} L${50 + w / 2},${y - 4} L${50 - w / 2},${y - 4} Z" fill="${ink}"/><rect x="${50 - w / 2 + 4}" y="${y - 16}" width="${w - 8}" height="12" fill="${ink}"/>` + (lit ? `<rect x="47" y="${y - 13}" width="6" height="6" fill="${lit}"/>` : ''); });
-    return `<svg style="left:3%;bottom:16vh;width:12vh;height:30vh" viewBox="0 0 100 140">${t}<rect x="48" y="2" width="4" height="22" fill="${ink}"/></svg>`; };
-  const lanterns = `<svg style="left:0;top:13vh;width:100%;height:14vh" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="M0,10 Q500,70 1000,10" stroke="#2a1a3a" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/></svg>` +
-    [8, 20, 32, 44, 56, 68, 80, 92].map((x, i) => `<svg style="left:${x}vw;top:${15 + Math.sin(i / 7 * Math.PI) * 5.5}vh;width:3vh;height:4.6vh" viewBox="0 0 20 30"><rect x="8" y="0" width="4" height="4" fill="#2a1a3a"/><ellipse cx="10" cy="17" rx="9" ry="12" fill="#ff5a4e" style="filter:drop-shadow(0 0 6px #ff8a5e)"/><path d="M2,17 h16" stroke="#7a1a1a" stroke-width="1"/></svg>`).join('');
-  const hills = `<svg style="left:0;bottom:0;width:100%;height:12vh" viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M0,30 Q250,10 500,28 T1000,22 L1000,60 L0,60 Z" fill="#7aa86a"/></svg>`;
-  const S = {
-    storm:   '<div class="flash"></div>' + bolt('18vw', 72, 'bl1') + bolt('72vw', 48, 'bl2') + aniSkyline(['#ffe9a8'], '#1c2238', 5),
-    fog:     aniSkyline(null, 'rgba(120,124,140,.55)', 9) + fogBand('30vh', .55, '20vh') + fogBand('48vh', .9, '22vh') + fogBand('62vh', .95, '30vh'),
-    hot:     sun + shimmer + aniSkyline(null, 'rgba(150,70,20,.42)', 13),
-    japan:   fuji('#4a5f9a', '#ffffff', .55) + torii('#d23b2e') + pagoda('#2b3a66', null) + hills,
-    japanN:  lanterns + fuji('#1d1240', '#d8d0ff', .9) + torii('#1a0f3e') + pagoda('#1a0f3e', '#ffd36b') + aniSkyline(['#ffe9a8', '#ffb3dd'], '#120a30', 7),
-    morning: branch + aniSkyline(null, 'rgba(122,106,154,.35)', 11),
-    day:     wires('#173a7a') + aniCloud('2vw', '58vh', '30vw', '#173a7a', '#c9d4f5') + aniCloud('68vw', '62vh', '24vw', '#173a7a', '#c9d4f5'),
-    cloud:  
-             aniCloud('10vw', '64vh', '30vw', '#4a5a80', '#d6dcec') + aniCloud('60vw', '68vh', '32vw', '#4a5a80', '#d6dcec'),
-    rain:    wires('#2c3a56') + aniSkyline(['#ffe9a8'], '#3d4b66', 5),
-    dusk:    stars.replace('opacity="', 'opacity=".5" data-o="') + aniSkyline(['#ffe36e', '#ffb3dd'], '#2a1a5c', 3),
-    night:   stars + moon + aniSkyline(['#ffe9a8', '#ffb3dd', '#9ff3ff'], '#1a0f3e', 7),
-    rainN:   aniSkyline(['#ffe9a8', '#ff9ad0', '#bff8ff'], '#0b1328', 9),
-  };
-  box.innerHTML = Object.keys(S).map(k => `<div class="ani-s" data-s="${k}" style="background:${ANI_SKY[k]}">${S[k]}</div>`).join('');
-  const fx = document.getElementById('aniFx');
-  for (let i = 0; i < 9; i++) {
-    const p = document.createElement('i'); p.className = 'petal';
-    p.style.left = (8 + i * 11) + 'vw'; p.style.animationDuration = (11 + (i * 7) % 9) + 's'; p.style.animationDelay = (-i * 2.3) + 's';
-    fx.appendChild(p);
-  }
-}
-function aniPick() {
-  const today = new Date().toLocaleDateString('en-CA', { timeZone:'Asia/Kolkata' }), t = sunTimes(today), now = new Date();
-  const dark = now < t.rise || now >= new Date(+t.set + 40 * 60e3);
-  const dusk = now >= new Date(+t.set - 40 * 60e3) && !dark;
-  const h = +now.toLocaleString('en-US', { timeZone:'Asia/Kolkata', hour:'numeric', hour12:false });
-  const japan = h % 2 === 1;                       // on clear hours the city and Japan take turns, an hour each
-  if (wxKind === 'storm') return 'storm';
-  if (wxKind === 'rain') return dark || dusk ? 'rainN' : 'rain';
-  if (dark) return japan ? 'japanN' : 'night';
-  if (dusk) return 'dusk';
-  if (aniFog) return 'fog';
-  if (wxKind === 'cloud') return 'cloud';
-  if (aniTemp != null && aniTemp >= 33) return 'hot';
-  if (japan) return 'japan';
-  return h < 11 ? 'morning' : 'day';
-}
-function aniUpdate() {
-  if (THEME !== 'anime') return;
-  aniBuild();
-  const s = aniPick(); if (s === aniNow) return;
-  aniNow = s;
-  document.querySelectorAll('#ani .ani-s').forEach(d => d.classList.toggle('on', d.dataset.s === s));
-  document.body.classList.toggle('anidark', !!ANI_DARK[s]);
-  document.getElementById('fxRain').classList.toggle('on', s === 'rain' || s === 'rainN' || s === 'storm');
-  document.getElementById('aniFx').classList.toggle('petals', s === 'morning' || s === 'japan');
-  if (typeof drawSpark === 'function') drawSpark();
-}
-if (THEME === 'anime') setInterval(aniUpdate, 60 * 1000);
+
 
 
 /* ---------- ROTATION + DAY / EVENING / NIGHT MODES ---------- */
@@ -4514,7 +4188,6 @@ document.getElementById('cityPop').addEventListener('click', e => {
 });
 document.addEventListener('click', e => { const p = document.getElementById('cityPop'); if (!p.hidden && !p.contains(e.target) && !e.target.closest('#pill')) { e.stopPropagation(); closeCityPop(); } }, true);   // tap outside: close only, don't change slide
 applyMode(true); setInterval(() => applyMode(false), 20 * 1000);
-aniUpdate();
 applyLight(); setInterval(applyLight, 20 * 1000);
 
 /* night screen: big dim clock, date, weather, AQI and Nifty's last close; drifts a little to protect the screen */
@@ -4610,7 +4283,7 @@ function focusTick() {
 addEventListener('resize', focusDraw);
 focusDraw(); everySecond(focusTick);
 if (focusOn()) applyMode(true);                     // reloaded during a focus session: carry on
-// the dark screen in the Anime 90s theme: a few stars, a moon and a dim skyline
+// the dark screen: a few stars, a moon and a dim skyline
 (function () {
   const sc = document.getElementById('nScene'); if (!sc) return;
   let s = 7, stars = ''; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -5035,7 +4708,7 @@ function renderSettings() {
       '<div class="csvimp" id="csvBox">' + csvHTML() + '</div>') +
     sec_('dev', 'This screen only', [DEV.auto && 'Auto mode', DEV.fx && 'Effects'].filter(Boolean).join(' · ') || 'All off', '',
       chk('data-dev', 'auto', 'Auto stock mode', DEV.auto, 'Switch to Indian / US stock slides when that market opens') +
-      chk('data-dev', 'fx', 'Anime effects', DEV.fx, 'Rain, petals and scanlines in the Anime 90s theme') +
+      chk('data-dev', 'fx', 'Effects', DEV.fx, 'Scanlines and background effects') +
       (XMAS_ON ? chk('data-dev', 'still', 'Calm winter scenery', !!DEV.still, 'Winter themes: keep the scenery, stop the movement') : '') +
       ('<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><select class="plsel" data-plst="1">' +   // a dropdown: the buttons ran past the box upright (Shivam 9 Dec)
       (pvOn() ? PV_VIEWS : [['box', '▦ Boxes'], ['ladder', '▭ Range ladder']]).map(([v, l]) => '<option value="' + v + '"' + (plStyle() === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>')) +
@@ -5444,9 +5117,8 @@ function renderWeather() {
   try { renderWx2(); } catch (e) {}
   const kind = /Thunder/.test(desc) ? 'storm' : /rain|drizzle|shower/i.test(desc) ? 'rain' : /fog|mist/i.test(desc) ? (isDay ? 'mist' : 'cloud') : /haze|smoke/i.test(desc) ? (isDay ? 'haze' : 'cloud') : /cloud|overcast/i.test(desc) ? 'cloud' : isDay ? 'clear' : 'night';
   document.getElementById('wxCard').style.setProperty('--wxglow', WX_GLOW[kind]);
-  wxKind = kind; aniFog = /fog|mist|haze|smoke/i.test(desc); aniTemp = isFinite(t) ? t : null;
-  aniUpdate();
-  const hw = document.getElementById('hWx'); if (hw) hw.innerHTML = icoH(icon) + ' ' + Math.round(t) + '°';
+  wxKind = kind;
+    const hw = document.getElementById('hWx'); if (hw) hw.innerHTML = icoH(icon) + ' ' + Math.round(t) + '°';
   if (THEME === 'ambient' && slides[idx] && slides[idx].dataset.wx) { applyLight(false); setScene(sceneFor(slides[idx])); wxFxUpdate(false); }
   const fmt = d => d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
   document.getElementById('wSrc').textContent =
@@ -5710,7 +5382,7 @@ async function loadWeather() {
 loadWeather(); setInterval(loadWeather, 10 * 60 * 1000);
 
 /* ---------- AQI — US EPA scale in the themes listed in AQI_US (released theme by theme), the Indian CPCB scale elsewhere ---------- */
-function usAqi() { return ['ambient', 'calm', 'retro', 'anime', 'swiss', 'xsnow'].includes(LOOK); }   // themes on the US scale (all 7 since v25.5; remove one here to put it back on the Indian scale). A hoisted function: the winter scenery asks before this line runs
+function usAqi() { return ['ambient', 'retro', 'xsnow'].includes(LOOK); }   // themes on the US scale (all 7 since v25.5; remove one here to put it back on the Indian scale). A hoisted function: the winter scenery asks before this line runs
 const AQI_BANDS_US = [[50,'Good','#3ddc84'],[100,'Moderate','#facc15'],[150,'Unhealthy for sensitive groups','#fb923c'],
   [200,'Unhealthy','#ef4444'],[300,'Very unhealthy','#a855f7'],[500,'Hazardous','#9f1239']];
 const aqiBand = v => usAqi() ? (AQI_BANDS_US.find(b => v <= b[0]) || AQI_BANDS_US[5]) : (AQI_BANDS.find(b => v <= b[0]) || AQI_BANDS[5]);
