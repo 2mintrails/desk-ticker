@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.51-2026-12-21">
+<meta name="ticker-version" content="v25.52-2026-12-22">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -486,6 +486,21 @@
   #dsheet .dvt button{flex:1;font:inherit;font-size:15px;font-weight:700;padding:9px 0;border:0;border-radius:9px;background:none;color:var(--tbOff);cursor:pointer}
   #dsheet .dvt button.on{background:var(--tbOn);color:var(--tbTx)}
   #dsheet .dpane{grid-column:1/-1;display:none} #dsheet .dpane.on{display:block}
+  /* Events tab (v25.52, 22 Dec 2026): the stock's own dates (Yahoo calendarEvents, from the server's stock details) + the next market events */
+  #dsheet .evl{display:flex;flex-direction:column;gap:10px}
+  #dsheet .evr{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+  #dsheet .evd{text-align:center;border-radius:10px;padding:6px 0;background:rgba(157,184,255,.16);line-height:1.1}
+  #dsheet .evd b{display:block;font-size:22px} #dsheet .evd small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.8}
+  #dsheet .evt b{font-size:15px;display:block} #dsheet .evt span{font-size:13px;opacity:.72;display:block;margin-top:2px;line-height:1.35}
+  #dsheet .evt i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:rgba(255,200,80,.18);color:#ffd27a;margin-left:6px;white-space:nowrap}
+  #dsheet .evt em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.5;margin-right:6px}
+  #dsheet .evh{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;opacity:.55;margin:6px 2px 0}
+  #dsheet .evr.mk .evd{background:rgba(255,255,255,.08)}
+  #dsheet .evf{font-size:12px;opacity:.5;margin:4px 2px 0;line-height:1.4}
+  #dsheet .evnone{padding:16px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:14px;opacity:.8;line-height:1.5}
+  @media (orientation:portrait){ #dsheet .evt em{display:none} }
+  @media (orientation:landscape){ #dsheet .evl{display:grid;grid-template-columns:1fr 1fr;gap:8px} #dsheet .evh,#dsheet .evf{display:none} #dsheet .evnone{grid-column:1/-1;padding:10px 12px}
+    #dsheet .evr{padding:6px 10px} #dsheet .evd b{font-size:17px} #dsheet .evd{padding:4px 0} #dsheet .evt span{font-size:12px} }
   #dsheet .dpane.ov.on{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.6vh 2.6vw}
   @media (orientation:landscape){ #dsheet .dnwt{grid-column:1/-1} #dsheet .dnw a{padding:4px 0} #dsheet .dnw a:nth-child(n+3){display:none}
     #dsheet .dnw a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} }   /* landscape: two one-line headlines so the chart keeps its room */
@@ -2511,6 +2526,32 @@ function dsHide() {
 const dsNum = (v, dp) => v == null || !isFinite(v) ? '--' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
 const dsCls = p => p == null || !isFinite(p) || Math.abs(p) < 0.005 ? 'fl' : p > 0 ? 'up' : 'dn';
 const dsPct = p => p == null || !isFinite(p) ? '--' : (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p).toFixed(2) + '%';
+function dsEvents(sym, us) {
+  const t = ((FEED && FEED.tech) || {})[sigKey(sym)], ev = t && t.f && t.f.ev, now = Date.now(), day = 864e5, cur = us ? '$' : '₹';
+  const tz = { timeZone: us ? 'America/New_York' : 'Asia/Kolkata' }, part = (ms, o) => new Date(ms).toLocaleDateString('en-IN', { ...tz, ...o });
+  const box = ms => '<div class="evd"><b>' + part(ms, { day: '2-digit' }) + '</b><small>' + part(ms, { month: 'short' }) + '</small></div>';
+  const wd = ms => part(ms, { weekday: 'short' }), inDays = ms => { const n = Math.round((Date.parse(part(ms, { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-')) - Date.parse(new Date(now).toLocaleDateString('en-CA', tz))) / day);
+    return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'; };
+  const row = (ms, title, sub, cls) => '<div class="evr' + (cls ? ' ' + cls : '') + '">' + box(ms) + '<div class="evt"><b>' + title + '</b><span>' + sub + '</span></div></div>';
+  const ahead = ms => ms && ms > now - day;
+  const own = [];
+  if (ev) {
+    const er = (ev.er || []).filter(ahead), exp = ev.est ? '<i>expected</i>' : '';
+    if (er.length) { const a = er[0], b = er[er.length - 1], win = er.length > 1 && part(a, { day: 'numeric' }) !== part(b, { day: 'numeric' });
+      own.push([a, row(a, 'Results' + exp, wd(a) + ' · ' + inDays(a) + (win ? ' · between ' + part(a, { day: 'numeric', month: 'short' }) + ' and ' + part(b, { day: 'numeric', month: 'short' }) : ''))]); }
+    if (ahead(ev.exd)) own.push([ev.exd, row(ev.exd, 'Ex-dividend', wd(ev.exd) + ' · own the shares before this day to get the dividend' + (ev.last ? ' · last one ' + cur + dsNum(ev.last, ev.last < 10 ? 2 : 0) : ''))]);
+    if (ahead(ev.divd)) own.push([ev.divd, row(ev.divd, 'Dividend paid', wd(ev.divd) + ' · to shareholders on record')]);
+  }
+  own.sort((a, b) => a[0] - b[0]);
+  // the next market-wide events for this stock's market, from the same list as Markets · today & next (holidays left out)
+  const mk = FEED && FEED.mkt && Array.isArray(FEED.mkt.events) ? FEED.mkt.events.map(e => { const d = e[0].length === 10; return { d, t: d ? Date.parse(e[0] + 'T12:00:00+05:30') : Date.parse(e[0]), name: e[1], who: e[2] }; })
+    .filter(x => (x.who === 'both' || x.who === (us ? 'us' : 'in')) && !/closed|holiday/i.test(x.name) && x.t > now - (x.d ? day : 0) && x.t - now < 45 * day).sort((a, b) => a.t - b.t).slice(0, 2) : [];
+  const mrows = mk.map(x => row(x.t, '<em>Market</em>' + esc(x.name), wd(x.t) + (x.d ? '' : ' · ' + new Date(x.t).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).replace(':00', '')), 'mk')).join('');
+  return '<div class="evl"><div class="evh">This stock</div>' +
+    (own.length ? own.map(x => x[1]).join('') : '<div class="evnone">' + (ev ? 'No dates announced yet. Results and dividend dates show here once the company or Yahoo Finance lists them.' : 'Dates not loaded yet. They come with the stock\'s details, within a day.') + '</div>') +
+    (mrows ? '<div class="evh">Market events that can move it</div>' + mrows : '') +
+    '<div class="evf">Stock dates from Yahoo Finance' + (own.some(x => /expected/.test(x[1])) ? '; "expected" = not confirmed by the company yet' : '') + '.' + (mrows ? ' Market dates from the same list as Markets · today &amp; next.' : '') + '</div></div>';
+}
 function dsStock(sym) {
   const info = [...(typeof W_IN !== 'undefined' ? W_IN : []), ...(typeof W_US !== 'undefined' ? W_US : [])].find(x => x.sym === sym) || {};
   const idx = DS_INDEX[sym], us = /^(NASDAQ|NYSE|NYSEARCA|BATS)|INDEXSP|INDEXNASDAQ|INDEXDJX/.test(sym), cur = idx ? '' : us ? '$' : '₹';
@@ -2536,13 +2577,13 @@ function dsStock(sym) {
     '<div class="px"><b>' + cur + dsNum(q.price, 2) + '</b><span class="' + dsCls(q.pct) + '">' + (q.pct > 0 ? '▲ ' : q.pct < 0 ? '▼ ' : '') + dsPct(q.pct) +
     (q.change != null && isFinite(q.change) ? ' (' + (q.change > 0 ? '+' : q.change < 0 ? '−' : '') + dsNum(Math.abs(q.change), 2) + ')' : '') + ' today</span></div><button class="x" aria-label="Close">✕</button></div>' +
     (news ? '<div class="dnwt"><h4>News this week</h4><div class="dnw">' + news + '</div></div>' : '') +
-    sTop + (sRows ? '<div class="dvt"><button class="on" data-p="ov">Overview</button><button data-p="an">Analysis</button></div>' : '') +
+    sTop + (sRows || !idx ? '<div class="dvt"><button class="on" data-p="ov">Overview</button>' + (sRows ? '<button data-p="an">Analysis</button>' : '') + (idx ? '' : '<button data-p="ev">Events</button>') + '</div>' : '') +
     '<div class="dpane ov on"><div><div class="dtabs">' + [['1d', '1D'], ['3mo', '3M'], ['1y', '1Y']].map(r => '<button data-r="' + r[0] + '">' + r[1] + '</button>').join('') + '</div>' +
     '<div class="dch"><div class="wait">Loading chart…</div></div><div class="drl"></div>' + (ev ? '<div class="devt">' + ev + '</div>' : '') + '</div>' +
     '<div><h4>52-week range</h4><div class="drng"><b style="left:50%;opacity:0"></b></div><div class="drl dr52"><span></span><span></span></div>' +
     '<div class="dst"><div><span>3M</span><b class="r3">--</b></div><div><span>1Y</span><b class="r1">--</b></div><div><span>Day range</span><b class="dday">--</b></div><div><span>From high</span><b class="dfh">--</b></div></div>' +
     '</div></div>' +
-    (sRows ? '<div class="dpane an">' + sRows + '</div>' : ''));
+    (sRows ? '<div class="dpane an">' + sRows + '</div>' : '') + (idx ? '' : '<div class="dpane ev">' + dsEvents(sym, us) + '</div>'));
   dsRange(idx ? '1d' : '3mo');
   ['1d', '3mo', '1y'].forEach(r => dsFetch(sym, r).then(() => dsStats(sym)));
   dsStats(sym);
