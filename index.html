@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.53-2026-12-22">
+<meta name="ticker-version" content="v25.54-2026-12-22">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -585,6 +585,8 @@
   .pl-lg .b.emo{background:transparent;font-size:1em}
   .pl-lg i{position:absolute;left:-3px;bottom:-2px;width:9px;height:9px;border-radius:50%;border:2px solid rgba(255,255,255,.95);background:rgba(128,128,128,.6)}
   .pl-lg i.good{background:var(--up)} .pl-lg i.weak{background:#60a5fa} .pl-lg i.hot{background:#fb923c} .pl-lg i.high{background:#a78bfa} .pl-lg i.pricey{background:#f5b84a}
+  .pv-r1 b.hf, .cb-h b.hf{display:flex;align-items:baseline;gap:.3em;min-width:0} b.hf .hfn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} b.hf .hfg{flex:none;color:#e5484d;font-weight:700;line-height:1}
+  .cb-h b.hf{align-items:flex-start;-webkit-line-clamp:unset} .cb-h b.hf .hfn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;word-break:normal;overflow-wrap:normal} .cb-h b.hf .hfg{margin-top:.05em}
   .pl-n{min-width:0;line-height:1.15} .pl-n b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,3.4vh,19px)}
   .pl-n small{display:block;font-size:clamp(9.5px,2.4vh,13.5px);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pl-n small em{font-style:normal;font-weight:600} .pl-n small em.good{color:var(--up)} .pl-n small em.weak{color:#60a5fa} .pl-n small em.hot{color:#fb923c} .pl-n small em.high{color:#a78bfa} .pl-n small em.pricey{color:#f5b84a}
@@ -2782,6 +2784,17 @@ function buildPortfolioList(list, title, accent, view) {
     sec._pl = part; slot.before(sec);
   }
 }
+/* ---------- EVENT FLAG (22 Dec 2026): a ⚑ after the stock's name from 3 days before its results or ex-dividend date until that day.
+   Uses the dates the server already keeps for the pop-up's Events tab (FEED.tech[..].f.ev); no dates = no flag. ---------- */
+const EV_FLAG_DAYS = 3;
+function evSoon(sym) {
+  const t = ((FEED && FEED.tech) || {})[sigKey(sym)], ev = t && t.f && t.f.ev; if (!ev) return false;
+  const us = /^(NASDAQ|NYSE|NYSEARCA|BATS)/.test(sym), tz = us ? 'America/New_York' : 'Asia/Kolkata', day = ms => Date.parse(new Date(ms).toLocaleDateString('en-CA', { timeZone: tz }) + 'T00:00:00Z');
+  const today = day(Date.now()), dates = [].concat(ev.er || [], ev.exd || []).filter(x => typeof x === 'number' && x > 0);
+  return dates.some(ms => { const n = Math.round((day(ms) - today) / 864e5); return n >= 0 && n <= EV_FLAG_DAYS; });
+}
+// the name as drawn in every portfolio layout; with a flag the name and the ⚑ sit side by side so a long name is cut short, never the flag
+const nmB = st => evSoon(st.sym) ? '<b class="hf"><span class="hfn">' + esc(st.name) + '</span><span class="hfg" title="Results or dividend date coming up" aria-label="Event coming up">⚑</span></b>' : '<b>' + esc(st.name) + '</b>';
 function plLogo(st, cls) {
   const lg = st.icon ? '<span class="b emo">' + esc(st.icon) + '</span>'
     : '<img alt="" src="https://www.google.com/s2/favicons?domain=' + esc(st.dom || '') + '&sz=64" onerror="this.outerHTML=\'<span class=b>' + esc(st.name.slice(0, 2).toUpperCase()).replace(/'/g, '') + '</span>\'">';
@@ -2873,7 +2886,7 @@ function renderPv(sec, data) {
   if (pv.kind === 'cb') {
     const xs = pv.list.map(st => pvInfo(st, data)), k = xs.length, cols = port ? 3 : Math.ceil(k / 2), rows = port ? Math.ceil(k / 3) : 2;
     b.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))'; b.style.gridTemplateRows = 'repeat(' + rows + ',minmax(0,1fr))';
-    b.innerHTML = xs.map(x => '<div class="cb ' + x.cc + '" data-wsym="' + esc(x.st.sym) + '"><div class="cb-h">' + plLogo(x.st, '') + '<b>' + esc(x.st.name) + '</b></div>' +
+    b.innerHTML = xs.map(x => '<div class="cb ' + x.cc + '" data-wsym="' + esc(x.st.sym) + '"><div class="cb-h">' + plLogo(x.st, '') + nmB(x.st) + '</div>' +
       '<div class="cb-p"><span>' + x.px + '</span><span class="cb-c ' + x.cc + '">' + x.pcs + '</span></div>' +
       (x.g ? '<span class="cb-t ' + x.g.cls + '">' + x.g.icon + ' ' + esc(PV_SHORT[x.g.label] || x.g.label) + '</span>' : '<span class="cb-t">&nbsp;</span>') + '</div>').join('');
     return;
@@ -2887,7 +2900,7 @@ function renderPv(sec, data) {
       const need = dipNeed(mktOf(x.st.sym), t.f), ok = hi && lo && hi > lo;
       const z = ok ? Math.max(0, Math.min(100, (hi * (1 - need / 100) - lo) / (hi - lo) * 100)) : 0, pos = ok && p != null ? Math.max(0, Math.min(100, (p - lo) / (hi - lo) * 100)) : null;
       const off = x.g && x.g.offHi != null ? x.g.offHi : hi && p != null ? Math.max(0, (1 - p / hi) * 100) : null;
-      return '<div class="pv-rr" data-wsym="' + esc(x.st.sym) + '">' + plLogo(x.st, '') + '<div class="pv-rm"><div class="pv-r1"><b>' + esc(x.st.name) + '</b><span class="pl-px">' + x.px + '</span><span class="pl-ch ' + x.cc + '">' + x.pcs + '</span></div>' +
+      return '<div class="pv-rr" data-wsym="' + esc(x.st.sym) + '">' + plLogo(x.st, '') + '<div class="pv-rm"><div class="pv-r1">' + nmB(x.st) + '<span class="pl-px">' + x.px + '</span><span class="pl-ch ' + x.cc + '">' + x.pcs + '</span></div>' +
         '<div class="pv-r2"><span class="cb-t ' + (x.g ? x.g.cls : '') + '">' + (x.g ? esc(x.g.label) : '—') + '</span><div class="pv-bar">' + (ok ? '<span class="z" style="width:' + z.toFixed(1) + '%"></span>' : '') +
         (pos != null ? '<i style="left:' + pos.toFixed(1) + '%"></i>' : '') + '</div><span class="pv-off">' + (off == null ? '' : off < 0.5 ? 'at high' : '−' + off.toFixed(0) + '%') + '</span></div></div></div>';
     }).join('');
