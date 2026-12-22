@@ -1,4 +1,4 @@
-/* Archived 22 Dec 2026 from v25.54 (git tag archive/themes-before-removal). Rules only used by this theme; shared rules stayed in index.html. */
+/* Archived 22 Dec 2026 from v25.54 (branch archive-themes). Rules only used by this theme; shared rules stayed in index.html. */
 body.night.swiss .n-box {color:#fff;opacity:.62}
 
 body.night.swiss .n-time::after {content:'';display:block;width:120px;height:2px;background:#e3262f;margin:1.4vh auto 0}

@@ -1,4 +1,4 @@
-/* Archived 22 Dec 2026 from v25.54 (git tag archive/themes-before-removal). Rules only used by this theme; shared rules stayed in index.html. */
+/* Archived 22 Dec 2026 from v25.54 (branch archive-themes). Rules only used by this theme; shared rules stayed in index.html. */
 body.anime .metal .chip {color:var(--fg);font-weight:700;font-size:clamp(12px,3.9vh,16px);letter-spacing:1.2px;opacity:1}
 
 html body.anime .bull .metal.mt2 .price {font-size:clamp(24px,min(8.5vh,10.5vw),46px)}

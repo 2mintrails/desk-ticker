@@ -1,4 +1,4 @@
-// Archived 22 Dec 2026 from v25.54 (git tag archive/themes-before-removal). The painted weather scene of the Anime 90s theme.
+// Archived 22 Dec 2026 from v25.54 (branch archive-themes). The painted weather scene of the Anime 90s theme.
 // Needs: the markup <div class="ani" id="ani"></div><div class="ani-fx" id="aniFx"><div class="fx-rain" id="fxRain"></div></div>, the CSS in anime90s.css,
 // a 'anime' entry in LOOKS, document.body.classList.toggle('anime', THEME==='anime'), and in the weather code: aniFog = /fog|mist|haze|smoke/i.test(desc); aniTemp = t; aniUpdate();
 
