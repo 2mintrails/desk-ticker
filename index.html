@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.63-2026-12-27">
+<meta name="ticker-version" content="v25.64-2026-12-27">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -929,6 +929,7 @@
   @keyframes cityFlash{0%,90%,100%{opacity:0}91%{opacity:.8}92.5%{opacity:.15}93.5%{opacity:.6}96%{opacity:0}}
   @media (prefers-reduced-motion:reduce){ #wxCity > *, #fxCity > *{animation:none!important} #wxCity .cc, #fxCity .cc{transform:translate3d(calc(var(--go)*.5),0,0)} }
   #fxCity .fxcoin{animation:fxBob 5s ease-in-out infinite alternate} @keyframes fxBob{from{transform:translate3d(0,-3px,0)}to{transform:translate3d(0,3px,0)}}
+  #edge{position:fixed;left:0;right:0;bottom:0;height:130px;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s ease;background:linear-gradient(180deg,transparent,var(--e,transparent) 96%)} #edge.on{opacity:1} body.night #edge{display:none}
   #wxfx{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
   #wxfx.show{opacity:1} body:not(.amb) #wxfx, body.amb.night #wxfx{display:none}
   #wxfx .fc{position:absolute;border-radius:999px;background:#fff;filter:blur(7px)} #wxfx .fc.d{background:#171e28;filter:blur(14px)}
@@ -1716,7 +1717,7 @@ body.amb.light b.hf .hfg{color:#be123c} body.amb:not(.light) b.hf .hfg{color:#ff
 <body>
 <div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="fxCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-<div class="grain"></div><div class="vignette"></div>
+<div class="grain"></div><div class="vignette"></div><div id="edge" aria-hidden="true"></div>
 <div class="setwrap" id="setWrap" hidden><div class="setpanel" id="setPanel"></div><div class="csvpop" id="csvPop" hidden></div></div>
 <div class="xdeco" id="xdeco"></div><div class="xfw" id="xfw"></div>
 
@@ -4283,11 +4284,21 @@ function cityView() {
       for (let i = 0; i < 62; i++) { const x = q() * 228, y = q() * 700; for (const a of [0, 228]) { g.moveTo(x + a, y); g.lineTo(x + a - 6, y + 19); } } g.stroke(); });
     add(null, 'cr', { backgroundImage: 'url(' + c.toDataURL() + ')' }); }
 }
-setInterval(() => { try { cityView(); fxView(); } catch (e) {} }, 15e3);      // clock faces, air quality and sunset
-addEventListener('resize', () => setTimeout(() => { try { cityView(); fxView(); } catch (e) {} }, 250));
+setInterval(() => { try { cityView(); fxView(); edgeTint(); } catch (e) {} }, 15e3);      // clock faces, air quality and sunset
+addEventListener('resize', () => setTimeout(() => { try { cityView(); fxView(); edgeTint(); } catch (e) {} }, 250));
+/* The strip at the bottom (27 Dec 2026): an iPhone Home Screen app is sometimes told the screen is ~55 pt shorter than it is. Nothing can be drawn in the
+   part left over, iOS fills it with the page's own colour. So the page takes the colour of the slide's bottom edge, and the slide fades into it. */
+const EDGE = { dark: { nifty:'#085e77', us:'#1c46a6', india:'#0d795a', news:'#2f3a49', gold:'#593f0d' }, light: { nifty:'#8bdffc', us:'#a3cdfd', india:'#79edf1', news:'#b3c0f2', gold:'#d5ed72' } };
+function edgeGap() { if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) return 0; const a = screen.width, b = screen.height; return Math.round((innerHeight > innerWidth ? Math.max(a, b) : Math.min(a, b)) - innerHeight); }
+function edgeTint() {
+  if (LOOK !== 'ambient') return;
+  const g = edgeGap(), on = mode !== 'night' && g > 8 && g < 140, c = cityWx() || fxSky() ? '#050a12' : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
+  document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c)); }
+}
 function wxFxUpdate(replay) {
   try { cityView(); } catch (e) { console.warn('city', e); }
   try { fxView(); } catch (e) { console.warn('fx', e); }
+  try { edgeTint(); } catch (e) {}
   const el = document.getElementById('wxfx'); if (!el) return;
   const sl = slides[idx], k = THEME === 'ambient' && !cityWx() && sl && sl.hasAttribute('data-wx') && WXFX[wxKind] ? wxKind : '';
   if (k && el.dataset.k !== k) { el.dataset.k = k; el.innerHTML = WXFX[k]; replay = true; }
