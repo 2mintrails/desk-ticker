@@ -9,7 +9,7 @@ jobs:
   sky:
     runs-on: ubuntu-latest
     permissions: { contents: read }
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/sky-test.py

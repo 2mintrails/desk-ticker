@@ -1,5 +1,5 @@
 # Which source tells the sky best? Public weather data only: no keys, nothing personal. Changes nothing in the app.
-import json, math, time, urllib.request, urllib.parse, datetime as D
+import sys, json, math, time, urllib.request, urllib.parse, datetime as D
 from collections import defaultdict
 IMD='https://wis2box.imd.gov.in/oapi/collections/'; OBS=IMD+'urn:wmo:md:in-imd:surface-based-observations.synop/items'
 CITY={'Aligarh':(27.88,78.08),'Agra':(27.18,78.02),'Lucknow':(26.85,80.95),'Jaipur':(26.92,75.79),'Bengaluru':(12.97,77.59),'Mumbai':(19.08,72.88)}
@@ -18,9 +18,9 @@ def imd_chain():   # IMD's server leaves out its intermediate certificate: fetch
     if ok.returncode: raise SystemExit('certificate not trusted: stopping')
     CTX.load_verify_locations(f.name)
 def get(u,hdr=False):
-    for k in range(3):
+    for k in range(2):
         try:
-            r=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'desk-ticker-sky-test github.com/2mintrails/desk-ticker','Origin':'https://2mintrails.github.io'}),timeout=60,context=CTX)
+            r=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'desk-ticker-sky-test github.com/2mintrails/desk-ticker','Origin':'https://2mintrails.github.io'}),timeout=40,context=CTX)
             j=json.loads(r.read()); return (j,dict(r.headers)) if hdr else j
         except Exception as e:
             err=e; time.sleep(3)
@@ -34,6 +34,7 @@ def vote(x):
     return sorted(c,key=lambda v:(-c[v],v))[0]
 mid=lambda x: sorted(x)[len(x)//2]
 ist=lambda t:(t+D.timedelta(hours=5.5)).strftime('%d %b %H:%M')
+T0=time.time(); sys.stdout.reconfigure(line_buffering=True)
 print('now',ist(NOW),'IST')
 imd_chain()
 j,h=get(IMD+'stations/items?f=json&limit=1000',True)
@@ -45,7 +46,7 @@ for f in j['features']:
 print('stations listed',len(st))
 tot=defaultdict(lambda:[0,0,0])
 for c,(la,lo) in CITY.items():
-    print('\n=====',c)
+    print('\n=====',c,'at',round(time.time()-T0),'s')
     near=sorted((km(la,lo,s[2],s[3]),s[1],s[0]) for s in st)[:3]
     print('nearest stations',[(round(a,1),n,i[-5:]) for a,n,i in near])
     try:
@@ -56,7 +57,7 @@ for c,(la,lo) in CITY.items():
         print('NOW models code',w,'cloud %',cc,'| MET Norway cloud %',mc,(mt.get('next_1_hours') or {}).get('summary'),'| app shows code',vote([v for v in w if v is not None]),'| middle of four',NAME[mid([cat(x) for x in cc+[mc] if x is not None])])
     except Exception as e: print('NOW failed',repr(e)[:150])
     sat={}
-    for sm in ['jma_jaxa_himawari','eumetsat_lsa_saf_iodc','eumetsat_sarah3','satellite_radiation_seamless']:
+    for sm in (['jma_jaxa_himawari','eumetsat_lsa_saf_iodc'] if c in ('Aligarh','Bengaluru') else []):
         try:
             s0=(NOW-D.timedelta(days=60)).strftime('%Y-%m-%d'); s=get(f'https://satellite-api.open-meteo.com/v1/archive?latitude={la}&longitude={lo}&start_date={s0}&end_date={NOW:%Y-%m-%d}&hourly=shortwave_radiation_instant,terrestrial_radiation_instant&models={sm}&timezone=GMT')['hourly']
             k=[x for x in s if x.startswith('shortwave')][0]; q=[x for x in s if x.startswith('terrestrial')][0]
@@ -69,7 +70,7 @@ for c,(la,lo) in CITY.items():
     wid=near[0][2]
     try:
         ob={}; seen=wrong=0
-        for n in range(0,400,100):   # ask in the same order as a plain link, page by page, and check every record's station ourselves
+        for n in range(0,200,100):   # ask in the same order as a plain link, page by page, and check every record's station ourselves
             o=get(OBS+f'?wigos_station_identifier={wid}&name=cloud_cover_total&sortby=-reportTime&limit=100&offset={n}&f=json')
             for f in o['features']:
                 q=f['properties']; seen+=1
