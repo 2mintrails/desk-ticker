@@ -4,10 +4,23 @@ from collections import defaultdict
 IMD='https://wis2box.imd.gov.in/oapi/collections/'; OBS=IMD+'urn:wmo:md:in-imd:surface-based-observations.synop/items'
 CITY={'Aligarh':(27.88,78.08),'Agra':(27.18,78.02),'Lucknow':(26.85,80.95),'Jaipur':(26.92,75.79),'Bengaluru':(12.97,77.59),'Mumbai':(19.08,72.88)}
 M=['ecmwf_ifs025','gfs_seamless','icon_seamless']; NOW=D.datetime.now(D.timezone.utc); NAME=['Clear','Mostly clear','Partly cloudy','Overcast']
+import ssl, subprocess, re, tempfile, os
+CTX=ssl.create_default_context()
+def imd_chain():   # IMD's server leaves out its intermediate certificate: fetch it from the address in the certificate, and use it only if it checks out against the system's trusted roots
+    sh=lambda c,i=b'': subprocess.run(c,input=i,capture_output=True,timeout=60).stdout
+    leaf=sh(['openssl','s_client','-connect','wis2box.imd.gov.in:443','-servername','wis2box.imd.gov.in'])
+    txt=sh(['openssl','x509','-noout','-text'],leaf).decode(); u=re.search(r'CA Issuers - URI:(\S+)',txt)
+    print('certificate issuer:',sh(['openssl','x509','-noout','-issuer','-enddate'],leaf).decode().strip().replace('\n',' | '),'| missing part at',u and u.group(1))
+    der=urllib.request.urlopen(u.group(1),timeout=30).read()
+    pem=der if b'BEGIN CERT' in der else sh(['openssl','x509','-inform','DER'],der)
+    f=tempfile.NamedTemporaryFile(delete=False,suffix='.pem'); f.write(pem); f.close()
+    ok=subprocess.run(['openssl','verify',f.name],capture_output=True,text=True); print('checked against trusted roots:',(ok.stdout+ok.stderr).strip().split('/')[-1])
+    if ok.returncode: raise SystemExit('certificate not trusted: stopping')
+    CTX.load_verify_locations(f.name)
 def get(u,hdr=False):
     for k in range(3):
         try:
-            r=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'desk-ticker-sky-test github.com/2mintrails/desk-ticker','Origin':'https://2mintrails.github.io'}),timeout=60)
+            r=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'desk-ticker-sky-test github.com/2mintrails/desk-ticker','Origin':'https://2mintrails.github.io'}),timeout=60,context=CTX)
             j=json.loads(r.read()); return (j,dict(r.headers)) if hdr else j
         except Exception as e:
             err=e; time.sleep(3)
@@ -22,6 +35,7 @@ def vote(x):
 mid=lambda x: sorted(x)[len(x)//2]
 ist=lambda t:(t+D.timedelta(hours=5.5)).strftime('%d %b %H:%M')
 print('now',ist(NOW),'IST')
+imd_chain()
 j,h=get(IMD+'stations/items?f=json&limit=1000',True)
 print('IMD server: CORS header =',{k:v for k,v in h.items() if k.lower()=='access-control-allow-origin'})
 st=[]
