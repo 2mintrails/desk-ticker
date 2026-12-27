@@ -1594,7 +1594,7 @@ html body.amb.wxv2 .wxn .two{display:flex;flex-direction:row;gap:22px;align-item
 /* v25.63: currency numbers sit on the ground of the coin scene, one column each, both ways up */
 html body.amb.fxsky:not(.xmas) .fx{height:100%!important;grid-template-rows:minmax(0,1fr)!important;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))!important;margin:0 var(--mr,0px) 0 var(--ml,0px)}
 html body.amb.fxsky:not(.xmas) .fx > * + *{border:0!important}
-html body.amb.fxsky:not(.xmas) .fxc{justify-content:flex-start!important;align-items:center!important;gap:0!important;padding:calc(var(--gy,66vh) + 7px) 2px 0!important;--fg:#fff;--dim:rgba(255,255,255,.88)}
+html body.amb.fxsky:not(.xmas) .fxc{justify-content:flex-start!important;align-items:center!important;gap:0!important;padding:calc(var(--gy,calc(65vh - 52px)) + 7px) 2px 0!important;--fg:#fff;--dim:rgba(255,255,255,.88)}
 html body.amb.fxsky .fx .fx-top{gap:6px;justify-content:center} html body.amb.fxsky .fx .flag{font-size:13px} html body.amb.fxsky .fx .fx-k{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.88);text-align:center;line-height:1.25}
 html body.amb.fxsky .fx .fx-p{font-size:clamp(26px,8.8vh,36px)!important;color:#fff;line-height:1.12}
 html body.amb.fxsky .fx .fx-c{font-size:14px;line-height:1.25} html body.amb.fxsky .fx .fx-c small{display:inline;font-size:1em;font-weight:600;opacity:1;margin:0 0 0 7px} html body.amb.fxsky .fx .fx-c.up{color:#6ee7b7} html body.amb.fxsky .fx .fx-c.down{color:#fdba74}
@@ -1602,7 +1602,7 @@ html body.amb.fxsky .fx .fxsp{width:auto;margin-top:2px} .fxm{font-family:Manrop
 html body.amb.fxsky .fx ~ .mnote{color:rgba(255,255,255,.75);text-align:center;padding:0;font-size:10.5px}
 @media (orientation:landscape){ html body.amb.fxsky .fx ~ .mnote{bottom:0} }
 @media (orientation:portrait){
-  html body.amb.fxsky:not(.xmas) .fxc{padding-top:calc(var(--gy,70vh) + 14px)!important}
+  html body.amb.fxsky:not(.xmas) .fxc{padding-top:calc(var(--gy,calc(70vh - 58px)) + 14px)!important}
   html body.amb.fxsky .fx .flag{display:none} html body.amb.fxsky .fx .fx-p{font-size:clamp(22px,7.2vw,29px)!important;margin:5px 0 4px} html body.amb.fxsky .fx .fx-c{font-size:16px;font-weight:700} html body.amb.fxsky .fx .fx-c small{display:block;font-size:12.5px;margin:2px 0 0}
   html body.amb.fxsky .fx .fxsp{margin-top:9px} .fxm b{display:block;font-size:13px} .fxm span::before{content:''}
 }

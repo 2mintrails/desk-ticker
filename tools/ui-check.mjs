@@ -33,7 +33,7 @@ for (const eng of ENGINES) {
     if (got !== look) problems.push({ eng, look, sz, slide: '(page)', bad: ['wrong theme loaded: ' + got] });
     const n = await pg.evaluate(() => { clearInterval(timer); return slides.length; });
     for (let k = 0; k < n; k++) {
-      const title = await pg.evaluate(k => { show(k); clearInterval(timer); return slides[k].dataset.title || ('slide ' + k); }, k);
+      const title = await pg.evaluate(k => { idx = k; show(k); clearInterval(timer); return slides[k].dataset.title || ('slide ' + k); }, k);
       await pg.waitForTimeout(900);
       const bad = await pg.evaluate(() => {
         const out = [], sl = document.querySelector('.slide.active'), vw = innerWidth, vh = innerHeight;
