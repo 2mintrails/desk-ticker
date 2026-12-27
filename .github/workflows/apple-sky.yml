@@ -12,5 +12,19 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Apple's own network check (curl and Swift use the same trust system as the iPhone)
+        run: |
+          D=$(date -u +%F)
+          U='https://wis2box.imd.gov.in/oapi/collections/urn:wmo:md:in-imd:surface-based-observations.synop/items?wigos_station_identifier=0-20000-0-42262&sortby=-reportTime&limit=40&f=json'
+          S="https://satellite-api.open-meteo.com/v1/archive?latitude=27.88&longitude=78.08&start_date=$D&end_date=$D&hourly=shortwave_radiation_instant,terrestrial_radiation_instant&models=eumetsat_lsa_saf_iodc&timezone=GMT"
+          sw_vers | head -2
+          cat > t.swift <<'X'
+          import Foundation
+          for a in CommandLine.arguments.dropFirst() { let s = DispatchSemaphore(value: 0)
+            var q = URLRequest(url: URL(string: a)!); q.setValue("https://2mintrails.github.io", forHTTPHeaderField: "Origin")
+            URLSession.shared.dataTask(with: q) { d, r, e in let h = r as? HTTPURLResponse
+              print("APPLE", URL(string: a)!.host!, h?.statusCode ?? 0, d?.count ?? 0, "bytes, allows our site:", h?.value(forHTTPHeaderField: "Access-Control-Allow-Origin") ?? "-", e?.localizedDescription ?? ""); s.signal() }.resume(); s.wait() }
+          X
+          swift t.swift "$U" "$S"
       - run: npm i playwright >/dev/null 2>&1 && npx playwright install webkit >/dev/null 2>&1
       - run: (python3 -m http.server 8080 >/dev/null 2>&1 &) && sleep 2 && node tools/apple-sky.mjs
