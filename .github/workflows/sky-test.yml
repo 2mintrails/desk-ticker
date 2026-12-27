@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [dev]
-    paths: ['tools/sky-test.py', '.github/workflows/sky-test.yml']
+    paths: ['tools/sky-probe.py', 'tools/sky-test.py', '.github/workflows/sky-test.yml']
 jobs:
   sky:
     runs-on: ubuntu-latest
@@ -12,4 +12,4 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/sky-test.py
+      - run: python3 tools/sky-probe.py
