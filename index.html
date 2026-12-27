@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.59-2026-12-27">
+<meta name="ticker-version" content="v25.60-2026-12-27">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -454,6 +454,7 @@
   #dsheet .hc em{font-style:normal;font-size:11px;color:#8cc8ff;min-height:1.2em}
   #dsheet .wtl{grid-column:1/-1} #dsheet .wtl svg{width:100%;height:9vh;display:block}
   #dsheet .nudge{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap} #dsheet .nudge div{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 12px;font-size:13px}
+  @media (max-height:460px){ #dsheet .nudge{gap:5px 8px} #dsheet .nudge div{padding:4px 11px} }   /* v25.60: room for the later-rain chip sideways */
   #sparkSvg, #spxSvg{touch-action:none;cursor:crosshair} .idx:not(.scrub) .scr, .idx.scrub .ix-p:not(.scr), .idx.scrub .chg.big:not(.scr){display:none!important}
   .grid6 .tile, .ws-r, .pl-r, .sr-r, #wxCard, .slide .card:has(#sparkSvg), .slide .card:has(#spxSvg){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
   .holdring{position:fixed;z-index:70;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;pointer-events:none;
@@ -2503,12 +2504,20 @@ function dsWeather() {
   const place = (typeof away !== 'undefined' && away && awayName) ? awayName : HOME.name;
   const T = H.map(x => x.t), lo = Math.min(...T), hi = Math.max(...T), n = H.length;
   const pl = H.map((x, i) => ((i + .5) / n * 600).toFixed(1) + ',' + (10 + (hi - x.t) / ((hi - lo) || 1) * 50).toFixed(1)).join(' ');
-  const wet = x => (x.pp != null ? x.pp >= 50 : x.mm >= 0.5), damp = x => (x.pp != null ? x.pp >= 30 : x.mm >= 0.2);
-  const k = H.findIndex(wet), k2 = H.findIndex(damp), nudges = [];
-  nudges.push(k === 0 ? '🌧️ Rain likely now' : k > 0 ? '🌧️ Rain likely from about ' + H[k].lbl : k2 >= 0 ? '🌦️ Chance of a light shower around ' + H[k2].lbl : '☀️ Dry for the next ' + n + ' hours');
-  for (let i = 0; i < n - 1; i++) {                 // first stretch of two dry, comfortable hours, morning or evening
+  const damp = x => (x.pp != null ? x.pp >= 30 : x.mm >= 0.2), nudges = [];
+  const rain = wxRainPlan(wxModel && wxModel.hourly, wxModel && wxModel.src === 'metno', !!(WX2 && WX2.wetNow));
+  if (rain) {
+    nudges.push(rain.v === 'Raining' ? '🌧️ Raining now' + (/dry later/.test(rain.s) ? ', dry later' : '') : rain.v === 'Dry' ? '☀️ ' + rain.s
+      : (rain.lv >= 2 ? '🌧️ ' : '🌦️ ') + (rain.r != null ? 'Rain chance ' + rain.v + ' ' + rain.s.toLowerCase() : rain.v + ' ' + rain.s.replace(/^E/, 'e').replace(/^S/, 's')));
+    if (rain.later) nudges.push('🌦️ ' + rain.later);
+  }
+  // first stretch of two drier, comfortable hours, morning or evening; no walk is suggested while the air is unhealthy (the mask level)
+  const aq = parseInt(txt('wAqi'), 10), badAir = aq > (usAqi() ? 150 : 200);
+  for (let i = 0; i < n - 1; i++) {
     const ok = j => H[j] && !damp(H[j]) && H[j].t <= 29 && ((H[j].h >= 6 && H[j].h <= 9) || (H[j].h >= 16 && H[j].h <= 20));
-    if (ok(i) && ok(i + 1)) { nudges.push('🚶 Good for a walk: ' + H[i].lbl + '–' + H[i + 2 > n - 1 ? i + 1 : i + 2].lbl); break; }
+    if (ok(i) && ok(i + 1)) {
+      const span = wxHr(H[i].h) + '–' + wxHr(H[i + 2 > n - 1 ? i + 1 : i + 2].h), dry = [H[i], H[i + 1]].every(x => x.pp != null ? x.pp < 10 : x.mm < 0.1);
+      nudges.push(badAir ? '😷 ' + (H.some(damp) ? 'Less rain ' : dry ? 'Dry ' : 'Little rain ') + span + ', but air is ' + (txt('wAqiCat') || 'unhealthy').toLowerCase() + ' (AQI\u00A0' + aq + ')' : '🚶 Good for a walk: ' + span); break; }
   }
   const sun = txt('wSun').trim(); if (sun) nudges.push(sun);
   const wind = wxModel && wxModel.current && wxModel.current.wind_speed_10m; if (wind != null) nudges.push('💨 Wind ' + Math.round(wind) + ' km/h');
@@ -5161,7 +5170,7 @@ function renderWeather() {
   }
   const adj = (temp, hoursAhead) => temp + wxBias * (hoursAhead <= 3 ? 1 : Math.max(0.5, 1 - (hoursAhead - 3) / 18));
   document.getElementById('wHLLbl').textContent = 'Next 24h high / low';
-  document.getElementById('wRainLbl').textContent = met ? 'Rain next 12h' : 'Rain today';
+  document.getElementById('wRainLbl').textContent = 'Rain next 12h';
   if (dl) {
     let hi = dl.temperature_2m_max[0], lo = dl.temperature_2m_min[0];
     if (hb && hb.temperature_2m) {                      // from the (corrected) next 24 hours, and include 'now'
@@ -5170,7 +5179,7 @@ function renderWeather() {
     }
     document.getElementById('wHL').textContent = Math.round(hi) + '° / ' + Math.round(lo) + '°';
     const later = met ? (dl.rain12 < 0.2 ? 'Unlikely' : dl.rain12 < 2.5 ? 'Light' : dl.rain12 < 10 ? 'Moderate' : 'Heavy')
-                      : dl.precipitation_probability_max[0] + '% chance';
+                      : ((p => p ? p.r + '% chance' : '…')(wxRainPlan(hb, false, false)));
     // if HAL says it is raining right now, say so — the forecast alone can miss a passing shower
     const wetNow = o && /rain|drizzle|shower|^thunderstorm/i.test(desc);   // not 'Thunder nearby'
     document.getElementById('wRain').textContent = wetNow ? (met && dl.rain12 < 0.2 ? 'Raining now · dry later' : 'Raining now') : later;
@@ -5244,6 +5253,29 @@ async function loadWxDays() {
 const AQI_SHORT = ['Good', 'Moderate', 'Poor', 'Unhealthy', 'Bad', 'Hazardous'];
 const AQI_TILE_NIGHT = ['#3ddc84', '#facc15', '#fb923c', '#f87171', '#c084fc', '#fb7185'];
 const AQI_TILE_DAY = ['#0f7a43', '#8a5a00', '#b8430a', '#b91c1c', '#7e22ce', '#9f1239'];
+// v25.60: ONE rain rule for the tile and the pop-up, so they can't disagree: the highest chance in the next 12 hours, plus a later line
+// when the 12 hours after that are higher. Every time says today or tomorrow. {v: big text, s: when, later, r: near chance (null when in mm)}
+function wxHr(h) { return ((h % 12) || 12) + '\u00A0' + (h < 12 ? 'am' : 'pm'); }
+function wxRainPlan(hb, met, wetNow, now = Date.now()) {
+  if (!hb || !hb.time) return null;
+  const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), today = day(now);
+  const pts = hb.time.map((x, k) => ({ tt: Date.parse(x + ':00+05:30'), h: +x.slice(11, 13), r: +((met ? hb.rain_mm : hb.precipitation_probability) || [])[k] || 0 }))
+    .filter(p => p.tt > now && p.tt <= now + 24 * 3600e3);
+  if (!pts.length) return null;
+  const near = pts.filter(p => p.tt <= now + 12 * 3600e3), far = pts.filter(p => p.tt > now + 12 * 3600e3);
+  const at = p => p.h === 0 ? 'midnight' : wxHr(p.h) + ' ' + (day(p.tt) === today ? 'today' : 'tomorrow');
+  if (met) {
+    const sum = a => a.reduce((n, p) => n + p.r, 0), lvl = mm => mm < 0.2 ? 0 : mm < 2.5 ? 1 : mm < 10 ? 2 : 3, W = ['Dry', 'Light rain', 'Moderate rain', 'Heavy rain'];
+    const a = lvl(sum(near)), b = lvl(sum(far)), first = l => l.find(p => p.r >= 0.2), when = l => first(l) ? 'from about ' + at(first(l)) : '';
+    const later = b > a ? 'Later: ' + W[b].toLowerCase() + (when(far) ? ' ' + when(far) : '') : '';
+    if (wetNow) return { v: 'Raining', s: a ? 'Right now' : 'Right now, dry later', later: '', r: null, lv: 3 };
+    return { v: W[a], s: a ? (when(near) ? 'Expected ' + when(near) : 'Some time in the next 12 hours') : 'No rain expected in the next ' + (b ? 12 : 24) + ' hours', later, r: null, lv: a };
+  }
+  const top = l => l.length ? l.reduce((a, b) => b.r > a.r ? b : a, l[0]) : { r: 0 }, a = top(near), b = top(far), up = b.r > a.r && b.r >= 10;
+  if (wetNow) return { v: 'Raining', s: 'Right now', later: '', r: a.r, lv: 3 };
+  if (a.r < 10) return { v: 'Dry', s: 'No rain expected in the next ' + (up ? 12 : 24) + ' hours', later: up ? 'Later: ' + b.r + '% around ' + at(b) : '', r: a.r, lv: 0 };
+  return { v: a.r + '%', s: 'Around ' + at(a), later: up ? 'Higher later: ' + b.r + '% around ' + at(b) : '', r: a.r, lv: a.r >= 50 ? 2 : 1 };
+}
 function renderWx2() {
   const box = document.getElementById('wxN'), on = wx2On() && WX2;
   document.body.classList.toggle('wxv2', !!on);   // not 'wx2': that is the old weather card's class
@@ -5270,19 +5302,7 @@ function renderWx2() {
     p.ic = ic; });
   const hrs6 = pts.filter(p => p.tt > n0).slice(0, 6);
   // rain
-  let rainV, rainS;
-  if (W.wetNow) { rainV = 'Raining'; rainS = W.met && W.dl && W.dl.rain12 < 0.2 ? 'Right now, dry later' : 'Right now'; }
-  else if (W.met) {
-    const r12 = W.dl ? W.dl.rain12 : null, first = pts.find(p => p.tt > n0 && p.tt <= n0 + 12 * 3600e3 && p.mm >= 0.2);
-    if (r12 == null) { rainV = '…'; rainS = ''; }
-    else if (r12 < 0.2) { rainV = 'Dry'; rainS = 'No rain expected in the next 12 hours'; }
-    else { rainV = (r12 < 2.5 ? 'Light' : r12 < 10 ? 'Moderate' : 'Heavy') + ' rain'; rainS = first ? 'Expected from about ' + hlbl(first.h).replace(/(am|pm)$/, '\u00A0$1') : 'Some time in the next 12 hours'; }
-  } else {
-    const fut = pts.filter(p => p.tt > n0), pk = fut.length ? fut.reduce((a, b) => b.r > a.r ? b : a, fut[0]) : null;
-    if (!pk) { rainV = '…'; rainS = ''; }
-    else if (pk.r < 10) { rainV = 'Dry'; rainS = 'No rain expected in the next 24 hours'; }
-    else { rainV = pk.r + '%'; rainS = 'Chance, highest around ' + hlbl(pk.h).replace(/(am|pm)$/, '\u00A0$1'); }
-  }
+  const rain = wxRainPlan(hb, W.met, W.wetNow) || { v: '…', s: '', later: '' };
   // air quality: the number from paintAqi, the short word and colour here
   const aqTxt = txt('wAqi').trim(), aqV = +aqTxt, aqOk = aqTxt !== '' && isFinite(aqV) && aqTxt !== '--';
   let aqW = '…', aqN = 'Loading', aqI = -1;
@@ -5316,7 +5336,7 @@ function renderWx2() {
       '<div class="f">Feels ' + Math.round(W.feels) + '°' + (hasHL ? '<span class="ps"><br>High ' + hl[0] + '<br>Low ' + hl[1] + '</span><span class="ls"><br>High ' + hl[0] + ' · Low ' + hl[1] + '</span>' : '') +
       '<span class="ls"><br>Humidity ' + W.rh + '% · Wind ' + W.wind + ' km/h</span></div></div></div>' +
     '<div class="wt w-air" style="' + aqStyle + '"><div class="wlab">Air quality' + (aqI >= 0 ? '<i></i>' : '') + '</div><div class="w">' + esc(aqW) + '</div><div class="n">' + esc(aqN) + '</div></div>' +
-    '<div class="wt w-rain"><div class="wlab">Rain</div><div class="bigv">' + esc(rainV) + '</div><div class="sm">' + esc(rainS) + '</div></div>' +
+    '<div class="wt w-rain"><div class="wlab">Rain</div><div class="bigv">' + esc(rain.v) + '</div><div class="sm">' + esc(rain.s) + (rain.later ? '<br>' + esc(rain.later) : '') + '</div></div>' +
     '<div class="wt w-sun"><div class="wlab">Sun</div><div class="arc">' + arc + '</div><div class="sunr"><span>↑ ' + tf(rise) + '</span><span>↓ ' + tf(set) + '</span></div></div>' +
     '<div class="wt w-hw"><div class="two"><div><div class="wlab">Humidity</div><div class="v">' + W.rh + '%</div></div><div><div class="wlab">Wind</div><div class="v">' + W.wind + '<small>km/h' + dir + '</small></div></div></div></div>' +
     '<div class="wt w-hrs"><div class="wlab">Next 6 hours</div><div class="r">' + hrs6.map(p => '<div><span>' + hlbl(p.h) + '</span><i>' + icoH(p.ic) + '</i><b>' + Math.round(p.t) + '°</b></div>').join('') + '</div></div>' +
