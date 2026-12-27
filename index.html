@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.62-2026-12-27">
+<meta name="ticker-version" content="v25.63-2026-12-27">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -917,17 +917,18 @@
   /* Weather slide effects (Ambient only, 22 Dec 2026): clouds, rain, mist, stars and a storm flash sit on the scene colour. They move for a few seconds
      each time the slide comes into view (class .play), then stay still. */
   /* living city behind the weather slide */
-  #wxCity{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s 1.2s}
-  #wxCity.on{opacity:1;visibility:visible;transition:opacity 1.2s ease} body:not(.amb) #wxCity, body.amb.night #wxCity{display:none}
-  #wxCity > *{position:absolute;left:0;top:0;display:block} #wxCity:not(.on) > *{animation-play-state:paused!important}
-  #wxCity .cc{animation:cityDrift linear infinite} #wxCity .ct{transform-origin:50% 95%;animation:citySway ease-in-out infinite alternate}
+  #wxCity, #fxCity{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s 1.2s}
+  #wxCity.on, #fxCity.on{opacity:1;visibility:visible;transition:opacity 1.2s ease} body:not(.amb) #wxCity, body.amb.night #wxCity, body:not(.amb) #fxCity, body.amb.night #fxCity{display:none}
+  #wxCity > *, #fxCity > *{position:absolute;left:0;top:0;display:block} #wxCity:not(.on) > *, #fxCity:not(.on) > *{animation-play-state:paused!important}
+  #wxCity .cc, #fxCity .cc{animation:cityDrift linear infinite} #wxCity .ct{transform-origin:50% 95%;animation:citySway ease-in-out infinite alternate}
   #wxCity .cg{left:-20%;width:140%;background:linear-gradient(180deg,rgba(225,230,233,0),rgba(190,198,205,.8) 50%,rgba(225,230,233,0));animation:cityFog 28s ease-in-out infinite alternate}
   #wxCity .cr{top:-720px;left:0;right:-228px;bottom:0;background-size:228px 720px;animation:cityRain 1.15s linear infinite}
   #wxCity .cl{inset:0;opacity:0;background:radial-gradient(60% 55% at 62% 8%,rgba(225,232,255,.75),rgba(225,232,255,0));animation:cityFlash 11s linear infinite}
   @keyframes cityDrift{to{transform:translate3d(var(--go),0,0)}} @keyframes citySway{from{transform:rotate(calc(var(--sw)*-.35))}to{transform:rotate(var(--sw))}}
   @keyframes cityFog{from{transform:translate3d(-6%,0,0)}to{transform:translate3d(8%,0,0)}} @keyframes cityRain{to{transform:translate3d(-228px,720px,0)}}
   @keyframes cityFlash{0%,90%,100%{opacity:0}91%{opacity:.8}92.5%{opacity:.15}93.5%{opacity:.6}96%{opacity:0}}
-  @media (prefers-reduced-motion:reduce){ #wxCity > *{animation:none!important} #wxCity .cc{transform:translate3d(calc(var(--go)*.5),0,0)} }
+  @media (prefers-reduced-motion:reduce){ #wxCity > *, #fxCity > *{animation:none!important} #wxCity .cc, #fxCity .cc{transform:translate3d(calc(var(--go)*.5),0,0)} }
+  #fxCity .fxcoin{animation:fxBob 5s ease-in-out infinite alternate} @keyframes fxBob{from{transform:translate3d(0,-3px,0)}to{transform:translate3d(0,3px,0)}}
   #wxfx{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
   #wxfx.show{opacity:1} body:not(.amb) #wxfx, body.amb.night #wxfx{display:none}
   #wxfx .fc{position:absolute;border-radius:999px;background:#fff;filter:blur(7px)} #wxfx .fc.d{background:#171e28;filter:blur(14px)}
@@ -1590,6 +1591,21 @@ html body.amb.wxv2 .wxn .two{display:flex;flex-direction:row;gap:22px;align-item
   html body.amb.wxv2 .wxn{grid-template-columns:minmax(0,2.35fr) minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1.25fr) minmax(0,.62fr) minmax(0,1fr);
     grid-template-areas:"now air rain" ". . ." "hrs sun days";gap:0 10px}
 }
+/* v25.63: currency numbers sit on the ground of the coin scene, one column each, both ways up */
+html body.amb.fxsky:not(.xmas) .fx{height:100%!important;grid-template-rows:minmax(0,1fr)!important;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))!important;margin:0 var(--mr,0px) 0 var(--ml,0px)}
+html body.amb.fxsky:not(.xmas) .fx > * + *{border:0!important}
+html body.amb.fxsky:not(.xmas) .fxc{justify-content:flex-start!important;align-items:center!important;gap:0!important;padding:calc(var(--gy,66vh) + 7px) 2px 0!important;--fg:#fff;--dim:rgba(255,255,255,.88)}
+html body.amb.fxsky .fx .fx-top{gap:6px;justify-content:center} html body.amb.fxsky .fx .flag{font-size:13px} html body.amb.fxsky .fx .fx-k{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.88);text-align:center;line-height:1.25}
+html body.amb.fxsky .fx .fx-p{font-size:clamp(26px,8.8vh,36px)!important;color:#fff;line-height:1.12}
+html body.amb.fxsky .fx .fx-c{font-size:14px;line-height:1.25} html body.amb.fxsky .fx .fx-c small{display:inline;font-size:1em;font-weight:600;opacity:1;margin:0 0 0 7px} html body.amb.fxsky .fx .fx-c.up{color:#6ee7b7} html body.amb.fxsky .fx .fx-c.down{color:#fdba74}
+html body.amb.fxsky .fx .fxsp{width:auto;margin-top:2px} .fxm{font-family:Manrope,sans-serif;font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.88);text-align:center} .fxm b{font-weight:600} .fxm span::before{content:', '}
+html body.amb.fxsky .fx ~ .mnote{color:rgba(255,255,255,.75);text-align:center;padding:0;font-size:10.5px}
+@media (orientation:landscape){ html body.amb.fxsky .fx ~ .mnote{bottom:0} }
+@media (orientation:portrait){
+  html body.amb.fxsky:not(.xmas) .fxc{padding-top:calc(var(--gy,70vh) + 14px)!important}
+  html body.amb.fxsky .fx .flag{display:none} html body.amb.fxsky .fx .fx-p{font-size:clamp(22px,7.2vw,29px)!important;margin:5px 0 4px} html body.amb.fxsky .fx .fx-c{font-size:16px;font-weight:700} html body.amb.fxsky .fx .fx-c small{display:block;font-size:12.5px;margin:2px 0 0}
+  html body.amb.fxsky .fx .fxsp{margin-top:9px} .fxm b{display:block;font-size:13px} .fxm span::before{content:''}
+}
 /* Slide arrows, all themes (4 Dec, option C): bigger 64 px buttons on tap + small always-on markers at both edges showing where to tap.
    The arrow is a drawn shape centred in the button (the ‹ › characters sat off-centre in the iPhone font). Each theme keeps its own colours. */
 body .navbtn{width:64px;height:64px;margin-top:-32px;font-size:0;background:rgba(8,14,22,.45);color:#fff;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -1698,7 +1714,7 @@ body.amb.light b.hf .hfg{color:#be123c} body.amb:not(.light) b.hf .hfg{color:#ff
 </style>
 </head>
 <body>
-<div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
+<div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="fxCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div><div class="vignette"></div>
 <div class="setwrap" id="setWrap" hidden><div class="setpanel" id="setPanel"></div><div class="csvpop" id="csvPop" hidden></div></div>
@@ -1959,7 +1975,7 @@ var DEV = { fx: true, auto: true, loc: true };
 try { Object.assign(DEV, JSON.parse(localStorage.getItem('deskTickerDev') || '{}')); } catch (e) {}
 function paintFxCards() {
   const box = document.querySelector('.fx'); if (!box) return;
-  box.style.gridTemplateColumns = 'repeat(' + FX_LIST.length + ',1fr)';
+  box.style.gridTemplateColumns = 'repeat(' + FX_LIST.length + ',1fr)'; box.style.setProperty('--n', FX_LIST.length);
   box.innerHTML = FX_LIST.map(c => { const sym = 'CURRENCY:' + c + 'INR';
     return '<div class="card fxc"><div class="fx-top"><span class="flag">' + CUR[c][0] + '</span><span class="fx-k">' + (c === 'JPY' ? '100 ' : '1 ') + CUR[c][1] + '</span></div>' +
       '<div class="fx-p" data-sym="' + sym + '" data-f="price">--</div><div class="fx-c" data-sym="' + sym + '" data-f="fx"></div>' +
@@ -1990,6 +2006,11 @@ function paintFxSpark(box, sym, h) {
     if (last && dk(last[0]) === dk(Date.now())) pts[pts.length - 1] = [last[0], live.price]; else pts.push([Date.now(), live.price]);
   }
   if (pts.length < 3) return;
+  if (typeof fxSkyOn === 'function' && fxSkyOn()) {      // Ambient: the line is drawn in the sky scene, only its result stays with the numbers
+    const a = pts[0][1], z = pts[pts.length - 1][1], q = (z - a) / a * 100, k = Math.abs(q) < .05;
+    fxMonth[sym.slice(9, 12)] = pts.map(p => (p[1] - a) / a * 100);
+    box.innerHTML = '<div class="fxm"><b>' + (k ? 'Flat' : (q > 0 ? '▲ ' : '▼ ') + Math.abs(q).toFixed(1) + '%') + ' in a month</b><span>from ₹' + a.toFixed(2) + '</span></div>'; fxSoon(); return;
+  }
   const a = pts[0][1], z = pts[pts.length - 1][1], vs = pts.map(p => p[1]), lo = Math.min(...vs), hi = Math.max(...vs);
   const W = 300, H = 54, pad = 6, X = i => pad + i * (W - 2 * pad) / (pts.length - 1), Y = v => pad + (hi - v) * (H - 2 * pad) / ((hi - lo) || 1);
   const tmp = document.createElement('div'); tmp.className = 'fx-c ' + (z >= a ? 'up' : 'down'); box.appendChild(tmp);
@@ -4040,7 +4061,7 @@ function daylightNow() {
   return now >= t.rise && now < t.set;
 }
 function applyLight(force) {
-  const wxDark = THEME === 'ambient' && slides[idx] && slides[idx].hasAttribute('data-wx') && (cityWx() || wxKind === 'rain' || wxKind === 'storm');   // dark sky, light text, even by day (22 Dec 2026)
+  const wxDark = THEME === 'ambient' && slides[idx] && slides[idx].hasAttribute('data-wx') && (cityWx() || wxKind === 'rain' || wxKind === 'storm') || fxSky();   // dark sky, light text, even by day (22 Dec 2026)
   const want = THEME === 'ambient' && mode !== 'night' && !wxDark && (XM || daylightNow());   // winter themes keep light cards all day
   if (want === isLight && !force) return;
   isLight = want; document.body.classList.toggle('light', want);
@@ -4139,6 +4160,94 @@ function cityFront(w, h, gy, S, spots) {   // skyline, landmarks and ground
     g.fillStyle = cityGrad(g, gy, h, k.gr, '#070c16'); g.fillRect(0, gy, w, h - gy);
   });
 }
+/* ---------- Currency slide scene (27 Dec 2026, Ambient; Shivam picked the coins): each currency is a coin whose height is its move against the rupee
+   over a month. The dashed line is a month ago; all coins share one scale, so they can be compared. The trail is the 1-month line, and each coin flies
+   near its country's landmark. Numbers sit on the ground below. Drawn once per change; the coins bob and the clouds drift by CSS. ---------- */
+const fxDot = (g, x, y, q) => cityDot(g, x, y, q);
+const fxPoly = (g, c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](q[0], q[1])); g.fill(); };
+const fxGlow = (g, x, y, r, c) => { r = Math.min(r, g.maxGlow || 999); const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, c.slice(0, 7) + '00'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); };
+const fxPalm = (g, x, k, nt) => { g.strokeStyle = nt ? '#0d1a22' : '#4c4434'; g.lineWidth = 2.6 * k; g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 2, -14 * k, x + 4, -27 * k); g.stroke(); g.strokeStyle = nt ? '#17323a' : '#33684e'; g.lineWidth = 2.4; for (const a of [-2.9, -2.3, -1.7, -1, -.3]) { g.beginPath(); g.moveTo(x + 4, -27 * k); g.quadraticCurveTo(x + 4 + Math.cos(a) * 9 * k, -27 * k + Math.sin(a) * 8 * k - 3, x + 4 + Math.cos(a) * 15 * k, -27 * k + Math.sin(a) * 5 * k + 4); g.stroke(); } };
+const FX_SIGN = { USD:'$', EUR:'€', GBP:'£', JPY:'¥', AED:'د.إ', SAR:'SR', SGD:'S$', AUD:'A$', CAD:'C$', CHF:'Fr' };
+const FX_LAND = {
+  USD(g,nt,P){const w=nt?'#ffcf80':'#8ea2b3',bl=nt?'#1c2a50':'#7d92a6',b2=nt?'#141f40':'#64798f';[[14,46],[30,64],[46,40],[60,82],[78,54],[94,36]].slice(0,P?3:6).forEach(([x,h],i)=>{g.fillStyle=i%2?bl:b2;g.fillRect(x,-h,15,h);if(i===(P?1:3)){g.fillRect(x+3,-h-9,9,10);g.fillRect(x+7,-h-24,1.6,16)}g.fillStyle=w;for(let e=5;e<h-6;e+=8)for(let a=3;a<12;a+=5)if((e*7+a*3+i)%5)g.fillRect(x+a,-e-3,2.2,3.4)});
+ const v=nt?'#7fc3a8':'#6fae9b',vd=nt?'#4f8d78':'#4f8a7b',st=nt?'#c9a877':'#b9a88f',sd=nt?'#8f744e':'#93846d';fxPoly(g,sd,[-46,0],[14,0],[8,-9],[-40,-9]);fxPoly(g,st,[-31,-9],[-1,-9],[-5,-40],[-27,-40]);g.fillStyle=sd;g.fillRect(-29,-42,26,3);g.fillRect(-20,-32,8,14);
+ fxPoly(g,v,[-27,-42],[-5,-42],[-8,-70],[-11,-80],[-20,-80],[-23,-68]);fxPoly(g,vd,[-20,-42],[-17,-42],[-15,-76],[-17,-76]);fxPoly(g,vd,[-11,-42],[-9,-42],[-12,-72],[-13,-72]);fxPoly(g,v,[-22,-78],[-19,-80],[-23,-103],[-27,-102]);fxPoly(g,vd,[-11,-78],[-6,-70],[-3,-60],[-9,-60]);g.fillStyle=v;fxDot(g,-15.5,-86,4.8);g.strokeStyle=v;g.lineWidth=1.2;for(let i=0;i<7;i++){const a=-Math.PI+i*Math.PI/6;g.beginPath();g.moveTo(-15.5+Math.cos(a)*4,-88+Math.sin(a)*3);g.lineTo(-15.5+Math.cos(a)*9.5,-88+Math.sin(a)*8.5);g.stroke()}g.fillStyle=vd;g.fillRect(-28,-105,6,3);if(nt)fxGlow(g,-25,-109,20,'#ffd27acc');g.fillStyle='#ffc14a';g.beginPath();g.ellipse(-25,-109.5,2.8,4.6,0,0,Math.PI*2);g.fill()},
+  EUR(g,nt,P){const c=nt?'#e8b25a':'#7a6353',d=nt?'#b9822f':'#5f4c40';if(nt)fxGlow(g,0,-55,90,'#ffc46a40');for(const s of[-1,1]){g.fillStyle=c;g.beginPath();g.moveTo(s*38,0);g.quadraticCurveTo(s*17,-34,s*9,-66);g.lineTo(s*3,-112);g.lineTo(0,-112);g.lineTo(0,-104);g.lineTo(s*3.5,-66);g.quadraticCurveTo(s*9,-36,s*23,0);g.fill()}
+ g.strokeStyle=d;g.lineWidth=1;for(let i=0;i<9;i++){const y=-68-i*4.6,q=8.6-i*.72;g.beginPath();g.moveTo(-q,y);g.lineTo(q,y-4.6);g.moveTo(q,y);g.lineTo(-q,y-4.6);g.stroke()}for(const s of[-1,1])for(let i=0;i<5;i++){const y=-3-i*11,a=36-i*6.2,b=22-i*3.7;g.beginPath();g.moveTo(s*a,y);g.lineTo(s*(b-2),y-10);g.moveTo(s*b,y);g.lineTo(s*(a-5),y-10);g.stroke()}
+ g.fillStyle=c;g.fillRect(-20,-36,40,5);g.fillRect(-11.5,-68,23,4);g.fillStyle=d;g.fillRect(-21,-31.5,42,1.6);g.strokeStyle=c;g.lineWidth=3;g.beginPath();g.arc(0,-6,21,Math.PI*1.07,Math.PI*1.93);g.stroke();g.fillStyle=c;g.fillRect(-4,-116,8,4);g.fillRect(-1,-130,2,16);[[-78,22],[-62,28],[46,26],[62,20],[-94,17]].filter(q=>!P||q[0]===-62||q[0]===46).forEach(([x,h],i)=>{g.fillStyle=nt?'#1b284c':'#8795a1';g.fillRect(x,-h,17,h);fxPoly(g,nt?'#131d3b':'#667686',[x-1,-h],[x+18,-h],[x+14,-h-8],[x+3,-h-8]);g.fillStyle=nt?'#ffcf80':'#c5d0d6';for(let a=3;a<14;a+=5)for(let e=5;e<h-5;e+=8)g.fillRect(x+a,-e-4,2.4,4)})},
+  AED(g,nt,P){const c=nt?'#6f8fc4':'#8fa3b5',l=nt?'#b7d2ff':'#c3d1db',d=nt?'#3b5488':'#6b8196',w=nt?'#ffdf9a':'#dfe8ed';if(nt)fxGlow(g,0,-60,80,'#8fb8ff30');[[13,34],[11,58],[8.6,82],[6.2,104],[4,122],[2.2,136]].forEach(([q,h],i)=>{g.fillStyle=i%2?c:d;g.fillRect(-q-(i%2?0:1.5),-h,q*2+(i%2?1.5:0),h);g.fillStyle=l;g.fillRect(-q*.35,-h,q*.4,h)});g.fillStyle=l;g.fillRect(-.7,-156,1.4,22);g.fillStyle=w;for(let e=6;e<118;e+=5)for(const a of[-6,-1,4])if(Math.abs(a)<13-e*.09&&(e+a*3)%4)g.fillRect(a,-e,2,1.8);
+ [[-52,40],[-36,56],[24,50],[42,34]].filter(q=>!P||q[0]!==-52).forEach(([x,h],i)=>{g.fillStyle=i%2?c:d;g.fillRect(x,-h,13,h);if(i===1||i===2)fxPoly(g,i%2?c:d,[x,-h],[x+13,-h],[i===1?x+13:x,-h-15]);g.fillStyle=w;for(let e=5;e<h-4;e+=7)for(let a=2.5;a<11;a+=4)if((e*5+a*4+i)%6>1)g.fillRect(x+a,-e-3,1.8,3)});
+ for(const[x,k]of P?[[-54,1.05]]:[[-72,1],[66,.9],[82,1.15]]){g.strokeStyle=nt?'#0d1a22':'#4c4434';g.lineWidth=2.6*k;g.beginPath();g.moveTo(x,0);g.quadraticCurveTo(x+2,-14*k,x+4,-27*k);g.stroke();g.strokeStyle=nt?'#17323a':'#33684e';g.lineWidth=2.4;for(const a of[-2.9,-2.3,-1.7,-1,-.3]){g.beginPath();g.moveTo(x+4,-27*k);g.quadraticCurveTo(x+4+Math.cos(a)*9*k,-27*k+Math.sin(a)*8*k-3,x+4+Math.cos(a)*15*k,-27*k+Math.sin(a)*5*k+4);g.stroke()}}},
+  GBP(g, nt, P) { const st = nt ? '#d9ab62' : '#b39a78', d = nt ? '#a87a3c' : '#8a7355', ro = nt ? '#5f6f9e' : '#6d7a80', w = nt ? '#ffe0a0' : '#6b5f52';
+    if (nt) fxGlow(g, 0, -60, 85, '#ffc46a3c');
+    const x1 = P ? 60 : 100; g.fillStyle = st; g.fillRect(8, -34, x1 - 8, 34); g.fillStyle = d; g.fillRect(8, -35.5, x1 - 8, 2); g.fillRect(8, -18, x1 - 8, 1.4);
+    for (let x = 13; x < x1 - 4; x += 7) { g.fillStyle = w; for (const y of [-31, -14]) g.fillRect(x, y, 3, 9); g.fillStyle = st; fxPoly(g, st, [x + 2.6, -35], [x + 6, -35], [x + 4.3, -43]); }
+    g.fillStyle = st; g.fillRect(-10, -92, 20, 92); g.fillStyle = d; for (let i = 0; i < 4; i++) g.fillRect(-7.4 + i * 4.3, -66, 1.5, 62); for (const y of [-22, -44, -68]) g.fillRect(-11, y, 22, 1.8);
+    g.fillStyle = st; g.fillRect(-12.5, -94, 25, 25); g.fillStyle = d; g.fillRect(-13.5, -96, 27, 2.6); g.fillStyle = nt ? '#fff6d8' : '#f6efe2'; fxDot(g, 0, -81.5, 9.4); g.strokeStyle = '#33272a'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(0, -88.5); g.lineTo(0, -81.5); g.lineTo(4.6, -79); g.stroke();
+    fxPoly(g, ro, [-12, -96], [12, -96], [7, -108], [-7, -108]); g.fillStyle = st; g.fillRect(-6, -114, 12, 6); fxPoly(g, ro, [-6.5, -114], [6.5, -114], [0, -134]); g.fillRect(-.6, -140, 1.2, 8); },
+  SGD(g, nt, P) { const c = nt ? '#5b7ab4' : '#9db0bf', d = nt ? '#38518a' : '#76899b', w = nt ? '#ffe0a0' : '#dbe6ec', wh = nt ? '#cfe0ff' : '#e9eff2';
+    if (nt) fxGlow(g, 0, -45, 80, '#8fb8ff30');
+    for (const x of [-38, -8, 22]) { fxPoly(g, d, [x - 3, 0], [x + 5, 0], [x + 9, -74], [x + 4, -74]); fxPoly(g, c, [x + 7, 0], [x + 18, 0], [x + 15, -74], [x + 6, -74]); g.fillStyle = w; for (let e = 6; e < 70; e += 6) for (const a of [8.4, 12.2]) if ((e + a * 5 + x) % 4 > .8) g.fillRect(x + a, -e - 2, 2, 2.4); }
+    g.fillStyle = wh; g.beginPath(); g.moveTo(-50, -79); g.quadraticCurveTo(0, -88, 54, -82); g.lineTo(47, -74); g.lineTo(-42, -74); g.fill(); g.fillStyle = nt ? '#17323a' : '#4b7a5a'; for (let i = 0; i < 9; i++) fxDot(g, -36 + i * 9, -84 - Math.sin(i / 8 * 3.1) * 2, 2.6);
+    if (!P) { g.strokeStyle = nt ? '#9db8ee' : '#8496a5'; g.lineWidth = 2; g.beginPath(); g.arc(82, -38, 27, 0, Math.PI * 2); g.stroke(); g.lineWidth = .8; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2; g.beginPath(); g.moveTo(82, -38); g.lineTo(82 + Math.cos(a) * 27, -38 + Math.sin(a) * 27); g.stroke(); } g.lineWidth = 2; g.beginPath(); g.moveTo(70, 0); g.lineTo(82, -38); g.lineTo(94, 0); g.stroke(); } },
+  JPY(g, nt, P) { const mt = nt ? '#2f416f' : '#7488a0', md = nt ? '#233157' : '#62768f', sn = nt ? '#c9d6f2' : '#f7f9fb', re = nt ? '#c2473a' : '#b8483a', wl = nt ? '#e8c890' : '#efe6d6', k = P ? .8 : 1;
+    fxPoly(g, mt, [-66 * k, 0], [-14 * k, -84], [-2 * k, -84], [62 * k, 0]); fxPoly(g, md, [-2 * k, -84], [62 * k, 0], [14 * k, 0]); fxPoly(g, sn, [-14 * k, -84], [-2 * k, -84], [17 * k, -59], [10 * k, -63], [4 * k, -54], [-4 * k, -63], [-11 * k, -53], [-18 * k, -62], [-28 * k, -57]);
+    const X = P ? 40 : 62; if (nt) fxGlow(g, X, -34, 46, '#ffb06a44'); for (let i = 0; i < 4; i++) { const y = -i * 14, q = 15 - i * 2.2; g.fillStyle = wl; g.fillRect(X - q * .6, y - 10, q * 1.2, 10); g.fillStyle = re; for (const a of [-.45, -.05, .35]) g.fillRect(X + q * a, y - 9, 1.6, 9); g.beginPath(); g.moveTo(X - q - 4, y - 8); g.quadraticCurveTo(X - q * .7, y - 11, X - q * .5, y - 15); g.lineTo(X + q * .5, y - 15); g.quadraticCurveTo(X + q * .7, y - 11, X + q + 4, y - 8); g.fill(); } g.fillStyle = nt ? '#ffcf80' : '#8a6a3a'; g.fillRect(X - .8, -74, 1.6, 18); },
+  AUD(g, nt, P) { const st = nt ? '#8b9ecb' : '#77858f', sh = nt ? '#f1e3c4' : '#fbfaf5', s2 = nt ? '#c9b890' : '#d6d8d6', x0 = P ? -52 : -70, x1 = P ? 34 : 62;
+    g.strokeStyle = st; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x0 - 6, -16); g.quadraticCurveTo((x0 + x1) / 2, -98, x1, -16); g.stroke(); g.lineWidth = 1.8; g.beginPath(); g.moveTo(x0 + 4, -16); g.quadraticCurveTo((x0 + x1) / 2, -80, x1 - 10, -16); g.stroke(); g.fillStyle = st; g.fillRect(x0 - 16, -24, x1 - x0 + 32, 3); g.lineWidth = .9;
+    for (let u = .08; u < .95; u += .07) { const x = x0 + (x1 - x0) * u, y = -16 - 41 * 4 * u * (1 - u); g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x, -22); g.stroke(); } g.fillStyle = nt ? '#b79a66' : '#a59a88'; for (const x of [x0 - 10, x1 - 2]) g.fillRect(x, -34, 10, 34);
+    if (nt) fxGlow(g, 14, -20, 60, '#ffd89a40'); const O = P ? 6 : 20; g.fillStyle = nt ? '#a98a5a' : '#b7a48c'; g.fillRect(O - 44, -8, 88, 8);
+    for (const [x, q, f] of [[-34, 22, 1], [-20, 34, 1], [-2, 42, 1], [34, 24, -1]]) { const X = O + x; g.fillStyle = sh; g.beginPath(); g.moveTo(X, -8); g.quadraticCurveTo(X + f * q * .02, -8 - q * .75, X + f * q * .66, -8 - q); g.quadraticCurveTo(X + f * q * .72, -8 - q * .4, X + f * q * .62, -8); g.fill(); g.fillStyle = s2; g.beginPath(); g.moveTo(X + f * q * .66, -8 - q); g.quadraticCurveTo(X + f * q * .72, -8 - q * .4, X + f * q * .62, -8); g.lineTo(X + f * q * .42, -8); g.fill(); } },
+  CAD(g, nt, P) { const c = nt ? '#7f93c0' : '#a7b2bb', d = nt ? '#4a5d8d' : '#7f8d99', bl = nt ? '#1c2a50' : '#7d92a6', b2 = nt ? '#141f40' : '#64798f', w = nt ? '#ffcf80' : '#c5d3dc', le = nt ? '#c9453c' : '#c8473d';
+    [[-60, 40], [-44, 58], [-28, 34], [16, 48], [32, 66], [48, 38]].filter(q => !P || Math.abs(q[0]) < 45).forEach(([x, h], i) => { g.fillStyle = i % 2 ? bl : b2; g.fillRect(x, -h, 14, h); g.fillStyle = w; for (let e = 5; e < h - 5; e += 8) for (let a = 3; a < 11; a += 5) if ((e * 7 + a * 3 + i) % 5) g.fillRect(x + a, -e - 3, 2.2, 3.4); });
+    if (nt) fxGlow(g, 0, -96, 40, '#ff8a6a50'); fxPoly(g, c, [-9, 0], [9, 0], [3, -92], [-3, -92]); fxPoly(g, d, [2, 0], [9, 0], [3, -92], [1, -92]); g.fillStyle = d; g.fillRect(-10, -97, 20, 4); g.fillStyle = c; g.beginPath(); g.ellipse(0, -100, 13, 5, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = le; g.fillRect(-12.6, -101, 25.2, 1.8); g.fillStyle = c; g.fillRect(-6, -108, 12, 5); g.fillRect(-2, -126, 4, 20); g.fillStyle = d; g.fillRect(-4, -127, 8, 3); g.fillRect(-.8, -150, 1.6, 24);
+    if (!P) for (const x of [-82, -72, 72, 84]) { const q = nt ? '#12303a' : '#3f6b57'; fxPoly(g, q, [x - 7, -5], [x + 7, -5], [x, -20]); fxPoly(g, q, [x - 5.5, -13], [x + 5.5, -13], [x, -27]); g.fillStyle = '#3a2c22'; g.fillRect(x - 1, -5, 2, 5); } },
+  CHF(g, nt, P) { const m1 = nt ? '#33466f' : '#7c8ea0', m2 = nt ? '#22315a' : '#5f7286', sn = nt ? '#ccd8f2' : '#f8fafb', s2 = nt ? '#93a5cf' : '#d3dde5', k = P ? .78 : 1;
+    fxPoly(g, m2, [-84 * k, 0], [-52 * k, -44], [-34 * k, -30], [-20 * k, 0]); fxPoly(g, sn, [-52 * k, -44], [-60 * k, -33], [-53 * k, -35], [-48 * k, -29], [-43 * k, -37]);
+    fxPoly(g, m1, [-52 * k, 0], [-22 * k, -50], [-6 * k, -102], [4 * k, -112], [10 * k, -94], [6 * k, 0]); fxPoly(g, m2, [4 * k, -112], [10 * k, -94], [30 * k, -56], [66 * k, 0], [6 * k, 0]); fxPoly(g, sn, [4 * k, -112], [-6 * k, -102], [-17 * k, -66], [-9 * k, -72], [-7 * k, -58], [1 * k, -76], [6 * k, -62], [7 * k, -92]); fxPoly(g, s2, [4 * k, -112], [10 * k, -94], [23 * k, -69], [14 * k, -70], [7 * k, -62], [7 * k, -92]);
+    const X = P ? 30 : 58; if (nt) fxGlow(g, X, -10, 34, '#ffc46a55'); for (const [x, z] of P ? [[X, 1]] : [[X, 1], [X + 32, .8]]) { g.fillStyle = nt ? '#7a4f2e' : '#8b5e3c'; g.fillRect(x - 13 * z, -14 * z, 26 * z, 14 * z); fxPoly(g, nt ? '#cfdaf2' : '#f3f5f6', [x - 18 * z, -12 * z], [x, -26 * z], [x + 18 * z, -12 * z]); fxPoly(g, nt ? '#5b3a22' : '#6b452b', [x - 11 * z, -13 * z], [x, -22 * z], [x + 11 * z, -13 * z]); g.fillStyle = nt ? '#ffd98a' : '#e9dcc0'; for (const a of [-8, 3]) g.fillRect(x + a * z, -9 * z, 5 * z, 5 * z); } },
+  SAR(g, nt, P) { const c = nt ? '#6f8fc4' : '#93a7b8', l = nt ? '#a9c6fb' : '#c6d4de', d = nt ? '#3b5488' : '#6f8599', w = nt ? '#ffdf9a' : '#dfe8ed';
+    if (nt) fxGlow(g, 0, -80, 70, '#8fb8ff38'); g.fillStyle = c; g.beginPath(); g.moveTo(-15, 0); g.quadraticCurveTo(-17, -70, -12, -130); g.lineTo(-8, -132); g.quadraticCurveTo(-7, -96, 0, -92); g.quadraticCurveTo(7, -96, 8, -132); g.lineTo(12, -130); g.quadraticCurveTo(17, -70, 15, 0); g.fill(); g.fillStyle = l; g.beginPath(); g.moveTo(-9, 0); g.quadraticCurveTo(-11, -64, -9.6, -120); g.lineTo(-7.4, -106); g.quadraticCurveTo(-6, -60, -5, 0); g.fill(); g.fillStyle = l; g.fillRect(-10, -131, 20, 3);
+    [[-62, 34], [-44, 52], [26, 60], [44, 36]].filter(q => !P || Math.abs(q[0]) < 50).forEach(([x, h], i) => { g.fillStyle = i % 2 ? c : d; g.fillRect(x, -h, 14, h); if (i === 2) fxPoly(g, d, [x, -h], [x + 14, -h], [x + 7, -h - 22]); g.fillStyle = w; for (let e = 5; e < h - 4; e += 7) for (let a = 3; a < 11; a += 4) if ((e * 5 + a * 4 + i) % 6 > 1) g.fillRect(x + a, -e - 3, 1.8, 3); });
+    if (!P) for (const [x, k] of [[-78, 1], [72, 1.1], [86, .85]]) fxPalm(g, x, k, nt); } };
+let fxMonth = {}, fxKey = '', fxWait = 0;
+const fxSky = () => LOOK === 'ambient' && mode !== 'night' && !!slides[idx] && !!slides[idx].querySelector('.fx');
+const fxSkyOn = () => LOOK === 'ambient';
+function fxSoon() { clearTimeout(fxWait); fxWait = setTimeout(() => { try { fxView(); } catch (e) { console.warn('fx', e); } }, 60); }
+function fxView() {
+  const el = document.getElementById('fxCity'); if (!el) return;
+  if (document.body) document.body.classList.toggle('fxsky', fxSkyOn());
+  const on = fxSky(); el.classList.toggle('on', on); if (!on) return;
+  const w = innerWidth, h = innerHeight, up = h > w, nt = !daylightNow(), gy = Math.round(h * (up ? .7 : .65)), n = FX_LIST.length, cw = w / n, now = FX_LIST.map(c => fxMonth[c] || null);
+  const box = slides[idx].querySelector('.fx'), st = document.querySelector('.stage').getBoundingClientRect();      // the stage, not the slide: the slide may still be moving in
+  box.style.setProperty('--gy', Math.max(0, Math.round(gy - st.top - box.offsetTop)) + 'px'); box.style.setProperty('--ml', -Math.round(st.left + box.parentNode.offsetLeft) + 'px'); box.style.setProperty('--mr', -Math.round(w - st.right) + 'px');
+  const key = [w, h, nt, FX_LIST.join(), now.map(m => m ? m.length + ':' + m[m.length - 1].toFixed(2) + ':' + m[0].toFixed(2) + ':' + m[m.length >> 1].toFixed(2) : '-').join('|')].join();
+  if (key === fxKey) return; fxKey = key; el.textContent = '';
+  const add = (c, cls, st) => { c.className = cls; Object.assign(c.style, st); el.appendChild(c); return c; };
+  const y0 = h * (up ? .16 : .215), y1 = h * (up ? .45 : .385), big = Math.max(.8, ...now.flatMap(m => m ? m.map(Math.abs) : [0])) * 1.04, Y = v => (y0 + y1) / 2 - v / big * (y1 - y0) / 2;   // one scale for all coins, in % over the month
+  add(cityCanvas(w, h, g => { const r = cityRnd(5);
+    g.fillStyle = nt ? cityGrad(g, 0, gy, '#050b1f', '#0e1b3d', '#24365f', '#4a5785') : cityGrad(g, 0, gy, '#23598d', '#3f7fb2', '#86b0c8', '#f0d3ac'); g.fillRect(0, 0, w, h);
+    if (nt) for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(255,255,255,${.15 + r() * .55})`; fxDot(g, r() * w, r() * gy * .85, .4 + r() * .9); } }), 'cs');
+  for (let i = 0; i < 4; i++) { const z = .8 + (i % 3) * .3, a = 175 * z, b = 74 * z, T = (w + a) / (2.2 + (i % 3) * 1.2);
+    const c = add(cityCanvas(a, b, g => { g.scale(z, z); g.fillStyle = nt ? '#2b3d6870' : '#ffffff30'; [[24, 46, 24], [58, 33, 33], [98, 42, 27], [128, 49, 18], [74, 45, 28]].forEach(q => fxDot(g, q[0], q[1], q[2])); }), 'cc', { top: h * [.08, .3, .13, .4][i] * (up ? 1 : .8) + 'px', animationDuration: T.toFixed(1) + 's', animationDelay: (-T * [.12, .45, .7, .92][i]).toFixed(1) + 's' });
+    c.style.setProperty('--go', (w + a) + 'px'); c.style.left = -a + 'px'; }
+  add(cityCanvas(w, h, g => {
+    const hill = (y, a, f, p, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 6; x += 6) g.lineTo(x, y + Math.sin(x * f + p) * a + Math.sin(x * f * 2.3 + p * 2) * a * .35); g.lineTo(w, h); g.fill(); };
+    hill(gy - 26, 9, .012, 1, nt ? '#22305a' : '#b9b9ae'); hill(gy - 13, 7, .018, 4, nt ? '#18234a' : '#8f9f9c');
+    const tight = cw < 190, z = tight ? Math.min(1.12, cw / 118) : .76;
+    FX_LIST.forEach((c, i) => { if (!FX_LAND[c]) return; g.save(); g.beginPath(); g.rect(i ? cw * i - (tight ? 8 : 0) : 0, 0, cw + (tight ? 16 : 0), gy); g.clip(); g.translate(cw * (i + .5) + (tight ? 0 : -cw * .19), gy); g.scale(z, z); g.maxGlow = tight ? 60 : 0; FX_LAND[c](g, nt, tight); g.restore(); });
+    g.fillStyle = cityGrad(g, gy, h, nt ? '#0a1226' : '#23333f', '#070c16'); g.fillRect(0, gy, w, h - gy);
+    if (now.some(m => m)) { g.setLineDash([4, 7]); g.strokeStyle = '#ffffff80'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(w, Y(0)); g.stroke(); g.setLineDash([]);
+      g.font = '600 12.5px Manrope,Arial,sans-serif'; g.shadowColor = 'rgba(5,10,25,.75)'; g.shadowBlur = 14; g.fillStyle = '#fff'; g.fillText('A month ago', up ? 10 : 12, Y(0) + (now[0] && now[0].slice(0, Math.ceil(now[0].length / 2)).reduce((a, b) => a + b, 0) < 0 ? -8 : 18)); g.shadowBlur = 0; }
+    now.forEach((m, i) => { if (!m) return; const a = cw * i + (up ? 12 : 28), b = cw * (i + 1) - (up ? 46 : 58), X = k => a + (b - a) * k / (m.length - 1), rise = m[m.length - 1] >= 0;
+      g.strokeStyle = rise ? '#8ff0c8' : '#ffc296'; g.lineCap = 'round'; for (let k = 0; k < m.length - 1; k++) { g.globalAlpha = .3 + .7 * k / m.length; g.lineWidth = 1.4 + 1.6 * k / m.length; g.beginPath(); g.moveTo(X(k), Y(m[k])); g.lineTo(X(k + 1), Y(m[k + 1])); g.stroke(); } g.globalAlpha = 1; g.fillStyle = '#fff'; fxDot(g, a, Y(0), 2.8); });
+  }), 'cf');
+  const R = up ? 25 : 19, S = R * 5;
+  now.forEach((m, i) => { if (!m) return;                    // no history yet: no coin, the numbers below still show
+    const c = cityCanvas(S, S, g => { const x = S / 2, y = S / 2; fxGlow(g, x, y, R * 2.4, nt ? '#ffcf66aa' : '#fff0b8a0'); g.fillStyle = '#a86a12'; fxDot(g, x + 2.4, y + 2.4, R); const q = g.createLinearGradient(x - R, y - R, x + R, y + R); q.addColorStop(0, '#fff2b4'); q.addColorStop(.5, '#ffcf4d'); q.addColorStop(1, '#e89a22'); g.fillStyle = q; fxDot(g, x, y, R);
+      g.strokeStyle = '#b9781a'; g.lineWidth = 1.8; g.beginPath(); g.arc(x, y, R * .82, 0, Math.PI * 2); g.stroke(); const t = FX_SIGN[FX_LIST[i]] || FX_LIST[i], k = t.length === 1 ? 1.2 : t.length === 2 ? .82 : .8; g.fillStyle = '#7a4708'; g.textAlign = 'center'; g.font = `800 ${R * k}px Arial,sans-serif`; g.fillText(t, x, y + R * (t.length > 2 ? .2 : k * .35)); g.fillStyle = '#ffffff70'; g.beginPath(); g.ellipse(x - R * .45, y - R * .55, R * .3, R * .13, -.7, 0, Math.PI * 2); g.fill(); });
+    add(c, 'fxcoin', { left: cw * (i + 1) - (up ? 46 : 58) + R * .3 - S / 2 + 'px', top: Y(m[m.length - 1]) - S / 2 + 'px', animationDelay: -i * 1.3 + 's' }); });
+}
 let cityKey = '', cityMin = '', wxNight = false;
 function cityView() {
   const el = document.getElementById('wxCity'); if (!el) return;
@@ -4174,10 +4283,11 @@ function cityView() {
       for (let i = 0; i < 62; i++) { const x = q() * 228, y = q() * 700; for (const a of [0, 228]) { g.moveTo(x + a, y); g.lineTo(x + a - 6, y + 19); } } g.stroke(); });
     add(null, 'cr', { backgroundImage: 'url(' + c.toDataURL() + ')' }); }
 }
-setInterval(() => { try { cityView(); } catch (e) {} }, 15e3);      // clock faces, air quality and sunset
-addEventListener('resize', () => setTimeout(() => { try { cityView(); } catch (e) {} }, 250));
+setInterval(() => { try { cityView(); fxView(); } catch (e) {} }, 15e3);      // clock faces, air quality and sunset
+addEventListener('resize', () => setTimeout(() => { try { cityView(); fxView(); } catch (e) {} }, 250));
 function wxFxUpdate(replay) {
   try { cityView(); } catch (e) { console.warn('city', e); }
+  try { fxView(); } catch (e) { console.warn('fx', e); }
   const el = document.getElementById('wxfx'); if (!el) return;
   const sl = slides[idx], k = THEME === 'ambient' && !cityWx() && sl && sl.hasAttribute('data-wx') && WXFX[wxKind] ? wxKind : '';
   if (k && el.dataset.k !== k) { el.dataset.k = k; el.innerHTML = WXFX[k]; replay = true; }
