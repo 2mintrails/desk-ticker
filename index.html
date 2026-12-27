@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.65-2026-12-27">
+<meta name="ticker-version" content="v25.66-2026-12-27">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1610,7 +1610,7 @@ html body.amb.fxsky .fx ~ .mnote{color:rgba(255,255,255,.75);text-align:center;p
 /* the sun box: words and the sun on its path, Ambient only; other themes keep the arrows */
 .wxn .sunn{display:none}
 html body.amb.wxv2 .wxn .w-sun > :not(.sunn){display:none} html body.amb.wxv2 .wxn .sunn{display:block}
-.sunt{font-size:13.5px;font-weight:700;color:#ffd98a;line-height:1.2;white-space:nowrap} .sunp{display:block;width:100%;height:auto;margin:1px 0 2px}
+.sunt small{font-size:.85em;margin-left:2px} .sunt{font-size:13.5px;font-weight:700;color:#ffd98a;line-height:1.2;white-space:nowrap} .sunp{display:block;width:100%;height:auto;margin:1px 0 2px}
 .sune{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--dim);line-height:1.25} .sune span:last-child{text-align:right} .sune b{display:block;font-size:14.5px;color:#fff;font-weight:700;white-space:nowrap} .sune small{font-size:.8em;margin-left:1px}
 @media (orientation:portrait){
   html body.amb.wxv2 .wxn{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);grid-template-rows:1.55fr .9fr .6fr 1.16fr .92fr 1.02fr;grid-template-areas:"now now" "air rain" "hw hw" ". ." "hrs hrs" "days sun"}
@@ -4265,7 +4265,7 @@ let cityKey = '', cityMin = '', wxNight = false, sunMin = '';
 function cityView() {
   const el = document.getElementById('wxCity'); if (!el) return;
   const on = cityWx(); el.classList.toggle('on', on); if (!on) return;
-  { const m = new Date().toTimeString().slice(0, 5); if (m !== sunMin) { sunMin = m; try { renderWx2(); } catch (e) {} } }      // the sun and its countdown, every minute
+  { const m = new Date().toTimeString().slice(0, 5); if (m !== sunMin) { sunMin = m; try { renderWx2(); } catch (e) {} } }      // the sun on its path, every minute
   const w = innerWidth, h = innerHeight, up = h > w, gy = Math.round(h * (up ? .678 : .65)), S = cityNow(), k = CITY_PAL[S.pal], spots = CITY_SPOTS[S.town][up ? 'p' : 'l'];
   const key = [w, h, S.town, S.pal, S.n, S.fog, S.air, S.storm, Math.round(S.wind / 6)].join(), min = new Date().getHours() + ':' + new Date().getMinutes();
   if (key === cityKey) {               // same sky: only the clock faces may need the new minute
@@ -5555,9 +5555,9 @@ function wxRainPlan(hb, met, wetNow, now = Date.now()) {
   if (a.r < 10) return { v: 'Dry', s: 'No rain expected in the next ' + (up ? 12 : 24) + ' hours', later: up ? 'Later: ' + b.r + '% around ' + at(b) : '', r: a.r, lv: 0 };
   return { v: a.r + '%', s: 'Around ' + at(a), later: up ? 'Higher later: ' + b.r + '% around ' + at(b) : '', r: a.r, lv: a.r >= 50 ? 2 : 1 };
 }
-// Sun box: Ambient shows the sun on its path with the words Sunrise and Sunset, and how long until the next one (28 Dec 2026)
+// Sun box: Ambient shows the sun on its path with the words Sunrise and Sunset, and the time of the next one on top (Shivam: the time, not a countdown)
 function sunBox(sx, now, st, rise, set, tf, arc) {
-  const up = sx >= 0, m = Math.max(1, Math.ceil(((up ? st.set : rise) - now) / 60e3)), left = m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min';
+  const up = sx >= 0;
   const q = (u, a, b, c) => (1 - u) * (1 - u) * a + 2 * (1 - u) * u * b + u * u * c, P = [16, 100, 184], Q = [60, -40, 60];
   const n = 40, seg = (a, b) => { let d = ''; for (let i = 0; i <= n; i++) { const u = a + (b - a) * i / n; d += (i ? 'L' : 'M') + q(u, ...P).toFixed(1) + ' ' + q(u, ...Q).toFixed(1); } return d; };
   const x = up ? q(sx, ...P) : 0, y = up ? q(sx, ...Q) : 0; let rays = ''; if (up) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; rays += 'M' + (x + Math.cos(a) * 11).toFixed(1) + ' ' + (y + Math.sin(a) * 11).toFixed(1) + 'L' + (x + Math.cos(a) * 15).toFixed(1) + ' ' + (y + Math.sin(a) * 15).toFixed(1); }
@@ -5566,7 +5566,7 @@ function sunBox(sx, now, st, rise, set, tf, arc) {
     (up ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="19" fill="#ffd166" opacity=".28"/><path d="' + rays + '" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="8" fill="#ffc93f"/>'
       : '<path d="M8 60a8 8 0 0 1 16 0z" fill="#ffc93f"/><path d="M16 49v-5M24.2 52.6l3.4-3.6M7.8 52.6l-3.4-3.6" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round"/>') + '</svg>';
   return '<div class="wlab">Sun</div><div class="arc">' + arc + '</div><div class="sunr"><span>↑ ' + tf(rise) + '</span><span>↓ ' + tf(set) + '</span></div>' +
-    '<div class="sunn"><div class="sunt">' + (up ? 'Sun sets in ' : 'Sun rises in ') + left + '</div>' + svg + '<div class="sune"><span>Sunrise<b>' + tf(rise) + '</b></span><span>Sunset<b>' + tf(set) + '</b></span></div></div>';
+    '<div class="sunn"><div class="sunt">' + (up ? 'Next sunset ' + tf(set) : 'Next sunrise ' + tf(rise)) + '</div>' + svg + '<div class="sune"><span>Sunrise<b>' + tf(rise) + '</b></span><span>Sunset<b>' + tf(set) + '</b></span></div></div>';
 }
 function renderWx2() {
   const box = document.getElementById('wxN'), on = wx2On() && WX2;
