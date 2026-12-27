@@ -4319,7 +4319,7 @@ function ixView(scrub) {
   if (key === ixKey) return; ixKey = key;
   const dim = 'rgba(226,234,246,.78)', lab = 'rgba(226,234,246,.66)', num = 'style="font-variant-numeric:tabular-nums;letter-spacing:-.025em"';
   const sc = scrub == null ? null : Q[Math.max(0, Math.min(Q.length - 1, scrub))], clk = m => istTime(new Date(+sessionStartAt(C) + m * 6e4));
-  let S = '', defs = '<filter id="ixgl" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>', bg = '', pos = null, inv = null, hit = null, y0 = 0, y1 = 0;
+  let S = '', defs = '', bg = '', pos = null, inv = null, hit = null, y0 = 0, y1 = 0;
   const tx = (s, x, y, f, c = '#fff', b = 600, a = 'start', ex = '') => { S += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${f}" fill="${c}" font-weight="${b}" text-anchor="${a}" ${ex}>${esc(s)}</text>`; };
   const dot = (x, y, c = col) => { S += `<circle cx="${x}" cy="${y}" r="11" fill="${c}" opacity=".25"${open ? ' class="ixp"' : ''}/><circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="#fff" stroke-width="1.8"/>`; };
   const hi = Math.max(0, now, ...Q.map(p => p[1])), lo = Math.min(0, now, ...Q.map(p => p[1])), pad = Math.max(0, .2 - (hi - lo)) / 2;
@@ -4341,11 +4341,12 @@ function ixView(scrub) {
   const yest = (x, y) => tx('Yesterday ' + n2(prev), x, y, 11.5, dim, 600, 'end');
   // which side of the dashed line is free on the right, where its label goes
   const yside = b => { const r = Q.filter(p => p[0] > T * .6), m = r.length ? r.reduce((a, p) => a + p[1], 0) / r.length : now; return m < 0 ? -8 : 17; };
+  const tk = yside() > 0 && lo > -(hi - lo) * .16 ? 15 : 0;      // a day spent above yesterday's close: its label needs a row of its own above the times
   const line = (X, Y, yb, yt, yu, op) => { const p = Qs.map(a => [X(a[0]), Y(a[1])]), e = [X(last[0]), Y(last[1])];
     S += `<line x1="${IXV === 'glow' ? 0 : X(0)}" x2="${IXV === 'glow' ? w : X(T)}" y1="${yb}" y2="${yb}" stroke="rgba(255,255,255,.42)" stroke-dasharray="2 5"/>`;
     if (p.length > 1) { const d = ixCurve(p), ar = `${d}L${p[p.length - 1][0]} ${yb}L${p[0][0]} ${yb}Z`;
       defs += `<clipPath id="ixa"><rect x="-9" y="-9" width="${w + 18}" height="${yb + 9}"/></clipPath><clipPath id="ixb"><rect x="-9" y="${yb}" width="${w + 18}" height="${h}"/></clipPath><linearGradient id="ixgu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yt}" y2="${yb + .1}"><stop stop-color="${IX_UP}" stop-opacity="${op}"/><stop offset="1" stop-color="${IX_UP}" stop-opacity=".02"/></linearGradient><linearGradient id="ixgd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yb}" y2="${yu + .1}"><stop stop-color="${IX_DN}" stop-opacity=".02"/><stop offset="1" stop-color="${IX_DN}" stop-opacity="${op}"/></linearGradient>`;
-      for (const [c, g, k] of [['ixa', 'ixgu', IX_UP], ['ixb', 'ixgd', IX_DN]]) S += `<g clip-path="url(#${c})"><path d="${ar}" fill="url(#${g})"/><path d="${d}" fill="none" stroke="${k}" stroke-width="5" opacity=".55" filter="url(#ixgl)"/><path d="${d}" fill="none" stroke="${k}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>`; }
+      for (const [c, g, k] of [['ixa', 'ixgu', IX_UP], ['ixb', 'ixgd', IX_DN]]) S += `<g clip-path="url(#${c})"><path d="${ar}" fill="url(#${g})"/>${[[17, .05], [12, .07], [8, .1], [5, .16]].map(([b, o]) => `<path d="${d}" fill="none" stroke="${k}" stroke-width="${b}" opacity="${o}" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}<path d="${d}" fill="none" stroke="${k}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>`; }
     if (tailFrom && p.length) S += `<path d="M${p[p.length - 1].join(' ')}L${e.join(' ')}" stroke="${col}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="2 5" fill="none"/>`;   // not recorded: only a dotted link to the close
     dot(e[0], e[1]); };
   const flat = (X, Y) => { pos = m => [X(m[0]), Y(m[1])]; inv = x => (x - X(0)) / (X(T) - X(0)) * T; hit = (x, y) => x > X(0) - 12 && x < X(T) + 12 && y > y0 - 12 && y < y1 + 26; };
@@ -4354,8 +4355,8 @@ function ixView(scrub) {
     bg = `radial-gradient(${P ? '120% 45% at 70% 48%' : '70% 90% at 72% 55%'},${dn ? '#3b1524' : '#0c3b34'} 0%,transparent 72%),linear-gradient(#0a1220,#070b12)`; let gapB;
     if (P) { let y = head(Lx, yT + 38, 60, IW); if (sx) { y += 21; sens(Lx, y); } y0 = y + 38; const Y = why(IW, 150), r = hasR ? rngH + 30 : 0, free = yB - Y.h - r - 30 - y0, H = Math.min(free, 240), g = (free - H) / 3; y1 = y0 + H; gapB = y1 + 30 + g; range(Lx, gapB + 10, IW); Y.draw(Lx, gapB + r + g); }
     else { const y = head(Lx, yT + 2, 44, IW * .5); if (sx) sens(Rx - 178, y - 6); const rw = hasR ? Math.min(230, IW * .32) : 0, Y = why(IW - rw - (rw ? 34 : 0), 80), b = Math.max(Y.h, hasR ? rngH + 8 : 0); y0 = y + (yside() < 0 ? 26 : 14); y1 = yB - b - 26; Y.draw(Lx, yB - b); range(Rx - rw, yB - b + 10, rw); }
-    const [X, Y] = scale(0, Rx, y0, y1); for (let i = 0; i < 4; i++) { const y = y0 + (y1 - y0) * i / 3; S += `<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/>`; }
-    flat(X, Y); line(X, Y, Y(0), y0, y1, .42); yest(Rx, Y(0) + yside()); tickRow(X, y1 + 18);
+    y1 -= tk; const [X, Y] = scale(0, Rx, y0, y1); for (let i = 0; i < 4; i++) { const y = y0 + (y1 - y0) * i / 3; S += `<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/>`; }
+    flat(X, Y); line(X, Y, Y(0), y0, y1, .42); yest(Rx, Y(0) + yside()); tickRow(X, y1 + 18 + tk);
   } else if (IXV === 'city') {
     let hz, x0 = Lx, x1 = Rx, ks = 1;
     if (P) { let y = head(Lx, yT + 38, 58, IW); if (sx) { y += 21; sens(Lx, y); } const Y = why(IW, 150), r = hasR && yB - Y.h - y > 440 ? rngH + 26 : 0; hz = yB - Y.h - r - 20; Y.draw(Lx, yB - Y.h); if (r) range(Lx, yB - Y.h - r + 12, IW); y0 = y + 26; const free = hz - y0; ks = Math.max(.6, Math.min(1.15, (free * .56) / 172)); y1 = hz - 172 * ks - 22; }
@@ -4363,17 +4364,17 @@ function ixView(scrub) {
     const g = k => (hz / h * k).toFixed(1) + '%', [a, b, c, d] = dn ? ['#120f22', '#2a1c38', '#5a3347', '#8a5250'] : ['#0a1730', '#17375a', '#3b6379', '#b08a6c'];
     bg = `linear-gradient(${a} 0%,${b} ${g(46)},${c} ${g(78)},${d} ${g(100)},#0a0f18 ${(hz / h * 100 + .05).toFixed(2)}%,#070b12)`;
     S = ixScenery({ w, h, hz, P, dn, us, ks, x0, x1, Rx }) + S; defs += ixScenery.defs;
-    const [X, Y] = scale(x0, x1, y0, y1); flat(X, Y); line(X, Y, Y(0), y0, y1, .3); yest(x1, Y(0) + yside()); tickRow(X, y1 + 18);
+    y1 -= tk; const [X, Y] = scale(x0, x1, y0, y1); flat(X, Y); line(X, Y, Y(0), y0, y1, .3); yest(x1, Y(0) + yside()); tickRow(X, y1 + 18 + tk);
   } else if (IXV === 'bars') {
     bg = 'linear-gradient(155deg,#131c2c,#0a0f19 55%,#070b12)'; let x0 = Lx, x1 = Rx; const n = P ? 50 : 63;
     if (P) { let y = head(Lx, yT + 38, 60, IW); if (sx) { y += 21; sens(Lx, y); } y0 = y + 38; const Y = why(IW, 150), r = hasR ? rngH + 30 : 0, free = yB - Y.h - r - 34 - y0, H = Math.min(free, 240), g = (free - H) / 3; y1 = y0 + H; range(Lx, y1 + 44 + g, IW); Y.draw(Lx, y1 + 34 + g + r + g); }
     else { let y = head(Lx, yT + 6, 42, IW * .32); if (sx) { y += 15; sens(Lx, y); } const lw = Math.max(200, ixTw(n2(C.live), 42, 700)); range(Lx, y + 21, lw); const cw = (IW - 34) / 2, L = say.map(([k, s]) => [k, ixWrap(s, 14, 600, cw)]), b = say.length ? 17 + Math.max(...L.map(x => x[1].length)) * 18.5 : 0; const by = yB - b;
       L.forEach(([k, t], i) => { const x = Lx + i * (cw + 34); tx(k, x, by + 9, 11.5, lab); t.forEach((s, j) => tx(s, x, by + 27 + j * 18.5, 14)); }); if (b) S += `<line x1="${Lx}" x2="${Rx}" y1="${by - 9}" y2="${by - 9}" stroke="rgba(255,255,255,.12)"/>`;
       x0 = Lx + lw + 46; S += `<line x1="${x0 - 22}" x2="${x0 - 22}" y1="${yT + 14}" y2="${by - 24}" stroke="rgba(255,255,255,.12)"/>`; y0 = yT + (yside() < 0 ? 62 : 48); y1 = by - 42; }
-    const [X, Y] = scale(x0, x1, y0, y1), g = (x1 - x0) / n, bw = g * .62, yb = Y(0);
+    y1 -= tk; const [X, Y] = scale(x0, x1, y0, y1), g = (x1 - x0) / n, bw = g * .62, yb = Y(0);
     defs += `<linearGradient id="ixbu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y0}" y2="${yb + .1}"><stop stop-color="#5eead4"/><stop offset="1" stop-color="#10b981" stop-opacity=".6"/></linearGradient><linearGradient id="ixbd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yb}" y2="${y1 + .1}"><stop stop-color="#fb6b78" stop-opacity=".6"/><stop offset="1" stop-color="#ff8a7a"/></linearGradient>`;
     const at = m => Math.min(n - 1, Math.floor(m / T * n)), li = at(last[0]); for (let i = 0; i < n; i++) { const p = i === li ? last[1] : i < li ? slot(n, i) : null, x = x0 + i * g + (g - bw) / 2; if (p == null) { S += `<circle cx="${x + bw / 2}" cy="${yb}" r="1.4" fill="rgba(255,255,255,.34)"/>`; continue; } const H = Math.max(2, Math.abs(Y(p) - yb)); S += `<rect x="${x.toFixed(1)}" y="${(p >= 0 ? yb - H : yb).toFixed(1)}" width="${bw.toFixed(1)}" height="${H.toFixed(1)}" rx="${Math.min(2, bw / 2).toFixed(1)}" fill="url(#${p >= 0 ? 'ixbu' : 'ixbd'})"/>`; }
-    flat(X, Y); pos = p => [x0 + (at(p[0]) + .5) * g, Y(p[1])]; const e = pos(last); S += `<circle cx="${e[0]}" cy="${e[1]}" r="9" fill="${col}" opacity=".3"${open ? ' class="ixp"' : ''}/><circle cx="${e[0]}" cy="${e[1]}" r="4.5" fill="#fff"/>`; yest(x1, yb + (yside() < 0 ? -9 : 18)); tickRow(X, y1 + (P ? 24 : 19));
+    flat(X, Y); pos = p => [x0 + (at(p[0]) + .5) * g, Y(p[1])]; const e = pos(last); S += `<circle cx="${e[0]}" cy="${e[1]}" r="9" fill="${col}" opacity=".3"${open ? ' class="ixp"' : ''}/><circle cx="${e[0]}" cy="${e[1]}" r="4.5" fill="#fff"/>`; yest(x1, yb + (yside() < 0 ? -9 : 18)); tickRow(X, y1 + (P ? 24 : 19) + tk);
   } else {
     let cx, cy, R, L = P ? 30 : 25; const n = Math.round(T / 5), A0 = -220, SW = 260;
     if (P) { const Y = why(IW, 150), r = hasR ? rngH + 28 : 0, s = sx ? 40 : 14, free = yB - Y.h - r - s - (yT + 46); R = Math.min(142, (free - 26 - L) / 1.88); const g = Math.max(0, free - (R * 1.88 + L + 26)) / 4; cx = w / 2; cy = yT + 46 + g + L + R; const b = cy + R * .88 + 24 + g; if (sx) sens(cx, b + 18, 15, 1); range(Lx, b + s + 12 + g * .5, IW); Y.draw(Lx, yB - Y.h - g * .5); }
