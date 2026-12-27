@@ -5203,9 +5203,9 @@ function renderWeather() {
   const hm = d => new Date(d).toLocaleTimeString('en-IN', { timeZone:'Asia/Kolkata', hour:'numeric', minute:'2-digit' }).replace(/\s?(am|pm)/i, (m, x) => '\u00A0' + x.toLowerCase()), est = wxModel.at ? hm(wxModel.at) : '';
   const by = x => x.imd ? 'by ' + x.name : 'at ' + x.name + (/airport/i.test(x.name) ? '' : ' Airport');
   const srcLine = o && o.wx ? 'Measured ' + by(o) + ', ' + hm(o.at)
-    : o ? 'Temp measured ' + by(o) + ', ' + hm(o.at) + ' · Sky ' + (bySat ? 'from satellite, ' + hm(sky.sat.at) : 'is an estimate, ' + est)
-    : seen ? 'Sky measured ' + by(imd) + ', ' + hm(imd.at) + ' · Temp is an estimate, ' + est
-    : bySat ? 'Sky from satellite, ' + hm(sky.sat.at) + ' · Temp is an estimate, ' + est
+    : o ? 'Temp measured ' + by(o) + ', ' + hm(o.at) + '\u00A0· Sky ' + (bySat ? 'from satellite, ' + hm(sky.sat.at) : 'is an estimate, ' + est)
+    : seen ? 'Sky measured ' + by(imd) + ', ' + hm(imd.at) + '\u00A0· Temp is an estimate, ' + est
+    : bySat ? 'Sky from satellite, ' + hm(sky.sat.at) + '\u00A0· Temp is an estimate, ' + est
     : 'Forecast estimate, updated ' + est;
   WX2 = { icon, src: srcLine, t, feels, rh, wind, dir: o ? null : c.wind_direction_10m, desc, wetNow: !!(o && o.wx && /rain|drizzle|shower|^thunderstorm/i.test(desc)), adj, met, dl, hb };
   try { renderWx2(); } catch (e) {}
