@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.66-2026-12-27">
+<meta name="ticker-version" content="v25.67-2026-12-27">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1584,12 +1584,13 @@ body.amb.light .wxn .w-air .w{color:var(--aqd)} body.amb.light .wxn .w-air .wlab
 html body.amb.wxv2 .wxn{--fg:#fff;--dim:rgba(255,255,255,.88);--line:rgba(255,255,255,.16);grid-template-rows:1.55fr .9fr .6fr 1.16fr .95fr .95fr;
   grid-template-areas:"now now" "air rain" "sun hw" ". ." "hrs hrs" "days days";gap:0 8px}
 html body.amb.wxv2 .wxn .wt{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;text-shadow:0 0 3px rgba(5,10,25,.5),0 1px 8px rgba(5,10,25,.7)}
+html body.amb.wxv2 .wxn .bigv.long{font-size:clamp(15px,2.5vh,21px)}
 html body.amb.wxv2 .wxn .arc{display:none}
 html body.amb.wxv2 .wxn .w-now .u{color:#bfe6ff}
 html body.amb.wxv2 .wxn .w-air .w, html body.amb.wxv2 .wxn .bigv{margin-top:5px}
 html body.amb.wxv2 .wxn .two{display:flex;flex-direction:row;gap:22px;align-items:flex-start;flex:none}
 @media (orientation:landscape){
-  html body.amb.wxv2 .wxn{grid-template-columns:minmax(0,2.35fr) minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,1.25fr) minmax(0,.62fr) minmax(0,1fr);
+  html body.amb.wxv2 .wxn{grid-template-columns:minmax(0,2.35fr) minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(min-content,12.5fr) minmax(0,6.2fr) var(--g3,minmax(0,1fr));
     grid-template-areas:"now air rain" ". . ." "hrs sun days";gap:0 10px}
 }
 /* v25.63: currency numbers sit on the ground of the coin scene, one column each, both ways up */
@@ -1609,11 +1610,11 @@ html body.amb.fxsky .fx ~ .mnote{color:rgba(255,255,255,.75);text-align:center;p
 }
 /* the sun box: words and the sun on its path, Ambient only; other themes keep the arrows */
 .wxn .sunn{display:none}
-html body.amb.wxv2 .wxn .w-sun > :not(.sunn){display:none} html body.amb.wxv2 .wxn .sunn{display:block}
+html body.amb.wxv2 .wxn .w-sun > :not(.sunn){display:none} html body.amb.wxv2 .wxn .sunn{display:flex;flex-direction:column;flex:1;min-height:0} html body.amb.wxv2 .wxn .sunp{flex:0 1 auto;min-height:20px;height:auto} .sunt,.sune{flex:none}
 .sunt small{font-size:.85em;margin-left:2px} .sunt{font-size:13.5px;font-weight:700;color:#ffd98a;line-height:1.2;white-space:nowrap} .sunp{display:block;width:100%;height:auto;margin:1px 0 2px}
 .sune{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--dim);line-height:1.25} .sune span:last-child{text-align:right} .sune b{display:block;font-size:14.5px;color:#fff;font-weight:700;white-space:nowrap} .sune small{font-size:.8em;margin-left:1px}
 @media (orientation:portrait){
-  html body.amb.wxv2 .wxn{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);grid-template-rows:1.55fr .9fr .6fr 1.16fr .92fr 1.02fr;grid-template-areas:"now now" "air rain" "hw hw" ". ." "hrs hrs" "days sun"}
+  html body.amb.wxv2 .wxn{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);grid-template-rows:minmax(min-content,1.55fr) minmax(min-content,.9fr) minmax(min-content,.6fr) minmax(0,1.16fr) var(--g1,.92fr) var(--g2,1.02fr);grid-template-areas:"now now" "air rain" "hw hw" ". ." "hrs hrs" "days sun"}
   html body.amb.wxv2 .wxn .two{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);grid-template-rows:auto;gap:0 8px;margin-right:calc(-1*clamp(10px,3.5vw,16px));column-gap:calc(8px + clamp(10px,3.5vw,16px))}
   html body.amb.wxv2 .wxn .w-days .rg{display:none} html body.amb.wxv2 .wxn .w-days .r > div{grid-template-columns:2.7em 1.8em minmax(0,1fr)} html body.amb.wxv2 .wxn .w-days .lh{text-align:left}
   .sunp{margin:2px 0 3px}
@@ -4266,8 +4267,14 @@ function cityView() {
   const el = document.getElementById('wxCity'); if (!el) return;
   const on = cityWx(); el.classList.toggle('on', on); if (!on) return;
   { const m = new Date().toTimeString().slice(0, 5); if (m !== sunMin) { sunMin = m; try { renderWx2(); } catch (e) {} } }      // the sun on its path, every minute
-  const w = innerWidth, h = innerHeight, up = h > w, gy = Math.round(h * (up ? .678 : .65)), S = cityNow(), k = CITY_PAL[S.pal], spots = CITY_SPOTS[S.town][up ? 'p' : 'l'];
-  const key = [w, h, S.town, S.pal, S.n, S.fog, S.air, S.storm, Math.round(S.wind / 6)].join(), min = new Date().getHours() + ':' + new Date().getMinutes();
+  const w = innerWidth, h = innerHeight, up = h > w, gy = Math.round(h * (up ? .678 : .65)), S = cityNow(), k = CITY_PAL[S.pal]; let spots = CITY_SPOTS[S.town][up ? 'p' : 'l'];
+  // the text above keeps the height it needs and the ground rows start at the skyline's foot, however short the phone says the screen is
+  let fit = 1; { const b = document.getElementById('wxN'), st = document.querySelector('.stage'); let y = 0, e = b; while (e && e !== st && e !== document.body) { y += e.offsetTop; e = e.offsetParent; }
+    y += st.getBoundingClientRect().top; const G = b.offsetHeight - (gy + (up ? 6 : 2) - y);
+    if (b.offsetHeight > 100 && G > 60) { b.style.setProperty('--g1', Math.round(G * .44) + 'px'); b.style.setProperty('--g2', Math.round(G * .56) + 'px'); b.style.setProperty('--g3', Math.round(G) + 'px');
+      const q = up && b.querySelector('.w-hw .two'); if (q) { let yy = y, k = q; while (k && k !== b) { yy += k.offsetTop; k = k.offsetParent; } fit = Math.max(.7, Math.min(1, Math.round((gy - yy - q.offsetHeight - 6) / 146 * 20) / 20)); } } }
+  if (fit < 1) spots = spots.map(([n, c, z]) => [n, c, z * fit]);
+  const key = [w, h, fit, S.town, S.pal, S.n, S.fog, S.air, S.storm, Math.round(S.wind / 6)].join(), min = new Date().getHours() + ':' + new Date().getMinutes();
   if (key === cityKey) {               // same sky: only the clock faces may need the new minute
     if (S.town === 'ali' && min !== cityMin) { cityMin = min; const o = el.querySelector('.cf'), n = cityFront(w, h, gy, S, spots); n.className = 'cf'; if (o) o.replaceWith(n); }
     return;
@@ -5628,7 +5635,7 @@ function renderWx2() {
       '<div class="f">Feels ' + Math.round(W.feels) + '°' + (hasHL ? '<span class="ps"><br>High ' + hl[0] + '<br>Low ' + hl[1] + '</span><span class="ls"><br>High ' + hl[0] + ' · Low ' + hl[1] + '</span>' : '') +
       '<span class="ls"><br>Humidity ' + W.rh + '% · Wind ' + W.wind + ' km/h</span></div><div class="u">' + esc(W.src) + '</div></div></div>' +
     '<div class="wt w-air" style="' + aqStyle + '"><div class="wlab">Air quality' + (aqI >= 0 ? '<i></i>' : '') + '</div><div class="w">' + esc(aqW) + '</div><div class="n">' + esc(aqN) + '</div></div>' +
-    '<div class="wt w-rain"><div class="wlab">Rain</div><div class="bigv">' + esc(rain.v) + '</div><div class="sm">' + esc(rain.s) + (rain.later ? '<br>' + esc(rain.later) : '') + '</div></div>' +
+    '<div class="wt w-rain"><div class="wlab">Rain</div><div class="bigv' + (rain.v.length > 8 ? ' long' : '') + '">' + esc(rain.v) + '</div><div class="sm">' + esc(rain.s) + (rain.later ? '<br>' + esc(rain.later) : '') + '</div></div>' +
     '<div class="wt w-sun">' + sunBox(sx, now, st, rise, set, tf, arc) + '</div>' +
     '<div class="wt w-hw"><div class="two"><div><div class="wlab">Humidity</div><div class="v">' + W.rh + '%</div></div><div><div class="wlab">Wind</div><div class="v">' + W.wind + '<small>km/h' + dir + '</small></div></div></div></div>' +
     '<div class="wt w-hrs"><div class="wlab">Next 6 hours</div><div class="r">' + hrs6.map(p => '<div><span>' + hlbl(p.h) + '</span><i>' + icoH(p.ic) + '</i><b>' + Math.round(p.t) + '°</b></div>').join('') + '</div></div>' +
