@@ -44,7 +44,7 @@ for f in j['features']:
     try: x,y=f['geometry']['coordinates'][:2]; p=f['properties']; st.append((p.get('wigos_station_identifier') or f['id'],p.get('name'),y,x))
     except Exception: pass
 print('stations listed',len(st))
-tot=defaultdict(lambda:[0,0,0])
+tot=defaultdict(lambda:[0,0,0]); KS=defaultdict(list)
 for c,(la,lo) in CITY.items():
     print('\n=====',c,'at',round(time.time()-T0),'s')
     near=sorted((km(la,lo,s[2],s[3]),s[1],s[0]) for s in st)[:3]
@@ -57,32 +57,32 @@ for c,(la,lo) in CITY.items():
         print('NOW models code',w,'cloud %',cc,'| MET Norway cloud %',mc,(mt.get('next_1_hours') or {}).get('summary'),'| app shows code',vote([v for v in w if v is not None]),'| middle of four',NAME[mid([cat(x) for x in cc+[mc] if x is not None])])
     except Exception as e: print('NOW failed',repr(e)[:150])
     sat={}
-    for sm in (['jma_jaxa_himawari','eumetsat_lsa_saf_iodc'] if c in ('Aligarh','Bengaluru') else []):
-        try:
-            s0=(NOW-D.timedelta(days=60)).strftime('%Y-%m-%d'); s=get(f'https://satellite-api.open-meteo.com/v1/archive?latitude={la}&longitude={lo}&start_date={s0}&end_date={NOW:%Y-%m-%d}&hourly=shortwave_radiation_instant,terrestrial_radiation_instant&models={sm}&timezone=GMT')['hourly']
-            k=[x for x in s if x.startswith('shortwave')][0]; q=[x for x in s if x.startswith('terrestrial')][0]
-            got=[t for t,a in zip(s['time'],s[k]) if a is not None]; print('SATELLITE',sm,'readings',len(got),'of',len(s['time']),'newest',got[-1] if got else None,'UTC')
-            x={t:(a/b) for t,a,b in zip(s['time'],s[k],s[q]) if a is not None and b and b>150}
-            if x and (not sat or max(x)>max(sat)): sat=x
-        except Exception as e: print('SATELLITE',sm,'failed',repr(e)[:160])
-    if sat: print('  last sun fractions',[(t[5:16],round(v,2)) for t,v in list(sat.items())[-8:]])
+    try:
+        s0=(NOW-D.timedelta(days=90)).strftime('%Y-%m-%d'); q=get(f'https://satellite-api.open-meteo.com/v1/archive?latitude={la}&longitude={lo}&start_date={s0}&end_date={NOW:%Y-%m-%d}&hourly=shortwave_radiation_instant,terrestrial_radiation_instant&models=eumetsat_lsa_saf_iodc&timezone=GMT')['hourly']
+        a=[x for x in q if x.startswith('shortwave')][0]; b=[x for x in q if x.startswith('terrestrial')][0]; got=[t for t,v in zip(q['time'],q[a]) if v is not None]
+        for t,v,e in zip(q['time'],q[a],q[b]):
+            if v is None or not e: continue
+            z=e/1367                                   # height of the sun; clear-sky sunlight from Haurwitz's formula
+            if z>0.2: sat[t]=v/(1098*z*math.exp(-0.057/z))
+        print('SATELLITE hours',len(got),'of',len(q['time']),'newest',got[-1],'UTC (now',NOW.strftime('%H:%M')+')','| share of clear-sky sunlight:',[(t[5:16],round(v,2)) for t,v in list(sat.items())[-8:]])
+    except Exception as e: print('SATELLITE failed',repr(e)[:200])
     if near[0][0]>25: print('no station within 25 km'); continue
     wid=near[0][2]
     try:
         ob={}; seen=wrong=0
-        for n in range(0,200,100):   # ask in the same order as a plain link, page by page, and check every record's station ourselves
-            o=get(OBS+f'?wigos_station_identifier={wid}&name=cloud_cover_total&sortby=-reportTime&limit=100&offset={n}&f=json')
+        for n in range(0,900,300):   # ask in the same order as a plain link, page by page, and check every record's station ourselves
+            o=get(OBS+f'?name=cloud_cover_total&wigos_station_identifier={wid}&sortby=-reportTime&limit=300&offset={n}&f=json')
             for f in o['features']:
                 q=f['properties']; seen+=1
                 if q.get('wigos_station_identifier')!=wid: wrong+=1; continue
                 if q.get('value') is not None and q.get('name')=='cloud_cover_total': ob[q['reportTime'][:16]]=q['value']
             if n==0: print('IMD asked',wid,'matched',o.get('numberMatched'),'keys',sorted(o['features'][0]['properties'])[:12] if o['features'] else None)
-            if len(o['features'])<100: break
+            if len(o['features'])<300: break
         print('IMD records read',seen,'from another station (dropped)',wrong)
-        s0=(NOW-D.timedelta(days=30)).strftime('%Y-%m-%dT%H:%M'); ob={t:v for t,v in ob.items() if t>=s0}
+        s0=(NOW-D.timedelta(days=90)).strftime('%Y-%m-%dT%H:%M'); ob={t:v for t,v in ob.items() if t>=s0}
         hrs=defaultdict(int)
         for t in ob: hrs[t[11:13]]+=1
-        print('IMD station',near[0][1],'reports in 30 days',len(ob),'by UTC hour',dict(sorted(hrs.items())),'newest',max(ob) if ob else None)
+        print('IMD station',near[0][1],'reports in 90 days',len(ob),'by UTC hour',dict(sorted(hrs.items())),'newest',max(ob) if ob else None)
     except Exception as e: print('IMD failed',repr(e)[:200]); continue
     try:
         ms=get(IMD+'messages/items?'+urllib.parse.urlencode({'wigos_station_identifier':wid,'sortby':'-pubtime','limit':30,'f':'json'}))
@@ -94,7 +94,7 @@ for c,(la,lo) in CITY.items():
         dl.sort(); print('IMD publishing delay, minutes: middle',dl[len(dl)//2] if dl else None,'range',dl[:1],dl[-1:],'of',len(dl))
     except Exception as e: print('delay failed',repr(e)[:200])
     try:
-        a=(NOW-D.timedelta(days=30)).strftime('%Y-%m-%d')
+        a=(NOW-D.timedelta(days=90)).strftime('%Y-%m-%d')
         f=get(f'https://historical-forecast-api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&start_date={a}&end_date={NOW:%Y-%m-%d}&hourly=weather_code,cloud_cover&models={",".join(M)}&timezone=GMT')['hourly']
         ix={t:i for i,t in enumerate(f['time'])}; R=defaultdict(lambda:[0,0,0]); fog=[0,0]; pairs=[]
         for t,v in ob.items():
@@ -108,9 +108,19 @@ for c,(la,lo) in CITY.items():
             for n,x in P.items():
                 e=abs(x-T)
                 for Z in (R[n],tot[n]): Z[0]+=1; Z[1]+=e<=1; Z[2]+=(T>=2 and x<=1) 
-            if t in sat: pairs.append((round(v),round(sat[t],2),t[11:13]))
-        for n,z in R.items(): print(f'  {n:18s} reports {z[0]:3d} | right or one step off {100*z[1]/z[0]:3.0f}% | said clear when cloudy {z[2]}')
-        print('  fog reports',fog[0],'any model had fog',fog[1]); print('  satellite vs IMD (cloud %, sun fraction, UTC hour)',pairs[-40:])
+            if len(set(w))==3 and max(w)<=3:
+                for n,x in (('  [all 3 differ] old',old),('  [all 3 differ] middle',P['middle of models']),('  [all 3 differ] average',P['average cloud'])):
+                    e=abs(x-T); Z=tot[n]; Z[0]+=1; Z[1]+=e<=1; Z[2]+=(T>=2 and x<=1)
+            if t in sat:
+                k=sat[t]; x=1 if k>=.8 else 2 if k>=.55 else 3; KS[T].append(k)
+                for n,x in (('  [day] satellite',x),('  [day] old vote',old),('  [day] average cloud',P['average cloud']),('  [day] icon',cat(cc[2]))):
+                    e=abs(x-T); Z=tot[n]; Z[0]+=1; Z[1]+=e<=1; Z[2]+=(T>=2 and x<=1)
+        for n,z in R.items(): print(f'  {n:26s} reports {z[0]:3d} | right or one step off {100*z[1]/z[0]:3.0f}% | said clear when cloudy {z[2]}')
+        print('  fog reports',fog[0],'any model had fog',fog[1]); pass
     except Exception as e: print('compare failed',repr(e)[:200])
 print('\n===== ALL CITIES')
-for n,z in tot.items(): print(f'  {n:18s} reports {z[0]:4d} | right or one step off {100*z[1]/z[0]:3.0f}% | said clear when cloudy {z[2]}')
+for n,z in tot.items(): print(f'  {n:26s} reports {z[0]:4d} | right or one step off {100*z[1]/z[0]:3.0f}% | said clear when cloudy {z[2]}')
+
+print('\nsatellite: share of clear-sky sunlight for each IMD sky (low quarter, middle, high quarter, count)')
+for c in range(4):
+    v=sorted(KS[c]); print('  ',NAME[c],[round(v[int(len(v)*f)],2) for f in (.25,.5,.75)] if v else None,len(v))
