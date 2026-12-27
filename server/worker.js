@@ -23,6 +23,20 @@ const HOME = { lat: 12.97, lon: 77.59 };                // Bengaluru city: the s
 const istParts = (t = Date.now()) => { const d = new Date(t + 5.5 * 3600e3); return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), s: d.getUTCSeconds(), wd: d.getUTCDay() }; };
 const p2 = n => String(n).padStart(2, '0');
 const istStamp = (t = Date.now(), sec = true) => { const p = istParts(t); return `${p.y}-${p2(p.mo)}-${p2(p.d)} ${p2(p.h)}:${p2(p.mi)}` + (sec ? ':' + p2(p.s) : ''); };
+// newest report of one IMD weather station (27 Dec 2026): IMD's open data server sends its CORS header twice, so browsers can't read it themselves.
+// Only a 5-digit station number is accepted, so this can't be used to fetch anything else. Kept 5 minutes; a failure is remembered for 2.
+const skyMem = new Map(), SKY_NAMES = ['cloud_cover_total', 'air_temperature', 'dewpoint_temperature', 'wind_speed', 'present_weather'];
+async function imdSky(st) {
+  if (!/^\d{5}$/.test(st || '')) return { features: [], error: 'bad station' };
+  const m = skyMem.get(st); if (m && Date.now() < m.until) return m.v;
+  let v, keep = 5;
+  try {
+    const id = '0-20000-0-' + st, j = await get('https://wis2box.imd.gov.in/oapi/collections/urn:wmo:md:in-imd:surface-based-observations.synop/items?wigos_station_identifier=' + id + '&sortby=-reportTime&limit=40&f=json', { json: true });
+    const F = (j.features || []).map(f => f.properties || {}).filter(q => q.wigos_station_identifier === id && q.reportTime && SKY_NAMES.includes(q.name)), at = F.map(q => q.reportTime).sort().pop();
+    v = { features: F.filter(q => q.reportTime === at).map(q => ({ properties: { wigos_station_identifier: id, reportTime: at, name: q.name, value: q.value ?? null, description: q.description ? String(q.description).slice(0, 160) : null } })) };
+  } catch (e) { v = { features: [], error: String(e.message || e).slice(0, 120) }; keep = 2; }
+  if (skyMem.size > 50) skyMem.clear(); skyMem.set(st, { v, until: Date.now() + keep * 60e3 }); return v;
+}
 async function get(url, opt = {}) {
   const res = await fetch(url, { headers: { 'User-Agent': UA, ...(opt.headers || {}) }, cf: { cacheTtl: 0 } });
   if (!res.ok) throw new Error(url.split('?')[0].slice(0, 80) + ' → HTTP ' + res.status);
@@ -1675,6 +1689,7 @@ export default {
       if (u.pathname === '/v2/hist') return out(await hist(env, String(u.searchParams.get('sym') || '').slice(0, 40), u.searchParams.get('r')));
       if (u.pathname === '/v2/lookup') return out(await lookup(u.searchParams.get('q'), u.searchParams.get('mkt')));
       if (u.pathname === '/v2/local') return out(await localHere(env, +u.searchParams.get('lat'), +u.searchParams.get('lon'), u.searchParams.get('city')));
+      if (u.pathname === '/v2/sky') return out(await imdSky(u.searchParams.get('st')));
       if (u.pathname === '/v2/feed') return out(await feed(env));
       if (u.pathname === '/v1/status') {
         const d = await dbGet(env, ['log', 'sheet1', 'idx', 'env', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'sheet_diag']);
