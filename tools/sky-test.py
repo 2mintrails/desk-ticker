@@ -44,7 +44,7 @@ for f in j['features']:
     try: x,y=f['geometry']['coordinates'][:2]; p=f['properties']; st.append((p.get('wigos_station_identifier') or f['id'],p.get('name'),y,x))
     except Exception: pass
 print('stations listed',len(st))
-tot=defaultdict(lambda:[0,0,0]); KS=defaultdict(list)
+tot=defaultdict(lambda:[0,0,0]); KS=defaultdict(list); CL=defaultdict(int); FA=defaultdict(lambda:[0]*7)
 for c,(la,lo) in CITY.items():
     print('\n=====',c,'at',round(time.time()-T0),'s')
     near=sorted((km(la,lo,s[2],s[3]),s[1],s[0]) for s in st)[:3]
@@ -111,16 +111,30 @@ for c,(la,lo) in CITY.items():
             if len(set(w))==3 and max(w)<=3:
                 for n,x in (('  [all 3 differ] old',old),('  [all 3 differ] middle',P['middle of models']),('  [all 3 differ] average',P['average cloud'])):
                     e=abs(x-T); Z=tot[n]; Z[0]+=1; Z[1]+=e<=1; Z[2]+=(T>=2 and x<=1)
+            if T==3: CL['overcast reports']+=1
+            if T>=2: CL['cloudy reports']+=1
+            t0=D.datetime.fromisoformat(t); avg=P['average cloud']
+            for lag in (1,2):
+                k=sat.get((t0-D.timedelta(hours=lag)).strftime('%Y-%m-%dT%H:%M'))
+                if k is None: continue
+                for cut in (.45,.55):
+                    n=f'  [sat {lag}h old, <{cut}] '
+                    for m,x in (('combined',3 if k<cut else avg),('average only',avg),('old vote',old)):
+                        e=abs(x-T); Z=tot[n+m]; Z[0]+=1; Z[1]+=e<=1; Z[2]+=(T>=2 and x<=1)
+                    F=FA[n]; F[0]+=T==3; F[1]+=(T==3 and k<cut); F[2]+=(T==3 and avg==3); F[3]+=(T==3 and old==3); F[4]+=T<=1; F[5]+=(T<=1 and k<cut); F[6]+=(T<=1 and avg==3)
             if t in sat:
                 k=sat[t]; x=1 if k>=.8 else 2 if k>=.55 else 3; KS[T].append(k)
                 for n,x in (('  [day] satellite',x),('  [day] old vote',old),('  [day] average cloud',P['average cloud']),('  [day] icon',cat(cc[2]))):
                     e=abs(x-T); Z=tot[n]; Z[0]+=1; Z[1]+=e<=1; Z[2]+=(T>=2 and x<=1)
-        for n,z in R.items(): print(f'  {n:26s} reports {z[0]:3d} | right or one step off {100*z[1]/z[0]:3.0f}% | said clear when cloudy {z[2]}')
+        for n,z in R.items(): print(f'  {n:36s} reports {z[0]:3d} | right or one step off {100*z[1]/z[0]:3.0f}% | said clear when cloudy {z[2]}')
         print('  fog reports',fog[0],'any model had fog',fog[1]); pass
     except Exception as e: print('compare failed',repr(e)[:200])
 print('\n===== ALL CITIES')
-for n,z in tot.items(): print(f'  {n:26s} reports {z[0]:4d} | right or one step off {100*z[1]/z[0]:3.0f}% | said clear when cloudy {z[2]}')
+for n,z in tot.items(): print(f'  {n:36s} reports {z[0]:4d} | right or one step off {100*z[1]/z[0]:3.0f}% | said clear when cloudy {z[2]}')
 
 print('\nsatellite: share of clear-sky sunlight for each IMD sky (low quarter, middle, high quarter, count)')
 for c in range(4):
     v=sorted(KS[c]); print('  ',NAME[c],[round(v[int(len(v)*f)],2) for f in (.25,.5,.75)] if v else None,len(v))
+
+print(dict(CL))
+for n,f in FA.items(): print(n,'| truly overcast',f[0],'caught by satellite',f[1],'by average',f[2],'by old vote',f[3],'| truly clear',f[4],'wrongly overcast: satellite',f[5],'average',f[6])
