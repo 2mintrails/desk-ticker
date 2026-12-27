@@ -56,17 +56,28 @@ for c,(la,lo) in CITY.items():
         print('NOW models code',w,'cloud %',cc,'| MET Norway cloud %',mc,(mt.get('next_1_hours') or {}).get('summary'),'| app shows code',vote([v for v in w if v is not None]),'| middle of four',NAME[mid([cat(x) for x in cc+[mc] if x is not None])])
     except Exception as e: print('NOW failed',repr(e)[:150])
     sat={}
-    try:
-        s0=(NOW-D.timedelta(days=30)).strftime('%Y-%m-%d'); s=get(f'https://satellite-api.open-meteo.com/v1/archive?latitude={la}&longitude={lo}&start_date={s0}&end_date={NOW:%Y-%m-%d}&hourly=shortwave_radiation_instant,terrestrial_radiation_instant&models=jma_jaxa_himawari&timezone=GMT')['hourly']
-        k=[x for x in s if x.startswith('shortwave')][0]; q=[x for x in s if x.startswith('terrestrial')][0]
-        sat={t:(a/b) for t,a,b in zip(s['time'],s[k],s[q]) if a is not None and b and b>150}
-        got=[t for t,a in zip(s['time'],s[k]) if a is not None]; print('SATELLITE readings',len(got),'of',len(s['time']),'newest',got[-1] if got else None,'UTC | last sun fractions',[(t[5:16],round(v,2)) for t,v in list(sat.items())[-6:]])
-    except Exception as e: print('SATELLITE failed',repr(e)[:200])
+    for sm in ['jma_jaxa_himawari','eumetsat_lsa_saf_iodc','eumetsat_sarah3','satellite_radiation_seamless']:
+        try:
+            s0=(NOW-D.timedelta(days=60)).strftime('%Y-%m-%d'); s=get(f'https://satellite-api.open-meteo.com/v1/archive?latitude={la}&longitude={lo}&start_date={s0}&end_date={NOW:%Y-%m-%d}&hourly=shortwave_radiation_instant,terrestrial_radiation_instant&models={sm}&timezone=GMT')['hourly']
+            k=[x for x in s if x.startswith('shortwave')][0]; q=[x for x in s if x.startswith('terrestrial')][0]
+            got=[t for t,a in zip(s['time'],s[k]) if a is not None]; print('SATELLITE',sm,'readings',len(got),'of',len(s['time']),'newest',got[-1] if got else None,'UTC')
+            x={t:(a/b) for t,a,b in zip(s['time'],s[k],s[q]) if a is not None and b and b>150}
+            if x and (not sat or max(x)>max(sat)): sat=x
+        except Exception as e: print('SATELLITE',sm,'failed',repr(e)[:160])
+    if sat: print('  last sun fractions',[(t[5:16],round(v,2)) for t,v in list(sat.items())[-8:]])
     if near[0][0]>25: print('no station within 25 km'); continue
     wid=near[0][2]
     try:
-        o=get(OBS+'?'+urllib.parse.urlencode({'wigos_station_identifier':wid,'name':'cloud_cover_total','sortby':'-reportTime','limit':300,'f':'json'}))
-        ob={f['properties']['reportTime'][:16]:f['properties']['value'] for f in o['features'] if f['properties'].get('value') is not None}
+        ob={}; seen=wrong=0
+        for n in range(0,400,100):   # ask in the same order as a plain link, page by page, and check every record's station ourselves
+            o=get(OBS+f'?wigos_station_identifier={wid}&name=cloud_cover_total&sortby=-reportTime&limit=100&offset={n}&f=json')
+            for f in o['features']:
+                q=f['properties']; seen+=1
+                if q.get('wigos_station_identifier')!=wid: wrong+=1; continue
+                if q.get('value') is not None and q.get('name')=='cloud_cover_total': ob[q['reportTime'][:16]]=q['value']
+            if n==0: print('IMD asked',wid,'matched',o.get('numberMatched'),'keys',sorted(o['features'][0]['properties'])[:12] if o['features'] else None)
+            if len(o['features'])<100: break
+        print('IMD records read',seen,'from another station (dropped)',wrong)
         s0=(NOW-D.timedelta(days=30)).strftime('%Y-%m-%dT%H:%M'); ob={t:v for t,v in ob.items() if t>=s0}
         hrs=defaultdict(int)
         for t in ob: hrs[t[11:13]]+=1
