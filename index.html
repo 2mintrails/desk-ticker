@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.56-2026-12-26">
+<meta name="ticker-version" content="v25.57-2026-12-27">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1914,7 +1914,7 @@ function importFixedCity() {
   if (list.some(isHerePlace) || list.length >= 12) return mark();
   saveShared({ places: list.concat([{ name: LOC.name || HOME.name, city: LOC.city || '', lat: LOC.lat, lon: LOC.lon }]) }).then(ok => { if (ok) mark(); });
 }
-function cityOn() { return ['ambient'].includes(LOOK); }   // weather-slide pill opens the city list (Ambient first, 21 Dec 2026)
+function cityOn() { return ['ambient'].includes(LOOK); }   // weather and local-news slide pill opens the city list (Ambient first, 21 Dec 2026; local news added 27 Dec 2026)
 function isHerePlace(x) { return LOC.mode === 'fixed' && LOC.lat != null && Math.abs(x.lat - LOC.lat) < 0.03 && Math.abs(x.lon - LOC.lon) < 0.03; }
 function nearBLR(lat, lon) { return lat != null && Math.hypot((lat - 12.95) * 111, (lon - 77.668) * 108) < 30; }   // Bengaluru: HAL's measured weather, the server's local news
 const SUNLAT = () => LAT ?? 21, SUNLON = () => LON ?? 79;   // sunrise maths before a location is chosen: middle of India
@@ -4069,7 +4069,7 @@ function show(i) {
     if (k === i) { b.className = 'on'; fill.style.animationDuration = SLIDE_SECONDS + 's'; }
   });
   document.getElementById('title').textContent = slides[i].dataset.title;
-  document.body.classList.toggle('wxcity', cityOn() && slides[i].hasAttribute('data-wx'));
+  document.body.classList.toggle('wxcity', cityOn() && (slides[i].hasAttribute('data-wx') || slides[i].id === 'localSlide'));   // weather and local news share one city list
   if (typeof closeCityPop === 'function') closeCityPop(true);
   document.getElementById('pill').dataset.ep = String(i + 1).padStart(2, '0');
   document.documentElement.style.setProperty('--accent', slides[i].dataset.accent);
@@ -4198,9 +4198,9 @@ bars.addEventListener('click', e => {
   if (bd < 40) goManual(0, best);
 });
 document.getElementById('pill').addEventListener('click', e => { e.stopPropagation(); if (mode === 'night') return;
-  if (document.body.classList.contains('wxcity')) { const p = document.getElementById('cityPop'); if (p.hidden) openCityPop(); else closeCityPop(); return; }   // weather slide: city list (pin is in the list)
+  if (document.body.classList.contains('wxcity')) { const p = document.getElementById('cityPop'); if (p.hidden) openCityPop(); else closeCityPop(); return; }   // weather and local news slides: city list (pin is in the list)
   setLock(!locked); });
-// city list on the weather slide: Follow phone, saved cities, Pin. Slides stop while it is open; it closes by itself after 15 s.
+// city list on the weather and local news slides: Follow phone, saved cities, Pin. Slides stop while it is open; it closes by itself after 15 s.
 let cityPopTimer = null;
 function openCityPop() {
   const p = document.getElementById('cityPop'), list = placesList(), r = document.getElementById('pill').getBoundingClientRect();
@@ -4731,7 +4731,7 @@ function renderSettings() {
       '<label class="setrow"><span>Starts</span><input type="time" data-set="Night clock starts" value="' + MODES.night + '"></label>' +
       '<label class="setrow"><span>Ends</span><input type="time" data-set="Night clock ends" value="' + MODES.day + '"></label>') +
     sec_('home', 'Location', HOME.lat == null ? '<span class="bad">Not set</span>' : esc(HOME.name.split(',')[0]) + (LOC.mode === 'fixed' ? ' · saved city' : ' · following'), '',
-      '<small style="opacity:.7">Weather, air quality and local news.' + (cityOn() ? ' Switch quickly by tapping the city name at the top of the weather slide.' : '') + ' Each screen picks its own; the saved cities are the same on all your screens.</small>' +
+      '<small style="opacity:.7">Weather, air quality and local news.' + (cityOn() ? ' Switch quickly by tapping the city name at the top of the weather or local news slide.' : '') + ' Each screen picks its own; the saved cities are the same on all your screens.</small>' +
       '<div class="locseg"><button data-act="locfollow"' + (LOC.mode === 'follow' ? ' class="on"' : '') + '>📍 Follow phone</button><button data-act="locsaved"' + (LOC.mode === 'fixed' ? ' class="on"' : '') + '>🏙 Saved city</button></div>' +
       (LOC.mode === 'follow' ? '<div class="setrow"><small style="opacity:.8;font-size:12px">' + (locNote ? 'Location ' + esc(locNote) : HOME.lat != null ? 'Now: ' + esc(HOME.name) + ' · checked every 30 min' : 'Finding where you are…') + '</small></div>' : '') +
       '<div class="locchips">' + (placesList().length ? placesList().map((x, i) => '<span class="locchip' + (isHerePlace(x) ? ' on' : '') + '"><button data-act="placeuse" data-i="' + i + '">' + (isHerePlace(x) ? '✓ ' : '') + esc(x.name.split(',')[0]) + '</button><button class="x" data-act="placedel" data-i="' + i + '" title="Remove">×</button></span>').join('')
