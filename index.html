@@ -2594,7 +2594,6 @@ function dsWeather() {
       nudges.push(badAir ? '😷 ' + (H.some(damp) ? 'Less rain ' : dry ? 'Dry ' : 'Little rain ') + span + ', but air is ' + (txt('wAqiCat') || 'unhealthy').toLowerCase() + ' (AQI\u00A0' + aq + ')' : '🚶 Good for a walk: ' + span); break; }
   }
   const sun = txt('wSun').trim(); if (sun) nudges.push(sun);
-  const wind = wxModel && wxModel.current && wxModel.current.wind_speed_10m; if (wind != null) nudges.push('💨 Wind ' + Math.round(wind) + ' km/h');
   const aqi = txt('wAqi'); if (aqi && aqi !== '--') nudges.push(IC_MIST + ' AQI ' + aqi + ' ' + txt('wAqiCat'));
   DS.sym = null;
   dsShell('<div class="hd"><div class="lg" style="background:#2f7fe0">' + icoH(esc((document.getElementById('wIcon') || { dataset: {} }).dataset.raw || '⛅')) + '</div><div class="nm">' + esc(place) + '<small>' + esc(txt('wFeel') || 'Now') + '</small></div>' +
