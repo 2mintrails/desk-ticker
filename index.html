@@ -5557,7 +5557,7 @@ function wxRainPlan(hb, met, wetNow, now = Date.now()) {
 }
 // Sun box: Ambient shows the sun on its path with the words Sunrise and Sunset, and how long until the next one (28 Dec 2026)
 function sunBox(sx, now, st, rise, set, tf, arc) {
-  const up = sx >= 0, m = Math.max(0, Math.round(((up ? st.set : rise) - now) / 60e3)), left = m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min';
+  const up = sx >= 0, m = Math.max(1, Math.ceil(((up ? st.set : rise) - now) / 60e3)), left = m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min';
   const q = (u, a, b, c) => (1 - u) * (1 - u) * a + 2 * (1 - u) * u * b + u * u * c, P = [16, 100, 184], Q = [60, -40, 60];
   const n = 40, seg = (a, b) => { let d = ''; for (let i = 0; i <= n; i++) { const u = a + (b - a) * i / n; d += (i ? 'L' : 'M') + q(u, ...P).toFixed(1) + ' ' + q(u, ...Q).toFixed(1); } return d; };
   const x = up ? q(sx, ...P) : 0, y = up ? q(sx, ...Q) : 0; let rays = ''; if (up) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; rays += 'M' + (x + Math.cos(a) * 11).toFixed(1) + ' ' + (y + Math.sin(a) * 11).toFixed(1) + 'L' + (x + Math.cos(a) * 15).toFixed(1) + ' ' + (y + Math.sin(a) * 15).toFixed(1); }
