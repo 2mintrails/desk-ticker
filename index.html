@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.67-2026-12-27">
+<meta name="ticker-version" content="v25.68-2026-12-28">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -928,6 +928,13 @@
   @keyframes cityFog{from{transform:translate3d(-6%,0,0)}to{transform:translate3d(8%,0,0)}} @keyframes cityRain{to{transform:translate3d(-228px,720px,0)}}
   @keyframes cityFlash{0%,90%,100%{opacity:0}91%{opacity:.8}92.5%{opacity:.15}93.5%{opacity:.6}96%{opacity:0}}
   @media (prefers-reduced-motion:reduce){ #wxCity > *, #fxCity > *{animation:none!important} #wxCity .cc, #fxCity .cc{transform:translate3d(calc(var(--go)*.5),0,0)} }
+  /* v25.68: Nifty and S&P in four views; the drawing holds the slide's words, the card underneath only takes the finger */
+  #ixCity{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 0s 1s} #ixCity.on{opacity:1;visibility:visible;transition:opacity 1s ease} body:not(.amb) #ixCity, body.amb.night #ixCity{display:none}
+  #ixCity svg{display:block;width:100%;height:100%} .ixp{transform-box:fill-box;transform-origin:center;animation:ixPulse 2.6s ease-in-out infinite} #ixCity:not(.on) .ixp{animation:none} @keyframes ixPulse{0%,100%{opacity:.18;transform:scale(.8)}50%{opacity:.4;transform:scale(1.25)}} @media (prefers-reduced-motion:reduce){ .ixp{animation:none} }
+  body.amb .card.idx.ixv{visibility:hidden} body.amb .card.idx.ixv *{visibility:hidden!important} body.amb .mnote.ixh{visibility:hidden!important}
+  #ixSw{position:absolute;z-index:4;display:flex;gap:2px;padding:3px;border-radius:17px;background:rgba(10,18,32,.42);border:1px solid rgba(255,255,255,.14);transform-origin:100% 0} #ixSw[hidden]{display:none}
+  #ixSw button{position:relative;width:34px;height:28px;padding:0;border:0;border-radius:14px;background:none;color:rgba(226,234,246,.7);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation} #ixSw button::after{content:'';position:absolute;inset:-9px -1px}
+  #ixSw button[aria-pressed=true]{background:rgba(255,255,255,.9);color:#0b1220} #ixSw button:focus-visible{outline:2px solid #7dd3fc} #ixSw svg{width:17px;height:17px}
   #fxCity .fxcoin{animation:fxBob 5s ease-in-out infinite alternate} @keyframes fxBob{from{transform:translate3d(0,-3px,0)}to{transform:translate3d(0,3px,0)}}
   #edge{position:fixed;left:0;right:0;bottom:0;height:130px;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s ease;background:linear-gradient(180deg,transparent,var(--e,transparent) 96%)} #edge.on{opacity:1} body.night #edge{display:none}
   #wxfx{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
@@ -1728,7 +1735,7 @@ body.amb.light b.hf .hfg{color:#be123c} body.amb:not(.light) b.hf .hfg{color:#ff
 </style>
 </head>
 <body>
-<div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="fxCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
+<div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="fxCity" aria-hidden="true"></div><div id="ixCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div><div class="vignette"></div><div id="edge" aria-hidden="true"></div>
 <div class="setwrap" id="setWrap" hidden><div class="setpanel" id="setPanel"></div><div class="csvpop" id="csvPop" hidden></div></div>
@@ -1747,6 +1754,7 @@ body.amb.light b.hf .hfg{color:#be123c} body.amb:not(.light) b.hf .hfg{color:#ff
   </header>
 
   <div class="stage">
+    <div id="ixSw" role="group" aria-label="How the index slides look" hidden><button type="button" data-v="dial" aria-label="Dial view" title="Dial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 18.4a9 9 0 1 1 12.8 0M12 12l4-4.5"/></svg></button><button type="button" data-v="glow" aria-label="Glow view" title="Glow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16l5-6 4 4 4-8 5 5"/></svg></button><button type="button" data-v="city" aria-label="Exchange view" title="Exchange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 20V10h5v10M10 20V4h5v16M15 20v-8h4v8"/></svg></button><button type="button" data-v="bars" aria-label="Bars view" title="Bars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M10 20V8M15 20v-9M20 20V4"/></svg></button></div>
 
     <!-- 1. NIFTY 50 — live from your Google Sheet (Google Finance). Until SHEET_URL is set,
          this falls back to TradingView's Sensex chart. -->
@@ -2601,7 +2609,7 @@ function dsTargetOf(t) {
   if (tile) { const p = tile.querySelector('.p[data-sym]'); return p ? { sym: p.dataset.sym } : null; }
   if (row) return row.dataset.wsym ? { sym: row.dataset.wsym } : null;
   if (t.closest('#wxCard')) return { wx: true };
-  const c = t.closest('.card');
+  const c = t.closest('.card') || (ixSky() ? sl : null);
   if (c && c.querySelector('#sparkSvg')) return { sym: 'INDEXNSE:NIFTY_50' };
   if (c && c.querySelector('#spxSvg')) return { sym: 'INDEXSP:.INX' };
   return null;
@@ -2612,7 +2620,7 @@ function holdCancel() { clearTimeout(HOLD.timer); HOLD.timer = null; if (HOLD.ri
 document.addEventListener('pointerdown', e => {
   holdCancel(); HOLD.fired = false;
   if (e.button > 0) return;
-  if (chartOf(e.target) || metalPlotOf(e.target)) return;   // the chart itself scrubs; hold elsewhere on the card
+  if (chartOf(e.target, e) || metalPlotOf(e.target)) return;   // the chart itself scrubs; hold elsewhere on the card
   const tg = dsTargetOf(e.target); if (!tg) return;
   HOLD.x = e.clientX; HOLD.y = e.clientY;
   const r = document.createElement('div'); r.className = 'holdring'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
@@ -3147,10 +3155,9 @@ function record(c, price) {
   return { st, open, now };
 }
 function intraday(price) { return record(CHARTS.nifty, price); }
-function drawChart(c) {
-  const svg = document.getElementById(c.svg); if (!svg || c.live == null) return;
-  if (c.scrub) return;                      // a finger is on the chart: redraw when it lifts
-  const L = c.len, live = c.live, prev = c.prev;
+// the readings to draw: this session's (or the last one's), and the stretch to the close when it was not recorded
+function dayLine(c) {
+  const L = c.len, live = c.live;
   const { st, open, now } = record(c, live);
   // after hours, only draw what this screen recorded if it is from the latest session (not an older day's leftovers)
   const showToday = st && (open ? st.date === now.date : st.date === lastSession(c));
@@ -3166,11 +3173,17 @@ function drawChart(c) {
   if (!open && pts.length && (pts[pts.length - 1][0] < L - 10 || Math.abs(pts[pts.length - 1][1] - live) > live * 0.0005)) {
     tailFrom = pts[pts.length - 1]; pts.push([L, live]);
   }
+  const had = pts.length > 0;
+  if (!had) pts = [[open ? Math.max(0, now.min) : L, live]];
+  return { pts, solid: tailFrom ? pts.slice(0, -1) : pts, tailFrom, open, had };      // solid = the recorded part
+}
+function drawChart(c) {
+  const svg = document.getElementById(c.svg); if (!svg || c.live == null) return;
+  if (c.scrub) return;                      // a finger is on the chart: redraw when it lifts
+  const L = c.len, live = c.live, prev = c.prev, { pts, solid, tailFrom, open, had } = dayLine(c);
   const lbl = document.getElementById(c.lbl);
-  if (lbl) lbl.textContent = open ? 'Today · live' : (pts.length ? 'Last session' : 'Market closed');
+  if (lbl) lbl.textContent = open ? 'Today · live' : (had ? 'Last session' : 'Market closed');
   const W = svg.clientWidth || 300, H = svg.clientHeight || 150, padL = 6, padR = 14, padT = 14, padB = 20;
-  if (!pts.length) pts = [[open ? Math.max(0, now.min) : L, live]];
-  const solid = tailFrom ? pts.slice(0, -1) : pts;      // the recorded part; the stretch to the close is dotted
   const vals = pts.map(p => p[1]).concat(prev != null ? [prev] : []);
   let lo = Math.min(...vals), hi = Math.max(...vals); if (hi - lo < live * 0.0008) { const m = live * 0.0008; lo -= m; hi += m; }
   const padV = (hi - lo) * 0.08; lo -= padV; hi += padV;
@@ -3241,14 +3254,16 @@ function xLoop(t) {
 }
 function drawSpark() {           // both charts (kept under this name; many places call it)
   CHARTS.nifty.live = lastLive; CHARTS.nifty.prev = lastPrev;
-  drawChart(CHARTS.nifty); drawChart(CHARTS.spx);
+  drawChart(CHARTS.nifty); drawChart(CHARTS.spx); ixSoon();
 }
 window.addEventListener('resize', drawSpark);
 try { const ro = new ResizeObserver(() => drawSpark()); ro.observe(document.getElementById('sparkSvg')); setTimeout(() => { const x = document.getElementById('spxSvg'); if (x) ro.observe(x); }, 0); } catch (e) {}
 // finger on the Nifty / S&P chart: a line and dot follow it, the big number shows that moment's price and change; lift to go back to live
-function chartOf(t) { const svg = t && t.closest && t.closest('#sparkSvg, #spxSvg'); return svg ? { svg, c: svg.id === 'spxSvg' ? CHARTS.spx : CHARTS.nifty } : null; }
+function chartOf(t, e) { if (ixGeo && ixSky()) return e && t && t.closest && !t.closest('#setWrap, #dsheet, #viewMenu, #ixSw, #bars, .navbtn, .cityPop, #pill') && ixGeo.hit(e.clientX / ixGeo.z, e.clientY / ixGeo.z) ? { ix: true, c: ixGeo.C } : null;
+  const svg = t && t.closest && t.closest('#sparkSvg, #spxSvg'); return svg ? { svg, c: svg.id === 'spxSvg' ? CHARTS.spx : CHARTS.nifty } : null; }
 let SCRUB = null;
-function scrubAt(x) {
+function scrubAt(x, y) {
+  if (SCRUB.ix) { if (!ixGeo) return; const m = ixGeo.inv(x / ixGeo.z, y / ixGeo.z); let b = 0; ixGeo.Q.forEach((p, i) => { if (Math.abs(p[0] - m) < Math.abs(ixGeo.Q[b][0] - m)) b = i; }); ixView(b); return; }
   const { svg, c } = SCRUB, g = c.geo; if (!g || !g.pts.length) return;
   const r = svg.getBoundingClientRect(), vx = (x - r.left) * g.W / r.width;
   let best = g.pts[0]; for (const p of g.pts) if (Math.abs(g.X(p[0]) - vx) < Math.abs(g.X(best[0]) - vx)) best = p;
@@ -3269,14 +3284,15 @@ function scrubAt(x) {
 function scrubEnd() {
   if (!SCRUB) return;
   const { svg, c } = SCRUB; SCRUB = null; c.scrub = false;
-  const card = svg.closest('.idx'); card && card.classList.remove('scrub');
-  const o = svg.querySelector('.scrubG'); o && o.remove();
+  if (svg) { const card = svg.closest('.idx'); card && card.classList.remove('scrub');
+    const o = svg.querySelector('.scrubG'); o && o.remove(); } else { ixKey = ''; try { ixView(); } catch (e) {} }
   swiped = true; setTimeout(() => swiped = false, 600);          // the release is not a tap (next / previous slide)
   drawSpark();
   if (!locked) { clearTimeout(resumeTimer); resumeTimer = setTimeout(() => { document.body.classList.remove('paused'); next(); start(); }, 15000); }   // a moment to read, then carry on
 }
 document.addEventListener('pointerdown', e => {
-  const h = chartOf(e.target); if (!h || mode === 'night' || e.button > 0) return;
+  const h = chartOf(e.target, e); if (!h || mode === 'night' || e.button > 0) return;
+  if (h.ix) { SCRUB = h; h.c.scrub = true; clearInterval(timer); clearTimeout(resumeTimer); document.body.classList.add('paused'); try { e.target.setPointerCapture(e.pointerId); } catch (x) {} scrubAt(e.clientX, e.clientY); return; }
   const card = h.svg.closest('.idx'); if (!card || !h.c.geo) return;
   if (!card.querySelector('.ix-p.scr')) {                    // stand-ins for the live number while scrubbing (the live ones keep updating underneath)
     const pe = document.createElement('div'); pe.className = 'ix-p scr'; card.querySelector('.ix-p').after(pe);
@@ -3287,7 +3303,7 @@ document.addEventListener('pointerdown', e => {
   try { h.svg.setPointerCapture(e.pointerId); } catch (x) {}
   scrubAt(e.clientX);
 }, true);
-document.addEventListener('pointermove', e => { if (SCRUB) { e.preventDefault(); scrubAt(e.clientX); } }, true);
+document.addEventListener('pointermove', e => { if (SCRUB) { e.preventDefault(); scrubAt(e.clientX, e.clientY); } }, true);
 ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, scrubEnd, true));
 // GoodReturns Bangalore rates imported into the sheet: gold table in I:K, silver table in M:P.
 // Row 1 of each is the latest day, e.g. "₹13,937 (+49)" = rate (change vs previous day).
@@ -3671,6 +3687,7 @@ function feedStatus(f) {
 }
 // the day's line for an index chart, as the server kept it (5-minute points), plus anything this screen recorded since
 function seedChart(c, x) {
+  c.hi = x && x.hi > 0 ? x.hi : null; c.lo = x && x.lo > 0 ? x.lo : null;      // the exchange's own day high and low (hidden when the feed has none)
   if (!x || !x.line || x.line.length < 2) return;
   const pts = x.line.map(([t, v]) => {
     const loc = new Date(new Date(t).toLocaleString('en-US', { timeZone: c.tz }));
@@ -3936,6 +3953,7 @@ function renderWhy(B) {
 
 // stock market mood: the trend and the why, in words (summarised from the day's market news; live while the market is open, final after the close)
 function renderMood(M) {
+  ixMood = ixMood || {}; for (const k of ['in', 'us']) { const x = M && M[k]; ixMood[k] = x && x.trend && Date.now() - (x.at || 0) < 4 * 864e5 ? x : null; } ixSoon();
   document.querySelectorAll('.mood-why').forEach(box => {
     const x = M && M[box.dataset.mood], sec = box.closest('section'), card = box.closest('.card');
     const ok = x && x.trend && Date.now() - (x.at || 0) < 4 * 864e5;
@@ -4075,7 +4093,7 @@ function daylightNow() {
   return now >= t.rise && now < t.set;
 }
 function applyLight(force) {
-  const wxDark = THEME === 'ambient' && slides[idx] && slides[idx].hasAttribute('data-wx') && (cityWx() || wxKind === 'rain' || wxKind === 'storm') || fxSky();   // dark sky, light text, even by day (22 Dec 2026)
+  const wxDark = THEME === 'ambient' && slides[idx] && slides[idx].hasAttribute('data-wx') && (cityWx() || wxKind === 'rain' || wxKind === 'storm') || fxSky() || ixSky();   // dark sky, light text, even by day (22 Dec 2026)
   const want = THEME === 'ambient' && mode !== 'night' && !wxDark && (XM || daylightNow());   // winter themes keep light cards all day
   if (want === isLight && !force) return;
   isLight = want; document.body.classList.toggle('light', want);
@@ -4262,6 +4280,166 @@ function fxView() {
       g.strokeStyle = '#b9781a'; g.lineWidth = 1.8; g.beginPath(); g.arc(x, y, R * .82, 0, Math.PI * 2); g.stroke(); const t = FX_SIGN[FX_LIST[i]] || FX_LIST[i], k = t.length === 1 ? 1.2 : t.length === 2 ? .82 : .8; g.fillStyle = '#7a4708'; g.textAlign = 'center'; g.font = `800 ${R * k}px Arial,sans-serif`; g.fillText(t, x, y + R * (t.length > 2 ? .2 : k * .35)); g.fillStyle = '#ffffff70'; g.beginPath(); g.ellipse(x - R * .45, y - R * .55, R * .3, R * .13, -.7, 0, Math.PI * 2); g.fill(); });
     add(c, 'fxcoin', { left: cw * (i + 1) - (up ? 46 : 58) + R * .3 - S / 2 + 'px', top: Y(m[m.length - 1]) - S / 2 + 'px', animationDelay: -i * 1.3 + 's' }); });
 }
+/* ---------- INDEX SLIDES v25.68 (28 Dec 2026): Nifty 50 and S&P 500 in four views, switched on the slide itself (Ambient) ---------- */
+const IX_VIEWS = [['dial', 'Dial'], ['glow', 'Glow'], ['city', 'Exchange'], ['bars', 'Bars']];
+let IXV = 'dial'; try { const v = localStorage.getItem('deskTickerIx'); if (IX_VIEWS.some(x => x[0] === v)) IXV = v; } catch (e) {}
+const IX_UP = '#34d399', IX_DN = '#fb6b78', IX_F = 'Manrope,-apple-system,Arial,sans-serif';
+var ixMood = ixMood || {}, ixGeo = null, ixKey = '', ixWait = 0, ixCtx = null;
+const ixCard = c => { const s = document.getElementById(c.svg); return s && s.closest('.card.idx'); };
+const ixReady = c => LOOK === 'ambient' && c.live != null && c.prev > 0 && !!ixCard(c);
+function ixChart() { const s = slides[idx]; if (!s || mode === 'night') return null; const c = s.querySelector('#sparkSvg') ? CHARTS.nifty : s.querySelector('#spxSvg') ? CHARTS.spx : null; return c && ixReady(c) ? c : null; }
+const ixSky = () => !!ixChart();
+function ixSoon() { clearTimeout(ixWait); ixWait = setTimeout(() => { try { ixView(); } catch (e) { console.warn('ix', e); } }, 60); }
+function ixSet(v) { IXV = v; try { localStorage.setItem('deskTickerIx', v); } catch (e) {} ixKey = ''; ixView(); }
+const ixTw = (s, z, w) => { ixCtx = ixCtx || document.createElement('canvas').getContext('2d'); ixCtx.font = `${w} ${z}px ${IX_F}`; return ixCtx.measureText(s).width; };
+const ixWrap = (s, z, w, mw) => { const o = []; let l = ''; for (const k of String(s).split(/\s+/)) { if (l && ixTw(l + ' ' + k, z, w) > mw) { o.push(l); l = k; } else l = l ? l + ' ' + k : k; } if (l) o.push(l); return o; };
+const ixRnd = s => () => ((s = Math.imul(s ^ s >>> 15, 1 | s)) ^ (s += Math.imul(s ^ s >>> 7, 61 | s)), ((s ^ s >>> 14) >>> 0) / 4294967296);
+function ixCurve(p) { let d = 'M' + p[0].map(a => a.toFixed(1)).join(' ');
+  for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c, x = (q, r, s) => Math.max(b[0], Math.min(c[0], q + (r - s) / 6)).toFixed(1);   // never folds back when readings are unevenly spaced
+    d += `C${x(b[0], c[0], a[0])} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${x(c[0], b[0], e[0])} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`; } return d; }
+// one drawing: everything the slide says, laid out from the real edges of the screen, so nothing is cut whatever height the phone reports
+function ixView(scrub) {
+  const el = document.getElementById('ixCity'), sw = document.getElementById('ixSw'); if (!el || !sw) return;
+  for (const c of [CHARTS.nifty, CHARTS.spx]) { const k = ixCard(c); if (k) { k.classList.toggle('ixv', ixReady(c)); const n = k.parentNode.querySelector('.mnote'); if (n) n.classList.toggle('ixh', ixReady(c)); } }
+  const C = ixChart(), was = el.classList.contains('on'); el.classList.toggle('on', !!C); sw.hidden = !C;
+  if (was !== !!C || (C && !document.body.classList.contains('ixsky'))) { document.body.classList.toggle('ixsky', !!C); applyLight(false); }
+  if (!C) { ixGeo = null; return; }
+  if (SCRUB && scrub == null) return;                  // a finger is on it: redraw when it lifts
+  const us = C === CHARTS.spx, sym = us ? 'INDEXSP:.INX' : 'INDEXNSE:NIFTY_50', { pts, solid, tailFrom, open } = dayLine(C), T = C.len, prev = C.prev, q = tapeData[sym] || {};
+  const Q = pts.map(p => [Math.min(p[0], T), (p[1] / prev - 1) * 100]), Qs = Q.slice(0, solid.length), last = Q[Q.length - 1], now = (C.live / prev - 1) * 100, dn = now < 0, col = dn ? IX_DN : IX_UP;
+  const n2 = v => v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pv = p => prev * (1 + p / 100), pct = p => (p < 0 ? '▼ ' : '▲ ') + Math.abs(p).toFixed(2) + '%', dif = v => (v < 0 ? '−' : '+') + n2(Math.abs(v));
+  const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), at = q.at ? (day(q.at) === day(Date.now()) ? '' : new Date(q.at).toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' }) + ' ') + tm2(q.at) : '';
+  const stat = feedSavedAt ? 'saved copy, ' + tm2(feedSavedAt) : (open ? 'live' : 'closed') + (at ? ', ' + at : ''), name = us ? 'S&P 500' : 'Nifty 50', sx = !us && tapeData['INDEXBOM:SENSEX'] && tapeData['INDEXBOM:SENSEX'].price != null ? tapeData['INDEXBOM:SENSEX'] : null;
+  const M = ixMood[us ? 'us' : 'in'], hiV = C.hi != null && C.lo != null && C.hi >= C.lo ? Math.max(C.hi, C.live) : null, loV = hiV != null ? Math.min(C.lo, C.live) : null, ticks = C.ticks(C);
+  const W0 = innerWidth, H0 = innerHeight, P = H0 > W0, z = P ? Math.max(.6, Math.min(W0 / 396, H0 / 780)) : Math.max(.6, Math.min(H0 / 396, W0 / 800)), w = W0 / z, h = H0 / z;
+  const st = document.querySelector('.stage').getBoundingClientRect(), ft = document.getElementById('bars').getBoundingClientRect(), yT = st.top / z, yB = (ft.height ? ft.top : H0 - 30) / z - 11, Lx = Math.max(P ? 22 : 28, st.left / z + 8), Rx = w - Math.max(P ? 22 : 28, w - st.right / z + 8), IW = Rx - Lx;
+  sw.style.transform = `scale(${z.toFixed(3)})`; sw.style.right = Math.round(st.right - Rx * z) + 'px'; sw.style.top = Math.round((P ? 8 : 2) * z) + 'px';
+  sw.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === IXV));
+  const key = [IXV, W0, H0, yT, yB, Lx, Rx, Q.map(p => p[0] + ':' + p[1].toFixed(3)).join(), now.toFixed(3), prev, stat, sx && sx.price, sx && sx.pct, M && M.trend, M && M.why, hiV, loV, ticks.join(), tailFrom ? 1 : 0, scrub == null ? '' : scrub, ixView.f].join('|');
+  if (key === ixKey) return; ixKey = key;
+  const dim = 'rgba(226,234,246,.78)', lab = 'rgba(226,234,246,.66)', num = 'style="font-variant-numeric:tabular-nums;letter-spacing:-.025em"';
+  const sc = scrub == null ? null : Q[Math.max(0, Math.min(Q.length - 1, scrub))], clk = m => istTime(new Date(+sessionStartAt(C) + m * 6e4));
+  let S = '', defs = '<filter id="ixgl" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>', bg = '', pos = null, inv = null, hit = null, y0 = 0, y1 = 0;
+  const tx = (s, x, y, f, c = '#fff', b = 600, a = 'start', ex = '') => { S += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${f}" fill="${c}" font-weight="${b}" text-anchor="${a}" ${ex}>${esc(s)}</text>`; };
+  const dot = (x, y, c = col) => { S += `<circle cx="${x}" cy="${y}" r="11" fill="${c}" opacity=".25"${open ? ' class="ixp"' : ''}/><circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="#fff" stroke-width="1.8"/>`; };
+  const hi = Math.max(0, now, ...Q.map(p => p[1])), lo = Math.min(0, now, ...Q.map(p => p[1])), pad = Math.max(0, .2 - (hi - lo)) / 2;
+  const scale = (a, b, t, u) => [m => a + (b - a) * Math.min(m, T) / T, p => u - (p - lo + pad) / (hi - lo + 2 * pad) * (u - t)];
+  const tickRow = (X, y) => ticks.forEach(([m, t], i) => tx(t, i ? X(m) : Math.max(Lx, X(0)), y, 11, lab, 600, ['start', 'middle', 'end'][i]));
+  const rngH = 34, hasR = hiV != null && hiV > loV;
+  const range = (x, y, W) => { if (!hasR) return; const p = Math.max(0, Math.min(1, (C.live - loV) / (hiV - loV)));   // y = the first line of text
+    tx('Day low', x, y, 11, lab); tx('Day high', x + W, y, 11, lab, 600, 'end');
+    S += `<rect x="${x}" y="${y + 8}" width="${W}" height="4" rx="2" fill="rgba(255,255,255,.18)"/><rect x="${x}" y="${y + 8}" width="${W * p}" height="4" rx="2" fill="${col}"/><circle cx="${x + W * p}" cy="${y + 10}" r="6" fill="${col}" stroke="#0a0f18" stroke-width="2"/>`;
+    tx(n2(loV), x, y + 30, 13.5, '#fff', 700, 'start', num); tx(n2(hiV), x + W, y + 30, 13.5, '#fff', 700, 'end', num); };
+  const say = M ? [['Trend', M.trend], ['Why', M.why]].filter(x => x[1]) : [];
+  // Trend and Why as rows; the size gives way before the text does
+  const why = (W, maxH, stack, f0 = P ? 15.5 : 14.5) => { let f = f0, R, H; for (;;) { const lh = f * 1.32; H = 0; R = say.map(([k, s], i) => { const L = ixWrap(s, f, 600, stack ? W : W - 50), y = H; H += (stack ? 18 : 0) + L.length * lh + (i < say.length - 1 ? (stack ? 11 : P ? 8 : 4) : 0); return [k, L, y]; }); if (H <= maxH || f <= 11) break; f -= .5; }
+    return { h: H, draw: (x, y) => R.forEach(([k, L, dy]) => { if (stack) { tx(k, x, y + dy + 10, 11.5, lab); L.forEach((s, i) => tx(s, x, y + dy + 18 + f * .95 + i * f * 1.32, f)); } else { tx(k, x, y + dy + f * .95, 12, lab); L.forEach((s, i) => tx(s, x + 50, y + dy + f * .95 + i * f * 1.32, f)); } }) }; };
+  const head = (x, y, f, mw) => { while (f > 24 && ixTw(n2(C.live), f, 700) > mw) f -= 1; const nz = P ? 17 : 15, cz = P ? 20 : 16.5, t = pct(now);   // y = top; gives back the bottom
+    tx(name, x, y + nz, nz, '#fff', 700); tx(stat, x + ixTw(name, nz, 700) + 8, y + nz, 12, dim); tx(n2(C.live), x, y + nz + f * 1.02, f, '#fff', 700, 'start', num); y += nz + f * 1.02 + (P ? 31 : 24); tx(t, x, y, cz, col, 700, 'start', num); tx(dif(C.live - prev), x + ixTw(t, cz, 700) + 18, y, cz, dim, 600, 'start', num); return y + 6; };
+  const sens = (x, y, f = P ? 15 : 13, mid) => { if (!sx) return; const a = sx.price.toLocaleString('en-IN', { maximumFractionDigits: 0 }), b = pct(sx.pct || 0), l1 = ixTw('Sensex', f, 600) + 8, l2 = ixTw(a, f, 700) + 9; if (mid) x -= (l1 + l2 + ixTw(b, f, 700)) / 2;
+    tx('Sensex', x, y, f, lab); tx(a, x + l1, y, f, '#fff', 700, 'start', num); tx(b, x + l1 + l2, y, f, (sx.pct || 0) < 0 ? IX_DN : IX_UP, 700, 'start', num); };
+  const yest = (x, y) => tx('Yesterday ' + n2(prev), x, y, 11.5, dim, 600, 'end');
+  // which side of the dashed line is free on the right, where its label goes
+  const yside = b => { const r = Q.filter(p => p[0] > T * .6), m = r.length ? r.reduce((a, p) => a + p[1], 0) / r.length : now; return m < 0 ? -8 : 17; };
+  const line = (X, Y, yb, yt, yu, op) => { const p = Qs.map(a => [X(a[0]), Y(a[1])]), e = [X(last[0]), Y(last[1])];
+    S += `<line x1="${IXV === 'glow' ? 0 : X(0)}" x2="${IXV === 'glow' ? w : X(T)}" y1="${yb}" y2="${yb}" stroke="rgba(255,255,255,.42)" stroke-dasharray="2 5"/>`;
+    if (p.length > 1) { const d = ixCurve(p), ar = `${d}L${p[p.length - 1][0]} ${yb}L${p[0][0]} ${yb}Z`;
+      defs += `<clipPath id="ixa"><rect x="-9" y="-9" width="${w + 18}" height="${yb + 9}"/></clipPath><clipPath id="ixb"><rect x="-9" y="${yb}" width="${w + 18}" height="${h}"/></clipPath><linearGradient id="ixgu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yt}" y2="${yb + .1}"><stop stop-color="${IX_UP}" stop-opacity="${op}"/><stop offset="1" stop-color="${IX_UP}" stop-opacity=".02"/></linearGradient><linearGradient id="ixgd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yb}" y2="${yu + .1}"><stop stop-color="${IX_DN}" stop-opacity=".02"/><stop offset="1" stop-color="${IX_DN}" stop-opacity="${op}"/></linearGradient>`;
+      for (const [c, g, k] of [['ixa', 'ixgu', IX_UP], ['ixb', 'ixgd', IX_DN]]) S += `<g clip-path="url(#${c})"><path d="${ar}" fill="url(#${g})"/><path d="${d}" fill="none" stroke="${k}" stroke-width="5" opacity=".55" filter="url(#ixgl)"/><path d="${d}" fill="none" stroke="${k}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></g>`; }
+    if (tailFrom && p.length) S += `<path d="M${p[p.length - 1].join(' ')}L${e.join(' ')}" stroke="${col}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="2 5" fill="none"/>`;   // not recorded: only a dotted link to the close
+    dot(e[0], e[1]); };
+  const flat = (X, Y) => { pos = m => [X(m[0]), Y(m[1])]; inv = x => (x - X(0)) / (X(T) - X(0)) * T; hit = (x, y) => x > X(0) - 12 && x < X(T) + 12 && y > y0 - 12 && y < y1 + 26; };
+  const slot = (n, i) => { const a = i / n * T, b = (i + 1) / n * T, r = Qs.filter(p => p[0] >= a && (p[0] < b || i === n - 1)); if (r.length) return r[r.length - 1][1]; const m = (a + b) / 2, k = Qs.reduce((g, p) => Math.abs(p[0] - m) < Math.abs(g[0] - m) ? p : g, Qs[0] || [1e9, 0]); return Math.abs(k[0] - m) <= 6 && m <= last[0] ? k[1] : null; };   // no reading near that time: an empty dot, never a guess
+  if (IXV === 'glow') {
+    bg = `radial-gradient(${P ? '120% 45% at 70% 48%' : '70% 90% at 72% 55%'},${dn ? '#3b1524' : '#0c3b34'} 0%,transparent 72%),linear-gradient(#0a1220,#070b12)`; let gapB;
+    if (P) { let y = head(Lx, yT + 38, 60, IW); if (sx) { y += 21; sens(Lx, y); } y0 = y + 38; const Y = why(IW, 150), r = hasR ? rngH + 30 : 0, free = yB - Y.h - r - 30 - y0, H = Math.min(free, 240), g = (free - H) / 3; y1 = y0 + H; gapB = y1 + 30 + g; range(Lx, gapB + 10, IW); Y.draw(Lx, gapB + r + g); }
+    else { const y = head(Lx, yT + 2, 44, IW * .5); if (sx) sens(Rx - 178, y - 6); const rw = hasR ? Math.min(230, IW * .32) : 0, Y = why(IW - rw - (rw ? 34 : 0), 80), b = Math.max(Y.h, hasR ? rngH + 8 : 0); y0 = y + (yside() < 0 ? 26 : 14); y1 = yB - b - 26; Y.draw(Lx, yB - b); range(Rx - rw, yB - b + 10, rw); }
+    const [X, Y] = scale(0, Rx, y0, y1); for (let i = 0; i < 4; i++) { const y = y0 + (y1 - y0) * i / 3; S += `<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/>`; }
+    flat(X, Y); line(X, Y, Y(0), y0, y1, .42); yest(Rx, Y(0) + yside()); tickRow(X, y1 + 18);
+  } else if (IXV === 'city') {
+    let hz, x0 = Lx, x1 = Rx, ks = 1;
+    if (P) { let y = head(Lx, yT + 38, 58, IW); if (sx) { y += 21; sens(Lx, y); } const Y = why(IW, 150), r = hasR && yB - Y.h - y > 440 ? rngH + 26 : 0; hz = yB - Y.h - r - 20; Y.draw(Lx, yB - Y.h); if (r) range(Lx, yB - Y.h - r + 12, IW); y0 = y + 26; const free = hz - y0; ks = Math.max(.6, Math.min(1.15, (free * .56) / 172)); y1 = hz - 172 * ks - 22; }
+    else { const y = head(Lx, yT + 8, 42, IW * .32), rw = hasR ? Math.min(230, IW * .32) : 0, Y = why(IW - rw - (rw ? 34 : 0), 80), b = Math.max(Y.h, hasR ? rngH + 8 : 0); if (sx) sens(Lx, y + 17); hz = yB - b - 13; Y.draw(Lx, yB - b); range(Rx - rw, yB - b + 10, rw); x0 = Lx + ixTw(n2(C.live), 42, 700) + 44; x1 = Rx - 158; y0 = yT + 20; ks = Math.min(1, (hz - yT - 40) / 180); y1 = hz - 84 * ks - 24; }
+    const g = k => (hz / h * k).toFixed(1) + '%', [a, b, c, d] = dn ? ['#120f22', '#2a1c38', '#5a3347', '#8a5250'] : ['#0a1730', '#17375a', '#3b6379', '#b08a6c'];
+    bg = `linear-gradient(${a} 0%,${b} ${g(46)},${c} ${g(78)},${d} ${g(100)},#0a0f18 ${(hz / h * 100 + .05).toFixed(2)}%,#070b12)`;
+    S = ixScenery({ w, h, hz, P, dn, us, ks, x0, x1, Rx }) + S; defs += ixScenery.defs;
+    const [X, Y] = scale(x0, x1, y0, y1); flat(X, Y); line(X, Y, Y(0), y0, y1, .3); yest(x1, Y(0) + yside()); tickRow(X, y1 + 18);
+  } else if (IXV === 'bars') {
+    bg = 'linear-gradient(155deg,#131c2c,#0a0f19 55%,#070b12)'; let x0 = Lx, x1 = Rx; const n = P ? 50 : 63;
+    if (P) { let y = head(Lx, yT + 38, 60, IW); if (sx) { y += 21; sens(Lx, y); } y0 = y + 38; const Y = why(IW, 150), r = hasR ? rngH + 30 : 0, free = yB - Y.h - r - 34 - y0, H = Math.min(free, 240), g = (free - H) / 3; y1 = y0 + H; range(Lx, y1 + 44 + g, IW); Y.draw(Lx, y1 + 34 + g + r + g); }
+    else { let y = head(Lx, yT + 6, 42, IW * .32); if (sx) { y += 15; sens(Lx, y); } const lw = Math.max(200, ixTw(n2(C.live), 42, 700)); range(Lx, y + 21, lw); const cw = (IW - 34) / 2, L = say.map(([k, s]) => [k, ixWrap(s, 14, 600, cw)]), b = say.length ? 17 + Math.max(...L.map(x => x[1].length)) * 18.5 : 0; const by = yB - b;
+      L.forEach(([k, t], i) => { const x = Lx + i * (cw + 34); tx(k, x, by + 9, 11.5, lab); t.forEach((s, j) => tx(s, x, by + 27 + j * 18.5, 14)); }); if (b) S += `<line x1="${Lx}" x2="${Rx}" y1="${by - 9}" y2="${by - 9}" stroke="rgba(255,255,255,.12)"/>`;
+      x0 = Lx + lw + 46; S += `<line x1="${x0 - 22}" x2="${x0 - 22}" y1="${yT + 14}" y2="${by - 24}" stroke="rgba(255,255,255,.12)"/>`; y0 = yT + (yside() < 0 ? 62 : 48); y1 = by - 42; }
+    const [X, Y] = scale(x0, x1, y0, y1), g = (x1 - x0) / n, bw = g * .62, yb = Y(0);
+    defs += `<linearGradient id="ixbu" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y0}" y2="${yb + .1}"><stop stop-color="#5eead4"/><stop offset="1" stop-color="#10b981" stop-opacity=".6"/></linearGradient><linearGradient id="ixbd" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yb}" y2="${y1 + .1}"><stop stop-color="#fb6b78" stop-opacity=".6"/><stop offset="1" stop-color="#ff8a7a"/></linearGradient>`;
+    const at = m => Math.min(n - 1, Math.floor(m / T * n)), li = at(last[0]); for (let i = 0; i < n; i++) { const p = i === li ? last[1] : i < li ? slot(n, i) : null, x = x0 + i * g + (g - bw) / 2; if (p == null) { S += `<circle cx="${x + bw / 2}" cy="${yb}" r="1.4" fill="rgba(255,255,255,.34)"/>`; continue; } const H = Math.max(2, Math.abs(Y(p) - yb)); S += `<rect x="${x.toFixed(1)}" y="${(p >= 0 ? yb - H : yb).toFixed(1)}" width="${bw.toFixed(1)}" height="${H.toFixed(1)}" rx="${Math.min(2, bw / 2).toFixed(1)}" fill="url(#${p >= 0 ? 'ixbu' : 'ixbd'})"/>`; }
+    flat(X, Y); pos = p => [x0 + (at(p[0]) + .5) * g, Y(p[1])]; const e = pos(last); S += `<circle cx="${e[0]}" cy="${e[1]}" r="9" fill="${col}" opacity=".3"${open ? ' class="ixp"' : ''}/><circle cx="${e[0]}" cy="${e[1]}" r="4.5" fill="#fff"/>`; yest(x1, yb + (yside() < 0 ? -9 : 18)); tickRow(X, y1 + (P ? 24 : 19));
+  } else {
+    let cx, cy, R, L = P ? 30 : 25; const n = Math.round(T / 5), A0 = -220, SW = 260;
+    if (P) { const Y = why(IW, 150), r = hasR ? rngH + 28 : 0, s = sx ? 40 : 14, free = yB - Y.h - r - s - (yT + 46); R = Math.min(142, (free - 26 - L) / 1.88); const g = Math.max(0, free - (R * 1.88 + L + 26)) / 4; cx = w / 2; cy = yT + 46 + g + L + R; const b = cy + R * .88 + 24 + g; if (sx) sens(cx, b + 18, 15, 1); range(Lx, b + s + 12 + g * .5, IW); Y.draw(Lx, yB - Y.h - g * .5); }
+    else { R = Math.min(122, (yB - yT - L - 20) / 1.9); cx = Lx + R + L + 4; cy = yT + 8 + L + R; const x = cx + R + L + 40, W = Rx - x, r = hasR ? rngH + 16 : 0, s = sx ? 24 : 0, Y = why(W, yB - yT - 44 - r - s, 1, 16), g = Math.max(0, yB - yT - 40 - r - s - Y.h) / 3; let y = yT + 40 + g * .7; Y.draw(x, y); y += Y.h + 24 + g * .6; range(x, y, W); if (sx) sens(x, y + (r ? rngH + 21 : 0)); }
+    bg = `radial-gradient(circle at ${(cx / w * 100).toFixed(1)}% ${(cy / h * 100).toFixed(1)}%,#17263f 0%,#0b1322 46%,#070b12 78%)`;
+    const an = m => (A0 + SW * Math.min(m, T) / T) * Math.PI / 180, mx = Math.max(.25, hi, -lo), pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)], a = pt(R, an(0)), b = pt(R, an(T)), at = m => Math.min(n - 1, Math.floor(m / T * n)), li = at(last[0]);
+    S += `<path d="M${a}A${R} ${R} 0 1 1 ${b}" fill="none" stroke="rgba(255,255,255,.34)" stroke-dasharray="2 5"/>`;
+    for (let i = 0; i < n; i++) { const p = i === li ? last[1] : i < li ? slot(n, i) : null, t = an((i + .5) / n * T), [x, y] = pt(R, t); if (p == null) { S += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.4" fill="rgba(255,255,255,.4)"/>`; continue; } const l = p / mx * L, [X, Y] = pt(R + (Math.abs(l) < 2 ? (p < 0 ? -2 : 2) : l), t); S += `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${X.toFixed(1)}" y2="${Y.toFixed(1)}" stroke="${p < 0 ? IX_DN : IX_UP}" stroke-width="3.6" stroke-linecap="round" opacity="${(.5 + .5 * i / Math.max(1, li)).toFixed(2)}"/>`; }
+    pos = p => pt(R + p[1] / mx * L, an((at(p[0]) + .5) / n * T)); inv = (x, y) => { let t = Math.atan2(y - cy, x - cx) * 180 / Math.PI; while (t < A0 - 50) t += 360; while (t > A0 + 310) t -= 360; return (t - A0) / SW * T; }; hit = (x, y) => { const r = Math.hypot(x - cx, y - cy); return r > R * .62 && r < R + L + 16; };
+    if (sc) { const [x, y] = pos(sc), [X, Y] = pt(R - L - 8, an((at(sc[0]) + .5) / n * T)); S += `<line x1="${X}" y1="${Y}" x2="${x}" y2="${y}" stroke="#fff" stroke-width="1.5" opacity=".7"/><circle cx="${x}" cy="${y}" r="6" fill="#fff"/>`; } else dot(...pos(last));
+    const v = sc ? sc[1] : now, k = R / (P ? 142 : 122); let f = (P ? 47 : 39) * k; while (ixTw(n2(pv(v)), f, 700) > (R - L) * 1.92) f -= 1;
+    tx(sc ? clk(sc[0]) : name, cx, cy - (P ? 46 : 39) * k, (P ? 17 : 15) * k, '#fff', 700, 'middle'); if (!sc) tx(stat, cx, cy - (P ? 68 : 57) * k, 11.5, dim, 600, 'middle'); tx(n2(sc ? pv(v) : C.live), cx, cy + 4 * k, f, '#fff', 700, 'middle', num); tx(pct(v), cx, cy + (P ? 36 : 30) * k, (P ? 20 : 17) * k, v < 0 ? IX_DN : IX_UP, 700, 'middle', num); tx(dif(pv(v) - prev), cx, cy + (P ? 59 : 50) * k, 14 * k, dim, 600, 'middle', num);
+    tx(ticks[0][1], a[0], a[1] + 20, 11, lab, 600, 'middle'); tx(ticks[ticks.length - 1][1], b[0], b[1] + 20 + (li > n - 3 && last[1] > 0 ? last[1] / mx * L * .64 + 7 : 0), 11, lab, 600, 'middle'); tx('Yesterday ' + n2(prev), cx, cy + R * .88, 11.5, dim, 600, 'middle');
+  }
+  if (sc && IXV !== 'dial') { const [x, y] = pos(sc), W = 152, bx = Math.max(Lx - 6, Math.min(Rx + 6 - W, x - W / 2)), by = Math.max(yT + (P ? 46 : 0), y0 - 46); S += `<line x1="${x}" x2="${x}" y1="${by + 42}" y2="${y1}" stroke="#fff" opacity=".6"/><circle cx="${x}" cy="${y}" r="6" fill="#fff"/><rect x="${bx}" y="${by}" width="${W}" height="42" rx="9" fill="#0c1422" stroke="rgba(255,255,255,.25)"/>`; tx(clk(sc[0]), bx + 10, by + 16, 11, dim); tx(pct(sc[1]), bx + W - 10, by + 16, 11.5, sc[1] < 0 ? IX_DN : IX_UP, 700, 'end', num); tx(n2(pv(sc[1])), bx + 10, by + 34, 15, '#fff', 700, 'start', num); }
+  el.style.background = bg; el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" font-family="${IX_F}"><defs>${defs}</defs>${S}</svg>`;
+  ixGeo = { C, z, inv, hit, Q };
+}
+// the shore under the chart: Gateway of India and the Sea Link, or the Statue of Liberty, Empire State and Brooklyn Bridge
+function ixScenery({ w, h, hz, P, dn, us, ks, x0, x1, Rx }) {
+  let defs='';
+  const u=(P?1:.82)*Math.min(1,ks+.05),B=(x,W,H,f)=>`<rect x="${x}" y="${hz-H}" width="${W}" height="${H}" fill="${f}"/>`;
+  const far=dn?'#4f3348':'#46637a',mid=dn?'#33243a':'#2a4359',lit='#ffd9a0';
+  let c='';const rr=ixRnd(us?5:8);for(let x=-10;x<w;){const W=22+rr()*30,H=(38+rr()*62)*u;c+=B(x,W,H,far);if(rr()>.7)c+=B(x+W/2-1,2,H+16*u,far);x+=W+rr()*6}
+  for(let x=-14;x<w;){const W=26+rr()*34,H=(24+rr()*44)*u;c+=`<g class="m" data-x="${x}" data-w="${W}">`;c+=B(x,W,H,mid);for(let a=x+5;a<x+W-5;a+=6)for(let b=8;b<H-6;b+=8)if(rr()>.72)c+=`<rect x="${a}" y="${hz-H+b}" width="2.4" height="3.4" fill="${lit}" opacity="${.35+rr()*.4}"/>`;c+='</g>';x+=W+3}
+  const G=(x,s,b)=>`<g transform="translate(${x} ${hz}) scale(${s})">${b}</g>`;
+  const skip=us?(P?[w*.52,w]:[x0-12,x1-34]):(P?[w*.56,w]:[x0-12,x1-20]);
+  c=c.replace(/<g class="m" data-x="(-?[\d.]+)" data-w="([\d.]+)">(.*?)<\/g>/g,(a,x,W,b)=>(+x+ +W>skip[0]&&+x<skip[1])?'':b);
+  const arch=(x,y,W,H,f)=>`<path d="M${x-W/2} ${y}V${y-H*.58}Q${x-W/2} ${y-H*.86} ${x} ${y-H}Q${x+W/2} ${y-H*.86} ${x+W/2} ${y-H*.58}V${y}Z" fill="${f}"/>`;
+  if(us){
+   // Statue of Liberty on its star base
+   const v='#7fb8a4',vd='#54907f',vl='#a9d6c5',st='#c8b292',sd='#92806a';
+   const lib=`<path d="M-44 0V-7H-36V-13H36V-7H44V0Z" fill="${sd}"/><path d="M-21 -13L-17 -58H17L21 -13Z" fill="${st}"/><path d="M4 -13L3 -58H17L21 -13Z" fill="#000" opacity=".12"/><path d="M-22 -13h44v-5h-44zM-20 -58h40v-5h-40zM-19 -34h38v-2.5h-38z" fill="${sd}"/><path d="M-5 -20v-10a5 5 0 0 1 10 0v10z" fill="#5b4d40"/><path d="M-11 -38h5v13h-5zM-2.5 -54h5v13h-5zM6 -38h5v13h-5z" fill="#5b4d40" opacity=".6"/>
+   <path d="M-13 -63C-14 -84 -12 -100 -8 -113C-4 -119 5 -119 9 -112C14 -98 14 -80 13 -63Z" fill="${v}"/><path d="M5 -116C13 -108 15 -84 13 -63H5C8 -82 8 -100 5 -116Z" fill="${vd}"/><path d="M-9 -63C-9 -80 -7 -94 -4 -104M-3 -63C-3 -80 -1 -92 3 -100M3 -63C3 -76 5 -88 7 -95" stroke="${vd}" stroke-width="1.5" fill="none"/><path d="M-9 -108C-3 -103 4 -96 12 -92L13 -84C4 -89 -4 -96 -10 -102Z" fill="${vl}" opacity=".75"/>
+   <path d="M-10 -112L-17 -139L-12.5 -141L-3 -115Z" fill="${v}"/><path d="M-17 -139L-12.5 -141L-9 -132L-14 -128Z" fill="${vl}" opacity=".6"/><path d="M-19.5 -142h9l-1.5 -4h-6z" fill="${vd}"/><path d="M-15 -146C-20 -152 -16 -156 -14.5 -162C-10.5 -156 -10 -150 -15 -146Z" fill="#ffd27a"/>
+   <path d="M8 -110C14 -106 17 -100 17 -95L11 -92L6 -100Z" fill="${v}"/><path d="M12 -109L20 -106L16 -89L8.5 -92Z" fill="${vl}"/><path d="M-2.5 -114h6v-6h-6z" fill="${vd}"/><ellipse cx=".6" cy="-123" rx="4.6" ry="5.8" fill="${v}"/><path d="M.6 -117.200a4.6 5.8 0 0 0 0 -11.600a9 9 0 0 1 0 11.600z" fill="${vd}"/><path d="M-5.2 -125.500Q.6 -129 6.4 -125.500V-128.500Q.6 -132 -5.2 -128.500Z" fill="${vl}"/><path d="M-5 -128L-11 -132L-3.6 -130ZM-3.4 -129.500L-7.6 -137L-1.4 -130.600ZM-1 -130.500L-2 -139L1 -130.700ZM1 -130.700L4.2 -139L3 -130.200ZM3.4 -130.200L9.6 -136.500L5.2 -129ZM5.2 -129L12.4 -131.500L6.4 -127.200Z" fill="${vl}"/>`;
+   defs+=`<radialGradient id="ixtg"><stop stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>`;
+   let emp=`<path d="M-24 0V-46H-20V-88H-15V-112H-10V-124H-5.500V-134H-1.400V-162H1.400V-134H5.500V-124H10V-112H15V-88H20V-46H24V0Z" fill="#6f5d6b"/><path d="M4 0V-134H5.500V-124H10V-112H15V-88H20V-46H24V0Z" fill="#4e4152"/><path d="M-5.5 -134h11v-2h-11zM-10 -124h20v-2h-20z" fill="#e8c89a"/>`;for(let y=-118;y<-4;y+=6.5)for(let x=-20;x<21;x+=5)if(Math.abs(x+1)<(y<-112?8:y<-88?13:y<-46?18:22)&&rr()>.42)emp+=`<rect x="${x}" y="${y}" width="2.2" height="3.4" fill="${lit}" opacity=".8"/>`;
+   const bridge=(x0,x1,H)=>{const W=x1-x0,a=x0+W*.24,b=x0+W*.76,dk=hz-H*.3,tp=hz-H+5,cc='#b99a80',cd='#8a6f63';let q='';
+    const cab=(xa,ya,xb,yb,sag)=>{const n=Math.round((xb-xa)/9);let g='';for(let i=1;i<n;i++){const u=i/n,mx=(ya+yb)/2+sag,y=(1-u)*(1-u)*ya+2*u*(1-u)*mx+u*u*yb;if(y<dk-1)g+=`M${(xa+(xb-xa)*u).toFixed(1)} ${y.toFixed(1)}V${dk}`}return`<path d="${g}" stroke="${cc}" stroke-width=".8" opacity=".6"/><path d="M${xa} ${ya}Q${(xa+xb)/2} ${(ya+yb)/2+sag} ${xb} ${yb}" stroke="#e3c7a6" stroke-width="1.7" fill="none"/>`};
+    q+=cab(a,tp,b,tp,(dk-tp)*1.85)+cab(x0,dk-2,a,tp,(dk-tp)*.32)+cab(b,tp,x1,dk-2,(dk-tp)*.32);
+    q+=`<rect x="${x0}" y="${dk}" width="${W}" height="4" fill="${cd}"/><rect x="${x0}" y="${dk}" width="${W}" height="1.2" fill="#e3c7a6"/>`;
+    const t=H*.17;for(const x of[a,b]){q+=`<path d="M${x-t} ${hz}V${hz-H}H${x+t}V${hz}Z" fill="${cc}"/><path d="M${x+t*.55} ${hz}V${hz-H}H${x+t}V${hz}Z" fill="#000" opacity=".14"/><rect x="${x-t-2}" y="${hz-H-3}" width="${2*t+4}" height="4.5" fill="#d8bb9b"/>`;for(const e of[-.46,.46])q+=arch(x+e*t,dk-1,t*.56,H*.46,'#4a3546')+`<rect x="${x+e*t-t*.28}" y="${dk+5}" width="${t*.56}" height="${hz-dk-5}" fill="#4a3546"/>`}
+    for(let x=x0+4;x<x1;x+=12)q+=`<circle cx="${x}" cy="${dk-1.5}" r="1.1" fill="${lit}"/>`;return q};
+   {const L=P?w*.2:Rx-42,k=P?.97*ks:1.1*ks;c+=(P?bridge(w*.5,w+30,92*ks)+G(w*.45,ks,emp):bridge(x0-8,x1-34,66*ks)+G(Rx-126,.8*ks,emp))+`<circle cx="${L-15*k}" cy="${hz-154*k}" r="28" fill="url(#ixtg)"/>`+G(L,k,lib)}}
+  else{
+   // Gateway of India
+   const b='#d3ab78',d='#a07c52',l='#ecca98',k='#5a4334';
+   let g=`<path d="M-84 0V-5H84V0ZM-78 -5V-9H78V-5Z" fill="${d}"/><rect x="-70" y="-66" width="140" height="57" fill="${b}"/><rect x="-27" y="-82" width="54" height="73" fill="${b}"/><path d="M-16 -86a16 11 0 0 1 32 0z" fill="${d}"/>`;
+   g+=`<rect x="-73" y="-70" width="146" height="5" fill="${d}"/><rect x="-73" y="-71.5" width="146" height="2" fill="${l}"/><rect x="-30" y="-87" width="60" height="5.5" fill="${d}"/><rect x="-30" y="-88.5" width="60" height="2" fill="${l}"/>`;
+   for(let x=-68;x<68;x+=6)if(Math.abs(x+1.5)>30)g+=`<path d="M${x} -71.500v-3.500l1.7 -2l1.7 2v3.500z" fill="${b}"/>`;for(let x=-24;x<22;x+=6)g+=`<path d="M${x} -88.500v-3.500l1.7 -2l1.7 2v3.500z" fill="${b}"/>`;
+   g+=`<rect x="-22" y="-77" width="44" height="68" fill="${d}" opacity=".55"/>`+arch(0,-9,36,62,l)+arch(0,-9,31,58,k)+`<path d="M-15.5 -9v-20h31v20z" fill="${lit}" opacity=".28"/>`;
+   for(const x of[-48.5,48.5]){g+=arch(x,-9,22,31,l)+arch(x,-9,18,28,k)+`<rect x="${x-9}" y="-20" width="18" height="11" fill="${lit}" opacity=".28"/>`+arch(x,-44,15,18,d);for(let i=-2;i<3;i++)g+=`<path d="M${x+i*2.7} -45v-9" stroke="${l}" stroke-width=".9"/>`}
+   g+=`<path d="M-70 -42.500h43M27 -42.500h43" stroke="${d}" stroke-width="1.5"/>`;
+   for(const [x,h] of[[-70,82],[-28,100],[28,100],[70,82]]){g+=`<rect x="${x-5}" y="${-h}" width="10" height="${h-9}" fill="${b}"/><rect x="${x+1.5}" y="${-h}" width="3.5" height="${h-9}" fill="${d}" opacity=".7"/>`;for(const y of[.3,.55,.8])g+=`<rect x="${x-6}" y="${-h*y}" width="12" height="2" fill="${l}"/>`;g+=`<rect x="${x-7}" y="${-h-2}" width="14" height="3" fill="${l}"/><path d="M${x-5} ${-h-2}v-7h2v7zM${x-1} ${-h-2}v-7h2v7zM${x+3} ${-h-2}v-7h2v7z" fill="${b}"/><rect x="${x-6.5}" y="${-h-10.5}" width="13" height="2" fill="${l}"/><path d="M${x-5.5} ${-h-10.5}C${x-6.5} ${-h-17} ${x-2} ${-h-19} ${x} ${-h-23}C${x+2} ${-h-19} ${x+6.5} ${-h-17} ${x+5.5} ${-h-10.5}Z" fill="${b}"/><rect x="${x-.6}" y="${-h-27}" width="1.2" height="5" fill="${l}"/>`}
+   // Bandra-Worli Sea Link
+   const link=(x0,x1,H,t)=>{const dk=hz-H*.2,cc='#c9d6df';let q='';for(const u of t){const x=x0+(x1-x0)*u,sp=H*.98;let a='';for(let i=1;i<12;i++)for(const s of[-1,1]){const X=x+s*sp*i/11;if(X>x0&&X<x1+4)a+=`M${x} ${hz-H+3+i*H*.018}L${X.toFixed(1)} ${dk}`}q+=`<path d="${a}" stroke="${cc}" stroke-width=".8" opacity=".62"/><path d="M${x-H*.13} ${hz}L${x-1.5} ${hz-H}H${x+1.5}L${x+H*.13} ${hz}H${x+H*.13-4.5}L${x} ${hz-H*.72}L${x-H*.13+4.5} ${hz}Z" fill="${cc}"/><circle cx="${x}" cy="${hz-H-1}" r="1.6" fill="#ff8a7a"/>`}
+    q+=`<rect x="${x0}" y="${dk}" width="${x1-x0}" height="3.5" fill="#9fb0bd"/>`;for(let x=x0+5;x<x1;x+=11)q+=`<circle cx="${x}" cy="${dk-1.5}" r="1" fill="${lit}"/>`;for(let x=x0+12;x<x1;x+=24)q+=`<rect x="${x}" y="${dk+3}" width="2.6" height="${hz-dk-3}" fill="#8496a5"/>`;return q};
+   defs+=`<radialGradient id="ixtg"><stop stop-color="#ffc878" stop-opacity=".38"/><stop offset="1" stop-color="#ffc878" stop-opacity="0"/></radialGradient>`;
+   {const L=P?w*.31:Rx-64,k=P?1.24*ks:.9*ks;c+=(P?link(w*.5,w+4,118*ks,[.55]):link(x0-8,x1-22,82*ks,[.28,.72]))+`<ellipse cx="${L}" cy="${hz-72*k}" rx="${120*k}" ry="${72*k}" fill="url(#ixtg)"/>`+G(L,k,g)}}
+  defs+=`<linearGradient id="ixhz" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#0a0f18" stop-opacity="0"/><stop offset="1" stop-color="#0a0f18" stop-opacity=".55"/></linearGradient>`;
+  ixScenery.defs=defs; return c+`<rect y="${hz-14}" width="${w}" height="14" fill="url(#ixhz)"/>`;
+}
+{ const sw = document.getElementById('ixSw');      // switch the view on the slide; it stays for a minute, like moving by hand
+  sw.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; ixSet(b.dataset.v); clearInterval(timer); clearTimeout(resumeTimer); document.body.classList.add('paused'); if (!locked) resumeTimer = setTimeout(() => { document.body.classList.remove('paused'); next(); start(); }, MANUAL_PAUSE_SECONDS * 1000); }); }
+try { document.fonts.load('700 20px Manrope').then(() => { ixView.f = 1; ixSoon(); }, () => {}); } catch (e) {}
 let cityKey = '', cityMin = '', wxNight = false, sunMin = '';
 function cityView() {
   const el = document.getElementById('wxCity'); if (!el) return;
@@ -4304,20 +4482,21 @@ function cityView() {
       for (let i = 0; i < 62; i++) { const x = q() * 228, y = q() * 700; for (const a of [0, 228]) { g.moveTo(x + a, y); g.lineTo(x + a - 6, y + 19); } } g.stroke(); });
     add(null, 'cr', { backgroundImage: 'url(' + c.toDataURL() + ')' }); }
 }
-setInterval(() => { try { cityView(); fxView(); edgeTint(); } catch (e) {} }, 15e3);      // clock faces, air quality and sunset
-addEventListener('resize', () => setTimeout(() => { try { cityView(); fxView(); edgeTint(); } catch (e) {} }, 250));
+setInterval(() => { try { cityView(); fxView(); ixView(); edgeTint(); } catch (e) {} }, 15e3);      // clock faces, air quality and sunset
+addEventListener('resize', () => setTimeout(() => { try { cityView(); fxView(); ixView(); edgeTint(); } catch (e) {} }, 250));
 /* The strip at the bottom (27 Dec 2026): an iPhone Home Screen app is sometimes told the screen is ~55 pt shorter than it is. Nothing can be drawn in the
    part left over, iOS fills it with the page's own colour. So the page takes the colour of the slide's bottom edge, and the slide fades into it. */
 const EDGE = { dark: { nifty:'#085e77', us:'#1c46a6', india:'#0d795a', news:'#2f3a49', gold:'#593f0d' }, light: { nifty:'#8bdffc', us:'#a3cdfd', india:'#79edf1', news:'#b3c0f2', gold:'#d5ed72' } };
 function edgeGap() { if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) return 0; const a = screen.width, b = screen.height; return Math.round((innerHeight > innerWidth ? Math.max(a, b) : Math.min(a, b)) - innerHeight); }
 function edgeTint() {
   if (LOOK !== 'ambient') return;
-  const g = edgeGap(), on = mode !== 'night' && g > 8 && g < 140, c = cityWx() || fxSky() ? '#050a12' : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
+  const g = edgeGap(), on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? '#070b12' : cityWx() || fxSky() ? '#050a12' : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
   document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c)); }
 }
 function wxFxUpdate(replay) {
   try { cityView(); } catch (e) { console.warn('city', e); }
   try { fxView(); } catch (e) { console.warn('fx', e); }
+  try { ixView(); } catch (e) { console.warn('ix', e); }
   try { edgeTint(); } catch (e) {}
   const el = document.getElementById('wxfx'); if (!el) return;
   const sl = slides[idx], k = THEME === 'ambient' && !cityWx() && sl && sl.hasAttribute('data-wx') && WXFX[wxKind] ? wxKind : '';
@@ -4473,7 +4652,7 @@ document.body.addEventListener('click', e => {
 });
 // swipe left / right
 let tx = 0, ty = 0, txChart = false;
-document.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; txChart = !!(chartOf(e.target) || metalPlotOf(e.target)); }, { passive: true });
+document.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; txChart = !!(chartOf(e.target, t) || metalPlotOf(e.target)); }, { passive: true });
 document.addEventListener('touchend', e => {
   if (e.target.closest && e.target.closest('#setWrap')) return;          // swiping inside the settings panel
   if (txChart) return;                                                   // a finger on the Nifty / S&P chart scrubs it

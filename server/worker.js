@@ -175,7 +175,7 @@ async function yahooQuotes(syms) {
       // price and previous close both from this intraday chart, so they always belong to the same session
       // (the 5-day daily summary sometimes lacks the latest day around midnight, which shifted the previous close back a day)
       const pc = prevBefore(o.bars, m.regularMarketTime, m.exchangeTimezoneName) ?? m.chartPreviousClose ?? m.previousClose;
-      out[s] = { price: m.regularMarketPrice ?? o.price, prev: pc != null && m.regularMarketPrice != null ? pc : o.prev, at: m.regularMarketTime || null, line };
+      out[s] = { price: m.regularMarketPrice ?? o.price, prev: pc != null && m.regularMarketPrice != null ? pc : o.prev, at: m.regularMarketTime || null, line, hi: m.regularMarketDayHigh ?? null, lo: m.regularMarketDayLow ?? null };
     } catch (e) { errs.push(String(e.message || e)); }
   }
   // Currencies: Yahoo's DAILY FX closes can be bad prints (30 Nov 2026: EUR/INR "closed" at 98.78, below anything it traded at
@@ -226,9 +226,9 @@ async function jobPrices(env) {
     if (!num(r[5]) && y.lo52) r[5] = String(y.lo52);
     used++;
   });
-  const idx = [['Index', 'Price', 'Prev close', 'Quote time', 'Day line']];
+  const idx = [['Index', 'Price', 'Prev close', 'Quote time', 'Day line', 'Day high', 'Day low']];
   [['INDEXNSE:NIFTY_50', '^NSEI'], ['INDEXBOM:SENSEX', '^BSESN'], ['INDEXSP:.INX', '^GSPC']].forEach(([g, s]) => {
-    const y = Y[s]; if (y && y.prev != null && all.some(r => String(r[0]).trim() === g)) idx.push([g, String(y.price), String(y.prev), String(y.at || ''), y.line]);
+    const y = Y[s]; if (y && y.prev != null && all.some(r => String(r[0]).trim() === g)) idx.push([g, String(y.price), String(y.prev), String(y.at || ''), y.line, String(y.hi ?? ''), String(y.lo ?? '')]);
   });
   await dbPut(env, 'sheet1', all);
   // keep each day's gold (24K per gram) and silver (per kg) rate, so longer trends are possible later
@@ -1636,7 +1636,7 @@ async function feed(env) {
   } catch (e) {}
   const charts = {};
   (d.idx?.v || []).slice(1).forEach(r => {
-    charts[r[0]] = { p: num(r[1]), prev: num(r[2]), at: num(r[3]) ? num(r[3]) * 1000 : null,
+    charts[r[0]] = { p: num(r[1]), prev: num(r[2]), at: num(r[3]) ? num(r[3]) * 1000 : null, hi: num(r[5]), lo: num(r[6]),
       line: String(r[4] || '').split(';').map(x => x.split(':').map(Number)).filter(x => x.length === 2 && isFinite(x[0]) && isFinite(x[1])).map(([t, v]) => [t * 1000, v]) };
   });
   const news = {};

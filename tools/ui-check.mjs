@@ -54,6 +54,17 @@ for (const eng of ENGINES) {
         }
         return [...new Set(out)].slice(0, 8);
       });
+      // Nifty / S&P in Ambient: the words are in a drawing, in four views; no two may touch, none may leave the screen (prints which view, never a price)
+      const ix = await pg.evaluate(() => typeof ixSky === 'function' && ixSky() && [IXV, ...IX_VIEWS.map(v => v[0])]);
+      if (ix) { for (const v of ix.slice(1)) {
+        bad.push(...await pg.evaluate(v => { ixSet(v); const out = [], T = [...document.querySelectorAll('#ixCity text')].map((e, i) => ['text ' + i, e.getBoundingClientRect()]);
+          if (T.length < 6) out.push(v + ' view: only ' + T.length + ' texts');
+          for (const [n, q] of [['switch', '#ixSw'], ['dots', '#bars'], ['gear', '#gearBtn'], ['slide name', '#pill'], ['clock', '.time']]) { const e = document.querySelector(q); if (e) T.push(['[' + n + ']', e.getBoundingClientRect()]); }
+          T.forEach(([t, a], i) => { if (a.width && (a.left < 0 || a.right > innerWidth || a.top < 0 || a.bottom > innerHeight)) out.push(v + ' view: off screen ' + t);
+            T.slice(i + 1).forEach(([u, c]) => { if (t[0] === '[' && u[0] === '[') return; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top + a.height * .14 < c.bottom - c.height * .14 && c.top + c.height * .14 < a.bottom - a.height * .14) out.push(v + ' view: ' + t + ' touches ' + u); }); });
+          return out.slice(0, 4); }, v));
+        await pg.waitForTimeout(150); await pg.screenshot({ path: `shots/${eng}-${look}-${sz}-${String(k).padStart(2, '0')}-${v}.png` }); }
+        await pg.evaluate(v => ixSet(v), ix[0]); console.log(`index views checked: ${eng} ${sz} [${title}] ${ix.length - 1}`); }
       const f = `shots/${eng}-${look}-${sz}-${String(k).padStart(2, '0')}.png`;
       await pg.screenshot({ path: f });
       if (bad.length) { const kn = KNOWN.find(x => (x.look instanceof RegExp ? x.look.test(look) : x.look === look) && sz.includes(x.sz) && x.slide.test(title));
