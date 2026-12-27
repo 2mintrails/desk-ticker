@@ -1,0 +1,15 @@
+name: Sky test
+# Compares public weather sources (IMD stations, satellite, forecast models). No keys, no personal data, changes nothing in the app.
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths: ['tools/sky-test.py', '.github/workflows/sky-test.yml']
+jobs:
+  sky:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/sky-test.py
