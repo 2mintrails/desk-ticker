@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.68-2026-12-28">
+<meta name="ticker-version" content="v25.69-2026-12-28">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1600,6 +1600,11 @@ html body.amb.wxv2 .wxn .two{display:flex;flex-direction:row;gap:22px;align-item
   html body.amb.wxv2 .wxn{grid-template-columns:minmax(0,2.35fr) minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(min-content,12.5fr) minmax(0,6.2fr) var(--g3,minmax(0,1fr));
     grid-template-areas:"now air rain" ". . ." "hrs sun days";gap:0 10px}
 }
+html body.amb.lowgap .app{padding-bottom:8px!important}
+/* 28 Dec 2026: the hour row has set line heights (Manrope's own are tall), so its temperatures always fit above "Next 3 days" */
+html body.amb.wxv2 .wxn .w-hrs{padding-top:clamp(6px,1.2vh,10px);padding-bottom:0} html body.amb.wxv2 .wxn .w-hrs .wlab{line-height:1.2;flex:none}
+html body.amb.wxv2 .wxn .w-hrs .r{align-items:start;margin-top:3px} html body.amb.wxv2 .wxn .w-hrs .r > div{gap:2px}
+html body.amb.wxv2 .wxn .w-hrs .r span, html body.amb.wxv2 .wxn .w-hrs .r b{line-height:1.2} html body.amb.wxv2 .wxn .w-hrs .r i{display:block;height:1.15em;line-height:1.15}
 /* v25.63: currency numbers sit on the ground of the coin scene, one column each, both ways up */
 html body.amb.fxsky:not(.xmas) .fx{height:100%!important;grid-template-rows:minmax(0,1fr)!important;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))!important;margin:0 var(--mr,0px) 0 var(--ml,0px)}
 html body.amb.fxsky:not(.xmas) .fx > * + *{border:0!important}
@@ -2590,15 +2595,15 @@ function dsWeather() {
   }
   const sun = txt('wSun').trim(); if (sun) nudges.push(sun);
   const wind = wxModel && wxModel.current && wxModel.current.wind_speed_10m; if (wind != null) nudges.push('💨 Wind ' + Math.round(wind) + ' km/h');
-  const aqi = txt('wAqi'); if (aqi && aqi !== '--') nudges.push('🌫️ AQI ' + aqi + ' ' + txt('wAqiCat'));
+  const aqi = txt('wAqi'); if (aqi && aqi !== '--') nudges.push(IC_MIST + ' AQI ' + aqi + ' ' + txt('wAqiCat'));
   DS.sym = null;
   dsShell('<div class="hd"><div class="lg" style="background:#2f7fe0">' + icoH(esc((document.getElementById('wIcon') || { dataset: {} }).dataset.raw || '⛅')) + '</div><div class="nm">' + esc(place) + '<small>' + esc(txt('wFeel') || 'Now') + '</small></div>' +
     '<div class="px"><b>' + esc(txt('wTemp')) + '</b><span style="color:#8cc8ff">' + esc(WX2 ? WX2.desc : txt('wDesc')) + '</span></div><button class="x" aria-label="Close">✕</button></div>' +
     (WX2 && WX2.src ? '<div class="wsrcl">' + esc(WX2.src) + '</div>' : '') +
     '<div class="wtl"><h4>Next ' + n + ' hours</h4><svg viewBox="0 0 600 70" preserveAspectRatio="none"><polyline points="' + pl + '" fill="none" stroke="#ffb347" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>' +
-    '<div class="hrs">' + H.map(x => '<div class="hc"><small>' + x.lbl + '</small><span>' + x.ic + '</span><b>' + Math.round(x.t) + '°</b><i style="height:' +
+    '<div class="hrs">' + H.map(x => '<div class="hc"><small>' + x.lbl + '</small><span>' + icoH(x.ic) + '</span><b>' + Math.round(x.t) + '°</b><i style="height:' +
       Math.max(2, Math.min(36, x.pp != null ? x.pp * .36 : x.mm * 12)).toFixed(0) + 'px"></i><em>' + (x.pp != null ? (x.pp >= 10 ? x.pp + '%' : '') : (x.mm >= 0.2 ? x.mm.toFixed(1) + 'mm' : '')) + '</em></div>').join('') + '</div>' +
-    '<div class="nudge">' + nudges.map(t => '<div>' + esc(t) + '</div>').join('') + '</div>');
+    '<div class="nudge">' + nudges.map(t => '<div>' + icoH(esc(t)) + '</div>').join('') + '</div>');
 }
 // what a press on this spot would open: a stock, an index or the weather (or nothing)
 function dsTargetOf(t) {
@@ -4491,7 +4496,9 @@ const EDGE = { dark: { nifty:'#085e77', us:'#1c46a6', india:'#0d795a', news:'#2f
 function edgeGap() { if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) return 0; const a = screen.width, b = screen.height; return Math.round((innerHeight > innerWidth ? Math.max(a, b) : Math.min(a, b)) - innerHeight); }
 function edgeTint() {
   if (LOOK !== 'ambient') return;
-  const g = edgeGap(), on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? '#070b12' : cityWx() || fxSky() ? '#050a12' : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
+  // when iOS leaves a strip below the page, the home bar sits in that strip: the page needn't keep room for it as well (all slides gain ~26 pt)
+  const g0 = edgeGap(), low = g0 >= 34 && g0 < 140; if (document.body.classList.contains('lowgap') !== low) { document.body.classList.toggle('lowgap', low); cityKey = ''; try { cityView(); fxView(); ixSoon(); } catch (e) {} }
+  const g = g0, on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? '#070b12' : cityWx() || fxSky() ? '#050a12' : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
   document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c)); }
 }
 function wxFxUpdate(replay) {
