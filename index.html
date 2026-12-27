@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.57-2026-12-27">
+<meta name="ticker-version" content="v25.58-2026-12-27">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1615,7 +1615,8 @@ body.amb .olk .mk2 .chips b.up::before{content:"▲ ";font-size:.7em} body.amb .
   body.amb .olk .mk2 .m + .m{padding-left:16px} body.amb .olk .mk2{gap:2vw} }
 @media (orientation:portrait){ body.amb .olk .mk2{gap:1.4vh;align-content:start;padding-top:.6vh} body.amb .olk .mk2 .m{padding:1.2vh 14px;gap:.9vh} body.amb .olk .mk2 .m:first-child{padding-top:1.2vh}
   body.amb .olk .mk2 .t{font-size:clamp(14px,2.05vh,19px);line-height:1.3} body.amb .olk .mk2 .chips{gap:.6vh 8px} body.amb .olk .mk2 .chips span{padding:.18em .6em;font-size:clamp(11px,1.55vh,13px)}
-  body.amb .olk .mk2 .z{font-size:clamp(22px,3.7vh,31px)} }
+  body.amb .olk .mk2 .z{font-size:clamp(22px,3.7vh,31px)}
+  body.amb .olk .mk2 .h{flex-wrap:wrap;row-gap:.5vh} body.amb .olk .mk2 .opn{order:3;flex-basis:100%;margin-left:0;font-size:clamp(13px,1.8vh,16px)} body.amb .olk .mk2 .opn + .st{margin-left:auto} }
 
 /* ---- cards on Weather and Bullion follow the same glass style ---- */
 body.amb:not(.light) .card{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22)}
@@ -1657,6 +1658,8 @@ body.amb.light b.hf .hfg{color:#be123c} body.amb:not(.light) b.hf .hfg{color:#ff
 .olk .mk2 .h .st{margin-left:auto;font-size:clamp(10px,1.4vh,12px);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:2px 8px;border:1px solid var(--line);border-radius:10px;white-space:nowrap}
 .olk .mk2 .k{font-size:clamp(10px,1.4vh,12px);margin-bottom:.3vh}
 .olk .mk2 .t{font-size:clamp(14px,2.3vh,20px);line-height:1.35}
+.olk .mk2 .opn{margin-left:auto;font-size:clamp(11px,1.6vh,13px);font-weight:600;white-space:nowrap} .olk .mk2 .opn + .st{margin-left:0} .olk .mk2 .h b{white-space:nowrap}
+@media (orientation:portrait){ body:not(.amb) .olk .mk2 .opn{font-size:11px} }   /* v25.58: when a closed market opens next, in the header row so the card gets no taller */
 .olk .mk2 .c{font-size:clamp(12px,1.7vh,14px);color:var(--dim);margin-top:.4vh}
 .olk .mk2 .evl{font-size:clamp(13px,2.1vh,16px);line-height:1.35;color:var(--dim);margin-top:.5vh} .olk .mk2 .evl b{color:var(--fg);font-weight:600} .olk .t .evn{color:var(--dim)}   /* v25.49: events one-liners + the event-day note */
 .olk .mk2 .z{font-size:clamp(20px,3.6vh,30px);font-weight:600;font-variant-numeric:tabular-nums;margin-top:.4vh}
@@ -2905,9 +2908,6 @@ function renderOutlook() {
   const P = (v, d = 1) => v == null ? '--' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
   const now = Date.now(), istDay = t => new Date(t + 5.5 * 3600e3).toISOString().slice(0, 10);
   const tIST = t => new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).replace(/\s?(am|pm)/i, m => ' ' + m.trim().toLowerCase());
-  // a New York wall time today, shown in IST (follows US daylight saving)
-  const nyT = (hh, mm) => { const d = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), g = Date.parse(d + 'T00:00:00Z') + (hh * 60 + mm) * 60e3;
-    const off = x => Date.parse(new Date(x).toLocaleString('en-US', { timeZone: 'America/New_York' })) - Date.parse(new Date(x).toLocaleString('en-US', { timeZone: 'UTC' })); return g - off(g + 5 * 3600e3); };
   // the market-mood summary, only when it is the final one written for that same session
   const M = (FEED.news && FEED.news.Mood) || {}, why = (k, day) => { const x = M[k]; if (!x || !x.final || !x.at || x.redo) return '';
     const d = new Date(x.at).toLocaleDateString('en-CA', { timeZone: k === 'us' ? 'America/New_York' : 'Asia/Kolkata' }); return d === day ? (x.why || x.trend || '') : ''; };
@@ -2938,9 +2938,14 @@ function renderOutlook() {
     return '<div><div class="k">' + k + '</div><div class="t">' + E(c.line || '') + (note || '') + '</div>' + z + (chips ? '<div class="chips">' + chips + '</div>' : '') + '</div>';
   };
   const chip = (n, v, g, txt) => v == null ? '' : '<span>' + E(n) + ' <b class="' + cls(g) + '">' + (txt || P(v)) + '</b></span>';
+  // v25.58: a market is either "Open now" or "Closed" with its next opening (day, date, IST time); weekends and holidays are skipped
+  const dl = t => istDay(t) === istDay(now) ? 'today' : evDay(t).replace(',', '');
+  const opn = t => t ? '<span class="opn">Opens ' + E(dl(t)) + ', ' + E(tIST(t)) + '</span>' : '';
+  const callAt = t => t ? E(dl(t)) + ', around ' + E(tIST(t)) : 'before the next session';
+  const inNow = nseOpen(), usNow = nyseOpen(), inNext = nextOpenDay('in', now), usNext = nextOpenDay('us', now);
   // India half
-  const inOpen = o.mode === 'open', inCall = o.mode === 'morning';
-  let IN = '<div class="m"><div class="h"><b>🇮🇳 India</b><span class="st">' + (inCall ? 'opens 9:15 am' : inOpen ? 'open now' : 'closed') + '</span></div>' + recap(o.last, 'Nifty', false);
+  const inOpen = o.mode === 'open' && inNow, inCall = o.mode === 'morning';
+  let IN = '<div class="m"><div class="h"><b>🇮🇳 India</b>' + (inNow ? '' : opn(inNext && zoneTime(inNext, 9, 15, 'Asia/Kolkata'))) + '<span class="st">' + (inNow ? 'open now' : 'closed') + '</span></div>' + recap(o.last, 'Nifty', false);
   if (inCall) {
     const cu = o.cues || [], g = n => cu.find(x => x.n === n) || {};
     const chips = chip('US close', g('S&P 500').v, g('S&P 500').good) + chip('US futures', g('US futures').v, g('US futures').good) + chip('Nikkei', g('Nikkei').v, g('Nikkei').good) +
@@ -2948,18 +2953,18 @@ function renderOutlook() {
       chip('₹', g('USD / INR').v, g('USD / INR').good, g('USD / INR').v == null ? '' : (g('USD / INR').v > 0 ? 'weaker ' : 'firmer ') + Math.abs(g('USD / INR').v).toFixed(1) + '%');
     IN += call(o, 'Today', 'Nifty', chips, evNote(false)) + (o.zone ? '' : '<div class="c">The opening zone appears after 7 am, once Asia is trading</div>') + ev(false);
   } else if (inOpen) IN += '<div><div class="k">Now</div><div class="t">Market open · live on the Nifty 50 slide</div></div>';
-  else IN += '<div><div class="k">Next session</div><div class="t">The opening call comes after the US close, around ' + E(tIST(nyT(16, 0))) + '.</div>' + ev(false) + '</div>';
+  else IN += '<div><div class="k">Next session</div><div class="t">The opening call comes ' + callAt(inNext && zoneTime(inNext, 2, 30, 'Asia/Kolkata')) + '.</div>' + ev(false) + '</div>';
   IN += '</div>';
   // US half
-  const u = o.us || {}, uCall = u.mode === 'morning', uOpen = u.mode === 'open';
+  const u = o.us || {}, uCall = u.mode === 'morning', uOpen = u.mode === 'open' && usNow;
   let US = '';
   if (u.mode && u.mode !== 'off') {
-    US = '<div class="m"><div class="h"><b>🇺🇸 US</b><span class="st">' + (uOpen ? 'open now' : 'opens ' + E(tIST(nyT(9, 30)))) + '</span></div>' + recap(u.last, 'S&P 500', true);
+    US = '<div class="m"><div class="h"><b>🇺🇸 US</b>' + (usNow ? '' : opn(usNext && zoneTime(usNext, 9, 30, 'America/New_York'))) + '<span class="st">' + (usNow ? 'open now' : 'closed') + '</span></div>' + recap(u.last, 'S&P 500', true);
     if (uCall) {
       const cu = u.cues || [], g = n => cu.find(x => x.n === n) || {};
       US += call(u, 'Tonight', 'S&P', chip('S&P futures', g('S&P futures').v, g('S&P futures').good) + chip('Europe', g('Europe').v, g('Europe').good) + chip('Nikkei', g('Nikkei').v, g('Nikkei').good), evNote(true)) + ev(true);
     } else if (uOpen) US += '<div><div class="k">Now</div><div class="t">Market open</div></div>';
-    else US += '<div><div class="k">Tonight</div><div class="t">The opening call comes once Europe opens, around ' + E(tIST(nyT(3, 0))) + '.</div>' + ev(true) + '</div>';
+    else US += '<div><div class="k">Next session</div><div class="t">The opening call comes ' + callAt(usNext && zoneTime(usNext, 3, 0, 'America/New_York')) + '.</div>' + ev(true) + '</div>';
     US += '</div>';
   }
   el.innerHTML = '<div class="mk2">' + IN + US + '</div>';
@@ -2992,9 +2997,11 @@ const SESSION_MIN = 375;
 // Exchange holidays (weekdays the market stays shut). NSE list for 2026 from the exchange circular;
 // add next year's when NSE publishes it (usually in December).
 const NSE_HOLIDAYS = new Set(['2026-01-15','2026-01-26','2026-03-03','2026-03-26','2026-03-31','2026-04-03','2026-04-14',
-  '2026-05-01','2026-05-28','2026-06-26','2026-09-14','2026-10-02','2026-10-20','2026-11-10','2026-11-24','2026-12-25']);
+  '2026-05-01','2026-05-28','2026-06-26','2026-09-14','2026-10-02','2026-10-20','2026-11-10','2026-11-24','2026-12-25',
+  '2027-01-26','2027-03-10','2027-03-22','2027-03-26','2027-04-14','2027-04-15','2027-04-19','2027-05-17','2027-06-16','2027-10-29']);   // 2027: NSE circular CMTR/78111, 22 Dec 2026 (29 Oct has only the Muhurat session)
 const NYSE_HOLIDAYS = new Set(['2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03',
-  '2026-09-07','2026-11-26','2026-12-25']);
+  '2026-09-07','2026-11-26','2026-12-25',
+  '2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24']);   // 2027: same list as the server
 const ymd = (now, tz) => now.toLocaleDateString('en-CA', { timeZone: tz });
 function nseHoliday(now = new Date()) { return NSE_HOLIDAYS.has(ymd(now, 'Asia/Kolkata')); }
 function nseOpen(now = new Date()) {
@@ -3004,6 +3011,19 @@ function nseOpen(now = new Date()) {
 function nyseOpen(now = new Date()) {
   const ny = new Date(now.toLocaleString('en-US', { timeZone:'America/New_York' })), m = ny.getHours() * 60 + ny.getMinutes();
   return ny.getDay() >= 1 && ny.getDay() <= 5 && !NYSE_HOLIDAYS.has(ymd(now, 'America/New_York')) && m >= 570 && m < 960;
+}
+// a wall time on a date in an exchange's own time zone, as a timestamp (follows US daylight saving)
+function zoneTime(day, hh, mm, tz) {
+  const g = Date.parse(day + 'T00:00:00Z') + (hh * 60 + mm) * 60e3, off = x => { const d = new Date(Math.floor(x / 1000) * 1000);
+    return Date.parse(d.toLocaleString('en-US', { timeZone: tz })) - Date.parse(d.toLocaleString('en-US', { timeZone: 'UTC' })); };
+  return g - off(g - off(g));
+}
+// the date (exchange's calendar) of the next opening still to come: skips weekends and holidays. '' if none within 2 weeks
+function nextOpenDay(mkt, now = Date.now()) {
+  const us = mkt === 'us', tz = us ? 'America/New_York' : 'Asia/Kolkata', hol = us ? NYSE_HOLIDAYS : NSE_HOLIDAYS, d0 = Date.parse(ymd(new Date(now), tz) + 'T12:00:00Z');
+  for (let i = 0; i < 15; i++) { const d = new Date(d0 + i * 864e5), day = d.toISOString().slice(0, 10), wd = d.getUTCDay();
+    if (wd >= 1 && wd <= 5 && !hol.has(day) && zoneTime(day, 9, us ? 30 : 15, tz) > now) return day; }
+  return '';
 }
 function istParts() {
   const t = new Date(new Date().toLocaleString('en-US', { timeZone:'Asia/Kolkata' }));
