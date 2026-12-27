@@ -5566,7 +5566,7 @@ function sunBox(sx, now, st, rise, set, tf, arc) {
     (up ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="19" fill="#ffd166" opacity=".28"/><path d="' + rays + '" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="8" fill="#ffc93f"/>'
       : '<path d="M8 60a8 8 0 0 1 16 0z" fill="#ffc93f"/><path d="M16 49v-5M24.2 52.6l3.4-3.6M7.8 52.6l-3.4-3.6" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round"/>') + '</svg>';
   return '<div class="wlab">Sun</div><div class="arc">' + arc + '</div><div class="sunr"><span>↑ ' + tf(rise) + '</span><span>↓ ' + tf(set) + '</span></div>' +
-    '<div class="sunn"><div class="sunt">' + (up ? 'Next sunset ' + tf(set) : 'Next sunrise ' + tf(rise)) + '</div>' + svg + '<div class="sune"><span>Sunrise<b>' + tf(rise) + '</b></span><span>Sunset<b>' + tf(set) + '</b></span></div></div>';
+    '<div class="sunn"><div class="sunt">' + (up ? 'Next sunset ' + tf(set) : 'Next sunrise ' + tf(rise)) + '</div>' + svg + '<div class="sune"><span>Sunrise<b>' + tf(up ? st.rise : rise) + '</b></span><span>Sunset<b>' + tf(set) + '</b></span></div></div>';
 }
 function renderWx2() {
   const box = document.getElementById('wxN'), on = wx2On() && WX2;
