@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.60-2026-12-27">
+<meta name="ticker-version" content="v25.61-2026-12-27">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -453,6 +453,7 @@
   #dsheet .hc span{font-size:19px} #dsheet .hc b{font-size:15px} #dsheet .hc i{display:block;width:55%;background:#4fa8ff;border-radius:3px 3px 0 0;margin-top:auto}
   #dsheet .hc em{font-style:normal;font-size:11px;color:#8cc8ff;min-height:1.2em}
   #dsheet .wtl{grid-column:1/-1} #dsheet .wtl svg{width:100%;height:9vh;display:block}
+  #dsheet .wsrcl{grid-column:1/-1;font-size:12.5px;line-height:1.35;color:#8cc8ff;margin-top:-6px}
   #dsheet .nudge{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap} #dsheet .nudge div{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 12px;font-size:13px}
   @media (max-height:460px){ #dsheet .nudge{gap:5px 8px} #dsheet .nudge div{padding:4px 11px} }   /* v25.60: room for the later-rain chip sideways */
   #sparkSvg, #spxSvg{touch-action:none;cursor:crosshair} .idx:not(.scrub) .scr, .idx.scrub .ix-p:not(.scr), .idx.scrub .chg.big:not(.scr){display:none!important}
@@ -1521,6 +1522,7 @@ body.amb.light .wxn .wt{background:rgba(255,255,255,.55);box-shadow:0 8px 24px r
 .wxn .w-now .d{font-size:clamp(15px,2.1vh,20px);font-weight:700;line-height:1.2}
 .wxn .w-now .f{font-size:clamp(12px,1.5vh,15px);font-weight:600;color:var(--dim);line-height:1.5;margin-top:2px}
 .wxn .w-now .f .ls{display:none}
+.wxn .w-now .u{font-size:clamp(11px,1.35vh,13px);font-weight:600;line-height:1.35;margin-top:4px;color:#7dd3fc} body.light .wxn .w-now .u{color:#0c5a8a}   /* v25.61: source and time */
 .wxn .w-air{grid-area:air} .wxn .w-rain{grid-area:rain} .wxn .w-sun{grid-area:sun} .wxn .w-hw{grid-area:hw} .wxn .w-hrs{grid-area:hrs} .wxn .w-days{grid-area:days}
 .wxn .w-air .wlab i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;background:var(--aqn)}
 .wxn .w-air .w{font-size:clamp(20px,2.8vh,28px);font-weight:800;line-height:1;margin-top:auto;color:var(--aqn);white-space:nowrap}
@@ -1556,7 +1558,7 @@ body.amb.light .wxn .w-air .w{color:var(--aqd)} body.amb.light .wxn .w-air .wlab
   .wxn .wlab{font-size:clamp(9px,2.6vh,11px)}
   .wxn .w-now .e{font-size:clamp(28px,11vh,48px)} .wxn .w-now .t{font-size:clamp(40px,16vh,72px)}
   .wxn .w-now .d{font-size:clamp(12px,4vh,18px)} .wxn .w-now .f{font-size:clamp(10px,3vh,14px);line-height:1.45}
-  .wxn .w-now .f .ps{display:none} .wxn .w-now .f .ls{display:inline}
+  .wxn .w-now .f .ps{display:none} .wxn .w-now .f .ls{display:inline} .wxn .w-now .u{font-size:clamp(10px,2.9vh,12.5px);margin-top:2px}
   .wxn .w-air .w{font-size:clamp(16px,6vh,26px)} .wxn .w-air .n{font-size:clamp(10px,3vh,14px)}
   .wxn .bigv{font-size:clamp(16px,5.5vh,26px)} .wxn .sm{font-size:clamp(9px,2.8vh,12px)}
   .wxn .sunr{font-size:clamp(9px,2.8vh,12px)}
@@ -2524,7 +2526,8 @@ function dsWeather() {
   const aqi = txt('wAqi'); if (aqi && aqi !== '--') nudges.push('🌫️ AQI ' + aqi + ' ' + txt('wAqiCat'));
   DS.sym = null;
   dsShell('<div class="hd"><div class="lg" style="background:#2f7fe0">' + icoH(esc((document.getElementById('wIcon') || { dataset: {} }).dataset.raw || '⛅')) + '</div><div class="nm">' + esc(place) + '<small>' + esc(txt('wFeel') || 'Now') + '</small></div>' +
-    '<div class="px"><b>' + esc(txt('wTemp')) + '</b><span style="color:#8cc8ff">' + esc(txt('wDesc')) + '</span></div><button class="x" aria-label="Close">✕</button></div>' +
+    '<div class="px"><b>' + esc(txt('wTemp')) + '</b><span style="color:#8cc8ff">' + esc(WX2 ? WX2.desc : txt('wDesc')) + '</span></div><button class="x" aria-label="Close">✕</button></div>' +
+    (WX2 && WX2.src ? '<div class="wsrcl">' + esc(WX2.src) + '</div>' : '') +
     '<div class="wtl"><h4>Next ' + n + ' hours</h4><svg viewBox="0 0 600 70" preserveAspectRatio="none"><polyline points="' + pl + '" fill="none" stroke="#ffb347" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>' +
     '<div class="hrs">' + H.map(x => '<div class="hc"><small>' + x.lbl + '</small><span>' + x.ic + '</span><b>' + Math.round(x.t) + '°</b><i style="height:' +
       Math.max(2, Math.min(36, x.pp != null ? x.pp * .36 : x.mm * 12)).toFixed(0) + 'px"></i><em>' + (x.pp != null ? (x.pp >= 10 ? x.pp + '%' : '') : (x.mm >= 0.2 ? x.mm.toFixed(1) + 'mm' : '')) + '</em></div>').join('') + '</div>' +
@@ -5139,36 +5142,45 @@ function renderWeather() {
   const c = wxModel && wxModel.current, dl = wxModel && wxModel.daily;
   if (!c) return;   // forecast not loaded yet
   const isDay = c ? c.is_day : (() => { const h = +new Date().toLocaleString('en-US', { timeZone:'Asia/Kolkata', hour:'numeric', hour12:false }); return h >= 6 && h < 18 ? 1 : 0; })();
-  const o = away || !homeHAL() ? nearestAirport()                                          // travelling: nearest airport's report
+  const air = away || !homeHAL() ? nearestAirport()                                          // travelling: nearest airport's report
           : wxObs && wxObs.age <= HAL_MAX_AGE ? Object.assign({}, wxObs, { name: 'HAL' })           // home: HAL, if recent
           : wxObsBL && wxObsBL.age <= HAL_MAX_AGE ? Object.assign({}, wxObsBL, { name: 'Kempegowda' })   // else the city's main airport
           : null;
+  // v25.61: no airport report: a fresh IMD station report counts as 'now'; an older one (up to 3 h) still gives the sky and corrects the temperature
+  const sky = skyNow(isDay), imd = air ? null : sky.imd, o = air || (imd && imd.age <= IMD_FRESH && imd.t != null && imd.rh != null ? imd : null);
   // no measurement: average the two forecasts (when both loaded) so one model's miss is softened
   const alt = !o && wxAlt && wxAlt.current && wxAlt.src !== (wxModel && wxModel.src) ? wxAlt.current : null;
   const avg = (k) => alt && alt[k] != null && c[k] != null ? (c[k] + alt[k]) / 2 : c[k];
-  let [desc, icon] = o ? (o.wx || ['Clear', '☀️']) : (WMO[c.weather_code] || ['—', '🌡️']);
+  // the sky: airport or IMD report, then the satellite when it says overcast, then the forecast. A satellite reading newer than an old IMD
+  // report wins when the two disagree about overcast (morning cloud and fog clear within the 3 hours)
+  const satDark = !!(sky.sat && sky.sat.k < 0.55), stale = imd && imd !== o && sky.sat && sky.sat.at > imd.at && satDark !== !!(imd.sky && imd.sky[0] === 'Overcast');
+  const seen = o && o.wx ? o.wx : imd && !stale && imd.sky ? imd.sky : null, bySat = !seen && satDark && !(c.weather_code >= 51);
+  let [desc, icon] = seen || (bySat ? ['Overcast', '☁️'] : WMO[c.weather_code] || ['—', '🌡️']);
   icon = nightIcon(icon, isDay);
   if (!isDay && icon === '🌙') icon = moonNow.up ? moonPhase()[1] : '✨';
-  const t = o ? o.t : avg('temperature_2m'), rh = Math.round(o ? o.rh : avg('relative_humidity_2m'));
+  let t = o ? o.t : avg('temperature_2m'); const rh = Math.round(o ? o.rh : avg('relative_humidity_2m'));
   const wind = o && o.wind != null ? o.wind : Math.round(avg('wind_speed_10m'));
-  const feels = o ? heatIndex(t, rh) : alt ? heatIndex(t, rh) : (c.apparent_temperature ?? heatIndex(t, rh));
-  { const wi = document.getElementById('wIcon'); wi.dataset.raw = icon; wi.innerHTML = icoH(icon); }
-  document.getElementById('wTemp').textContent = Math.round(t) + '°';
-  // say when the measured "now" is from, right next to it, once the report is more than 20 minutes old
-  document.getElementById('wDesc').textContent = desc + (o && o.age > 20 ? ' · ' + o.name + ' ' + new Date(o.at).toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' }) : '');
-  document.getElementById('wFeel').textContent = 'Feels like ' + Math.round(feels) + '°C · Wind ' + wind + ' km/h';
-  const met = wxModel && wxModel.src === 'metno';
+  let feels = o ? heatIndex(t, rh) : alt ? heatIndex(t, rh) : (c.apparent_temperature ?? heatIndex(t, rh));
   // Forecast models run ~3–5° cool over Bengaluru by day. Correct them with HAL's measured reading:
   // bias = measured − forecast at the report time; applied in full for the next 3 hours, fading to half by 12 hours.
   wxBias = 0;
   const hb = wxModel && wxModel.hourly;
-  if (o && hb && hb.time) {
-    const key = new Date(o.at).toLocaleString('sv-SE', { timeZone:'Asia/Kolkata' }).slice(0, 13).replace(' ', 'T');
+  const bo = o || (imd && imd.sky && !stale ? imd : null);      // an old report in fog, or one the satellite has overtaken, says nothing about the temperature now
+  if (bo && bo.t != null && hb && hb.time) {
+    const key = new Date(bo.at).toLocaleString('sv-SE', { timeZone:'Asia/Kolkata' }).slice(0, 13).replace(' ', 'T');
     const j = hb.time.findIndex(x => x.slice(0, 13) === key);
-    const fc = j >= 0 ? hb.temperature_2m[j] : (Math.abs(Date.now() - o.at) < 90 * 60e3 ? c.temperature_2m : null);
-    if (fc != null) wxBias = Math.max(-6, Math.min(6, o.t - fc));
+    const P = wxModel.past, jp = P ? P.time.findIndex(x => x.slice(0, 13) === key) : -1;
+    const fc = jp >= 0 ? P.temperature_2m[jp] : j >= 0 ? hb.temperature_2m[j] : (Math.abs(Date.now() - bo.at) < 90 * 60e3 ? c.temperature_2m : null);
+    if (fc != null) wxBias = Math.max(-6, Math.min(6, bo.t - fc));
   }
   const adj = (temp, hoursAhead) => temp + wxBias * (hoursAhead <= 3 ? 1 : Math.max(0.5, 1 - (hoursAhead - 3) / 18));
+  if (!o && bo && wxBias) { t = adj(t, 0); feels = feels + (adj(0, 0)); }      // estimate, corrected with the last measured temperature
+  { const wi = document.getElementById('wIcon'); wi.dataset.raw = icon; wi.innerHTML = icoH(icon); }
+  document.getElementById('wTemp').textContent = Math.round(t) + '°';
+  // say when the measured "now" is from, right next to it, once the report is more than 20 minutes old
+  document.getElementById('wDesc').textContent = desc + (o && o.wx && o.age > 20 ? ' · ' + o.name + ' ' + new Date(o.at).toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' }) : '');
+  document.getElementById('wFeel').textContent = 'Feels like ' + Math.round(feels) + '°C · Wind ' + wind + ' km/h';
+  const met = wxModel && wxModel.src === 'metno';
   document.getElementById('wHLLbl').textContent = 'Next 24h high / low';
   document.getElementById('wRainLbl').textContent = 'Rain next 12h';
   if (dl) {
@@ -5181,13 +5193,21 @@ function renderWeather() {
     const later = met ? (dl.rain12 < 0.2 ? 'Unlikely' : dl.rain12 < 2.5 ? 'Light' : dl.rain12 < 10 ? 'Moderate' : 'Heavy')
                       : ((p => p ? p.r + '% chance' : '…')(wxRainPlan(hb, false, false)));
     // if HAL says it is raining right now, say so — the forecast alone can miss a passing shower
-    const wetNow = o && /rain|drizzle|shower|^thunderstorm/i.test(desc);   // not 'Thunder nearby'
+    const wetNow = o && o.wx && /rain|drizzle|shower|^thunderstorm/i.test(desc);   // not 'Thunder nearby'
     document.getElementById('wRain').textContent = wetNow ? (met && dl.rain12 < 0.2 ? 'Raining now · dry later' : 'Raining now') : later;
   } else {
     document.getElementById('wHL').textContent = '…'; document.getElementById('wRain').textContent = '…';
   }
   document.getElementById('wHum').textContent = rh + '%';
-  WX2 = { icon, t, feels, rh, wind, dir: o ? null : c.wind_direction_10m, desc, wetNow: !!(o && /rain|drizzle|shower|^thunderstorm/i.test(desc)), adj, met, dl, hb };
+  // where 'now' comes from and when it was updated (Shivam, 27 Dec: "update when was the data updated on the slide")
+  const hm = d => new Date(d).toLocaleTimeString('en-IN', { timeZone:'Asia/Kolkata', hour:'numeric', minute:'2-digit' }).replace(/\s?(am|pm)/i, '\u00A0$1'), est = wxModel.at ? hm(wxModel.at) : '';
+  const by = x => x.imd ? 'by ' + x.name : 'at ' + x.name + (/airport/i.test(x.name) ? '' : ' Airport');
+  const srcLine = o && o.wx ? 'Measured ' + by(o) + ', ' + hm(o.at)
+    : o ? 'Temp measured ' + by(o) + ', ' + hm(o.at) + ' · Sky ' + (bySat ? 'from satellite, ' + hm(sky.sat.at) : 'is an estimate, ' + est)
+    : seen ? 'Sky measured ' + by(imd) + ', ' + hm(imd.at) + ' · Temp is an estimate, ' + est
+    : bySat ? 'Sky from satellite, ' + hm(sky.sat.at) + ' · Temp is an estimate, ' + est
+    : 'Forecast estimate, updated ' + est;
+  WX2 = { icon, src: srcLine, t, feels, rh, wind, dir: o ? null : c.wind_direction_10m, desc, wetNow: !!(o && o.wx && /rain|drizzle|shower|^thunderstorm/i.test(desc)), adj, met, dl, hb };
   try { renderWx2(); } catch (e) {}
   const kind = /Thunder/.test(desc) ? 'storm' : /rain|drizzle|shower/i.test(desc) ? 'rain' : /fog|mist/i.test(desc) ? (isDay ? 'mist' : 'cloud') : /haze|smoke/i.test(desc) ? (isDay ? 'haze' : 'cloud') : /cloud|overcast/i.test(desc) ? 'cloud' : isDay ? 'clear' : 'night';
   document.getElementById('wxCard').style.setProperty('--wxglow', WX_GLOW[kind]);
@@ -5196,12 +5216,13 @@ function renderWeather() {
   if (THEME === 'ambient' && slides[idx] && slides[idx].dataset.wx) { applyLight(false); setScene(sceneFor(slides[idx])); wxFxUpdate(false); }
   const fmt = d => d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' });
   document.getElementById('wSrc').textContent =
-    ((away || !homeHAL()) && o ? 'Now: measured at ' + o.name + ' airport (' + Math.round(o.km) + ' km away), ' + fmt(o.at)
+    ((o && o.imd) || (!o && seen) || bySat ? 'Now: ' + srcLine
+       : (away || !homeHAL()) && o ? 'Now: measured at ' + o.name + ' airport (' + Math.round(o.km) + ' km away), ' + fmt(o.at)
        : away || !homeHAL() ? (wxModel.src === 'blend' ? 'Now: middle of ' + wxModel.models + ' forecast models (ECMWF, GFS, ICON' + (wxModel.models > 3 ? ', MET Norway' : '') + ')'
-                                : 'Now: ' + (alt ? 'average of MET Norway and Open-Meteo forecasts' : 'forecast estimate')) + ' — no weather station within 15 km'
+                                : 'Now: ' + (alt ? 'average of MET Norway and Open-Meteo forecasts' : 'forecast estimate')) + (imdNear().length ? ' — no recent report from the weather station here' : ' — no weather station within 15 km')
        : o ? 'Now: measured at ' + o.name + ' Airport, ' + fmt(o.at)
        : 'Now: forecast estimate' + (wxObs ? ' (HAL report from ' + fmt(wxObs.at) + ' is too old)' : ' (no HAL report yet)')) +
-    ' · Forecast: ' + (wxModel.src === 'blend' ? 'model blend' : met ? 'MET Norway' : 'Open-Meteo') + (wxModel.at ? ' ' + fmt(new Date(wxModel.at)) + (Date.now() - wxModel.at > 30 * 60e3 ? ' (couldn’t refresh since)' : '') : '') + (Math.abs(wxBias) >= 0.5 ? ', adjusted to ' + (o ? o.name : 'HAL') + ' (' + (wxBias > 0 ? '+' : '−') + Math.abs(wxBias).toFixed(0) + '°)' : '') +
+    ' · Forecast: ' + (wxModel.src === 'blend' ? 'model blend' : met ? 'MET Norway' : 'Open-Meteo') + (wxModel.at ? ' ' + fmt(new Date(wxModel.at)) + (Date.now() - wxModel.at > 30 * 60e3 ? ' (couldn’t refresh since)' : '') : '') + (Math.abs(wxBias) >= 0.5 ? ', adjusted to ' + (bo ? bo.name : 'HAL') + ' (' + (wxBias > 0 ? '+' : '−') + Math.abs(wxBias).toFixed(0) + '°)' : '') +
     (locNote && LOC.mode === 'follow' ? ' · Location: ' + locNote : '');
   // next 6 hours
   const h = wxModel && wxModel.hourly; if (!h || !h.time) return;
@@ -5332,9 +5353,9 @@ function renderWx2() {
     }
   }
   box.innerHTML =
-    '<div class="wt w-now"><span class="e">' + icoH(W.icon) + '</span><div class="t">' + Math.round(W.t) + '°</div><div class="tx"><div class="d">' + esc(txt('wDesc')) + '</div>' +
+    '<div class="wt w-now"><span class="e">' + icoH(W.icon) + '</span><div class="t">' + Math.round(W.t) + '°</div><div class="tx"><div class="d">' + esc(W.desc) + '</div>' +
       '<div class="f">Feels ' + Math.round(W.feels) + '°' + (hasHL ? '<span class="ps"><br>High ' + hl[0] + '<br>Low ' + hl[1] + '</span><span class="ls"><br>High ' + hl[0] + ' · Low ' + hl[1] + '</span>' : '') +
-      '<span class="ls"><br>Humidity ' + W.rh + '% · Wind ' + W.wind + ' km/h</span></div></div></div>' +
+      '<span class="ls"><br>Humidity ' + W.rh + '% · Wind ' + W.wind + ' km/h</span></div><div class="u">' + esc(W.src) + '</div></div></div>' +
     '<div class="wt w-air" style="' + aqStyle + '"><div class="wlab">Air quality' + (aqI >= 0 ? '<i></i>' : '') + '</div><div class="w">' + esc(aqW) + '</div><div class="n">' + esc(aqN) + '</div></div>' +
     '<div class="wt w-rain"><div class="wlab">Rain</div><div class="bigv">' + esc(rain.v) + '</div><div class="sm">' + esc(rain.s) + (rain.later ? '<br>' + esc(rain.later) : '') + '</div></div>' +
     '<div class="wt w-sun"><div class="wlab">Sun</div><div class="arc">' + arc + '</div><div class="sunr"><span>↑ ' + tf(rise) + '</span><span>↓ ' + tf(set) + '</span></div></div>' +
@@ -5394,9 +5415,9 @@ async function loadOpenMeteo() {
    Taking the middle value hour by hour cancels out a single model's miss; works anywhere, no airport needed. */
 const BLEND_MODELS = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'];
 async function loadBlend() {
-  const v = 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,is_day';
+  const v = 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,wind_speed_10m,is_day';
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=${v}&models=${BLEND_MODELS.join(',')}` +
-    `&past_hours=1&forecast_hours=26&timezone=Asia%2FKolkata`;
+    `&past_hours=4&forecast_hours=26&timezone=Asia%2FKolkata`;
   const res = await fetch(url), j = await res.json();
   if (!res.ok || !j.hourly || !j.hourly.time) throw new Error(j.reason || ('HTTP ' + res.status));
   let metno = null; try { metno = await loadMetNo(); } catch (e) {}
@@ -5409,8 +5430,13 @@ async function loadBlend() {
   const temp = col('temperature_2m', true), feels = col('apparent_temperature'), rh = col('relative_humidity_2m'),
         wind = col('wind_speed_10m'), rain = col('precipitation');
   const prob = H.time.map((t, i) => { const x = series('precipitation_probability').map(a => a[i]).filter(v => v != null); return x.length ? Math.max(...x) : null; });
-  const code = H.time.map((t, i) => { const x = series('weather_code').map(a => a[i]).filter(v => v != null);   // the code most models agree on
-    if (!x.length) return 3; const c = {}; x.forEach(v => c[v] = (c[v] || 0) + 1); return +Object.keys(c).sort((a, b) => c[b] - c[a] || a - b)[0]; });
+  // v25.61: the sky is the AVERAGE cloud cover of the models (the old vote picked the clearest sky whenever all three differed; checked against
+  // 2,021 IMD reports, 28 Sep to 27 Dec 2026: 'clear' under a cloudy sky 93 times instead of 131). Rain or fog only when at least two say so.
+  const code = H.time.map((t, i) => { const x = series('weather_code').map(a => a[i]).filter(v => v != null), cc = series('cloud_cover').map(a => a[i]).filter(v => v != null);
+    const wet = x.filter(v => v >= 51).sort((a, b) => a - b), fog = x.filter(v => v === 45 || v === 48);
+    if (wet.length >= 2) return wet[(wet.length - 1) >> 1]; if (fog.length >= 2) return 45;
+    if (cc.length) { const m = cc.reduce((a, b) => a + b, 0) / cc.length; return m < 20 ? 0 : m < 50 ? 1 : m < 80 ? 2 : 3; }
+    const dry = x.filter(v => v <= 3).sort((a, b) => a - b); return dry.length ? dry[dry.length >> 1] : 3; });
   const day = (H.is_day || series('is_day')[0] || []).slice();
   const nowKey = new Date().toLocaleString('sv-SE', { timeZone:'Asia/Kolkata' }).slice(0, 13).replace(' ', 'T');
   let i0 = H.time.findIndex(x => x.slice(0, 13) === nowKey); if (i0 < 0) i0 = 0;
@@ -5421,11 +5447,65 @@ async function loadBlend() {
     src: 'blend', models: BLEND_MODELS.length + (metno ? 1 : 0),
     current: { temperature_2m: temp[i0], apparent_temperature: feels[i0] ?? temp[i0], relative_humidity_2m: Math.round(rh[i0] ?? 50),
       wind_speed_10m: wind[i0] ?? 0, weather_code: code[i0], is_day: day[i0] ?? 1 },
+    past: { time: H.time.slice(0, i0 + 1), temperature_2m: temp.slice(0, i0 + 1) },   // to compare with a measured report
     hourly: { time: fut.map(i => H.time[i]), temperature_2m: fut.map(i => temp[i]), weather_code: fut.map(i => code[i]),
       is_day: fut.map(i => day[i] ?? 1), precipitation: fut.map(i => rain[i] ?? 0), precipitation_probability: fut.map(i => prob[i] ?? 0) },
     daily: { temperature_2m_max: [Math.max(...temps24)], temperature_2m_min: [Math.min(...temps24)],
       precipitation_probability_max: [Math.max(0, ...fut.slice(0, 12).map(i => prob[i] ?? 0))] },
   };
+}
+/* ---------- WHAT THE SKY REALLY LOOKS LIKE (27 Dec 2026, v25.61, Shivam: Aligarh showed clear under an overcast sky) ----------
+   Best source first: airport report, IMD station (within 15 km, its own open data, no key), satellite sunlight (only to say 'overcast'), forecast average.
+   Read straight from the phone: IMD's server leaves out part of its certificate, which phones complete by themselves. Any failure just means the next source.
+   IMD_ST: the stations that sent cloud cover in Dec 2026 (tools/imd-stations.py makes the list): number|name|lat|lon */
+const IMD_ST = '42027|Srinagar|34.08|74.83;42044|Qazi Gund|33.58|75.08;42045|Banihal|33.5|75.17;42056|Jammu|32.67|74.83;42062|Dharmsala|32.27|76.38;42065|Manali|32.27|77.17;42071|Amritsar|31.63|74.87;42077|Una|31.47|76.27;42078|Mandi|31.72|76.97;42079|Sundernagar|31.53|76.9;42081|Bhuntar|31.83|77.17;42083|Shimla|31.1|77.17;42099|Ludhiana|30.87|75.93;42101|Patiala|30.33|76.47;42103|Ambala|30.38|76.77;42104|Nahan|30.4|76.77;42105|Chandigarh|30.73|76.88;42111|Dehradun|30.28|78.08;42114|New Tehri|30.38|78.43;42123|Ganganagar|29.92|73.88;42131|Hissar|29.17|75.73;42139|Meerut|28.97|77.73;42143|Najibabad|29.62|78.38;42147|Mukteshwar Kumaon|29.47|79.65;42148|Pantnagar|29.03|79.47;42165|Bikaner|28|73.3;42170|Churu|28.25|74.92;42174|Pilani|28.33|75.58;42176|Rohtak|28.83|76.58;42181|New Delhi/Palam|28.57|77.12;42182|New Delhi/Safdarjung|28.58|77.2;42187|Moradabad|28.83|78.75;42189|Bareilly|28.37|79.4;42220|Pasighat|28.1|95.38;42237|Phalodi|27.13|72.37;42249|Sikar|27.62|75.13;42262|Aligarh|27.88|78.07;42266|Shahjahanpur|27.88|79.9;42271|Hardoi|27.38|80.17;42273|Bahraich|27.57|81.59;42296|Kalimpong|27.07|88.47;42299|Gangtok|27.33|88.62;42309|North Lakhimpur|27.23|94.12;42314|Dibrugarh/Mohanbari|27.48|95.02;42328|Jaisalmer|26.9|70.92;42339|Jodhpur|26.3|73.02;42343|Ajmer|26.45|74.62;42348|Jaipur/Sanganer|26.82|75.8;42361|Gwalior|26.23|78.25;42367|Kanpur/Chakeri|26.4|80.4;42369|Lucknow/Amausi|26.75|80.88;42379|Gorakhpur|26.75|83.37;42383|Motihari|26.67|84.92;42387|Muzaffarpur|26.12|85.4;42393|Supaul|26.13|86.58;42395|Forbesganj|26.3|87.27;42398|Siliguri|26.63|88.32;42399|Jalpaiguri|26.53|88.72;42403|Cooch Behar|26.33|89.47;42404|Dhubri|26.02|89.98;42407|Goalpara|26.18|90.63;42408|Rangia|26.43|91.62;42410|Guwahati|26.1|91.58;42413|Majbat|26.75|92.35;42414|Chaparmukh|26.2|92.52;42415|Tezpur|26.62|92.78;42420|Golaghat|26.52|93.98;42423|Pet Jorhat|26.73|94.17;42435|Barmer|25.75|71.38;42441|Erinpura/Jawai Dam Site|25.08|73.08;42447|Bhilwara|25.35|74.63;42452|Kota Aerodrome|25.15|75.85;42456|Sheopur|25.67|76.68;42459|Shivpuri|25.33|77.65;42460|Datia|25.67|78.47;42463|Jhansi|25.45|78.62;42467|Nowgong|25.07|79.45;42468|Orai|25.98|79.5;42469|Hamirpur|25.95|80.15;42473|Banda|25.47|80.37;42479|Varanasi/Babatpur|25.45|82.85;42482|Ghazipur|25.4|83.55;42488|Chapra|25.78|84.73;42492|Patna|25.6|85.17;42498|Bhagalpur|25.23|86.95;42499|Sabaur|25.23|87.07;42500|Purnea|25.27|87.47;42503|Malda|25.03|88.13;42506|Balurghat|25.22|88.78;42512|Barapani|25.7|91.97;42515|Cherrapunji|25.25|91.73;42516|Shillong|25.57|91.88;42522|Haflong|25.17|93.02;42523|Lumding|25.75|93.18;42527|Kohima|25.63|94.17;42539|Deesa|24.2|72.2;42542|Udaipur Dabok|24.62|73.88;42546|Chittorgarh|24.88|74.63;42557|Rajgarh|24.0|76.72;42559|Guna|24.65|77.32;42562|Tikamgarh|24.77|78.83;42567|Khajuraho|24.98|79.92;42571|Satna|24.57|80.83;42574|Rewa|24.53|81.3;42577|Sidhi|24.42|81.87;42587|Daltonganj|24.05|84.07;42588|Dehri|24.92|84.18;42591|Gaya|24.75|84.95;42618|Kailashahar|24.32|92.0;42619|Silchar|24.81|92.8;42623|Imphal/Tulihal|24.77|93.9;42631|Naliya|23.25|68.85;42634|Bhuj-Rudramata|23.25|69.8;42638|Kandla Aerodrome|23.15|70.12;42639|New Kandla|23.15|70.22;42647|Ahmadabad|23.07|72.63;42654|Gandhinagar|23.23|72.72;42662|Ujjain|23.18|75.78;42667|Bhopal/Bairaghar|23.28|77.35;42671|Sagar|23.85|78.75;42672|Raisen|23.32|77.83;42674|Damoh|23.83|79.45;42675|Jabalpur|23.2|79.95;42679|Umaria|23.53|80.88;42693|Ambikapur|23.17|83.25;42701|M.O. Ranchi|23.32|85.32;42705|Purulia|23.33|86.42;42706|Bankura|23.38|87.08;42708|Shanti Niketan|23.65|87.7;42709|Burdwan|23.22|87.88;42711|Krishnanagar|23.4|88.52;42714|Bagati|22.98|88.37;42715|Malanjkhand|22.0|80.7;42724|Agartala|23.88|91.25;42726|Lengpui|23.83|92.62;42727|Aijal|23.73|92.75;42730|Okha|22.48|69.12;42731|Dwarka|22.24|68.97;42737|Rajkot|22.3|70.78;42740|Surendranagar|22.73|71.6;42744|Vallabh Vidyanagar|22.57|72.93;42748|Baroda Aerodrome|22.33|73.27;42752|Dhar|22.6|75.3;42754|Indore|22.72|75.8;42763|Hoshangabad|22.77|77.77;42767|Pachmarhi|22.47|78.43;42768|Chhindwara|22.1|79.0;42770|Narsinghpur|22.95|79.18;42771|Seoni|22.08|79.55;42776|Mandla|22.58|80.37;42779|Pendra Road|22.77|81.9;42782|Bilaspur|22.1|82.17;42795|Chaibasa|22.55|85.82;42798|Jamshedpur|22.82|86.18;42799|Jamshedpur|22.82|86.18;42803|Midnapore|22.42|87.32;42805|Uluberia|22.5|87.95;42807|Kolkata/Alipore|22.53|88.33;42809|Kolkata/Dum Dum|22.65|88.45;42811|Diamond Harbour|22.18|88.2;42812|Canning|22.25|88.67;42830|Porbandar|21.65|69.67;42834|Amreli|21.6|71.22;42837|Mahuva|21.08|71.78;42838|Bhaunagar|21.75|72.2;42840|Surat|21.2|72.83;42849|Khargone|21.82|75.62;42851|Jalgaon|21.05|75.57;42855|Khandwa|21.83|76.37;42860|Betul|21.87|77.93;42867|Nagpur Sonegaon|21.1|79.05;42871|Gondia|21.47|80.2;42872|Mana|21.23|81.65;42874|Pbo Raipur|21.23|81.65;42876|Durg|21.18|81.28;42886|Jharsiguda|21.92|84.08;42891|Keongjhargarh|21.63|85.67;42895|Balasore|21.52|86.93;42900|Contai|21.78|87.75;42901|Digha|21.62|87.5;42909|Veraval|20.9|70.37;42914|Diu|20.72|70.92;42921|Nasik City|19.97|73.82;42925|Malegaon|20.55|74.53;42931|Buldana|20.53|76.23;42933|M.O. Akola|20.7|77.03;42935|Washim|20.12|77.13;42937|Amraoti|20.93|77.78;42939|Wardha|20.67|78.58;42943|Yeotmal|20.4|78.15;42946|Bramhapuri|20.6|79.85;42971|Bhubaneshwar|20.25|85.83;42973|Chandbali|20.78|86.73;42976|Paradip|20.25|85.65;43001|Dahanu|19.97|72.72;43003|Bombay/Santacruz|19.12|72.85;43005|T.B.I.A|19.15|73.0;43012|Jalna|19.83|75.8;43014|Aurangabad Chikalthana Aerodrome|19.85|73.4;43017|Parbhani|19.13|76.83;43025|Adilabad|19.65|78.53;43029|Chandrapur|19.97|79.3;43041|Jagdalpur|19.08|82.03;43042|Bhawanipatna|19.92|83.18;43049|Gopalpur|19.27|84.88;43053|Puri|19.8|85.82;43057|Bombay/Colaba|18.9|72.82;43058|Alibag|18.63|72.87;43060|Matheran|18.98|73.29;43063|Pune|18.53|73.85;43069|Baramati|18.16|74.51;43076|Udgir|18.07|77.12;43081|Nizamabad|18.67|78.1;43083|Medak|18.05|78.27;43086|Ramgundam|18.77|79.43;43087|Hanamkonda|18.02|79.57;43105|Kalingapatam|18.33|84.13;43109|Harnai|17.82|73.1;43110|Ratnagiri|16.98|73.33;43111|Mahabaleshwar|17.93|73.67;43113|Satara|17.52|74.05;43117|Sholapur|17.67|75.9;43121|Kalaburagi|17.35|76.85;43125|Bidar|17.92|77.53;43128|Hyderabad Airport|17.45|78.47;43133|Nalgonda|17.0|79.25;43136|Bhadrachalam|17.67|80.88;43137|Khammam|17.25|80.15;43147|Tuni|17.35|82.55;43149|Vishakhapatnam|17.72|83.3;43150|Vishakhapatnam/Waltair|17.68|83.3;43157|Kolhapur|16.7|74.23;43158|Sangli|16.85|74.6;43161|Vijayapura|16.82|75.72;43168|Mahabubnagar|16.75|78.0;43169|Raichur|16.25|77.33;43177|Jangamaheswara Puram|16.53|79.64;43181|Vijayawada/Gannavaram|16.53|80.8;43182|Nandigama|16.78|80.28;43185|Machilipatnam/Franchpet|16.2|81.15;43187|Narsapur|16.43|81.7;43189|Kakinada|16.95|82.23;43192|Goa/Panjim|15.48|73.82;43198|Belgaum/Sambre|15.85|74.62;43200|Dharwad|15.48|74.98;43201|Gadag|15.42|75.63;43207|Parangipettai|11.5|79.77;43212|Nandyal|15.47|78.48;43213|Kurnool|15.8|78.07;43220|Bapatla|15.9|80.47;43221|Ongole|15.56|80.08;43225|Karwar|14.78|74.13;43226|Honavar|14.28|74.45;43227|Haveri|14.78|75.4;43230|Davangere|14.5|75.92;43233|Chitradurga|14.23|76.43;43237|Pbo Anantapur|14.58|77.63;43241|Cuddapah|14.48|78.83;43243|Kavali|14.92|80;43245|Nellore|14.45|79.98;43258|Shivamogga|13.93|75.63;43266|M.O. Agathi Airport|10.85|72.47;43271|Arogyavaram|13.53|78.5;43272|Chintamani|13.2|78.07;43275|Tirupathi|13.67|79.58;43277|Tiruttani|13.15|79.53;43278|Numgambakkam|13.07|80.2;43279|Chennai/Minambakkam|13|80.18;43284|Mangalore/Bajpe|12.92|74.88;43291|Mysuru|12.3|76.7;43295|Bengaluru|12.97|77.58;43296|Bangalore/Hindustan Airport|12.95|77.63;43301|Dharmapuri|12.13|78.03;43302|Tiruppattur|12.48|78.57;43303|Vellore|12.92|79.15;43309|Maya Bandar|12.92|92.92;43310|Long Island|12.42|92.93;43311|Aminidivi|11.12|72.73;43314|Kozhikode|11.25|75.78;43315|Kannur|11.83|75.33;43317|Udhagamandalam|11.4|76.73;43318|Conoor|11.35|76.8;43320|M.O. Karipur Airport|11.13|75.95;43321|Coimbatore/Peelamedu|11.03|77.05;43325|Salem|11.65|78.17;43329|Cuddalore|11.77|79.77;43330|Thanjavur|10.78|79.13;43331|M.O. Pondicherry|11.97|79.82;43333|Port Blair|11.67|92.72;43335|Palakkad|10.77|76.65;43336|Cochin Int. Airport Nedumbassery|10.15|76.4;43338|Erode|11.48|77.77;43339|Kodaikanal|10.23|77.47;43340|Yercaud|11.75|78.17;43341|Valparai|10.28|77.0;43342|K. Paramathy|10.95|78.08;43344|Tiruchchirapalli|10.77|78.72;43346|Karaikal|10.92|79.83;43347|Nagappattinam|10.77|79.85;43348|Atiramapattinam|10.33|79.38;43354|Punalur|9.0|76.92;43355|Kottayam|9.53|76.6;43356|Periakulum|10.0|77.13;43357|Thrissur|10.52|76.22;43360|Madurai|9.83|78.08;43361|Tondi|9.73|79.03;43363|Pamban|9.28|79.22;43364|Hut Bay|10.58|92.55;43367|Car Nicobar|9.17|92.83;43369|Minicoy|8.28|73.06;43371|Thiruvananthapuram|8.48|76.95;43372|Thiruvananthapuram|8.47|76.95;43376|Palayankottai|8.73|77.75;43377|Kanniyakumari|8.08|77.5;43382|Nancowry|7.98|93.53';
+var skyImd = null, skySat = null, skyTry = 0;
+const IMD_FRESH = 90, IMD_SKY = 180, SAT_MAX = 135;    // minutes: report counts as 'now' / its cloud cover still counts / oldest satellite reading used
+function imdNear() {
+  return IMD_ST.split(';').map(x => { const [id, name, lat, lon] = x.split('|'); return { id, name, km: kmBetween(LAT, LON, +lat, +lon) }; }).filter(x => x.km <= 15).sort((a, b) => a.km - b.km).slice(0, 2);
+}
+function imdWx(cloud, d) {              // IMD's own words for the weather at the time of the report, then its cloud cover. {wx, cloudOnly}
+  d = String(d || '').toUpperCase();
+  const now = /^THUNDERSTORM, BUT NO/.test(d) ? ['Thunder nearby', '🌩️'] : /^THUNDERSTORM,/.test(d) ? ['Thunderstorm', '⛈️'] : /^(RAIN,|RAIN SHOWER|RAIN OR DRIZZLE,)/.test(d) ? ['Rain', '🌧️']
+    : /^DRIZZLE,/.test(d) ? ['Drizzle', '🌦️'] : /^FOG OR ICE FOG(,| IN PATCHES)/.test(d) || cloud > 100 ? ['Fog', IC_MIST] : null;
+  const sky = cloud == null || cloud > 100 ? null : cloud < 20 ? ['Clear', '☀️'] : cloud < 50 ? ['Mostly clear', '🌤️'] : cloud < 80 ? ['Partly cloudy', '⛅'] : ['Overcast', '☁️'];
+  const air = sky && cloud < 80 ? (/^MIST/.test(d) ? ['Mist', IC_MIST] : /^(HAZE|VISIBILITY REDUCED BY SMOKE)/.test(d) ? ['Haze', IC_HAZE] : null) : null;
+  return { wx: now || air || sky, sky };
+}
+function imdParse(j, st) {              // newest report of this station; every record's station is checked, because the server can ignore the filter
+  const F = ((j && j.features) || []).map(f => f.properties || {}).filter(q => q.wigos_station_identifier === '0-20000-0-' + st.id && q.reportTime);
+  if (!F.length) return null;
+  const at = F.map(q => q.reportTime).sort().pop(), R = F.filter(q => q.reportTime === at), v = n => { const q = R.find(q => q.name === n && q.value != null); return q ? +q.value : null; };
+  const t = v('air_temperature'), td = v('dewpoint_temperature'), w = v('wind_speed'), cloud = v('cloud_cover_total'), pw = R.find(q => q.name === 'present_weather');
+  if (t == null && cloud == null) return null;
+  return Object.assign({ imd: true, name: 'IMD ' + st.name, km: st.km, at: new Date(at), t, rh: t != null && td != null ? Math.min(100, rhFrom(t, td)) : null, wind: w != null ? Math.round(w * 3.6) : null }, imdWx(cloud, pw && pw.description));
+}
+function satParse(j) {                  // share of clear-sky sunlight reaching the ground (Haurwitz), newest hour with the sun high enough
+  const h = j && j.hourly; if (!h || !h.time) return null;
+  const a = Object.keys(h).find(k => /^shortwave/.test(k)), b = Object.keys(h).find(k => /^terrestrial/.test(k)); if (!a || !b) return null;
+  for (let i = h.time.length - 1; i >= 0; i--) { const z = (h[b][i] || 0) / 1367; if (h[a][i] != null && z > 0.2) return { at: new Date(h.time[i] + ':00Z'), k: h[a][i] / (1098 * z * Math.exp(-0.057 / z)) }; }
+  return null;
+}
+async function loadSky() {
+  if (LAT == null) return;
+  const lat = LAT, lon = LON, same = x => x && x.lat === lat && x.lon === lon, here = () => LAT === lat && LON === lon;
+  if (Date.now() - skyTry < 8 * 60e3 && same(loadSky.p)) return;      // at most every 8 minutes for one place
+  skyTry = Date.now(); loadSky.p = { lat, lon };
+  const get = async u => { const c = new AbortController(), k = setTimeout(() => c.abort(), 20000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(k); } };
+  const imd = (async () => { for (const st of imdNear()) { try {
+      const o = imdParse(await get('https://wis2box.imd.gov.in/oapi/collections/urn:wmo:md:in-imd:surface-based-observations.synop/items?wigos_station_identifier=0-20000-0-' + st.id + '&sortby=-reportTime&limit=40&f=json'), st);
+      if (o && here() && Date.now() - o.at < IMD_SKY * 60e3) { skyImd = Object.assign(o, { lat, lon }); renderWeather(); return; } } catch (e) { console.warn('imd', e); } } })();
+  const day = new Date().toISOString().slice(0, 10);
+  const sat = (async () => { try {
+      const o = satParse(await get('https://satellite-api.open-meteo.com/v1/archive?latitude=' + lat + '&longitude=' + lon + '&start_date=' + day + '&end_date=' + day + '&hourly=shortwave_radiation_instant,terrestrial_radiation_instant&models=eumetsat_lsa_saf_iodc&timezone=GMT'));
+      if (o && here()) { skySat = Object.assign(o, { lat, lon }); renderWeather(); } } catch (e) { console.warn('satellite', e); } })();
+  await Promise.all([imd, sat]);
+}
+// the best measured sky for this place right now: {imd: report under 3 h old or null, sat: usable satellite reading or null}
+function skyNow(isDay) {
+  const ok = (x, m) => x && x.lat === LAT && x.lon === LON && Date.now() - x.at >= 0 && Date.now() - x.at <= m * 60e3 ? x : null;
+  const sat = isDay ? ok(skySat, SAT_MAX) : null, imd = ok(skyImd, IMD_SKY);
+  return { imd: imd ? Object.assign({}, imd, { age: (Date.now() - imd.at) / 6e4 }) : null, sat };
 }
 let wxLastSrc = null;
 const o0 = () => (wxObs && wxObs.age <= HAL_MAX_AGE) || (wxObsBL && wxObsBL.age <= HAL_MAX_AGE);
@@ -5441,6 +5521,7 @@ function countTo(el, from, to) {
   el._roll = requestAnimationFrame(step);
 }
 async function loadWeather() {
+  loadSky();
   if (LAT == null) { document.getElementById('wDesc').textContent = 'Set your location: ⚙ Settings → Location'; return; }
   const lat0 = LAT, lon0 = LON;   // the place this forecast is for (the city can change while it loads)
   try {

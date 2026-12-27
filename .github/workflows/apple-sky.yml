@@ -1,0 +1,16 @@
+name: Apple sky check
+# Runs the weather slide in WebKit on a Mac, which uses Apple's networking like the iPhone does. Public weather data only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths: ['tools/apple-sky.mjs', '.github/workflows/apple-sky.yml']
+jobs:
+  sky:
+    runs-on: macos-latest
+    permissions: { contents: read }
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i playwright >/dev/null 2>&1 && npx playwright install webkit >/dev/null 2>&1
+      - run: (python3 -m http.server 8080 >/dev/null 2>&1 &) && sleep 2 && node tools/apple-sky.mjs
