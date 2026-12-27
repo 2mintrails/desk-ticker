@@ -31,7 +31,11 @@ for (const eng of ENGINES) {
     await pg.reload(); await pg.waitForTimeout(5000);
     const got = await pg.evaluate(() => typeof LOOK === 'string' ? LOOK : '?');
     if (got !== look) problems.push({ eng, look, sz, slide: '(page)', bad: ['wrong theme loaded: ' + got] });
-    const n = await pg.evaluate(() => { clearInterval(timer); return slides.length; });
+    // at night the app shows only its clock, which would leave nothing to check: use the day's slides then (28 Dec 2026).
+    // The S&P slide lives in the US stock mode, so it is added at the end of the round.
+    const n = await pg.evaluate(() => { if (mode === 'night') { modeNow = () => 'day'; applyMode(true, true); } applyMode = () => {}; clearInterval(timer);
+      for (const q of ['#sparkSvg', '#spxSvg']) { const s = allSlides.find(x => x.querySelector(q)); if (s && !slides.includes(s)) slides = slides.concat([s]); } return slides.length; });
+    console.log(`slides: ${eng} ${look} ${sz} ${n}`); if (n < 5) problems.push({ eng, look, sz, slide: '(page)', bad: ['only ' + n + ' slides to check'] });
     for (let k = 0; k < n; k++) {
       const title = await pg.evaluate(k => { idx = k; show(k); clearInterval(timer); return slides[k].dataset.title || ('slide ' + k); }, k);
       await pg.waitForTimeout(900);
@@ -56,6 +60,7 @@ for (const eng of ENGINES) {
       });
       // Nifty / S&P in Ambient: the words are in a drawing, in four views; no two may touch, none may leave the screen (prints which view, never a price)
       const ix = await pg.evaluate(() => typeof ixSky === 'function' && ixSky() && [IXV, ...IX_VIEWS.map(v => v[0])]);
+      if (look === 'ambient' && !ix && /Nifty 50|S&P 500/.test(title)) bad.push('the index views did not come on');
       if (ix) { for (const v of ix.slice(1)) {
         bad.push(...await pg.evaluate(v => { ixSet(v); const out = [], T = [...document.querySelectorAll('#ixCity text')].map((e, i) => ['text ' + i, e.getBoundingClientRect()]);
           if (T.length < 6) out.push(v + ' view: only ' + T.length + ' texts');
