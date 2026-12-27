@@ -3263,7 +3263,9 @@ function drawSpark() {           // both charts (kept under this name; many plac
 window.addEventListener('resize', drawSpark);
 try { const ro = new ResizeObserver(() => drawSpark()); ro.observe(document.getElementById('sparkSvg')); setTimeout(() => { const x = document.getElementById('spxSvg'); if (x) ro.observe(x); }, 0); } catch (e) {}
 // finger on the Nifty / S&P chart: a line and dot follow it, the big number shows that moment's price and change; lift to go back to live
-function chartOf(t, e) { if (ixGeo && ixSky()) return e && t && t.closest && !t.closest('#setWrap, #dsheet, #viewMenu, #ixSw, #bars, .navbtn, .cityPop, #pill') && ixGeo.hit(e.clientX / ixGeo.z, e.clientY / ixGeo.z) ? { ix: true, c: ixGeo.C } : null;
+// the slide arrows' columns at both edges always move between slides: a finger that starts there never grabs the graph (one that starts on the graph can still slide into them)
+function navEdge(x) { const l = document.getElementById('navPrev').getBoundingClientRect(), r = document.getElementById('navNext').getBoundingClientRect(); return l.width > 0 && (x < l.right + 6 || x > r.left - 6); }
+function chartOf(t, e) { if (ixGeo && ixSky()) return e && t && t.closest && !t.closest('#setWrap, #dsheet, #viewMenu, #ixSw, #bars, .navbtn, .cityPop, #pill') && !navEdge(e.clientX) && ixGeo.hit(e.clientX / ixGeo.z, e.clientY / ixGeo.z) ? { ix: true, c: ixGeo.C } : null;
   const svg = t && t.closest && t.closest('#sparkSvg, #spxSvg'); return svg ? { svg, c: svg.id === 'spxSvg' ? CHARTS.spx : CHARTS.nifty } : null; }
 let SCRUB = null;
 function scrubAt(x, y) {
@@ -4312,8 +4314,8 @@ function ixView(scrub) {
   const us = C === CHARTS.spx, sym = us ? 'INDEXSP:.INX' : 'INDEXNSE:NIFTY_50', { pts, solid, tailFrom, open } = dayLine(C), T = C.len, prev = C.prev, q = tapeData[sym] || {};
   const Q = pts.map(p => [Math.min(p[0], T), (p[1] / prev - 1) * 100]), Qs = Q.slice(0, solid.length), last = Q[Q.length - 1], now = (C.live / prev - 1) * 100, dn = now < 0, col = dn ? IX_DN : IX_UP;
   const n2 = v => v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pv = p => prev * (1 + p / 100), pct = p => (p < 0 ? '▼ ' : '▲ ') + Math.abs(p).toFixed(2) + '%', dif = v => (v < 0 ? '−' : '+') + n2(Math.abs(v));
-  const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), at = q.at ? (day(q.at) === day(Date.now()) ? '' : new Date(q.at).toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' }) + ' ') + tm2(q.at) : '';
-  const stat = feedSavedAt ? 'saved copy, ' + tm2(feedSavedAt) : (open ? 'live' : 'closed') + (at ? ', ' + at : ''), name = us ? 'S&P 500' : 'Nifty 50', sx = !us && tapeData['INDEXBOM:SENSEX'] && tapeData['INDEXBOM:SENSEX'].price != null ? tapeData['INDEXBOM:SENSEX'] : null;
+  const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), when = t => (day(t) === day(Date.now()) ? '' : new Date(t).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).replace(',', '') + ', ') + istTime(new Date(t)), at = q.at ? when(q.at) : '';   // "3:41 pm" today, else "Thu 24 Dec, 3:41 pm"
+  const stat = feedSavedAt ? 'saved copy, ' + when(feedSavedAt) : (open ? 'live' : 'closed') + (at ? ', ' + at : ''), name = us ? 'S&P 500' : 'Nifty 50', sx = !us && tapeData['INDEXBOM:SENSEX'] && tapeData['INDEXBOM:SENSEX'].price != null ? tapeData['INDEXBOM:SENSEX'] : null;
   const M = ixMood[us ? 'us' : 'in'], hiV = C.hi != null && C.lo != null && C.hi >= C.lo ? Math.max(C.hi, C.live) : null, loV = hiV != null ? Math.min(C.lo, C.live) : null, ticks = C.ticks(C);
   const W0 = innerWidth, H0 = innerHeight, P = H0 > W0, z = P ? Math.max(.6, Math.min(W0 / 396, H0 / 780)) : Math.max(.6, Math.min(H0 / 396, W0 / 800)), w = W0 / z, h = H0 / z;
   const st = document.querySelector('.stage').getBoundingClientRect(), ft = document.getElementById('bars').getBoundingClientRect(), yT = st.top / z, yB = (ft.height ? ft.top : H0 - 30) / z - 11, Lx = Math.max(P ? 22 : 28, st.left / z + 8), Rx = w - Math.max(P ? 22 : 28, w - st.right / z + 8), IW = Rx - Lx;
@@ -4340,12 +4342,13 @@ function ixView(scrub) {
     return { h: H, draw: (x, y) => R.forEach(([k, L, dy]) => { if (stack) { tx(k, x, y + dy + 10, 11.5, lab); L.forEach((s, i) => tx(s, x, y + dy + 18 + f * .95 + i * f * 1.32, f)); } else { tx(k, x, y + dy + f * .95, 12, lab); L.forEach((s, i) => tx(s, x + 50, y + dy + f * .95 + i * f * 1.32, f)); } }) }; };
   const head = (x, y, f, mw) => { while (f > 24 && ixTw(n2(C.live), f, 700) > mw) f -= 1; const nz = P ? 17 : 15, cz = P ? 20 : 16.5, t = pct(now);   // y = top; gives back the bottom
     tx(name, x, y + nz, nz, '#fff', 700); tx(stat, x + ixTw(name, nz, 700) + 8, y + nz, 12, dim); tx(n2(C.live), x, y + nz + f * 1.02, f, '#fff', 700, 'start', num); y += nz + f * 1.02 + (P ? 31 : 24); tx(t, x, y, cz, col, 700, 'start', num); tx(dif(C.live - prev), x + ixTw(t, cz, 700) + 18, y, cz, dim, 600, 'start', num); return y + 6; };
+  const headW = ixTw(name, 15, 700) + 8 + ixTw(stat, 12, 600);      // sideways: the chart starts clear of the name and its date
   const sens = (x, y, f = P ? 15 : 13, mid) => { if (!sx) return; const a = sx.price.toLocaleString('en-IN', { maximumFractionDigits: 0 }), b = pct(sx.pct || 0), l1 = ixTw('Sensex', f, 600) + 8, l2 = ixTw(a, f, 700) + 9; if (mid) x -= (l1 + l2 + ixTw(b, f, 700)) / 2;
     tx('Sensex', x, y, f, lab); tx(a, x + l1, y, f, '#fff', 700, 'start', num); tx(b, x + l1 + l2, y, f, (sx.pct || 0) < 0 ? IX_DN : IX_UP, 700, 'start', num); };
-  const yest = (x, y) => tx('Yesterday ' + n2(prev), x, y, 11.5, dim, 600, 'end');
+  const yest = (x, y) => tx('Previous close ' + n2(prev), x, y, 11.5, dim, 600, 'end');
   // which side of the dashed line is free on the right, where its label goes
   const yside = b => { const r = Q.filter(p => p[0] > T * .6), m = r.length ? r.reduce((a, p) => a + p[1], 0) / r.length : now; return m < 0 ? -8 : 17; };
-  const tk = yside() > 0 && lo > -(hi - lo) * .16 ? 15 : 0;      // a day spent above yesterday's close: its label needs a row of its own above the times
+  const tk = yside() > 0 && lo > -(hi - lo) * .16 ? 15 : 0;      // a day spent above the previous close: its label needs a row of its own above the times
   const line = (X, Y, yb, yt, yu, op) => { const p = Qs.map(a => [X(a[0]), Y(a[1])]), e = [X(last[0]), Y(last[1])];
     S += `<line x1="${IXV === 'glow' ? 0 : X(0)}" x2="${IXV === 'glow' ? w : X(T)}" y1="${yb}" y2="${yb}" stroke="rgba(255,255,255,.42)" stroke-dasharray="2 5"/>`;
     if (p.length > 1) { const d = ixCurve(p), ar = `${d}L${p[p.length - 1][0]} ${yb}L${p[0][0]} ${yb}Z`;
@@ -4364,7 +4367,7 @@ function ixView(scrub) {
   } else if (IXV === 'city') {
     let hz, x0 = Lx, x1 = Rx, ks = 1;
     if (P) { let y = head(Lx, yT + 38, 58, IW); if (sx) { y += 21; sens(Lx, y); } const Y = why(IW, 150), r = hasR && yB - Y.h - y > 440 ? rngH + 26 : 0; hz = yB - Y.h - r - 20; Y.draw(Lx, yB - Y.h); if (r) range(Lx, yB - Y.h - r + 12, IW); y0 = y + 26; const free = hz - y0; ks = Math.max(.6, Math.min(1.15, (free * .56) / 172)); y1 = hz - 172 * ks - 22; }
-    else { const y = head(Lx, yT + 8, 42, IW * .32), rw = hasR ? Math.min(230, IW * .32) : 0, Y = why(IW - rw - (rw ? 34 : 0), 80), b = Math.max(Y.h, hasR ? rngH + 8 : 0); if (sx) sens(Lx, y + 17); hz = yB - b - 13; Y.draw(Lx, yB - b); range(Rx - rw, yB - b + 10, rw); x0 = Lx + ixTw(n2(C.live), 42, 700) + 44; x1 = Rx - 158; y0 = yT + 20; ks = Math.min(1, (hz - yT - 40) / 180); y1 = hz - 84 * ks - 24; }
+    else { const y = head(Lx, yT + 8, 42, IW * .32), rw = hasR ? Math.min(230, IW * .32) : 0, Y = why(IW - rw - (rw ? 34 : 0), 80), b = Math.max(Y.h, hasR ? rngH + 8 : 0); if (sx) sens(Lx, y + 17); hz = yB - b - 13; Y.draw(Lx, yB - b); range(Rx - rw, yB - b + 10, rw); x0 = Lx + Math.max(ixTw(n2(C.live), 42, 700) + 44, headW + 24); x1 = Rx - 158; y0 = yT + 20; ks = Math.min(1, (hz - yT - 40) / 180); y1 = hz - 84 * ks - 24; }
     const g = k => (hz / h * k).toFixed(1) + '%', [a, b, c, d] = dn ? ['#120f22', '#2a1c38', '#5a3347', '#8a5250'] : ['#0a1730', '#17375a', '#3b6379', '#b08a6c'];
     bg = `linear-gradient(${a} 0%,${b} ${g(46)},${c} ${g(78)},${d} ${g(100)},#0a0f18 ${(hz / h * 100 + .05).toFixed(2)}%,#070b12)`;
     S = ixScenery({ w, h, hz, P, dn, us, ks, x0, x1, Rx }) + S; defs += ixScenery.defs;
@@ -4372,7 +4375,7 @@ function ixView(scrub) {
   } else if (IXV === 'bars') {
     bg = 'linear-gradient(155deg,#131c2c,#0a0f19 55%,#070b12)'; let x0 = Lx, x1 = Rx; const n = P ? 50 : 63;
     if (P) { let y = head(Lx, yT + 38, 60, IW); if (sx) { y += 21; sens(Lx, y); } y0 = y + 38; const Y = why(IW, 150), r = hasR ? rngH + 30 : 0, free = yB - Y.h - r - 34 - y0, H = Math.min(free, 240), g = (free - H) / 3; y1 = y0 + H; range(Lx, y1 + 44 + g, IW); Y.draw(Lx, y1 + 34 + g + r + g); }
-    else { let y = head(Lx, yT + 6, 42, IW * .32); if (sx) { y += 15; sens(Lx, y); } const lw = Math.max(200, ixTw(n2(C.live), 42, 700)); range(Lx, y + 21, lw); const cw = (IW - 34) / 2, L = say.map(([k, s]) => [k, ixWrap(s, 14, 600, cw)]), b = say.length ? 17 + Math.max(...L.map(x => x[1].length)) * 18.5 : 0; const by = yB - b;
+    else { let y = head(Lx, yT + 6, 42, IW * .32); if (sx) { y += 15; sens(Lx, y); } const lw = Math.max(200, ixTw(n2(C.live), 42, 700), headW); range(Lx, y + 21, lw); const cw = (IW - 34) / 2, L = say.map(([k, s]) => [k, ixWrap(s, 14, 600, cw)]), b = say.length ? 17 + Math.max(...L.map(x => x[1].length)) * 18.5 : 0; const by = yB - b;
       L.forEach(([k, t], i) => { const x = Lx + i * (cw + 34); tx(k, x, by + 9, 11.5, lab); t.forEach((s, j) => tx(s, x, by + 27 + j * 18.5, 14)); }); if (b) S += `<line x1="${Lx}" x2="${Rx}" y1="${by - 9}" y2="${by - 9}" stroke="rgba(255,255,255,.12)"/>`;
       x0 = Lx + lw + 46; S += `<line x1="${x0 - 22}" x2="${x0 - 22}" y1="${yT + 14}" y2="${by - 24}" stroke="rgba(255,255,255,.12)"/>`; y0 = yT + (yside() < 0 ? 62 : 48); y1 = by - 42; }
     y1 -= tk; const [X, Y] = scale(x0, x1, y0, y1), g = (x1 - x0) / n, bw = g * .62, yb = Y(0);
@@ -4390,8 +4393,10 @@ function ixView(scrub) {
     pos = p => pt(R + p[1] / mx * L, an((at(p[0]) + .5) / n * T)); inv = (x, y) => { let t = Math.atan2(y - cy, x - cx) * 180 / Math.PI; while (t < A0 - 50) t += 360; while (t > A0 + 310) t -= 360; return (t - A0) / SW * T; }; hit = (x, y) => { const r = Math.hypot(x - cx, y - cy); return r > R * .62 && r < R + L + 16; };
     if (sc) { const [x, y] = pos(sc), [X, Y] = pt(R - L - 8, an((at(sc[0]) + .5) / n * T)); S += `<line x1="${X}" y1="${Y}" x2="${x}" y2="${y}" stroke="#fff" stroke-width="1.5" opacity=".7"/><circle cx="${x}" cy="${y}" r="6" fill="#fff"/>`; } else dot(...pos(last));
     const v = sc ? sc[1] : now, k = R / (P ? 142 : 122); let f = (P ? 47 : 39) * k; while (ixTw(n2(pv(v)), f, 700) > (R - L) * 1.92) f -= 1;
-    tx(sc ? clk(sc[0]) : name, cx, cy - (P ? 46 : 39) * k, (P ? 17 : 15) * k, '#fff', 700, 'middle'); if (!sc) tx(stat, cx, cy - (P ? 68 : 57) * k, 11.5, dim, 600, 'middle'); tx(n2(sc ? pv(v) : C.live), cx, cy + 4 * k, f, '#fff', 700, 'middle', num); tx(pct(v), cx, cy + (P ? 36 : 30) * k, (P ? 20 : 17) * k, v < 0 ? IX_DN : IX_UP, 700, 'middle', num); tx(dif(pv(v) - prev), cx, cy + (P ? 59 : 50) * k, 14 * k, dim, 600, 'middle', num);
-    tx(ticks[0][1], a[0], a[1] + 20, 11, lab, 600, 'middle'); tx(ticks[ticks.length - 1][1], b[0], b[1] + 20 + (li > n - 3 && last[1] > 0 ? last[1] / mx * L * .64 + 7 : 0), 11, lab, 600, 'middle'); tx('Yesterday ' + n2(prev), cx, cy + R * .88, 11.5, dim, 600, 'middle');
+    // name above, date below it where the circle is wider; the date shrinks a little before it could touch the bars
+    let sf = 11.5; { const y = (P ? 47 : 39) * k + 4, room = 2 * Math.sqrt(Math.max(0, (R - L - 5) ** 2 - y * y)); while (sf > 9 && ixTw(stat, sf, 600) > room) sf -= .25; }
+    tx(sc ? clk(sc[0]) : name, cx, cy - (sc ? (P ? 46 : 39) : (P ? 66 : 56)) * k, (P ? 17 : 15) * k, '#fff', 700, 'middle'); if (!sc) tx(stat, cx, cy - (P ? 47 : 39) * k, sf, dim, 600, 'middle'); tx(n2(sc ? pv(v) : C.live), cx, cy + 4 * k, f, '#fff', 700, 'middle', num); tx(pct(v), cx, cy + (P ? 36 : 30) * k, (P ? 20 : 17) * k, v < 0 ? IX_DN : IX_UP, 700, 'middle', num); tx(dif(pv(v) - prev), cx, cy + (P ? 59 : 50) * k, 14 * k, dim, 600, 'middle', num);
+    tx(ticks[0][1], a[0], a[1] + 20, 11, lab, 600, 'middle'); tx(ticks[ticks.length - 1][1], b[0], b[1] + 20 + (li > n - 3 && last[1] > 0 ? last[1] / mx * L * .64 + 7 : 0), 11, lab, 600, 'middle'); tx('Previous close ' + n2(prev), cx, cy + R * .88, 11.5, dim, 600, 'middle');
   }
   if (sc && IXV !== 'dial') { const [x, y] = pos(sc), W = 152, bx = Math.max(Lx - 6, Math.min(Rx + 6 - W, x - W / 2)), by = Math.max(yT + (P ? 46 : 0), y0 - 46); S += `<line x1="${x}" x2="${x}" y1="${by + 42}" y2="${y1}" stroke="#fff" opacity=".6"/><circle cx="${x}" cy="${y}" r="6" fill="#fff"/><rect x="${bx}" y="${by}" width="${W}" height="42" rx="9" fill="#0c1422" stroke="rgba(255,255,255,.25)"/>`; tx(clk(sc[0]), bx + 10, by + 16, 11, dim); tx(pct(sc[1]), bx + W - 10, by + 16, 11.5, sc[1] < 0 ? IX_DN : IX_UP, 700, 'end', num); tx(n2(pv(sc[1])), bx + 10, by + 34, 15, '#fff', 700, 'start', num); }
   el.style.background = bg; el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" font-family="${IX_F}"><defs>${defs}</defs>${S}</svg>`;
@@ -4498,7 +4503,7 @@ function edgeTint() {
   // when iOS leaves a strip below the page, the home bar sits in that strip: the page needn't keep room for it as well (all slides gain ~26 pt)
   const g0 = edgeGap(), low = g0 >= 34 && g0 < 140; if (document.body.classList.contains('lowgap') !== low) { document.body.classList.toggle('lowgap', low); cityKey = ''; try { cityView(); fxView(); ixSoon(); } catch (e) {} }
   const g = g0, on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? '#070b12' : cityWx() || fxSky() ? '#050a12' : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
-  document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c)); }
+  document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c && !ixSky())); }      // the index slides already end in this colour, and their text would fade under it
 }
 function wxFxUpdate(replay) {
   try { cityView(); } catch (e) { console.warn('city', e); }
