@@ -34,7 +34,8 @@ for (const eng of ENGINES) {
     // at night the app shows only its clock, which would leave nothing to check: use the day's slides then (28 Dec 2026).
     // The S&P slide lives in the US stock mode, so it is added at the end of the round.
     const n = await pg.evaluate(() => { if (mode === 'night') { modeNow = () => 'day'; applyMode(true, true); } applyMode = () => {}; clearInterval(timer);
-      for (const q of ['#sparkSvg', '#spxSvg']) { const s = allSlides.find(x => x.querySelector(q)); if (s && !slides.includes(s)) slides = slides.concat([s]); } return slides.length; });
+      for (const q of ['#sparkSvg', '#spxSvg']) { const s = allSlides.find(x => x.querySelector(q)); if (s && !slides.includes(s)) slides = slides.concat([s]); }
+      if (typeof skOn === 'function' && skOn()) slides = slides.concat(allSlides.filter(s => s._sk && !slides.includes(s))); return slides.length; });      // the stock slides of both markets, also those that found no prices
     console.log(`slides: ${eng} ${look} ${sz} ${n}`); if (n < 5) problems.push({ eng, look, sz, slide: '(page)', bad: ['only ' + n + ' slides to check'] });
     for (let k = 0; k < n; k++) {
       const title = await pg.evaluate(k => { idx = k; show(k); clearInterval(timer); return slides[k].dataset.title || ('slide ' + k); }, k);
@@ -62,7 +63,7 @@ for (const eng of ENGINES) {
       const ix = await pg.evaluate(() => typeof ixSky === 'function' && ixSky() && [IXV, ...IX_VIEWS.map(v => v[0])]);
       if (look === 'ambient' && !ix && /Nifty 50|S&P 500/.test(title)) bad.push('the index views did not come on');
       if (ix) { for (const v of ix.slice(1)) {
-        bad.push(...await pg.evaluate(v => { ixSet(v); const out = [], T = [...document.querySelectorAll('#ixCity text')].map((e, i) => ['text ' + i, e.getBoundingClientRect()]);
+        bad.push(...await pg.evaluate(v => { const real = daylightNow; daylightNow = () => !real(); ixKey = ''; ixView(); daylightNow = real; ixKey = ''; ixSet(v); const out = [], T = [...document.querySelectorAll('#ixCity text')].map((e, i) => ['text ' + i, e.getBoundingClientRect()]);
           if (T.length < 6) out.push(v + ' view: only ' + T.length + ' texts');
           for (const [n, q] of [['switch', '#ixSw'], ['dots', '#bars'], ['gear', '#gearBtn'], ['slide name', '#pill'], ['clock', '.time']]) { const e = document.querySelector(q); if (e) T.push(['[' + n + ']', e.getBoundingClientRect()]); }
           T.forEach(([t, a], i) => { if (a.width && (a.left < 0 || a.right > innerWidth || a.top < 0 || a.bottom > innerHeight)) out.push(v + ' view: off screen ' + t);
@@ -70,6 +71,15 @@ for (const eng of ENGINES) {
           return out.slice(0, 4); }, v));
         await pg.waitForTimeout(150); await pg.screenshot({ path: `shots/${eng}-${look}-${sz}-${String(k).padStart(2, '0')}-${v}.png` }); }
         await pg.evaluate(v => ixSet(v), ix[0]); console.log(`index views checked: ${eng} ${sz} [${title}] ${ix.length - 1}`); }
+      // stock slides in Ambient (one drawing each): by day and by night, no two texts may touch and none may leave the screen (prints a number, never a name or price)
+      const sk = await pg.evaluate(() => typeof skSlide === 'function' && skSlide() ? skSlide()._sk.k : '');
+      if (sk) { for (const day of [true, false]) { bad.push(...await pg.evaluate(day => { const real = daylightNow; daylightNow = () => day; skKey = ''; skView(); applyLight(false); const out = [], w = day ? 'day' : 'night', T = [...document.querySelectorAll('#skCity text:not(.lg)')].map((e, i) => ['text ' + i, e.getBoundingClientRect()]);
+          if (slides[idx].dataset.empty) out.push('stock slide has no prices'); else if (T.length < 6) out.push(w + ': only ' + T.length + ' texts'); if (isLight !== day) out.push(w + ': header has the wrong colours');
+          for (const [n, q] of [['dots', '#bars'], ['gear', '#gearBtn'], ['slide name', '#pill'], ['clock', '.time']]) { const e = document.querySelector(q); if (e) T.push(['[' + n + ']', e.getBoundingClientRect()]); }
+          T.forEach(([t, a], i) => { if (a.width && (a.left < 0 || a.right > innerWidth || a.top < 0 || a.bottom > innerHeight)) out.push(w + ': off screen ' + t);
+            T.slice(i + 1).forEach(([u, c]) => { if (t[0] === '[' && u[0] === '[') return; if (a.left < c.right - 1 && c.left < a.right - 1 && a.top + a.height * .16 < c.bottom - c.height * .16 && c.top + c.height * .16 < a.bottom - a.height * .16) out.push(w + ': ' + t + ' touches ' + u); }); });
+          daylightNow = real; return out.slice(0, 4); }, day)); }
+        await pg.evaluate(() => { skKey = ''; skView(); applyLight(false); }); console.log(`stock slide checked day and night: ${eng} ${sz} [${title}]`); }
       const f = `shots/${eng}-${look}-${sz}-${String(k).padStart(2, '0')}.png`;
       await pg.screenshot({ path: f });
       if (bad.length) { const kn = KNOWN.find(x => (x.look instanceof RegExp ? x.look.test(look) : x.look === look) && sz.includes(x.sz) && x.slide.test(title));
