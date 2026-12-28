@@ -1608,18 +1608,19 @@ html body.amb.wxv2 .wxn .w-hrs{padding-top:clamp(6px,1.2vh,10px);padding-bottom:
 html body.amb.wxv2 .wxn .w-hrs .r{align-items:start;margin-top:3px} html body.amb.wxv2 .wxn .w-hrs .r > div{gap:2px}
 html body.amb.wxv2 .wxn .w-hrs .r span, html body.amb.wxv2 .wxn .w-hrs .r b{line-height:1.2} html body.amb.wxv2 .wxn .w-hrs .r i{display:block;height:1.15em;line-height:1.15}
 /* v25.63: currency numbers sit on the ground of the coin scene, one column each, both ways up */
-html body.amb.fxsky:not(.xmas) .fx{height:100%!important;grid-template-rows:minmax(0,1fr)!important;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))!important;margin:0 var(--mr,0px) 0 var(--ml,0px)}
+/* 28 Dec 2026: coins, then the rates straight on the sky, then the skyline at the bottom (his pick, mockup A) */
+html body.amb.fxsky:not(.xmas) .fx{height:auto!important;grid-template-rows:auto!important;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))!important;margin:var(--nt,30vh) var(--mr,0px) 0 var(--ml,0px);position:relative;padding:8px 0 10px}
 html body.amb.fxsky:not(.xmas) .fx > * + *{border:0!important}
-html body.amb.fxsky:not(.xmas) .fxc{justify-content:flex-start!important;align-items:center!important;gap:0!important;padding:calc(var(--gy,calc(65vh - 52px)) + 7px) 2px 0!important;--fg:#fff;--dim:rgba(255,255,255,.88)}
-html body.amb.fxsky .fx .fx-top{gap:6px;justify-content:center} html body.amb.fxsky .fx .flag{font-size:13px} html body.amb.fxsky .fx .fx-k{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.88);text-align:center;line-height:1.25}
+html body.amb.fxsky:not(.xmas) .fxc{justify-content:flex-start!important;align-items:center!important;gap:0!important;padding:0 2px!important;position:relative;background:none!important;--fg:#fff;--dim:rgba(255,255,255,.88)}
+html body.amb.fxsky .fx .fx-top{gap:6px;justify-content:center} html body.amb.fxsky .fx .flag{font-size:13px} html body.amb.fxsky .fx .fx-k{font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.88);text-align:center;line-height:1.25}
 html body.amb.fxsky .fx .fx-p{font-size:clamp(26px,8.8vh,36px)!important;color:#fff;line-height:1.12}
 html body.amb.fxsky .fx .fx-c{font-size:14px;line-height:1.25} html body.amb.fxsky .fx .fx-c small{display:inline;font-size:1em;font-weight:600;opacity:1;margin:0 0 0 7px} html body.amb.fxsky .fx .fx-c.up{color:#6ee7b7} html body.amb.fxsky .fx .fx-c.down{color:#ff757c}
 html body.amb.fxsky .fx .fxsp{width:auto;margin-top:2px} .fxm{font-family:Manrope,sans-serif;font-size:12.5px;line-height:1.35;color:rgba(255,255,255,.88);text-align:center} .fxm b{font-weight:600} .fxm span::before{content:', '}
 html body.amb.fxsky .fx ~ .mnote{color:rgba(255,255,255,.75);text-align:center;padding:0;font-size:10.5px}
 @media (orientation:landscape){ html body.amb.fxsky .fx ~ .mnote{bottom:0} }
 @media (orientation:portrait){
-  html body.amb.fxsky:not(.xmas) .fxc{padding-top:calc(var(--gy,calc(70vh - 58px)) + 14px)!important}
-  html body.amb.fxsky .fx .flag{display:none} html body.amb.fxsky .fx .fx-p{font-size:clamp(22px,7.2vw,29px)!important;margin:5px 0 4px} html body.amb.fxsky .fx .fx-c{font-size:16px;font-weight:700} html body.amb.fxsky .fx .fx-c small{display:block;font-size:12.5px;margin:2px 0 0}
+  html body.amb.fxsky:not(.xmas) .fx{padding:13px 0 14px}
+  html body.amb.fxsky .fx .flag{display:none} html body.amb.fxsky .fx .fx-p{font-size:clamp(24px,7.9vw,34px)!important;margin:5px 0 4px} html body.amb.fxsky .fx .fx-c{font-size:16px;font-weight:700} html body.amb.fxsky .fx .fx-c small{display:block;font-size:12.5px;margin:2px 0 0}
   html body.amb.fxsky .fx .fxsp{margin-top:9px} .fxm b{display:block;font-size:13px} .fxm span::before{content:''}
 }
 /* the sun box: words and the sun on its path, Ambient only; other themes keep the arrows */
@@ -1740,7 +1741,8 @@ body.amb.light b.hf .hfg{color:#be123c} body.amb:not(.light) b.hf .hfg{color:#ff
 @media (orientation:landscape){ .olk .mk2{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3vw;align-content:start;padding-top:2vh}
   .olk .mk2 .m{border-top:0;padding-top:0} .olk .mk2 .m + .m{border-left:1px solid var(--line);padding-left:3vw} .olk .mk2 .t{font-size:clamp(13px,3.8vh,18px)} }
 </style>
-</head>
+<style>html body.amb.fxsky .fx .fx-c.down{color:#ffb0b0!important} html body.amb.fxsky .fx .fx-c.up{color:#9af5cf!important}
+html body.amb.fxsky .fx .fxc{text-shadow:0 1px 3px rgba(4,20,45,.55),0 0 14px rgba(4,20,45,.45)} html body.amb.fxsky .fx .fx-k,html body.amb.fxsky .fx .fxm{color:#fff!important} html body.amb.fxsky .fx ~ .mnote{color:rgba(255,255,255,.9)!important}</style></head>
 <body>
 <div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="fxCity" aria-hidden="true"></div><div id="ixCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -4266,15 +4268,17 @@ function fxView() {
   const el = document.getElementById('fxCity'); if (!el) return;
   if (document.body) document.body.classList.toggle('fxsky', fxSkyOn());
   const on = fxSky(); el.classList.toggle('on', on); if (!on) return;
-  const w = innerWidth, h = innerHeight, up = h > w, nt = !daylightNow(), gy = Math.round(h * (up ? .7 : .65)), n = FX_LIST.length, cw = w / n, now = FX_LIST.map(c => fxMonth[c] || null);
+  const w = innerWidth, h = innerHeight, up = h > w, nt = !daylightNow(), n = FX_LIST.length, cw = w / n, now = FX_LIST.map(c => fxMonth[c] || null);
   const box = slides[idx].querySelector('.fx'), st = document.querySelector('.stage').getBoundingClientRect();      // the stage, not the slide: the slide may still be moving in
-  box.style.setProperty('--gy', Math.max(0, Math.round(gy - st.top - box.offsetTop)) + 'px'); box.style.setProperty('--ml', -Math.round(st.left + box.parentNode.offsetLeft) + 'px'); box.style.setProperty('--mr', -Math.round(w - st.right) + 'px');
-  const key = [w, h, nt, FX_LIST.join(), now.map(m => m ? m.length + ':' + m[m.length - 1].toFixed(2) + ':' + m[0].toFixed(2) + ':' + m[m.length >> 1].toFixed(2) : '-').join('|')].join();
+  // from the bottom up: the note, the skyline standing on it, the rates, and all that is left for the coins
+  const note = box.parentNode.querySelector('.mnote'), tight = cw < 190, gy = Math.round(st.bottom - (note ? note.offsetHeight : 14) - (up ? 12 : 5)), z = tight ? Math.min(1, cw / 124) : Math.min(.76, h / 560), tall = Math.max(...FX_LIST.map(c => ({ AED: 170, CAD: 154 })[c] || 142)), nT = Math.round(gy - tall * z - (up ? 14 : 4) - box.offsetHeight);
+  box.style.setProperty('--nt', Math.max(0, nT - Math.round(st.top)) + 'px'); box.style.setProperty('--ml', -Math.round(st.left + box.parentNode.offsetLeft) + 'px'); box.style.setProperty('--mr', -Math.round(w - st.right) + 'px');
+  const key = [w, h, nt, gy, nT, FX_LIST.join(), now.map(m => m ? m.length + ':' + m[m.length - 1].toFixed(2) + ':' + m[0].toFixed(2) + ':' + m[m.length >> 1].toFixed(2) : '-').join('|')].join();
   if (key === fxKey) return; fxKey = key; el.textContent = '';
   const add = (c, cls, st) => { c.className = cls; Object.assign(c.style, st); el.appendChild(c); return c; };
-  const y0 = h * (up ? .16 : .215), y1 = h * (up ? .45 : .385), big = Math.max(.8, ...now.flatMap(m => m ? m.map(Math.abs) : [0])) * 1.04, Y = v => (y0 + y1) / 2 - v / big * (y1 - y0) / 2;   // one scale for all coins, in % over the month
+  const R = up ? 29 : 19, y0 = st.top + R + (up ? 12 : 4), y1 = nT - R - (up ? 12 : 5), big = Math.max(.8, ...now.flatMap(m => m ? m.map(Math.abs) : [0])) * 1.04, Y = v => (y0 + y1) / 2 - v / big * (y1 - y0) / 2;   // one scale for all coins, in % over the month
   add(cityCanvas(w, h, g => { const r = cityRnd(5);
-    g.fillStyle = nt ? cityGrad(g, 0, gy, '#050b1f', '#0e1b3d', '#24365f', '#4a5785') : cityGrad(g, 0, gy, '#23598d', '#3f7fb2', '#86b0c8', '#f0d3ac'); g.fillRect(0, 0, w, h);
+    g.fillStyle = nt ? cityGrad(g, 0, gy, '#050b1f', '#0e1b3d', '#24365f', '#4a5785') : (() => { const q = g.createLinearGradient(0, 0, 0, gy), t = (nT + box.offsetHeight) / gy; q.addColorStop(0, '#1b4b7d'); q.addColorStop(nT / gy, '#2a6596'); q.addColorStop(t, '#3a78a6'); q.addColorStop(Math.min(.97, t + .1), '#8fb3c4'); q.addColorStop(1, '#f0d3ac'); return q; })(); g.fillRect(0, 0, w, h);
     if (nt) for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(255,255,255,${.15 + r() * .55})`; fxDot(g, r() * w, r() * gy * .85, .4 + r() * .9); } }), 'cs');
   for (let i = 0; i < 4; i++) { const z = .8 + (i % 3) * .3, a = 175 * z, b = 74 * z, T = (w + a) / (2.2 + (i % 3) * 1.2);
     const c = add(cityCanvas(a, b, g => { g.scale(z, z); g.fillStyle = nt ? '#2b3d6870' : '#ffffff30'; [[24, 46, 24], [58, 33, 33], [98, 42, 27], [128, 49, 18], [74, 45, 28]].forEach(q => fxDot(g, q[0], q[1], q[2])); }), 'cc', { top: h * [.08, .3, .13, .4][i] * (up ? 1 : .8) + 'px', animationDuration: T.toFixed(1) + 's', animationDelay: (-T * [.12, .45, .7, .92][i]).toFixed(1) + 's' });
@@ -4282,15 +4286,14 @@ function fxView() {
   add(cityCanvas(w, h, g => {
     const hill = (y, a, f, p, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 6; x += 6) g.lineTo(x, y + Math.sin(x * f + p) * a + Math.sin(x * f * 2.3 + p * 2) * a * .35); g.lineTo(w, h); g.fill(); };
     hill(gy - 26, 9, .012, 1, nt ? '#22305a' : '#b9b9ae'); hill(gy - 13, 7, .018, 4, nt ? '#18234a' : '#8f9f9c');
-    const tight = cw < 190, z = tight ? Math.min(1.12, cw / 118) : .76;
     FX_LIST.forEach((c, i) => { if (!FX_LAND[c]) return; g.save(); g.beginPath(); g.rect(i ? cw * i - (tight ? 8 : 0) : 0, 0, cw + (tight ? 16 : 0), gy); g.clip(); g.translate(cw * (i + .5) + (tight ? 0 : -cw * .19), gy); g.scale(z, z); g.maxGlow = tight ? 60 : 0; FX_LAND[c](g, nt, tight); g.restore(); });
-    g.fillStyle = cityGrad(g, gy, h, nt ? '#0a1226' : '#23333f', '#070c16'); g.fillRect(0, gy, w, h - gy);
+    g.fillStyle = cityGrad(g, gy, h, nt ? '#1b2850' : '#4d6d78', nt ? '#0f1937' : '#2c4756'); g.fillRect(0, gy, w, h - gy);
     if (now.some(m => m)) { g.setLineDash([4, 7]); g.strokeStyle = '#ffffff80'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(w, Y(0)); g.stroke(); g.setLineDash([]);
       g.font = '600 12.5px Manrope,Arial,sans-serif'; g.shadowColor = 'rgba(5,10,25,.75)'; g.shadowBlur = 14; g.fillStyle = '#fff'; g.fillText('A month ago', up ? 10 : 12, Y(0) + (now[0] && now[0].slice(0, Math.ceil(now[0].length / 2)).reduce((a, b) => a + b, 0) < 0 ? -8 : 18)); g.shadowBlur = 0; }
     now.forEach((m, i) => { if (!m) return; const a = cw * i + (up ? 12 : 28), b = cw * (i + 1) - (up ? 46 : 58), X = k => a + (b - a) * k / (m.length - 1), rise = m[m.length - 1] >= 0;
       g.strokeStyle = rise ? '#8ff0c8' : '#ff8d92'; g.lineCap = 'round'; for (let k = 0; k < m.length - 1; k++) { g.globalAlpha = .3 + .7 * k / m.length; g.lineWidth = 1.4 + 1.6 * k / m.length; g.beginPath(); g.moveTo(X(k), Y(m[k])); g.lineTo(X(k + 1), Y(m[k + 1])); g.stroke(); } g.globalAlpha = 1; g.fillStyle = '#fff'; fxDot(g, a, Y(0), 2.8); });
   }), 'cf');
-  const R = up ? 25 : 19, S = R * 5;
+  const S = R * 5;
   now.forEach((m, i) => { if (!m) return;                    // no history yet: no coin, the numbers below still show
     const c = cityCanvas(S, S, g => { const x = S / 2, y = S / 2; fxGlow(g, x, y, R * 2.4, nt ? '#ffcf66aa' : '#fff0b8a0'); g.fillStyle = '#a86a12'; fxDot(g, x + 2.4, y + 2.4, R); const q = g.createLinearGradient(x - R, y - R, x + R, y + R); q.addColorStop(0, '#fff2b4'); q.addColorStop(.5, '#ffcf4d'); q.addColorStop(1, '#e89a22'); g.fillStyle = q; fxDot(g, x, y, R);
       g.strokeStyle = '#b9781a'; g.lineWidth = 1.8; g.beginPath(); g.arc(x, y, R * .82, 0, Math.PI * 2); g.stroke(); const t = FX_SIGN[FX_LIST[i]] || FX_LIST[i], k = t.length === 1 ? 1.2 : t.length === 2 ? .82 : .8; g.fillStyle = '#7a4708'; g.textAlign = 'center'; g.font = `800 ${R * k}px Arial,sans-serif`; g.fillText(t, x, y + R * (t.length > 2 ? .2 : k * .35)); g.fillStyle = '#ffffff70'; g.beginPath(); g.ellipse(x - R * .45, y - R * .55, R * .3, R * .13, -.7, 0, Math.PI * 2); g.fill(); });
@@ -4534,8 +4537,8 @@ function edgeTint() {
   if (LOOK !== 'ambient') return;
   // when iOS leaves a strip below the page, the home bar sits in that strip: the page needn't keep room for it as well (all slides gain ~26 pt)
   const g0 = edgeGap(), low = g0 >= 34 && g0 < 140; if (document.body.classList.contains('lowgap') !== low) { document.body.classList.toggle('lowgap', low); cityKey = ''; try { cityView(); fxView(); ixSoon(); } catch (e) {} }
-  const g = g0, on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? '#070b12' : cityWx() || fxSky() ? '#050a12' : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
-  document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c && !ixSky())); }      // the index slides already end in this colour, and their text would fade under it
+  const g = g0, on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? '#070b12' : fxSky() ? (daylightNow() ? '#2c4756' : '#0f1937') : cityWx() ? '#050a12' : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
+  document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c && !ixSky() && !fxSky())); }      // the index and currency slides already end in this colour, and their text would fade under it
 }
 function wxFxUpdate(replay) {
   try { cityView(); } catch (e) { console.warn('city', e); }
