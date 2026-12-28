@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.69-2026-12-28">
+<meta name="ticker-version" content="v25.70-2026-12-28">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1600,6 +1600,8 @@ html body.amb.wxv2 .wxn .two{display:flex;flex-direction:row;gap:22px;align-item
   html body.amb.wxv2 .wxn{grid-template-columns:minmax(0,2.35fr) minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(min-content,12.5fr) minmax(0,6.2fr) var(--g3,minmax(0,1fr));
     grid-template-areas:"now air rain" ". . ." "hrs sun days";gap:0 10px}
 }
+/* iPhone Home Screen app: a page exactly as tall as the short height iOS first reports stays short. One status bar taller, and iOS hands over the full screen (growPage). */
+@media (orientation:portrait){ html.grow{min-height:var(--full)} }
 html body.amb.lowgap .app{padding-bottom:8px!important}
 /* 28 Dec 2026: the hour row has set line heights (Manrope's own are tall), so its temperatures always fit above "Next 3 days" */
 html body.amb.wxv2 .wxn .w-hrs{padding-top:clamp(6px,1.2vh,10px);padding-bottom:0} html body.amb.wxv2 .wxn .w-hrs .wlab{line-height:1.2;flex:none}
@@ -3052,7 +3054,15 @@ function renderOutlook() {
   }
   el.innerHTML = '<div class="mk2">' + IN + US + '</div>';
   el.closest('.slide').dataset.title = 'Markets · today & next';
+  fitOutlook();
 }
+// both cards always fit: when the day's text is long, everything on the slide gets a little smaller together
+function fitOutlook() {
+  const m = document.querySelector('#olk .mk2'); if (!m || !m.clientHeight) return;
+  let z = 1; m.style.zoom = ''; while (z > .72 && m.parentNode.scrollHeight > m.parentNode.clientHeight + 1) { z -= .02; m.style.zoom = z.toFixed(2); }
+}
+addEventListener('resize', () => setTimeout(fitOutlook, 200));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitOutlook);
 buildSpxSlide();
 buildWatchSummary('us');   // US stock mode: S&P 500 → US portfolio today → list
 if (pvOn()) buildPv(byName(W_US.filter(x => !/^INDEX/.test(x.sym))), 'Portfolio · US', '#7aa2ff', 'us');
@@ -4498,6 +4508,18 @@ addEventListener('resize', () => setTimeout(() => { try { cityView(); fxView(); 
    part left over, iOS fills it with the page's own colour. So the page takes the colour of the slide's bottom edge, and the slide fades into it. */
 const EDGE = { dark: { nifty:'#085e77', us:'#1c46a6', india:'#0d795a', news:'#2f3a49', gold:'#593f0d' }, light: { nifty:'#8bdffc', us:'#a3cdfd', india:'#79edf1', news:'#b3c0f2', gold:'#d5ed72' } };
 function edgeGap() { if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) return 0; const a = screen.width, b = screen.height; return Math.round((innerHeight > innerWidth ? Math.max(a, b) : Math.min(a, b)) - innerHeight); }
+// ask for the full screen at launch, after turning the phone and on coming back; if iOS doesn't give it, re-measure once, then go back to the short layout (lowgap)
+let growT = 0;
+function growPage() {
+  const R = document.documentElement, short = () => { const g = edgeGap(); return innerHeight > innerWidth && g >= 34 && g < 140; };
+  if (!short()) return;
+  clearTimeout(growT); R.style.setProperty('--full', Math.max(screen.width, screen.height) + 'px'); R.classList.add('grow');
+  growT = setTimeout(() => { if (!short()) return;
+    const a = document.querySelector('.app'); a.style.display = 'none'; void a.offsetHeight; a.style.display = '';
+    growT = setTimeout(() => { if (short()) { R.classList.remove('grow'); scrollTo(0, 0); } }, 1500); }, 1500);
+}
+growPage(); addEventListener('pageshow', growPage); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(growPage, 400); });
+addEventListener('orientationchange', () => setTimeout(growPage, 600));
 function edgeTint() {
   if (LOOK !== 'ambient') return;
   // when iOS leaves a strip below the page, the home bar sits in that strip: the page needn't keep room for it as well (all slides gain ~26 pt)
@@ -4548,7 +4570,7 @@ function noteRestart(why) {          // a short log of self-restarts, shown at t
   } catch (e) {}
 }
 function show(i) {
-  lastShowAt = Date.now(); setTimeout(fitTiles, 60); setTimeout(fitMetals, 80);
+  lastShowAt = Date.now(); setTimeout(fitTiles, 60); setTimeout(fitMetals, 80); setTimeout(fitOutlook, 60);
   try { sessionStorage.setItem('deskTickerSlide', JSON.stringify({ t: slides[i].dataset.title, at: Date.now(), v: VIEW || 'all' })); } catch (e) {}
   allSlides.forEach(s => s.classList.toggle('active', s === slides[i]));
   [...bars.children].forEach((b, k) => {
