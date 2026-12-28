@@ -1431,6 +1431,9 @@ async function jobTech(env) {
       catch (e) { notes.push('mkt ' + ys + ': ' + String(e.message || e).slice(0, 30)); }
     }
   }
+  // India VIX: about a month of daily closes for the Market mood dial (every 3 hours; keeps the last good copy)
+  if (!om.vix || now - om.vix.at > 3 * 3600e3) try { const b = (await ybars('^INDIAVIX', '1mo', '1d')).bars.map(x => [istDayOf(x.t), +x.c.toFixed(2)]); if (b.length > 9) mk.vix = { at: now, d: b }; else notes.push('vix only ' + b.length + ' days'); }
+  catch (e) { notes.push('vix: ' + String(e.message || e).slice(0, 30)); }
   out._mkt = mk; notes.push('market P/E in ' + (mk.in ? mk.in.pe : '-') + ' us ' + (mk.us ? mk.us.pe : '-'));
   await dbPut(env, 'tech', out);
   // counts only (no names) for the live check: how many stocks have dates for the Events tab

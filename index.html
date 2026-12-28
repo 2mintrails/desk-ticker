@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.72-2026-12-28">
+<meta name="ticker-version" content="v25.73-2026-12-28">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -2983,7 +2983,7 @@ else if (pvOn()) buildPv(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in');
 else if (plOn()) { if (ptOn()) buildHeatSlide(W_IN, 'Portfolio map · India', '#ff8a3d', 'in'); buildPortfolioList(byName(W_IN), 'Portfolio · India', '#ff8a3d', 'in'); }   // Indian stock mode only (list or range ladder, 16 a slide)
 else buildGridSlides(byName(W_IN), 'Portfolio · India', '#ff8a3d', '', 6, 'in-only');
 if (!skOn()) buildSectorSlide();   // sectors are always the one slide of ranked bars, whichever portfolio style (Shivam 7 Dec)
-buildMoodSlide();
+if (skOn()) skMoodBuild(); else buildMoodSlide();   // Ambient: the calm-to-nervous dial (28 Dec 2026)
 // one slide that is the morning outlook (2:30–9:15 am) or the evening recap (3:35–8 pm), only in All mode and only on trading days
 function olOn() { return true; }   // every theme (Shivam 7 Dec)
 function olShow() { try { return olShow2(); } catch (e) { return false; } }
@@ -4513,9 +4513,17 @@ function skData(mkt) {
     return { n: st.name, st, sym: st.sym, i, d: d.pct != null && isFinite(d.pct) ? +d.pct : null, p, r: hi && lo && hi > lo && p != null ? Math.max(0, Math.min(100, (p - lo) / (hi - lo) * 100)) : null, g: g && g.cls !== 'mid' ? [PV_SHORT[g.label] || g.label, SK_TAG[g.cls]] : null, m }; });
 }
 // after each price refresh: slides without any price yet stay out of the round
+// Market mood (India): India VIX on a dial, the Nifty range it points to, and how much of the market is up
+function skMoodBuild() { const sec = document.createElement('section'); sec.className = 'slide'; Object.assign(sec.dataset, { title: 'Market mood', accent: '#ffb347', views: 'in', only: '1', ws: 'sk', empty: '1' }); sec._sk = { k: 'mood', mkt: 'in', page: 0, pages: 1 }; document.getElementById('stockSlot').before(sec); }
+function skMood() {
+  const q = tapeData['INDEXNSE:INDIA_VIX'] || {}, v = q.price != null && isFinite(q.price) && +q.price > 0 ? +q.price : null, ch = q.change != null && isFinite(q.change) ? +q.change : null, x = tapeData['INDEXNSE:NIFTY_NEXT_50'] || {}, C = CHARTS.nifty, S1 = skData('sect').filter(a => a.d != null);
+  const h = ((((FEED && FEED.tech) || {})._mkt || {}).vix || {}).d, m = v != null && Array.isArray(h) && h.length > 9 ? h.map(a => +a[1]).filter(a => a > 0).concat(v) : null;      // about a month of daily closes, and now
+  const pv = v != null ? v - (ch || 0) : null, half = pv > 0 && C.prev > 0 ? C.prev * pv / 100 / Math.sqrt(365) : null;      // the usual one-day move, from the last close of VIX and of Nifty
+  return { v, ch, z: v == null ? 0 : v < VIX_GREED ? 0 : v <= VIX_FEAR ? 1 : 2, m, nx: x.pct != null && isFinite(x.pct) ? +x.pct : null, su: S1.filter(a => a.d > .005).length, sn: S1.length, p: C.live != null ? +C.live : null, lo: half ? C.prev - half : null, hi: half ? C.prev + half : null };
+}
 function skFresh() {
   if (!skOn()) return; let ch = false;
-  for (const s of allSlides) if (s._sk) { const L = skData(s._sk.k === 'sect' ? 'sect' : s._sk.mkt), e = s._sk.k === 'range' ? L.filter(x => x.r != null).length < 2 : !L.some(x => x.d != null); if (!!s.dataset.empty !== e) { if (e) s.dataset.empty = '1'; else delete s.dataset.empty; ch = true; } }
+  for (const s of allSlides) if (s._sk) { const L = skData(s._sk.k === 'sect' ? 'sect' : s._sk.mkt), e = s._sk.k === 'mood' ? skMood().v == null : s._sk.k === 'range' ? L.filter(x => x.r != null).length < 2 : !L.some(x => x.d != null); if (!!s.dataset.empty !== e) { if (e) s.dataset.empty = '1'; else delete s.dataset.empty; ch = true; } }
   if (ch && typeof mode !== 'undefined' && mode) applyMode(true);
   skSoon();
 }
@@ -4534,7 +4542,8 @@ function skView() {
   const C = us ? CHARTS.spx : CHARTS.nifty, q = tapeData[us ? 'INDEXSP:.INX' : 'INDEXNSE:NIFTY_50'] || {}, iso = v => new Date(v).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), same = v => iso(v) === iso(Date.now());
   const when = v => (same(v) ? '' : new Date(v).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).replace(',', '') + ', ') + istTime(new Date(v)); let op = false; try { op = C.live != null && dayLine(C).open; } catch (e) {}
   const stat = feedSavedAt ? 'saved copy, ' + when(feedSavedAt) : (op ? 'live' : 'closed') + (q.at ? ', ' + when(q.at) : ''), now = op || (q.at && same(q.at)), td = op || (now && !us) ? ' today' : '';
-  const key = [k, mkt, page, DAY, W0, H0, yT, yB, X0, X1, stat, all.map(x => [x.sym, x.d == null ? '' : x.d.toFixed(2), x.p, x.r == null ? '' : x.r.toFixed(1), x.g && x.g[0], x.m && x.m.length].join(':')).join(), ixView.f].join('|'); if (key === skKey && skWho) return; skKey = key;
+  const M = k === 'mood' ? skMood() : null;
+  const key = [k, mkt, page, DAY, W0, H0, yT, yB, X0, X1, stat, all.map(x => [x.sym, x.d == null ? '' : x.d.toFixed(2), x.p, x.r == null ? '' : x.r.toFixed(1), x.g && x.g[0], x.m && x.m.length].join(':')).join(), M ? JSON.stringify(M) : '', ixView.f].join('|'); if (key === skKey && skWho) return; skKey = key;
   const who = [k, mkt, page].join(); if (who !== skWho) { skWho = who; el.classList.add('anim'); clearTimeout(skAnim); skAnim = setTimeout(() => el.classList.remove('anim'), 2600); }
   let S = '', defs = '', id = 0, nIn = 0; const H = [], num = 'style="font-variant-numeric:tabular-nums;letter-spacing:-.02em"', g = P ? 10 : 9;
   const tx = (v, x, y, f, c = t.ink, b = 600, a = 'start', e = '') => { S += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${f}" fill="${c}" font-weight="${b}" text-anchor="${a}" ${e}>${esc(v)}</text>`; };
@@ -4556,7 +4565,7 @@ function skView() {
     tx(v, X + 13, y2, a, col(x), 700, 'start', num); tx(p, X + W - 13, y2 - 1, b, t.ink, 700, 'end', num); if (low) pill(x, X + 13 + pw0, y2 + 20); close(); hold(X, y, W, H1, x.sym); };      // a long name keeps its line; the tag moves under the numbers
   // title, freshness and how many are up or down
   const up = L.filter(x => x.d > .005).length, dn = L.filter(x => x.d < -.005).length, ty = yT + (P ? 22 : 16), NM = { spot: 'Leaders and laggards', board: us ? 'Where my US stocks stand' : 'Where my stocks stand', cards: (us ? 'My US stocks' : 'All my stocks') + (pages > 1 ? ', ' + (page + 1) + ' of ' + pages : ''), range: 'Near 1-year high or low', sect: 'Sectors, best to worst' }[k];
-  { const bw = P ? 104 : 150, x = X1 - 4 - bw, tot = Math.max(1, up + dn), f = fit(NM, X0 + 4, ty, P ? 19 : 16.5, P ? W - bw - 22 : W * .45), y = ty - 5; if (P) tx(stat, X0 + 4, ty + 15, 11.5, t.dim); else tx(stat, X0 + 14 + ixTw(NM, f, 700), ty, 11.5, t.dim);
+  if (k !== 'mood') { const bw = P ? 104 : 150, x = X1 - 4 - bw, tot = Math.max(1, up + dn), f = fit(NM, X0 + 4, ty, P ? 19 : 16.5, P ? W - bw - 22 : W * .45), y = ty - 5; if (P) tx(stat, X0 + 4, ty + 15, 11.5, t.dim); else tx(stat, X0 + 14 + ixTw(NM, f, 700), ty, 11.5, t.dim);
     if (N) { tx(up + ' up', x, y - 6, 11.5, t.up, 700); tx(dn + ' down', x + bw, y - 6, 11.5, t.dn, 700, 'end'); const a = up && dn ? bw * up / tot : up ? bw : 0; if (a) S += `<rect x="${x}" y="${y}" width="${Math.max(2, a - (dn ? 1.5 : 0))}" height="6" rx="3" fill="${t.U}"/>`; if (dn) S += `<rect x="${x + a + (up ? 1.5 : 0)}" y="${y}" width="${Math.max(2, bw - a - (up ? 1.5 : 0))}" height="6" rx="3" fill="${t.D}"/>`; } }
   const y0 = yT + (P ? 47 : 28), HH = yB - y0;
   if (k === 'spot') { const n = Math.min(3, Math.ceil(N / 2)), A = [L.slice(0, n), L.slice(Math.max(n, N - 3)).reverse()], T = ['Leaders', 'Laggards'].map(v => v + (td || ', last session')), hc = c => c.length < 2 ? 1 : .54;
@@ -4585,6 +4594,26 @@ function skView() {
     Z.forEach((x, i) => { const X = X0 + (i / R | 0) * (cw + g), y = y0 + (i % R) * (ch + gp), m = y + ch / 2, ax = X + cw * (P ? .6 : .62), hw = cw * (P ? .18 : .16); open(); box(X, y, cw, ch, 13); S += `<rect x="${ax - hw}" y="${m - 5}" width="${2 * hw}" height="10" rx="5" fill="${t.trk}" opacity=".55"/>`;
       if (x.d != null && !flat(x)) { const l = Math.max(3, Math.abs(x.d) / mx * hw), a = x.d < 0 ? ax - l : ax, c = lc(x); S += `<rect x="${a}" y="${m - 5}" width="${l}" height="10" rx="5" fill="${c}"/><rect x="${a}" y="${m - 9}" width="${l}" height="18" rx="9" fill="${c}" opacity=".16"/>`; }
       S += `<line x1="${ax}" x2="${ax}" y1="${m - 9}" y2="${m + 9}" stroke="${t.lab}" stroke-opacity=".7"/>`; tx(x.e, X + 11, m + 6, 17); const nx = X + (P ? 40 : 38); fit(x.n, nx, m - 1, P ? 14.5 : 13, ax - hw - nx - 6); tx(x.p != null ? Math.round(x.p).toLocaleString('en-IN') : x.bk ? 'avg of ' + x.bk + ' stocks' : '--', nx, m + (P ? 14 : 12.5), P ? 11 : 10.5, t.lab, 600, 'start', num); tx(x.d == null ? '--' : pc(x), X + cw - 13, m + 5.5, P ? 16 : 14.5, col(x), 700, 'end', num); close(); hold(X, y, cw, ch, x.sym); }); }
+  if (k === 'mood' && M.v != null) {
+    const zc = DAY ? ['#10b981', '#f0a020', '#f43f5e'] : ['#34d399', '#f5b84a', '#fb6b78'], zt = DAY ? ['#047857', '#9a4a06', '#be123c'] : ['#34d399', '#f7c25e', '#ff8a94'], Z = M.z, NAME = ['Calm', 'Normal', 'Nervous'], inr = v => Math.round(v).toLocaleString('en-IN');
+    const V = v => v < VIX_GREED ? Math.max(0, (v - 8) / (VIX_GREED - 8)) / 3 : v <= VIX_FEAR ? 1 / 3 + (v - VIX_GREED) / (VIX_FEAR - VIX_GREED) / 3 : Math.min(1, 2 / 3 + (v - VIX_FEAR) / (VIX_MAX - VIX_FEAR) / 3);
+    const ch = P ? Math.max(70, Math.min(92, HH * .145)) : Math.max(70, Math.min(92, HH * .3)), yL = P ? yB - 8 - ch - 100 : 0, top0 = P ? yT + 44 : yT, sp = (P ? yL - 26 : yB) - top0, r = Math.max(70, Math.min(P ? W / 2 - 34 : W * .19, (sp - 66) / 1.5, 170)), cx = P ? (X0 + X1) / 2 : X0 + r + 22, cy = top0 + (sp - 1.5 * r - 66) / 2 + r + 34;
+    const pt = (f, q) => { const a = (150 + 240 * f) * Math.PI / 180; return [cx + q * Math.cos(a), cy + q * Math.sin(a)]; }, f2 = v => v.toFixed(1), vk = V(M.v), nT = 72, rx = P ? X0 + 4 : cx + r + 46, rw = X1 - rx - (P ? 4 : 0), y1 = P ? yL : (yT + yB - (146 + ch)) / 2 + 46;
+    tx('Market mood', rx, P ? yT + 22 : y1 - 36, P ? 19 : 16.5, t.ink, 700); if (P) tx(stat, rx, yT + 37, 11.5, t.dim); else tx(stat, rx + 10 + ixTw('Market mood', 16.5, 700), y1 - 36, 11.5, t.dim);
+    for (let i = 0; i <= nT; i++) { const f = i / nT, c = zc[f < 1 / 3 - .004 ? 0 : f <= 2 / 3 ? 1 : 2], lit = f <= vk, a = pt(f, r - (lit ? 11 : 6)), b = pt(f, r + (lit ? 11 : 6)); S += `<path d="M${f2(a[0])} ${f2(a[1])}L${f2(b[0])} ${f2(b[1])}" stroke="${c}" stroke-width="3.4" stroke-linecap="round" opacity="${lit ? 1 : .36}"/>`; }
+    if (M.m) { const lo = Math.min(...M.m), hi = Math.max(...M.m), a = pt(V(lo), r - 23), b = pt(V(hi), r - 23); S += `<path d="M${f2(a[0])} ${f2(a[1])}A${f2(r - 23)} ${f2(r - 23)} 0 ${240 * (V(hi) - V(lo)) > 180 ? 1 : 0} 1 ${f2(b[0])} ${f2(b[1])}" fill="none" stroke="${t.lab}" stroke-width="3" stroke-linecap="round"/>`; tx('Past month ' + lo.toFixed(1) + ' to ' + hi.toFixed(1), cx, cy + Math.min(84, r * .6), 12, t.dim, 600, 'middle'); }
+    { const p = pt(vk, r); S += `<circle${op ? ' class="ixp"' : ''} cx="${f2(p[0])}" cy="${f2(p[1])}" r="17" fill="${zc[Z]}" opacity=".28"/><circle cx="${f2(p[0])}" cy="${f2(p[1])}" r="9.5" fill="${zc[Z]}" stroke="#fff" stroke-width="3"/>`; }
+    [[VIX_GREED, 1 / 3], [VIX_FEAR, 2 / 3]].forEach(([n, f]) => { const p = pt(f, r + 25); tx(String(n), p[0], p[1] + 4, 12, t.dim, 700, 'middle'); });
+    { const a = pt(0, r), b = pt(1, r); tx('Calm', a[0] - 4, a[1] + 28, 12.5, zt[0], 700, 'middle'); tx('Normal', cx, cy - r - 23, 12.5, zt[1], 700, 'middle'); tx('Nervous', b[0] + 4, b[1] + 28, 12.5, zt[2], 700, 'middle'); }
+    const big = Math.min(40, r * .28); tx(NAME[Z], cx, cy - 12, big, zt[Z], 700, 'middle'); tx('India VIX ' + M.v.toFixed(2), cx, cy + 14, P ? 17 : 15.5, t.ink, 700, 'middle', num);
+    if (M.ch != null) tx(Math.abs(M.ch) < .005 ? (op ? 'same as last close' : 'same as the day before') : (M.ch < 0 ? '▼ ' : '▲ ') + Math.abs(M.ch).toFixed(2) + (op ? ' since last close' : ' from the day before'), cx, cy + 34, 12, t.dim, 600, 'middle', num);
+    open(); fit(M.v > 24 ? 'Very big swings expected. Investors are worried.' : ['Small swings expected. Investors are relaxed.', 'Ordinary swings expected. Nothing unusual.', 'Big swings expected. Investors are worried.'][Z], rx, y1, P ? 16 : 15, rw); close();
+    if (M.lo != null) { const y = y1 + (P ? 32 : 36), X = f => rx + rw * (.09 + .82 * f), out = M.p == null ? 0 : M.p > M.hi ? 1 : M.p < M.lo ? -1 : 0; open(); tx('Usual Nifty range' + (td ? ' today' : ', last session'), rx, y, 12.5, t.dim); S += `<rect x="${rx}" y="${y + 15}" width="${rw}" height="6" rx="3" fill="${t.trk}"/><rect x="${X(0)}" y="${y + 15}" width="${X(1) - X(0)}" height="6" rx="3" fill="${zc[Z]}"/>`;
+      if (M.p != null) { const x = X(Math.max(-.07, Math.min(1.07, (M.p - M.lo) / (M.hi - M.lo)))); S += `<circle cx="${x}" cy="${y + 18}" r="8" fill="${DAY ? '#fff' : '#0d1730'}"/><circle cx="${x}" cy="${y + 18}" r="5.5" fill="${t.ink}"/>`; tx(out > 0 ? 'Nifty is above it' : out < 0 ? 'Nifty is below it' : 'Nifty ' + inr(M.p), rx + rw / 2, y + 40, 12.5, out > 0 ? t.up : out < 0 ? t.dn : t.dim, 700, 'middle', num); }
+      tx(inr(M.lo), rx, y + 40, 13.5, t.ink, 700, 'start', num); tx(inr(M.hi), rx + rw, y + 40, 13.5, t.ink, 700, 'end', num); close(); }
+    const B = [M.nx != null ? ['Nifty Next 50', dsPct(M.nx), Math.abs(M.nx) < .005 ? t.dim : M.nx < 0 ? t.dn : t.up] : 0, M.sn ? ['Sectors up', M.su + ' of ' + M.sn, t.ink] : 0, N ? ['My stocks up', up + ' of ' + N, t.ink] : 0].filter(Boolean), cw = (rw - (B.length - 1) * 9) / B.length, yc = y1 + (P ? 98 : 104);
+    B.forEach(([a, b, c], i) => { const x = rx + i * (cw + 9); open(); box(x, yc, cw, ch); fit(a, x + 12, yc + ch * .38, 12, cw - 18, t.dim, 600); fit(b, x + 12, yc + ch * .77, 19, cw - 18, c, 700); close(); });
+  }
   el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" font-family="${IX_F}"><defs>${defs}</defs>${S}</svg>`; skHits = H;
 }
 function skAt(x, y) { const h = skHits && skSlide() ? skHits.find(r => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]) : null; return h ? { sym: h[4] } : null; }
