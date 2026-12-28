@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.70-2026-12-28">
+<meta name="ticker-version" content="v25.71-2026-12-28">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -3275,9 +3275,9 @@ function drawSpark() {           // both charts (kept under this name; many plac
 window.addEventListener('resize', drawSpark);
 try { const ro = new ResizeObserver(() => drawSpark()); ro.observe(document.getElementById('sparkSvg')); setTimeout(() => { const x = document.getElementById('spxSvg'); if (x) ro.observe(x); }, 0); } catch (e) {}
 // finger on the Nifty / S&P chart: a line and dot follow it, the big number shows that moment's price and change; lift to go back to live
-// the slide arrows' columns at both edges always move between slides: a finger that starts there never grabs the graph (one that starts on the graph can still slide into them)
-function navEdge(x) { const l = document.getElementById('navPrev').getBoundingClientRect(), r = document.getElementById('navNext').getBoundingClientRect(); return l.width > 0 && (x < l.right + 6 || x > r.left - 6); }
-function chartOf(t, e) { if (ixGeo && ixSky()) return e && t && t.closest && !t.closest('#setWrap, #dsheet, #viewMenu, #ixSw, #bars, .navbtn, .cityPop, #pill') && !navEdge(e.clientX) && ixGeo.hit(e.clientX / ixGeo.z, e.clientY / ixGeo.z) ? { ix: true, c: ixGeo.C } : null;
+// the slide arrows' places at both edges always move between slides: a finger that starts there never grabs the graph (one that starts on the graph can still slide into them)
+function navEdge(x, y) { const l = document.getElementById('navPrev').getBoundingClientRect(), r = document.getElementById('navNext').getBoundingClientRect(); return l.width > 0 && Math.abs(y - (l.top + l.bottom) / 2) < 62 && (x < l.right + 6 || x > r.left - 6); }
+function chartOf(t, e) { if (ixGeo && ixSky()) return e && t && t.closest && !t.closest('#setWrap, #dsheet, #viewMenu, #ixSw, #bars, .navbtn, .cityPop, #pill') && !navEdge(e.clientX, e.clientY) && ixGeo.hit(e.clientX / ixGeo.z, e.clientY / ixGeo.z) ? { ix: true, c: ixGeo.C } : null;
   const svg = t && t.closest && t.closest('#sparkSvg, #spxSvg'); return svg ? { svg, c: svg.id === 'spxSvg' ? CHARTS.spx : CHARTS.nifty } : null; }
 let SCRUB = null;
 function scrubAt(x, y) {
@@ -4340,7 +4340,8 @@ function ixView() {
   const st = document.querySelector('.stage').getBoundingClientRect(), ft = document.getElementById('bars').getBoundingClientRect(), yT = st.top / z, yB = (ft.height ? ft.top : H0 - 30) / z - 11, Lx = Math.max(P ? 22 : 28, st.left / z + 8), Rx = w - Math.max(P ? 22 : 28, w - st.right / z + 8), IW = Rx - Lx;
   sw.style.transform = `scale(${z.toFixed(3)})`; sw.style.right = Math.round(st.right - Rx * z) + 'px'; sw.style.top = Math.round((P ? 8 : 2) * z) + 'px';
   sw.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === IXV));
-  const key = [IXV, W0, H0, yT, yB, Lx, Rx, Q.map(p => p[0] + ':' + p[1].toFixed(3)).join(), now.toFixed(3), prev, stat, sx && sx.price, sx && sx.pct, M && M.trend, M && M.why, hiV, loV, ticks.join(), tailFrom ? 1 : 0, ixView.f].join('|');
+  const na = document.getElementById('navPrev').getBoundingClientRect(), nb = document.getElementById('navNext').getBoundingClientRect(), gx0 = P || !na.width ? Lx : Math.max(Lx, na.right / z + 14), gx1 = P || !nb.width ? Rx : Math.min(Rx, nb.left / z - 14);   // Glow: sideways the line runs between the slide arrows, never behind them or the camera
+  const key = [IXV, gx0, gx1, W0, H0, yT, yB, Lx, Rx, Q.map(p => p[0] + ':' + p[1].toFixed(3)).join(), now.toFixed(3), prev, stat, sx && sx.price, sx && sx.pct, M && M.trend, M && M.why, hiV, loV, ticks.join(), tailFrom ? 1 : 0, ixView.f].join('|');
   if (key === ixKey) return; ixKey = key;
   const dim = 'rgba(226,234,246,.78)', lab = 'rgba(226,234,246,.66)', num = 'style="font-variant-numeric:tabular-nums;letter-spacing:-.025em"';
   const clk = m => istTime(new Date(+sessionStartAt(C) + m * 6e4));
@@ -4381,7 +4382,7 @@ function ixView() {
     bg = `radial-gradient(${P ? '120% 45% at 70% 48%' : '70% 90% at 72% 55%'},${dn ? '#3b1524' : '#0c3b34'} 0%,transparent 72%),linear-gradient(#0a1220,#070b12)`; let gapB;
     if (P) { let y = head(Lx, yT + 38, 60, IW); if (sx) { y += 21; sens(Lx, y); } y0 = y + 38; const Y = why(IW, 150), r = hasR ? rngH + 30 : 0, free = yB - Y.h - r - 30 - y0, H = Math.min(free, 240), g = (free - H) / 3; y1 = y0 + H; gapB = y1 + 30 + g; range(Lx, gapB + 10, IW); Y.draw(Lx, gapB + r + g); }
     else { const y = head(Lx, yT + 2, 44, IW * .5); if (sx) sens(Rx - 178, y - 6); const rw = hasR ? Math.min(230, IW * .32) : 0, Y = why(IW - rw - (rw ? 34 : 0), 80), b = Math.max(Y.h, hasR ? rngH + 8 : 0); y0 = y + (yside() < 0 ? 26 : 14); y1 = yB - b - 26; Y.draw(Lx, yB - b); range(Rx - rw, yB - b + 10, rw); }
-    y1 -= tk; const [X, Y] = scale(0, Rx, y0, y1); for (let i = 0; i < 4; i++) { const y = y0 + (y1 - y0) * i / 3; S += `<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/>`; }
+    y1 -= tk; const [X, Y] = scale(gx0, gx1, y0, y1); for (let i = 0; i < 4; i++) { const y = y0 + (y1 - y0) * i / 3; S += `<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.06)"/>`; }
     flat(X, Y); line(X, Y, Y(0), y0, y1, .42); yest(Rx, Y(0) + yside()); tickRow(X, y1 + 18 + tk);
   } else if (IXV === 'city') {
     let hz, x0 = Lx, x1 = Rx, ks = 1;
@@ -4423,7 +4424,8 @@ function ixView() {
     const W = 152, bx = Math.max(Lx - 6, Math.min(Rx + 6 - W, x - W / 2)), by = Math.max(yT + (P ? 46 : 0), y0 - 46); S += `<line x1="${x}" x2="${x}" y1="${by + 42}" y2="${y1}" stroke="#fff" opacity=".6"/><circle cx="${x}" cy="${y}" r="6" fill="#fff"/><rect x="${bx}" y="${by}" width="${W}" height="42" rx="9" fill="#0c1422" stroke="rgba(255,255,255,.25)"/>`; tx(clk(sc[0]), bx + 10, by + 16, 11, dim); tx(pct(sc[1]), bx + W - 10, by + 16, 11.5, sc[1] < 0 ? IX_DN : IX_UP, 700, 'end', num); tx(n2(pv(sc[1])), bx + 10, by + 34, 15, '#fff', 700, 'start', num); };
   el.style.background = bg; el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" font-family="${IX_F}"><defs>${defs}</defs>${S}</svg><svg class="ixo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" font-family="${IX_F}"></svg>`;
   const top = el.lastChild;
-  ixGeo = { C, z, inv, hit, Q, over(x, y) { const m = inv(x, y); let b = Q[0]; for (const p of Q) if (Math.abs(p[0] - m) < Math.abs(b[0] - m)) b = p; S = ''; tip(b, x); top.innerHTML = S; el.classList.add('scr'); }, clear() { el.classList.remove('scr'); top.innerHTML = ''; } };
+  const xl = IXV === 'dial' ? null : pos(last)[0]; let off = null;      // a finger to the right of the last reading holds the marker there and slides it back from it, so a short morning line is easy to move along
+  ixGeo = { C, z, inv, hit, Q, over(x, y) { if (xl != null) { if (off == null) off = Math.max(0, x - xl); if (x - off > xl) off = x - xl; x -= off; } const m = inv(x, y); let b = Q[0]; for (const p of Q) if (Math.abs(p[0] - m) < Math.abs(b[0] - m)) b = p; S = ''; tip(b, x); top.innerHTML = S; el.classList.add('scr'); }, clear() { off = null; el.classList.remove('scr'); top.innerHTML = ''; } };
 }
 // the shore under the chart: Gateway of India and the Sea Link, or the Statue of Liberty, Empire State and Brooklyn Bridge
 function ixScenery({ w, h, hz, P, dn, us, ks, x0, x1, Rx }) {
