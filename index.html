@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.73-2026-12-28">
+<meta name="ticker-version" content="v25.74-2026-12-28">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -936,6 +936,7 @@
   #ixSw button{position:relative;width:34px;height:28px;padding:0;border:0;border-radius:14px;background:none;color:rgba(226,234,246,.7);display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation} #ixSw button::after{content:'';position:absolute;inset:-9px -1px}
   #ixSw button[aria-pressed=true]{background:rgba(255,255,255,.9);color:#0b1220} #ixSw button:focus-visible{outline:2px solid #7dd3fc} #ixSw svg{width:17px;height:17px}
   body.amb.light .mkt .open{color:#047857} body.amb.light .mkt .shut{color:#be123c}
+  body.amb .skd>*:not(.mevl){display:none!important}   /* v25.74: news and gold/silver are drawn in #skCity too */
   /* v25.72: stock slides (one drawing) and the moving coloured sky behind them and, by day, behind the index slides */
   #skBg,#skCity{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s} #skBg.on,#skCity.on{opacity:1;visibility:visible;transition:opacity .8s ease} body:not(.amb) #skBg,body:not(.amb) #skCity,body.amb.night #skBg,body.amb.night #skCity{display:none}
   #skBg i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.5;animation:skDrift 24s ease-in-out infinite alternate} #skBg:not(.on) i{animation-play-state:paused} #skBg i:nth-child(1){left:-30vmax;top:-26vmax} #skBg i:nth-child(2){right:-36vmax;top:6vmax;animation-duration:31s;animation-direction:alternate-reverse} #skBg i:nth-child(3){left:-34vmax;bottom:-28vmax;animation-duration:36s} #skBg i:nth-child(4){right:-28vmax;bottom:-34vmax;animation-duration:28s;animation-direction:alternate-reverse}
@@ -1923,7 +1924,7 @@ try { if (!localStorage.getItem('deskTickerKey')) ['deskTickerFeed', 'deskTicker
    ("A problem repeatedly occurred"). The ticker has nothing to zoom, so pinch and double-tap zoom are blocked. ---------- */
 (function () { const stop = e => e.preventDefault();
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, stop, { passive: false }));
-  document.addEventListener('touchmove', e => { if (SCRUB || e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', e => { if (SCRUB || SKS || e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault(); }, { passive: false });
 })();
 /* ---------- CRASH GUARD (28 Nov 2026): if the app fails to finish starting twice in a row (iOS runs out of memory on a heavy theme
    and shows a white screen), the next start switches this phone to Ambient with effects off, so it always opens again. ---------- */
@@ -2637,7 +2638,7 @@ function holdCancel() { clearTimeout(HOLD.timer); HOLD.timer = null; if (HOLD.ri
 document.addEventListener('pointerdown', e => {
   holdCancel(); HOLD.fired = false;
   if (e.button > 0) return;
-  if (chartOf(e.target, e) || metalPlotOf(e.target)) return;   // the chart itself scrubs; hold elsewhere on the card
+  if (chartOf(e.target, e) || metalPlotOf(e.target) || skPlotAt(e.target, e)) return;   // the chart itself scrubs; hold elsewhere on the card
   const tg = dsTargetOf(e.target, e); if (!tg) return;
   HOLD.x = e.clientX; HOLD.y = e.clientY;
   const r = document.createElement('div'); r.className = 'holdring'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
@@ -3380,7 +3381,7 @@ function renderGR() {
                                                                                   // (IBJA publishes on working days only)
   const lng = (L, h) => L && L.length >= 10 ? L.map(([iso, v]) => ({ iso, d: dayLbl(iso), v })) : (h || []);
   dipLine('goldW', lng(GR.goldLong, GR.goldHist), 10); dipLine('silverW', lng(GR.silverLong, GR.silverHist), 1);
-  renderEvent(); fitMetals();
+  renderEvent(); fitMetals(); try { skFresh(); } catch (e) {}
   const ibja = /IBJA/.test(GR.src || ''), gs = GR.gsrc || GR.src || '', ss = GR.ssrc || GR.src || '';
   const name = x => /IBJA/.test(x) ? 'IBJA (official, before GST)' : 'GoodReturns Bangalore';
   document.getElementById('mNote').textContent = gs && ss && gs !== ss
@@ -4048,6 +4049,7 @@ function renderNews(news) {
       new Date(at).toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' }) : ''));
     if (!newsReady) { newsReady = true; if (typeof applyMode === 'function' && mode) applyMode(true); }
   }
+  try { skFresh(); } catch (e) {}
 }
 
 /* ---------- UPCOMING EVENTS for your stocks (edit freely; past events hide themselves) ----------
@@ -4515,6 +4517,47 @@ function skData(mkt) {
 // after each price refresh: slides without any price yet stay out of the round
 // Market mood (India): India VIX on a dial, the Nifty range it points to, and how much of the market is up
 function skMoodBuild() { const sec = document.createElement('section'); sec.className = 'slide'; Object.assign(sec.dataset, { title: 'Market mood', accent: '#ffb347', views: 'in', only: '1', ws: 'sk', empty: '1' }); sec._sk = { k: 'mood', mkt: 'in', page: 0, pages: 1 }; document.getElementById('stockSlot').before(sec); }
+// the news slides and gold/silver keep their sections (titles, modes, settings); only the drawing changes
+var SK_NEWS = { newsMK: ['Markets', 'in'], newsWL: ['Watch', 'in'], newsWLU: ['WatchUS', 'us'], newsUS: ['USMarkets', 'us'], newsIN: ['India', 'in'], newsWD: ['World', 'in'], newsLC: ['Local', 'in'] };
+var SK_NC = { Markets: ['📊', 'Market news', '#1d4ed8', '#0e7490'], Watch: ['⭐', 'Portfolio news', '#6d28d9', '#be185d'], WatchUS: ['⭐', 'US portfolio news', '#6d28d9', '#1d4ed8'], USMarkets: ['🇺🇸', 'US market news', '#3730a3', '#0e7490'], India: ['🇮🇳', 'India news', '#c2410c', '#be123c'], World: ['🌍', 'Global news', '#0e7490', '#3730a3'], Local: ['📍', 'Local news', '#047857', '#0e7490'] };
+var skNP = 0, skNT = 0, skPlots = null, SKS = null;
+function skStatic() {
+  const on = (sec, o) => { if (!sec) return; sec._sk = o; sec.dataset.ws = 'sk'; sec.dataset.empty = '1'; sec.classList.add('skd'); };
+  for (const id in SK_NEWS) { const e = document.getElementById(id); on(e && e.closest('.slide'), { k: 'news', mkt: SK_NEWS[id][1], page: SK_NEWS[id][0], pages: 1 }); }
+  on(document.querySelector('.slide.bull'), { k: 'gold', mkt: 'in', page: 0, pages: 1 });
+}
+if (skOn()) skStatic();
+function skNews(src) {
+  const N = (FEED && FEED.news) || {}, B = (src === 'Local' && away ? LOCAL_HERE : N[src]) || {}, now = Date.now();
+  let L = (B.items || []).map(x => { const t = String(x.t || '').trim(), k = t.lastIndexOf(' - '); return { t: k > 20 ? t.slice(0, k) : t, s: k > 20 ? t.slice(k + 3) : '', u: /^https?:\/\//i.test(x.u || '') ? x.u : '', at: x.at > 1e12 && x.at < now + 6e5 ? +x.at : null, sym: x.sym, tick: x.tick, kind: x.kind, label: x.label }; }).filter(x => x.t).slice(0, /Watch|Local/.test(src) ? 8 : 7);
+  if (src === 'Local' && L.every(x => x.at)) L.sort((a, b) => b.at - a.at);      // newest first here too (a small city's own papers used to come first)
+  return { L, at: B.at || null, city: B.city || '' };
+}
+function skAgo(t) { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+// gold per 10 g and silver per kg: price, change, and the last month and three months of daily rates
+function skGold() {
+  if (!GR || !(GR.gold > 0) || !(GR.silver > 0)) return null;
+  const one = (name, w, div, p, c, L, h, mult, iso) => { const all = (L && L.length >= 10 ? L.map(([i, v]) => ({ iso: i, v: v * mult })) : (h || []).map(x => ({ iso: x.iso, v: x.v * mult }))).filter(x => x.v > 0 && x.iso), o = { name, w, p, g: p / div, d: c != null && isFinite(c) ? c : null, iso, m: null };
+    if (all.length < 5) return o; const end = Date.parse(all[all.length - 1].iso), wi = d => all.filter(x => Date.parse(x.iso) > end - d * 864e5), m = wi(31), q = wi(92).map(x => x.v), last = m[m.length - 1].v; if (m.length < 3) return o;
+    const avg = m.reduce((a, x) => a + x.v, 0) / m.length, vs = (last - avg) / avg * 100, lo = Math.min(...q), hi = Math.max(...q), days = (end - Date.parse(wi(92)[0].iso)) / 864e5;
+    return Object.assign(o, { m, avg, last, mo: (last - m[0].v) / m[0].v * 100, lo, hi, pos: hi > lo ? (last - lo) / (hi - lo) : .5, per: days >= 80 ? '3-month' : Math.max(1, Math.round(days / 7)) + '-week', kind: vs <= -1.5 ? 0 : vs >= 1.5 ? 2 : 1 }); };
+  const iso = h => h && h.length ? h[h.length - 1].iso : '', ib = x => /IBJA/.test(x || ''), gs = ib(GR.gsrc || GR.src), ss = ib(GR.ssrc || GR.src), nm = x => x ? 'IBJA, before GST' : 'GoodReturns Bengaluru', e = document.getElementById('mEvent');
+  return { a: [one('Gold 24K', '10 g', 10, GR.gold * 10, GR.goldChg == null ? null : GR.goldChg * 10, GR.goldLong, GR.goldHist, 10, iso(GR.goldHist)), one('Silver', '1 kg', 1000, GR.silver, GR.silverChg, GR.silverLong, GR.silverHist, 1, iso(GR.silverHist))],
+    src: gs === ss ? nm(gs) + (GR.date ? ', ' + GR.date : '') : 'Gold: ' + (gs ? 'IBJA' : 'GoodReturns') + ' · Silver: ' + (ss ? 'IBJA' : 'GoodReturns'),
+    ev: e && !e.hidden ? [((e.querySelector('.mt') || e).textContent || '').trim(), ((e.querySelector('.md') || {}).textContent || '').trim(), /now|soon/.test(e.className)] : null };
+}
+// a finger on the gold or silver line: that day's date and price; lift to go back
+function skPlotAt(t, e) { if (!skPlots || !skSlide() || !t || !t.closest || !t.closest('.slide') || navEdge(e.clientX, e.clientY)) return null; return skPlots.find(p => e.clientX >= p.x && e.clientX <= p.x + p.w && e.clientY >= p.y && e.clientY <= p.y + p.h) || null; }
+function skScrub(x) { const p = SKS; if (!p) return; let b = 0; p.px.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(p.px[b] - x)) b = i; }); if (p.i === b) return; p.i = b; p.draw(b); }
+document.addEventListener('pointerdown', e => { if (mode === 'night' || e.button > 0) return; const p = skPlotAt(e.target, e); if (!p) return; SKS = p; p.i = -1; clearInterval(timer); clearTimeout(resumeTimer); document.body.classList.add('paused'); try { e.target.setPointerCapture(e.pointerId); } catch (x) {} skScrub(e.clientX); }, true);
+document.addEventListener('pointermove', e => { if (SKS) { e.preventDefault(); skScrub(e.clientX); } }, true);
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => { if (!SKS) return; SKS = null; skKey = ''; swiped = true; setTimeout(() => swiped = false, 600); try { skView(); } catch (e) {}
+  if (!locked) { clearTimeout(resumeTimer); resumeTimer = setTimeout(() => { document.body.classList.remove('paused'); next(); start(); }, 15000); } }, true));
+// tap a headline: the article opens in a new tab. Tap the coming event: the list of dates
+document.addEventListener('click', e => { if (mode === 'night' || !skHits || !skSlide() || !e.target.closest || !e.target.closest('.slide') || e.target.closest('.mevl') || navEdge(e.clientX, e.clientY) || HOLD.fired) return;
+  if (!document.getElementById('cityPop').hidden || !document.getElementById('viewMenu').hidden && document.getElementById('viewMenu').getBoundingClientRect().height) return;
+  const h = skHits.find(r => (r[5] || r[6]) && e.clientX >= r[0] && e.clientX <= r[0] + r[2] && e.clientY >= r[1] && e.clientY <= r[1] + r[3]); if (!h) return;
+  e.stopPropagation(); if (swiped) { swiped = false; return; } if (h[6]) { document.getElementById('mEvent').click(); return; } window.open(h[5], '_blank', 'noopener'); }, true);
 function skMood() {
   const q = tapeData['INDEXNSE:INDIA_VIX'] || {}, v = q.price != null && isFinite(q.price) && +q.price > 0 ? +q.price : null, ch = q.change != null && isFinite(q.change) ? +q.change : null, x = tapeData['INDEXNSE:NIFTY_NEXT_50'] || {}, C = CHARTS.nifty, S1 = skData('sect').filter(a => a.d != null);
   const h = ((((FEED && FEED.tech) || {})._mkt || {}).vix || {}).d, m = v != null && Array.isArray(h) && h.length > 9 ? h.map(a => +a[1]).filter(a => a > 0).concat(v) : null;      // about a month of daily closes, and now
@@ -4523,7 +4566,7 @@ function skMood() {
 }
 function skFresh() {
   if (!skOn()) return; let ch = false;
-  for (const s of allSlides) if (s._sk) { const L = skData(s._sk.k === 'sect' ? 'sect' : s._sk.mkt), e = s._sk.k === 'mood' ? skMood().v == null : s._sk.k === 'range' ? L.filter(x => x.r != null).length < 2 : !L.some(x => x.d != null); if (!!s.dataset.empty !== e) { if (e) s.dataset.empty = '1'; else delete s.dataset.empty; ch = true; } }
+  for (const s of allSlides) if (s._sk) { const L = skData(s._sk.k === 'sect' ? 'sect' : s._sk.mkt), e = s._sk.k === 'news' ? !skNews(s._sk.page).L.length : s._sk.k === 'gold' ? !skGold() : s._sk.k === 'mood' ? skMood().v == null : s._sk.k === 'range' ? L.filter(x => x.r != null).length < 2 : !L.some(x => x.d != null); if (!!s.dataset.empty !== e) { if (e) s.dataset.empty = '1'; else delete s.dataset.empty; ch = true; } }
   if (ch && typeof mode !== 'undefined' && mode) applyMode(true);
   skSoon();
 }
@@ -4532,9 +4575,10 @@ function skSoon() { clearTimeout(skWait); skWait = setTimeout(() => { try { skVi
 function skSky(on, th) { const el = document.getElementById('skBg'); if (!el) return; el.classList.toggle('on', !!on); if (!on || el.dataset.th === th) return; el.dataset.th = th; const t = SK_TH[th]; el.style.background = t.bg; el.style.setProperty('--end', t.end); el.querySelectorAll('i').forEach((e, i) => { e.style.background = `radial-gradient(closest-side,${t.bl[i]},transparent)`; }); }
 function skView() {
   const el = document.getElementById('skCity'); if (!el) return;
+  if (SKS) { if (skSlide() && skSlide()._sk.k === 'gold') return; SKS = null; }      // a finger is on the line: redraw when it lifts
   const s = skSlide(), DAY = daylightNow(); el.classList.toggle('on', !!s);
   skSky(s || (ixSky() && DAY && IXV !== 'city'), DAY ? 'day' : 'night');
-  if (!s) { skHits = null; skWho = ''; return; }
+  if (!s) { skHits = null; skPlots = null; skWho = ''; clearInterval(skNT); return; }
   const { k, mkt, page, pages } = s._sk, us = mkt === 'us', t = SK_TH[DAY ? 'day' : 'night'], W0 = innerWidth, H0 = innerHeight, P = H0 > W0, z = P ? Math.max(.6, Math.min(W0 / 396, H0 / 780)) : Math.max(.6, Math.min(H0 / 396, W0 / 800)), w = W0 / z, h = H0 / z;
   const st = document.querySelector('.stage').getBoundingClientRect(), ft = document.getElementById('bars').getBoundingClientRect(), gr = document.getElementById('gearBtn').getBoundingClientRect(), yT = st.top / z, yB = Math.min((ft.height ? ft.top : H0 - 30), gr.height ? gr.top + 4 : H0) / z - 7;
   const na = document.getElementById('navPrev').getBoundingClientRect(), nb = document.getElementById('navNext').getBoundingClientRect(), X0 = Math.max(P ? 16 : 24, st.left / z + 2, !P && na.width ? na.right / z + 8 : 0), X1 = Math.min(w - (P ? 16 : 24), st.right / z - 2, !P && nb.width ? nb.left / z - 8 : w), W = X1 - X0;
@@ -4542,8 +4586,10 @@ function skView() {
   const C = us ? CHARTS.spx : CHARTS.nifty, q = tapeData[us ? 'INDEXSP:.INX' : 'INDEXNSE:NIFTY_50'] || {}, iso = v => new Date(v).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), same = v => iso(v) === iso(Date.now());
   const when = v => (same(v) ? '' : new Date(v).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).replace(',', '') + ', ') + istTime(new Date(v)); let op = false; try { op = C.live != null && dayLine(C).open; } catch (e) {}
   const stat = feedSavedAt ? 'saved copy, ' + when(feedSavedAt) : (op ? 'live' : 'closed') + (q.at ? ', ' + when(q.at) : ''), now = op || (q.at && same(q.at)), td = op || (now && !us) ? ' today' : '';
-  const M = k === 'mood' ? skMood() : null;
-  const key = [k, mkt, page, DAY, W0, H0, yT, yB, X0, X1, stat, all.map(x => [x.sym, x.d == null ? '' : x.d.toFixed(2), x.p, x.r == null ? '' : x.r.toFixed(1), x.g && x.g[0], x.m && x.m.length].join(':')).join(), M ? JSON.stringify(M) : '', ixView.f].join('|'); if (key === skKey && skWho) return; skKey = key;
+  const M = k === 'mood' ? skMood() : k === 'news' ? skNews(page) : k === 'gold' ? skGold() : null; if (k === 'gold' && !M) { el.classList.remove('on'); return; }
+  if (skWho !== [k, mkt, page].join()) { skNP = 0; clearInterval(skNT); if (k === 'news') skNT = setInterval(() => { skNP++; skSoon(); }, SLIDE_SECONDS * 500); }      // more stories than fit: the list changes halfway
+  const mins = k === 'news' ? Math.floor(Date.now() / 3e5) + ':' + skNP + ':' + M.L.map(x => x.sym && wsData && wsData[x.sym] ? (+wsData[x.sym].pct).toFixed(1) : '').join() : '';
+  const key = [k, mkt, page, DAY, W0, H0, yT, yB, X0, X1, stat, all.map(x => [x.sym, x.d == null ? '' : x.d.toFixed(2), x.p, x.r == null ? '' : x.r.toFixed(1), x.g && x.g[0], x.m && x.m.length].join(':')).join(), M ? JSON.stringify(M) : '', mins, ixView.f].join('|'); if (key === skKey && skWho) return; skKey = key;
   const who = [k, mkt, page].join(); if (who !== skWho) { skWho = who; el.classList.add('anim'); clearTimeout(skAnim); skAnim = setTimeout(() => el.classList.remove('anim'), 2600); }
   let S = '', defs = '', id = 0, nIn = 0; const H = [], num = 'style="font-variant-numeric:tabular-nums;letter-spacing:-.02em"', g = P ? 10 : 9;
   const tx = (v, x, y, f, c = t.ink, b = 600, a = 'start', e = '') => { S += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${f}" fill="${c}" font-weight="${b}" text-anchor="${a}" ${e}>${esc(v)}</text>`; };
@@ -4565,7 +4611,7 @@ function skView() {
     tx(v, X + 13, y2, a, col(x), 700, 'start', num); tx(p, X + W - 13, y2 - 1, b, t.ink, 700, 'end', num); if (low) pill(x, X + 13 + pw0, y2 + 20); close(); hold(X, y, W, H1, x.sym); };      // a long name keeps its line; the tag moves under the numbers
   // title, freshness and how many are up or down
   const up = L.filter(x => x.d > .005).length, dn = L.filter(x => x.d < -.005).length, ty = yT + (P ? 22 : 16), NM = { spot: 'Leaders and laggards', board: us ? 'Where my US stocks stand' : 'Where my stocks stand', cards: (us ? 'My US stocks' : 'All my stocks') + (pages > 1 ? ', ' + (page + 1) + ' of ' + pages : ''), range: 'Near 1-year high or low', sect: 'Sectors, best to worst' }[k];
-  if (k !== 'mood') { const bw = P ? 104 : 150, x = X1 - 4 - bw, tot = Math.max(1, up + dn), f = fit(NM, X0 + 4, ty, P ? 19 : 16.5, P ? W - bw - 22 : W * .45), y = ty - 5; if (P) tx(stat, X0 + 4, ty + 15, 11.5, t.dim); else tx(stat, X0 + 14 + ixTw(NM, f, 700), ty, 11.5, t.dim);
+  if (k !== 'mood' && k !== 'news' && k !== 'gold') { const bw = P ? 104 : 150, x = X1 - 4 - bw, tot = Math.max(1, up + dn), f = fit(NM, X0 + 4, ty, P ? 19 : 16.5, P ? W - bw - 22 : W * .45), y = ty - 5; if (P) tx(stat, X0 + 4, ty + 15, 11.5, t.dim); else tx(stat, X0 + 14 + ixTw(NM, f, 700), ty, 11.5, t.dim);
     if (N) { tx(up + ' up', x, y - 6, 11.5, t.up, 700); tx(dn + ' down', x + bw, y - 6, 11.5, t.dn, 700, 'end'); const a = up && dn ? bw * up / tot : up ? bw : 0; if (a) S += `<rect x="${x}" y="${y}" width="${Math.max(2, a - (dn ? 1.5 : 0))}" height="6" rx="3" fill="${t.U}"/>`; if (dn) S += `<rect x="${x + a + (up ? 1.5 : 0)}" y="${y}" width="${Math.max(2, bw - a - (up ? 1.5 : 0))}" height="6" rx="3" fill="${t.D}"/>`; } }
   const y0 = yT + (P ? 47 : 28), HH = yB - y0;
   if (k === 'spot') { const n = Math.min(3, Math.ceil(N / 2)), A = [L.slice(0, n), L.slice(Math.max(n, N - 3)).reverse()], T = ['Leaders', 'Laggards'].map(v => v + (td || ', last session')), hc = c => c.length < 2 ? 1 : .54;
@@ -4614,9 +4660,55 @@ function skView() {
     const B = [M.nx != null ? ['Nifty Next 50', dsPct(M.nx), Math.abs(M.nx) < .005 ? t.dim : M.nx < 0 ? t.dn : t.up] : 0, M.sn ? ['Sectors up', M.su + ' of ' + M.sn, t.ink] : 0, N ? ['My stocks up', up + ' of ' + N, t.ink] : 0].filter(Boolean), cw = (rw - (B.length - 1) * 9) / B.length, yc = y1 + (P ? 98 : 104);
     B.forEach(([a, b, c], i) => { const x = rx + i * (cw + 9); open(); box(x, yc, cw, ch); fit(a, x + 12, yc + ch * .38, 12, cw - 18, t.dim, 600); fit(b, x + 12, yc + ch * .77, 19, cw - 18, c, 700); close(); });
   }
-  el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" font-family="${IX_F}"><defs>${defs}</defs>${S}</svg>`; skHits = H;
+  const PL = [];
+  const wrap = (v, f, b, W1) => { const o = []; let l = ''; for (let d of String(v).split(/\s+/)) { while (ixTw(d, f, b) > W1 && d.length > 4) { let c = d.length - 1; while (c > 3 && ixTw(d.slice(0, c), f, b) > W1) c--; if (l) { o.push(l); l = ''; } o.push(d.slice(0, c)); d = d.slice(c); } const q = l ? l + ' ' + d : d; if (l && ixTw(q, f, b) > W1) { o.push(l); l = d; } else l = q; } if (l) o.push(l); return o; };
+  const clip = (l, n, f, b, W1) => { if (l.length <= n) return l; l = l.slice(0, n); let e = l[n - 1]; while (e.length > 2 && ixTw(e + '…', f, b) > W1) e = e.slice(0, -1).trim(); l[n - 1] = e + '…'; return l; };
+  if (k === 'news') {
+    const [ic, nm, c1, c2] = SK_NC[page], L1 = M.L, n = L1.length, T0 = page === 'Local' && M.city ? M.city + ' news' : nm, upd = feedSavedAt ? 'saved copy, ' + when(feedSavedAt) : M.at ? 'updated ' + when(M.at) : '';
+    // who the story is about (your stock and its move today) or which paper; then how long ago
+    const meta = (x, X, y, f, on, W1) => { const c = on ? 'rgba(255,255,255,.9)' : t.lab, a = x.at && !on ? skAgo(x.at) : ''; let q = X; if (!on && (x.sym && x.tick || x.label)) y += 2.5;
+      if (x.sym && x.kind !== 'sec' && x.tick) { const A = mkt === 'us' ? W_US : W_IN, i = A.findIndex(v => v.sym === x.sym), r = f * .8, d = wsData && wsData[x.sym] && wsData[x.sym].pct, has = d != null && isFinite(d); let nm1 = i >= 0 ? A[i].name : x.tick; const pw = has ? ixTw(pc1({ d: +d }), f + 1, 700) + 7 : 0; while (nm1.length > 4 && 2 * r + 13 + ixTw(nm1, f + 1, 700) + pw > W1) nm1 = nm1.slice(0, -1);
+        if (i >= 0) { logo({ st: A[i], i }, X + r, y - f * .35, r); q += 2 * r + 6; } tx(nm1, q, y, f + 1, on ? '#fff' : t.ink, 700); q += ixTw(nm1, f + 1, 700) + 7; if (has) { tx(pc1({ d: +d }), q, y, f + 1, on ? '#fff' : Math.abs(d) < .05 ? t.dim : d < 0 ? t.dn : t.up, 700, 'start', num); q += pw; } }
+      else if (x.kind === 'sec' && x.label) { const lw = ixTw(x.label, f, 700) + 14; S += `<rect x="${X}" y="${y - f - .5}" width="${lw}" height="${f + 6}" rx="${(f + 6) / 2}" fill="${on ? 'rgba(255,255,255,.2)' : c1}" fill-opacity="${on ? 1 : DAY ? .13 : .5}"/>`; tx(x.label, X + 7, y, f, on || !DAY ? '#fff' : c1, 700); q += lw + 7; }
+      let v = [x.s, a].filter(Boolean).join(' · '); if (q > X && ixTw(v, f, 600) > X + W1 - q) v = a; if (q === X) while (v.length > 6 && ixTw(v, f, 600) > W1) v = a && v !== a ? a : v.slice(0, -1); if (v && ixTw(v, f, 600) <= X + W1 - q) tx(v, q, y, f, c); };
+    const y2 = yT + (P ? 47 : 26), HN = yB - y2, LW = P || n < 2 ? W : Math.min(330, W * .43), LH = P && n > 1 ? Math.max(168, Math.min(236, HN * .34)) : HN, A = L1[0];
+    const rx = P ? X0 : X0 + LW + 11, rw = X1 - rx, ry = P ? y2 + LH + g : y2, RH = yB - ry - 8, R = L1.slice(1), gap = P ? 14 : 12; let rf = P ? 14.5 : 14, pgs = [];
+    const lay = () => R.map(x => { const l = clip(wrap(x.t, rf, 650, rw - 32), 3, rf, 650, rw - 32); return { x, l, h: l.length * rf * 1.27 + (x.sym || x.label ? 18.5 : 16) + gap }; });
+    let Z = lay(); const all1 = () => Z.reduce((a, b) => a + b.h, 0) <= RH; while (!all1() && rf > 13.5) { rf -= .5; Z = lay(); }
+    if (all1()) pgs = [Z]; else { rf = P ? 15 : 14.5; Z = lay(); const take = a => { const o = []; let u = 0; for (const z1 of a) { if (o.length && u + z1.h > RH) break; o.push(z1); u += z1.h; } return o; }; const a = take(Z), b = take(Z.slice().reverse()).reverse(); pgs = a.length < Z.length ? [a, b] : [a]; }      // two halves of the slide's time; the second shows the rest
+    const pi = skNP % pgs.length, Q = pgs[pi];
+    const tw0 = fit(ic + ' ' + T0, X0 + 4, yT + (P ? 22 : 16), P ? 19 : 16.5, P ? W - 70 : W * .5); if (P) tx(upd, X0 + 4, yT + 37, 11.5, t.dim); else tx(upd, X0 + 14 + ixTw(ic + ' ' + T0, tw0, 700), yT + 16, 11.5, t.dim);
+    if (pgs.length > 1) for (let i = 0; i < 2; i++) S += `<rect x="${X1 - 4 - (2 - i) * 20}" y="${yT + (P ? 14 : 10)}" width="16" height="5" rx="2.5" fill="${i === pi ? t.ink : t.trk}"/>`;
+    defs += `<linearGradient id="skl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><clipPath id="sklc"><rect x="${X0}" y="${y2}" width="${LW}" height="${LH}" rx="20"/></clipPath>`;
+    open(); S += `<rect x="${X0}" y="${y2}" width="${LW}" height="${LH}" rx="20" fill="url(#skl)"/><g clip-path="url(#sklc)" fill="#fff"><circle cx="${X0 + LW - 26}" cy="${y2 + 18}" r="92" opacity=".09"/><circle cx="${X0 + LW + 8}" cy="${y2 + LH - 6}" r="74" opacity=".08"/></g>`;
+    const newest = A.at && L1.every(x => !x.at || x.at <= A.at); tx((newest || !/Watch/.test(page) ? 'Latest' : 'Latest on my stocks') + (A.at ? ' · ' + skAgo(A.at) : ''), X0 + 18, y2 + 28, 13, 'rgba(255,255,255,.92)', 700);
+    { let f = P ? 27 : 23, l; const room = LH - 82; do { l = wrap(A.t, f, 700, LW - 36); if (l.length * f * 1.24 <= room) break; f -= .5; } while (f > 15); l = clip(l, Math.max(1, Math.floor(room / (f * 1.24))), f, 700, LW - 36); l.forEach((v, i) => tx(v, X0 + 18, y2 + 36 + f + i * f * 1.24, f, '#fff', 700)); meta(A, X0 + 18, y2 + LH - 17, 12.5, 1, LW - 36); } close();
+    if (A.u) H.push([X0 * z, y2 * z, LW * z, LH * z, null, A.u]);
+    if (Q.length) { const slack = Math.min(P ? 34 : 26, (RH + 8 - Q.reduce((a, b) => a + b.h, 0)) / Q.length), used = Q.reduce((a, b) => a + b.h + slack, 0); box(rx, ry, rw, P ? used : yB - ry, 20); let y = ry + (P ? 0 : (yB - ry - used) / 2);
+      Q.forEach((q, i) => { const hh = q.h + slack; open(); if (i) S += `<line x1="${rx + 16}" x2="${rx + rw - 16}" y1="${y}" y2="${y}" stroke="${t.edge}"/>`; const y3 = y + (hh - q.h + gap) / 2; q.l.forEach((v, j) => tx(v, rx + 16, y3 + rf * .95 + j * rf * 1.27, rf, t.ink, 650)); meta(q.x, rx + 16, y3 + q.l.length * rf * 1.27 + 11.5, 11.5, 0, rw - 32); close(); if (q.x.u) H.push([rx * z, y * z, rw * z, hh * z, null, q.x.u]); y += hh; }); }
+  }
+  if (k === 'gold') {
+    const mc = DAY ? ['#c98a12', '#64748b'] : ['#f5c451', '#cbd5e1'], mt = DAY ? ['#7c5200', '#3f4f66'] : ['#f7cf6b', '#dbe4ef'], rs = v => '₹' + Math.round(v).toLocaleString('en-IN'), dl = i => new Date(i + 'T12:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }), ev = M.ev;
+    fit('Gold and silver', X0 + 4, yT + (P ? 22 : 16), P ? 19 : 16.5, W * .5); tx(M.src, P ? X0 + 4 : X0 + 14 + ixTw('Gold and silver', 16.5, 700), yT + (P ? 37 : 16), 11.5, t.dim);
+    const y2 = yT + (P ? 47 : 26), eh = ev && ev[0] ? (P ? 44 : 30) : 0, yE = yB - eh, HT = (eh ? yE - g : yB) - y2, cw = P ? W : (W - g) / 2, chh = P ? (HT - g) / 2 : HT;
+    M.a.forEach((I, i) => { const x = P ? X0 : X0 + i * (cw + g), y = P ? y2 + i * (chh + g) : y2, p = 16, xr = x + cw - p, f = P ? 36 : 29, yp = y + (P ? 66 : 60); open(); box(x, y, cw, chh, 20);
+      tx(I.name, x + p, y + 27, P ? 16 : 15, mt[i], 700); tx(I.w, x + p + ixTw(I.name, P ? 16 : 15, 700) + 7, y + 27, 12.5, t.lab);
+      if (I.m) { const v = ['A dip', 'Around its usual', 'Pricey'][I.kind], c = [t.up, t.dim, DAY ? '#9a4a06' : '#f7c25e'][I.kind], pw = ixTw(v, 12, 700) + 18; S += `<rect x="${xr - pw}" y="${y + 12}" width="${pw}" height="21" rx="10.5" fill="${c}" fill-opacity="${DAY ? .13 : .2}"/>`; tx(v, xr - pw / 2, y + 26.8, 12, c, 700, 'middle'); }
+      S += `<g id="skg${i}">`; tx(rs(I.p), x + p, yp, f, t.ink, 700, 'start', num); const td1 = I.iso && same(Date.parse(I.iso + 'T12:00:00+05:30')) ? ' today' : I.iso ? ' on ' + dl(I.iso) : '';
+      if (I.d != null) tx(Math.abs(I.d) < 1 ? 'no change' + td1 : (I.d < 0 ? '▼ ' : '▲ ') + rs(Math.abs(I.d)) + td1, xr, yp - 13, 13.5, Math.abs(I.d) < 1 ? t.dim : I.d < 0 ? t.dn : t.up, 700, 'end', num); tx(rs(I.g) + ' a gram', xr, yp + 4, 12, t.dim, 600, 'end', num); S += `</g><g id="skh${i}"></g>`;
+      if (!I.m) { tx('Not enough days of rates for a graph yet', x + p, yp + 34, 12.5, t.lab); close(); return; }
+      const v = I.m.map(q => q.v), nn = v.length, lo = Math.min(...v, I.avg), hi = Math.max(...v, I.avg), gx = x + p, gw = cw - 2 * p - 8, gy = yp + 20, gh = y + chh - (P ? 66 : 60) - gy, Y = q => gy + gh - (hi > lo ? (q - lo) / (hi - lo) : .5) * gh, t0 = Date.parse(I.m[0].iso), t1 = Date.parse(I.m[nn - 1].iso), X = j => gx + gw * (t1 > t0 ? (Date.parse(I.m[j].iso) - t0) / (t1 - t0) : 1), pp = v.map((q, j) => [X(j), Y(q)]), dd = 'M' + pp.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L'), e = pp[nn - 1];
+      defs += `<linearGradient id="skm${i}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${mc[i]}" stop-opacity=".38"/><stop offset="1" stop-color="${mc[i]}" stop-opacity="0"/></linearGradient>`;
+      S += `<path d="${dd}L${e[0]} ${gy + gh + 8}L${gx} ${gy + gh + 8}Z" fill="url(#skm${i})"/><line x1="${gx}" x2="${xr}" y1="${Y(I.avg)}" y2="${Y(I.avg)}" stroke="${t.lab}" stroke-width="1.5" stroke-dasharray="4 4"/><path class="dr" pathLength="1" d="${dd}" fill="none" stroke="${mc[i]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${e[0]}" cy="${e[1]}" r="6" fill="${mc[i]}" stroke="#fff" stroke-width="2"/><g id="sks${i}"></g>`;
+      const yb = y + chh; tx('Dashed: 30-day average', gx, yb - (P ? 47 : 41), 11, t.lab); tx((Math.abs(I.mo) < .05 ? '0.0%' : pc1({ d: I.mo })) + ' in a month', xr, yb - (P ? 47 : 41), 12, Math.abs(I.mo) < .05 ? t.dim : I.mo < 0 ? t.dn : t.up, 700, 'end', num);
+      const rw = cw - 2 * p, kx = gx + 7 + (rw - 14) * I.pos, ry = yb - (P ? 37 : 33); S += `<rect x="${gx}" y="${ry}" width="${rw}" height="6" rx="3" fill="${t.trk}"/><rect x="${gx}" y="${ry}" width="${Math.max(6, kx - gx)}" height="6" rx="3" fill="${mc[i]}"/><circle cx="${kx}" cy="${ry + 3}" r="7" fill="#fff" stroke="${mc[i]}" stroke-width="3"/>`; tx(I.per + ' low ' + rs(I.lo), gx, ry + 21, 11, t.lab, 600, 'start', num); tx('high ' + rs(I.hi), xr, ry + 21, 11, t.lab, 600, 'end', num); close();
+      PL.push({ x: (gx - p) * z, y: (gy - 12) * z, w: cw * z, h: (gh + 22) * z, px: pp.map(q => q[0] * z), draw: j => { const S0 = S; S = ''; const c = (I.last - v[j]) / v[j] * 100, end = j === nn - 1; tx(rs(v[j]), x + p, yp, f, t.ink, 700, 'start', num); tx(dl(I.m[j].iso), xr, yp - 13, 14.5, t.ink, 700, 'end', num); tx(end ? 'latest rate' : Math.abs(c) < .05 ? 'same as now' : 'now ' + Math.abs(c).toFixed(1) + '% ' + (c < 0 ? 'lower' : 'higher'), xr, yp + 4, 12.5, end || Math.abs(c) < .05 ? t.dim : c < 0 ? t.dn : t.up, 700, 'end', num);
+        const a = document.getElementById('skg' + i), b = document.getElementById('skh' + i), o = document.getElementById('sks' + i); if (a && b && o) { a.style.display = 'none'; b.innerHTML = S; o.innerHTML = `<line x1="${pp[j][0]}" x2="${pp[j][0]}" y1="${gy - 6}" y2="${gy + gh + 8}" stroke="${t.ink}" stroke-width="1.6" opacity=".55"/><circle cx="${pp[j][0]}" cy="${pp[j][1]}" r="8.5" fill="${t.ink}" stroke="${mc[i]}" stroke-width="3.5"/>`; } S = S0; } }); });
+    if (eh) { open(); box(X0, yE, W, eh, 14); S += `<circle cx="${X0 + 19}" cy="${yE + eh / 2}" r="5" fill="${ev[2] ? t.dn : DAY ? '#c2410c' : '#f7c25e'}"/>`; const rwid = ev[1] ? ixTw(ev[1], 12.5, 600) + 14 : 0, mw = W - 48 - rwid; let f = 13, l = wrap(ev[0], f, 700, mw); if (l.length > 1) { f = 12; l = wrap(ev[0], f, 700, mw); } if (l.length > (P ? 2 : 1)) { while (f > 10.5 && l.length > (P ? 2 : 1)) { f -= .25; l = wrap(ev[0], f, 700, mw); } l = clip(l, P ? 2 : 1, f, 700, mw); } l.forEach((v, i) => tx(v, X0 + 33, yE + eh / 2 + f * .36 + (i - (l.length - 1) / 2) * f * 1.25, f, t.ink, 700)); if (ev[1]) tx(ev[1], X1 - 15, yE + eh / 2 + 4.5, 12.5, t.dim, 600, 'end'); close(); H.push([X0 * z, yE * z, W * z, eh * z, null, null, 1]); }
+  }
+  el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" font-family="${IX_F}"><defs>${defs}</defs>${S}</svg>`; skHits = H; skPlots = PL.length ? PL : null;
 }
-function skAt(x, y) { const h = skHits && skSlide() ? skHits.find(r => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]) : null; return h ? { sym: h[4] } : null; }
+function skAt(x, y) { const h = skHits && skSlide() ? skHits.find(r => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]) : null; return h && h[4] ? { sym: h[4] } : null; }
 { const sw = document.getElementById('ixSw');      // switch the view on the slide; it stays for a minute, like moving by hand
   sw.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; ixSet(b.dataset.v); clearInterval(timer); clearTimeout(resumeTimer); document.body.classList.add('paused'); if (!locked) resumeTimer = setTimeout(() => { document.body.classList.remove('paused'); next(); start(); }, MANUAL_PAUSE_SECONDS * 1000); }); }
 try { document.fonts.load('700 20px Manrope').then(() => { ixView.f = 1; ixSoon(); skSoon(); }, () => {}); } catch (e) {}
@@ -4847,11 +4939,11 @@ document.body.addEventListener('click', e => {
 });
 // swipe left / right
 let tx = 0, ty = 0, txChart = false, txAt = 0;
-document.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; txAt = Date.now(); txChart = !!(chartOf(e.target, t) || metalPlotOf(e.target)); }, { passive: true });
+document.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; txAt = Date.now(); txChart = !!(chartOf(e.target, t) || metalPlotOf(e.target) || skPlotAt(e.target, t)); }, { passive: true });
 document.addEventListener('touchend', e => {
   if (e.target.closest && e.target.closest('#setWrap')) return;          // swiping inside the settings panel
   const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
-  if (txChart && !(ixSky() && Date.now() - txAt < 280 && Math.abs(dx) > 60)) return;      // a finger on the Nifty / S&P chart scrubs it; a quick flick still changes the slide
+  if (txChart && !((ixSky() || skSlide()) && Date.now() - txAt < 280 && Math.abs(dx) > 60)) return;      // a finger on the Nifty / S&P chart scrubs it; a quick flick still changes the slide
   if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy) && mode !== 'night') {
     swiped = true; setTimeout(() => swiped = false, 600);
     flashNav(); goManual(dx < 0 ? 1 : -1);

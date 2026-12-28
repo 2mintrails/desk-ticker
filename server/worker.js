@@ -391,7 +391,7 @@ function pickTop(items, o = {}) {
     const key = x.title.toLowerCase().replace(/[^a-z0-9\u0900-\u097F]/g, '').slice(0, 50), ws = words(x.title);
     if (seen.has(key) || out.length >= KEEP_N || (per[x.source] || 0) >= PER || (o.skip && o.skip(x)) || kept.some(k => sameStory(k, ws))) return;
     seen.add(key); kept.push(ws); per[x.source] = (per[x.source] || 0) + 1;
-    out.push({ text: x.source ? x.title + ' - ' + x.source : x.title, link: /^https?:\/\//.test(x.link) ? x.link : '', ...(x.sym ? { sym: x.sym, tick: x.tick } : {}), ...(x.desc ? { desc: x.desc, src: x.source } : {}) });
+    out.push({ text: x.source ? x.title + ' - ' + x.source : x.title, link: /^https?:\/\//.test(x.link) ? x.link : '', ...(x.t > 1e12 ? { at: x.t } : {}), ...(x.sym ? { sym: x.sym, tick: x.tick } : {}), ...(x.desc ? { desc: x.desc, src: x.source } : {}) });
   });
   return out;
 }
@@ -572,7 +572,7 @@ async function localHere(env, lat, lon, cityName) {
   if (c && Date.now() - c.at < 15 * 60e3) return { ...c.v, at: c.at };
   const { top } = await localNews(plan, env);
   if (!top.length && c && c.v.items.length && Date.now() - c.at < 6 * 3600e3) return { ...c.v, at: c.at };   // feeds failed: keep the last list for a while
-  const v = { city: plan.city, items: top.map(i => ({ t: i.text, u: i.link })), ...(top.trNote ? { tr: top.trNote } : {}) };
+  const v = { city: plan.city, items: top.map(i => ({ t: i.text, u: i.link, at: i.at })), ...(top.trNote ? { tr: top.trNote } : {}) };
   await dbPut(env, key, v);
   return { ...v, at: Date.now() };
 }
@@ -1645,14 +1645,14 @@ async function feed(env) {
   });
   const news = {};
   { const L = d.news_Local, W = d.news_Watch;
-    news.Local = { at: L?.at || null, city: L?.v?.city || '', items: (L?.v?.items || []).map(i => ({ t: i.text, u: i.link })) };
-    news.Watch = { at: W?.at || null, items: (W?.v || []).map(i => ({ t: i.text, u: i.link, sym: i.sym, tick: i.tick, kind: i.kind, label: i.label })) };
+    news.Local = { at: L?.at || null, city: L?.v?.city || '', items: (L?.v?.items || []).map(i => ({ t: i.text, u: i.link, at: i.at })) };
+    news.Watch = { at: W?.at || null, items: (W?.v || []).map(i => ({ t: i.text, u: i.link, sym: i.sym, tick: i.tick, kind: i.kind, label: i.label, at: i.at })) };
     news.Mood = { at: d.mood?.at || null, ...(d.mood?.v || {}) };
     news.Bullion = { at: d.news_Bullion?.at || null, sum: d.news_Bullion?.v?.sum || null };
     news.BySym = { ...(d.news_BySym?.v || {}), ...(d.news_BySymUS?.v || {}) };
     Object.values(news.BySym).forEach(a => a.forEach(x => delete x.k));
-    const WU = d.news_WatchUS; news.WatchUS = { at: WU?.at || null, items: (WU?.v || []).map(i => ({ t: i.text, u: i.link, sym: i.sym, tick: i.tick, kind: i.kind, label: i.label })) }; }
-  ['India', 'World', 'Markets', 'USMarkets'].forEach(s => { const x = d['news_' + s]; news[s] = { at: x?.at || null, items: (x?.v || []).map(i => ({ t: i.text, u: i.link })) }; });
+    const WU = d.news_WatchUS; news.WatchUS = { at: WU?.at || null, items: (WU?.v || []).map(i => ({ t: i.text, u: i.link, sym: i.sym, tick: i.tick, kind: i.kind, label: i.label, at: i.at })) }; }
+  ['India', 'World', 'Markets', 'USMarkets'].forEach(s => { const x = d['news_' + s]; news[s] = { at: x?.at || null, items: (x?.v || []).map(i => ({ t: i.text, u: i.link, at: i.at })) }; });
   const a = E.aqi;
   const ages = Object.fromEntries(Object.entries(d).filter(([k]) => !['log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'gold_read'].includes(k)).map(([k, x]) => [k, Math.round((Date.now() - x.at) / 1000)]));
   return {

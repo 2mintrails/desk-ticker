@@ -73,7 +73,8 @@ for (const eng of ENGINES) {
         await pg.evaluate(v => ixSet(v), ix[0]); console.log(`index views checked: ${eng} ${sz} [${title}] ${ix.length - 1}`); }
       // stock slides in Ambient (one drawing each): by day and by night, no two texts may touch and none may leave the screen (prints a number, never a name or price)
       const sk = await pg.evaluate(() => typeof skSlide === 'function' && skSlide() ? skSlide()._sk.k : '');
-      if (sk) { for (const day of [true, false]) { bad.push(...await pg.evaluate(day => { const real = daylightNow; daylightNow = () => day; skKey = ''; skView(); applyLight(false); const out = [], w = day ? 'day' : 'night', T = [...document.querySelectorAll('#skCity text:not(.lg)')].map((e, i) => ['text ' + i, e.getBoundingClientRect()]);
+      if (sk === 'news' && await pg.evaluate(() => !!slides[idx].dataset.empty)) console.log(`no stories right now, slide stays hidden: ${title}`);
+      else if (sk) { for (const day of [true, false]) { bad.push(...await pg.evaluate(day => { const real = daylightNow; daylightNow = () => day; skKey = ''; skView(); applyLight(false); const out = [], w = day ? 'day' : 'night', T = [...document.querySelectorAll('#skCity text:not(.lg)')].map((e, i) => ['text ' + i, e.getBoundingClientRect()]);
           if (slides[idx].dataset.empty) out.push('stock slide has no prices'); else if (T.length < 6) out.push(w + ': only ' + T.length + ' texts'); if (isLight !== day) out.push(w + ': header has the wrong colours');
           for (const [n, q] of [['dots', '#bars'], ['gear', '#gearBtn'], ['slide name', '#pill'], ['clock', '.time']]) { const e = document.querySelector(q); if (e) T.push(['[' + n + ']', e.getBoundingClientRect()]); }
           T.forEach(([t, a], i) => { if (a.width && (a.left < 0 || a.right > innerWidth || a.top < 0 || a.bottom > innerHeight)) out.push(w + ': off screen ' + t);
