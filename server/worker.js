@@ -1154,11 +1154,15 @@ const barAt = (bars, t) => { let b = null; for (const x of bars) { if (x.t < t) 
 const asiaToday = (bars, t) => { const d0 = Date.parse(new Date(t).toISOString().slice(0, 10) + 'T00:00:00Z'), prev = barAt(bars, d0), now = barAt(bars, t);
   return bars.some(b => b.t >= d0 && b.t < t) && prev && now ? now / prev - 1 : null; };
 const pctOf = (a, b) => a && b ? (b / a - 1) * 100 : null;
+// every real opening call, kept for good: { in: { day: [predicted %, actual %, direction 1/0/null, zone 1/0/null] }, us: {...} }. Only calls that were really shown; never the model's practice runs (29 Dec 2026)
+function keepCalls(hist, k, log) { const h = hist[k] = hist[k] || {}; for (const [day, c] of Object.entries(log)) if (!h[day] && c.p != null && c.open != null && c.prev) h[day] = [+(c.p * 100).toFixed(3), +((c.open / c.prev - 1) * 100).toFixed(3), c.dirOk == null ? null : c.dirOk ? 1 : 0, c.inZone == null ? null : c.inZone ? 1 : 0]; }
+function scoreCalls(h) { const days = Object.keys(h || {}).sort(), of = (l, i) => { const a = l.map(d => h[d][i]).filter(v => v != null); return [a.filter(v => v === 1).length, a.length]; }, r = days.slice(-20);
+  return { n: days.length, since: days[0] || null, dir: of(days, 2), zone: of(days, 3), dir20: of(r, 2), zone20: of(r, 3), miss: days.length ? +(days.reduce((s, d) => s + Math.abs(h[d][1] - h[d][0]), 0) / days.length).toFixed(2) : null, flat: days.length ? +(days.reduce((s, d) => s + Math.abs(h[d][1]), 0) / days.length).toFixed(2) : null }; }      // miss: average distance from the real opening; flat: the same if we had always said "no change"
 async function jobOutlook(env, t = Date.now()) {
   const p = istParts(t), min = p.h * 60 + p.mi, today = istDayOf(t);
   const tradingToday = !exHoliday('in', t) && p.wd >= 1 && p.wd <= 5;
   const morning = tradingToday && min >= 150 && min < 555, open = tradingToday && min >= 555 && min < 935, evening = !morning && !open;   // call 2:30–9:15 am · recap from 3:35 pm until the next call
-  const d = await dbGet(env, ['outlook_model', 'outlook_log', 'outlook', 'outlook_log_us']), M = d.outlook_model?.v, log = d.outlook_log?.v || {}, logU = d.outlook_log_us?.v || {};
+  const d = await dbGet(env, ['outlook_model', 'outlook_log', 'outlook', 'outlook_log_us', 'outlook_calls']), M = d.outlook_model?.v, log = d.outlook_log?.v || {}, logU = d.outlook_log_us?.v || {}, calls = d.outlook_calls?.v || {}, had = JSON.stringify(calls);
   const H = {}, D = {};
   for (const s of OUT_H) try { H[s] = await ybars(s, '5d', '1h'); } catch (e) {}
   for (const s of OUT_D) try { D[s] = await ybars(s, '1mo', '1d'); } catch (e) {}
@@ -1257,6 +1261,7 @@ async function jobOutlook(env, t = Date.now()) {
         vix: vix ? { v: +vix.toFixed(2), c: vprev ? +(vix - vprev).toFixed(2) : null, lo: Math.round(prev - half), hi: Math.round(prev + half) } : null });
       if (pr != null) logU[nyToday] = { ...(logU[nyToday] || {}), p: pr, prev, lo: us.zone[0], hi: us.zone[1], vlo: us.vix?.lo ?? null, vhi: us.vix?.hi ?? null };
     }
+    keepCalls(calls, 'us', logU); us.score = scoreCalls(calls.us);
     const ud = Object.keys(logU).sort(); ud.slice(0, -40).forEach(x => delete logU[x]);
     const real = ud.filter(x => logU[x]?.open != null).slice(-20).map(x => ({ dirOk: logU[x].dirOk, inZone: logU[x].inZone }));
     const tr = (U?.back || []).slice(-(20 - real.length)).map(b => ({ dirOk: b.dirOk, inZone: b.inZone })).concat(real), dn = tr.filter(x => x.dirOk != null);
@@ -1265,6 +1270,7 @@ async function jobOutlook(env, t = Date.now()) {
     await dbPut(env, 'outlook_log_us', logU);
   } catch (e) { out.us = { mode: 'off', err: String(e.message || e).slice(0, 80) }; }
   // the track record: the last 20 scored mornings, topped up with the model's own backtest until there are 20 real ones
+  keepCalls(calls, 'in', log); out.score = scoreCalls(calls.in); if (JSON.stringify(calls) !== had) await dbPut(env, 'outlook_calls', calls);
   const days = Object.keys(log).sort(); days.slice(0, -40).forEach(k => delete log[k]);
   const real = days.filter(k => log[k]?.open != null).slice(-20).map(k => ({ dirOk: log[k].dirOk, inZone: log[k].inZone, real: true }));
   const back = (M?.B?.back || []).slice(-(20 - real.length)).map(b => ({ dirOk: b.dirOk, inZone: b.inZone }));

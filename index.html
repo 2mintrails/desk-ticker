@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.74-2026-12-28">
+<meta name="ticker-version" content="v25.75-2026-12-29">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -3067,8 +3067,8 @@ function renderOutlook() {
     US += '</div>';
   }
   el.innerHTML = '<div class="mk2">' + IN + US + '</div>';
-  el.closest('.slide').dataset.title = 'Markets · today & next';
-  fitOutlook();
+  el.closest('.slide').dataset.title = skOn() ? 'Markets' : 'Markets · today & next';
+  fitOutlook(); try { skFresh(); } catch (e) {}
 }
 // both cards always fit: when the day's text is long, everything on the slide gets a little smaller together
 function fitOutlook() {
@@ -4524,6 +4524,7 @@ var skNP = 0, skNT = 0, skPlots = null, SKS = null;
 function skStatic() {
   const on = (sec, o) => { if (!sec) return; sec._sk = o; sec.dataset.ws = 'sk'; sec.dataset.empty = '1'; sec.classList.add('skd'); };
   for (const id in SK_NEWS) { const e = document.getElementById(id); on(e && e.closest('.slide'), { k: 'news', mkt: SK_NEWS[id][1], page: SK_NEWS[id][0], pages: 1 }); }
+  on(document.querySelector('.slide[data-ol]'), { k: 'outlook', mkt: 'in', page: 0, pages: 1 });
   on(document.querySelector('.slide.bull'), { k: 'gold', mkt: 'in', page: 0, pages: 1 });
 }
 if (skOn()) skStatic();
@@ -4546,6 +4547,26 @@ function skGold() {
     src: gs === ss ? nm(gs) + (GR.date ? ', ' + GR.date : '') : 'Gold: ' + (gs ? 'IBJA' : 'GoodReturns') + ' · Silver: ' + (ss ? 'IBJA' : 'GoodReturns'),
     ev: e && !e.hidden ? [((e.querySelector('.mt') || e).textContent || '').trim(), ((e.querySelector('.md') || {}).textContent || '').trim(), /now|soon/.test(e.className)] : null };
 }
+// Markets today: for India and the US, the next opening call or the last result, and how often our calls were right
+function skOutlook() {
+  const o = FEED && FEED.outlook; if (!o) return null; const now = Date.now(), day = v => new Date(v + 5.5 * 3600e3).toISOString().slice(0, 10), tm = v => new Date(v).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).replace(/:00/, '').replace(/\s?(am|pm)/i, m => ' ' + m.trim().toLowerCase());
+  const dn = v => day(v) === day(now) ? 'today' : day(v) === day(now + 864e5) ? 'tomorrow' : evDay(v).replace(',', ''), md = (FEED.news && FEED.news.Mood) || {}, E = FEED.mkt && Array.isArray(FEED.mkt.events) ? FEED.mkt.events : [], cap = v => v ? v[0].toUpperCase() + v.slice(1) : v;
+  const one = us => { const u = us ? o.us || {} : o; if (us && (!u.mode || u.mode === 'off')) return null; const isOpen = us ? nyseOpen() : nseOpen(), nd = nextOpenDay(us ? 'us' : 'in', now), at = nd ? (us ? zoneTime(nd, 9, 30, 'America/New_York') : zoneTime(nd, 9, 15, 'Asia/Kolkata')) : null, left = at ? Math.max(1, Math.round((at - now) / 6e4)) : null;
+    const m = { us, n: us ? '🇺🇸 US' : '🇮🇳 India', ix: us ? 'S&P 500' : 'Nifty', open: isOpen, at, st: isOpen ? 'Open now' : left == null ? 'Closed' : left < 60 ? 'Opens in ' + left + ' min' : left < 720 ? 'Opens in ' + Math.floor(left / 60) + ' h' + (left % 60 ? ' ' + left % 60 + ' min' : '') : 'Opens ' + dn(at) + ', ' + tm(at), sc: u.score && u.score.n ? u.score : null };
+    if (u.mode === 'morning' && !isOpen && u.line) { const i = u.line.indexOf(': '), q = u.cues || [], g = (n, l, f) => { const x = q.find(c => c.n === n); return x && x.v != null ? [l, f ? -x.v : x.v, x.good || 0] : null; };
+      m.call = { h: (i > 0 ? u.line.slice(0, i) : u.line).replace(/\.$/, ''), w: i > 0 ? cap(u.line.slice(i + 2).replace(/\.$/, '')) : '', prev: u.prev, z: u.zone && u.prev ? u.zone : null, lean: u.lean || 0, q: (us ? [g('S&P futures', 'S&P futures'), g('Europe', 'Europe'), g('Nikkei', 'Nikkei')] : [g('S&P 500', 'US close'), g('US futures', 'US futures'), g('Nikkei', 'Nikkei'), g('Hang Seng', 'Hang Seng'), g('Brent crude', 'Crude'), g('USD / INR', 'Rupee', 1)]).filter(Boolean) }; }
+    const L = u.last; if (L && L.chg != null) { const x = md[us ? 'us' : 'in'], dd = x && x.at ? new Date(x.at).toLocaleDateString('en-CA', { timeZone: us ? 'America/New_York' : 'Asia/Kolkata' }) : '', why = x && x.final && !x.redo && dd === L.day ? String(x.why || x.trend || '').trim() : '';
+      const gap = Math.round((Date.parse(day(now)) - Date.parse(L.day)) / 864e5), wd = new Date(L.day + 'T12:00:00Z').toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' }), st = L.openChg == null ? '' : Math.abs(L.openChg) < .1 ? ' after a flat start' : L.openChg > 0 ? ' after a higher start' : ' after a lower start';
+      m.last = { k: us ? (gap <= 1 ? 'Last night' : wd) : gap === 0 ? 'Today' : gap === 1 ? 'Yesterday' : wd, c: L.chg, p: L.close, t: (Math.abs(L.chg) < .05 ? 'Ended flat' : L.chg > 0 ? 'Ended up' : 'Ended down') + st + '.' + (why ? ' ' + why.replace(/\.?$/, '.') : ''), dir: L.call ? L.call.dirOk : null, zone: L.call ? L.call.inZone : null, called: !!L.call }; }
+    const C = us ? CHARTS.spx : CHARTS.nifty; if (isOpen && C.live != null && C.prev > 0) m.live = { c: (C.live / C.prev - 1) * 100, p: +C.live };
+    const cn = nd && (us ? zoneTime(nd, 3, 0, 'America/New_York') : zoneTime(nd, 2, 30, 'Asia/Kolkata')); m.nx = m.call ? '' : isOpen ? 'Closes at ' + tm(us ? zoneTime(new Date(now).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), 16, 0, 'America/New_York') : zoneTime(day(now), 15, 30, 'Asia/Kolkata')) : cn && cn > now ? 'Next call ' + dn(cn) + ', around ' + tm(cn) : cn ? 'The opening call is on its way' : '';
+    const ev = E.map(e => { const d = e[0].length === 10; return { d, day: d ? e[0] : day(Date.parse(e[0])), t: Date.parse(d ? e[0] + 'T00:00:00+05:30' : e[0]), n: e[1], w: e[2] }; }).filter(e => (e.w === 'both' || e.w === (us ? 'us' : 'in')) && (e.d ? e.day >= day(now) : e.t > now) && e.t - now < 21 * 864e5).sort((a, b) => a.t - b.t)[0];
+    if (ev) m.ev = [cap(dn(Date.parse(ev.day + 'T12:00:00+05:30'))) + (ev.d ? '' : ', ' + tm(ev.t)) + ': ' + ev.n, !/closed/i.test(ev.n) && !!m.call && (us ? !ev.d && ev.t - now <= 18 * 3600e3 : ev.day === day(now))];
+    return m.call || m.last || m.live ? m : null; };
+  const A = [one(false), one(true)].filter(Boolean); if (!A.length) return null; const by = l => l.sort((a, b) => (a.at || 9e15) - (b.at || 9e15))[0];
+  const top = by(A.filter(m => m.call)) || A.find(m => m.live) || by(A.slice());      // an opening call first (the soonest), else the market that is open, else the next to open
+  return { at: o.at, top, sub: A.find(m => m !== top) || null };
+}
 // a finger on the gold or silver line: that day's date and price; lift to go back
 function skPlotAt(t, e) { if (!skPlots || !skSlide() || !t || !t.closest || !t.closest('.slide') || navEdge(e.clientX, e.clientY)) return null; return skPlots.find(p => e.clientX >= p.x && e.clientX <= p.x + p.w && e.clientY >= p.y && e.clientY <= p.y + p.h) || null; }
 function skScrub(x) { const p = SKS; if (!p) return; let b = 0; p.px.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(p.px[b] - x)) b = i; }); if (p.i === b) return; p.i = b; p.draw(b); }
@@ -4566,7 +4587,7 @@ function skMood() {
 }
 function skFresh() {
   if (!skOn()) return; let ch = false;
-  for (const s of allSlides) if (s._sk) { const L = skData(s._sk.k === 'sect' ? 'sect' : s._sk.mkt), e = s._sk.k === 'news' ? !skNews(s._sk.page).L.length : s._sk.k === 'gold' ? !skGold() : s._sk.k === 'mood' ? skMood().v == null : s._sk.k === 'range' ? L.filter(x => x.r != null).length < 2 : !L.some(x => x.d != null); if (!!s.dataset.empty !== e) { if (e) s.dataset.empty = '1'; else delete s.dataset.empty; ch = true; } }
+  for (const s of allSlides) if (s._sk) { const L = skData(s._sk.k === 'sect' ? 'sect' : s._sk.mkt), e = s._sk.k === 'outlook' ? !(FEED && FEED.outlook) : s._sk.k === 'news' ? !skNews(s._sk.page).L.length : s._sk.k === 'gold' ? !skGold() : s._sk.k === 'mood' ? skMood().v == null : s._sk.k === 'range' ? L.filter(x => x.r != null).length < 2 : !L.some(x => x.d != null); if (!!s.dataset.empty !== e) { if (e) s.dataset.empty = '1'; else delete s.dataset.empty; ch = true; } }
   if (ch && typeof mode !== 'undefined' && mode) applyMode(true);
   skSoon();
 }
@@ -4586,8 +4607,8 @@ function skView() {
   const C = us ? CHARTS.spx : CHARTS.nifty, q = tapeData[us ? 'INDEXSP:.INX' : 'INDEXNSE:NIFTY_50'] || {}, iso = v => new Date(v).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), same = v => iso(v) === iso(Date.now());
   const when = v => (same(v) ? '' : new Date(v).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).replace(',', '') + ', ') + istTime(new Date(v)); let op = false; try { op = C.live != null && dayLine(C).open; } catch (e) {}
   const stat = feedSavedAt ? 'saved copy, ' + when(feedSavedAt) : (op ? 'live' : 'closed') + (q.at ? ', ' + when(q.at) : ''), now = op || (q.at && same(q.at)), td = op || (now && !us) ? ' today' : '';
-  const M = k === 'mood' ? skMood() : k === 'news' ? skNews(page) : k === 'gold' ? skGold() : null; if (k === 'gold' && !M) { el.classList.remove('on'); return; }
-  if (skWho !== [k, mkt, page].join()) { skNP = 0; clearInterval(skNT); if (k === 'news') skNT = setInterval(() => { skNP++; skSoon(); }, SLIDE_SECONDS * 500); }      // more stories than fit: the list changes halfway
+  const M = k === 'mood' ? skMood() : k === 'news' ? skNews(page) : k === 'gold' ? skGold() : k === 'outlook' ? skOutlook() : null; if ((k === 'gold' || k === 'outlook') && !M) { el.classList.remove('on'); return; }
+  if (skWho !== [k, mkt, page].join()) { skNP = 0; clearInterval(skNT); if (k === 'news') skNT = setInterval(() => { skNP++; skSoon(); }, SLIDE_SECONDS * 500); if (k === 'outlook') skNT = setInterval(skSoon, 20000); }      // more stories than fit: the list changes halfway
   const mins = k === 'news' ? Math.floor(Date.now() / 3e5) + ':' + skNP + ':' + M.L.map(x => x.sym && wsData && wsData[x.sym] ? (+wsData[x.sym].pct).toFixed(1) : '').join() : '';
   const key = [k, mkt, page, DAY, W0, H0, yT, yB, X0, X1, stat, all.map(x => [x.sym, x.d == null ? '' : x.d.toFixed(2), x.p, x.r == null ? '' : x.r.toFixed(1), x.g && x.g[0], x.m && x.m.length].join(':')).join(), M ? JSON.stringify(M) : '', mins, ixView.f].join('|'); if (key === skKey && skWho) return; skKey = key;
   const who = [k, mkt, page].join(); if (who !== skWho) { skWho = who; el.classList.add('anim'); clearTimeout(skAnim); skAnim = setTimeout(() => el.classList.remove('anim'), 2600); }
@@ -4611,7 +4632,7 @@ function skView() {
     tx(v, X + 13, y2, a, col(x), 700, 'start', num); tx(p, X + W - 13, y2 - 1, b, t.ink, 700, 'end', num); if (low) pill(x, X + 13 + pw0, y2 + 20); close(); hold(X, y, W, H1, x.sym); };      // a long name keeps its line; the tag moves under the numbers
   // title, freshness and how many are up or down
   const up = L.filter(x => x.d > .005).length, dn = L.filter(x => x.d < -.005).length, ty = yT + (P ? 22 : 16), NM = { spot: 'Leaders and laggards', board: us ? 'Where my US stocks stand' : 'Where my stocks stand', cards: (us ? 'My US stocks' : 'All my stocks') + (pages > 1 ? ', ' + (page + 1) + ' of ' + pages : ''), range: 'Near 1-year high or low', sect: 'Sectors, best to worst' }[k];
-  if (k !== 'mood' && k !== 'news' && k !== 'gold') { const bw = P ? 104 : 150, x = X1 - 4 - bw, tot = Math.max(1, up + dn), f = fit(NM, X0 + 4, ty, P ? 19 : 16.5, P ? W - bw - 22 : W * .45), y = ty - 5; if (P) tx(stat, X0 + 4, ty + 15, 11.5, t.dim); else tx(stat, X0 + 14 + ixTw(NM, f, 700), ty, 11.5, t.dim);
+  if (k !== 'mood' && k !== 'news' && k !== 'gold' && k !== 'outlook') { const bw = P ? 104 : 150, x = X1 - 4 - bw, tot = Math.max(1, up + dn), f = fit(NM, X0 + 4, ty, P ? 19 : 16.5, P ? W - bw - 22 : W * .45), y = ty - 5; if (P) tx(stat, X0 + 4, ty + 15, 11.5, t.dim); else tx(stat, X0 + 14 + ixTw(NM, f, 700), ty, 11.5, t.dim);
     if (N) { tx(up + ' up', x, y - 6, 11.5, t.up, 700); tx(dn + ' down', x + bw, y - 6, 11.5, t.dn, 700, 'end'); const a = up && dn ? bw * up / tot : up ? bw : 0; if (a) S += `<rect x="${x}" y="${y}" width="${Math.max(2, a - (dn ? 1.5 : 0))}" height="6" rx="3" fill="${t.U}"/>`; if (dn) S += `<rect x="${x + a + (up ? 1.5 : 0)}" y="${y}" width="${Math.max(2, bw - a - (up ? 1.5 : 0))}" height="6" rx="3" fill="${t.D}"/>`; } }
   const y0 = yT + (P ? 47 : 28), HH = yB - y0;
   if (k === 'spot') { const n = Math.min(3, Math.ceil(N / 2)), A = [L.slice(0, n), L.slice(Math.max(n, N - 3)).reverse()], T = ['Leaders', 'Laggards'].map(v => v + (td || ', last session')), hc = c => c.length < 2 ? 1 : .54;
@@ -4686,6 +4707,41 @@ function skView() {
     if (A.u) H.push([X0 * z, y2 * z, LW * z, LH * z, null, A.u]);
     if (Q.length) { const slack = Math.min(P ? 34 : 26, (RH + 8 - Q.reduce((a, b) => a + b.h, 0)) / Q.length), used = Q.reduce((a, b) => a + b.h + slack, 0); box(rx, ry, rw, P ? used : yB - ry, 20); let y = ry + (P ? 0 : (yB - ry - used) / 2);
       Q.forEach((q, i) => { const hh = q.h + slack; open(); if (i) S += `<line x1="${rx + 16}" x2="${rx + rw - 16}" y1="${y}" y2="${y}" stroke="${t.edge}"/>`; const y3 = y + (hh - q.h + gap) / 2; q.l.forEach((v, j) => tx(v, rx + 16, y3 + rf * .95 + j * rf * 1.27, rf, t.ink, 650)); meta(q.x, rx + 16, y3 + q.l.length * rf * 1.27 + 11.5, 11.5, 0, rw - 32); close(); if (q.x.u) H.push([rx * z, y * z, rw * z, hh * z, null, q.x.u]); y += hh; }); }
+  }
+  if (k === 'outlook') {
+    const G = DAY ? '#0f9f6e' : '#34d399', R = DAY ? '#e11d48' : '#fb6b78', wd = 'rgba(255,255,255,.9)', y2 = yT + (P ? 47 : 26), HT = yB - y2, nf = (m, v) => Math.round(v).toLocaleString(m.us ? 'en-US' : 'en-IN'), upd = 'updated ' + when(M.at), pct2 = v => (Math.abs(v) < .005 ? '' : v < 0 ? '−' : '+') + Math.abs(v).toFixed(2) + '%';
+    fit('Markets, today and next', X0 + 4, yT + (P ? 22 : 16), P ? 19 : 16.5, P ? W : W * .5); tx(upd, P ? X0 + 4 : X0 + 14 + ixTw('Markets, today and next', 16.5, 700), yT + (P ? 37 : 16), 11.5, t.dim);
+    const rate = a => a[1] >= 5 ? Math.round(a[0] / a[1] * 100) + '%' : a[0] + ' of ' + a[1], since = m => m.sc.n + (m.sc.n === 1 ? ' day' : ' days'), score = (m, long) => m.sc ? [m.sc.dir[1] ? 'direction ' + rate(m.sc.dir) : '', m.sc.zone[1] ? 'zone ' + rate(m.sc.zone) : ''].filter(Boolean).join(', ') + (long ? ' (' + since(m) + ')' : '') : '';
+    const head = (m, x, y, W1, on) => { tx(m.n, x, y, P ? 16.5 : 15, on ? '#fff' : t.ink, 700); const pw = ixTw(m.st, 12, 700) + 18; S += `<rect x="${x + W1 - pw}" y="${y - 15}" width="${pw}" height="21" rx="10.5" fill="${on ? 'rgba(255,255,255,.2)' : m.open ? G : t.trk}" ${m.open && !on ? 'fill-opacity=".18"' : ''}/>`; tx(m.st, x + W1 - pw / 2, y - .2, 12, on ? '#fff' : m.open ? t.up : t.dim, 700, 'middle'); };
+    const evt = (m, x, y, W1, on) => { if (!m.ev) return; const a = m.ev[0], b = a + ', swings can be wider'; S += `<circle cx="${x + 4}" cy="${y - 4.2}" r="4" fill="${on ? '#fde68a' : DAY ? '#c2410c' : '#f7c25e'}"/>`; fit(m.ev[1] && ixTw(b, 12.5, 700) <= W1 - 14 ? b : a, x + 14, y, 12.5, W1 - 14, on ? '#fff' : t.ink, 700); };
+    const tick = (m, x, y, on) => { const L1 = m.last; if (!L1 || !L1.called || (L1.dir == null && L1.zone == null)) return 0; let q = x; const c = on ? wd : t.dim; tx('Our call:', q, y, 12, c); q += ixTw('Our call:', 12, 600) + 6; [['direction', L1.dir], ['zone', L1.zone]].forEach(([n, v]) => { if (v == null) return; tx(n, q, y, 12, c); q += ixTw(n, 12, 600) + 4; const col1 = on ? '#fff' : v ? t.up : t.dn; S += `<path d="${v ? `M${q} ${y - 4}l3.2 3.4l6 -7.4` : `M${q + 1} ${y - 8}l7 7m0 -7l-7 7`}" fill="none" stroke="${col1}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`; q += 18; }); return 1; };
+    // last result: the move, the level, one short reason, whether our call was right and how often it has been
+    const recap = (m, x, y, W1, H1, on) => { const p = P || on ? 18 : 16, xi = x + p, wi = W1 - 2 * p, c = m.live || m.last; head(m, xi, y + (P ? 30 : 28), wi, on); const f = on ? (P ? 46 : 38) : P ? 36 : 31, yn = y + (P ? 42 : 38) + f * .78, bot = y + H1 - (P ? 16 : 13), v = pct2(c.c), bw = ixTw(v, f, 700), sm = on ? wd : t.dim;
+      tx(v, xi, yn, f, on ? '#fff' : Math.abs(c.c) < .005 ? t.dim : c.c < 0 ? t.dn : t.up, 700, 'start', num); fit(m.ix + ' ' + nf(m, c.p), xi + bw + 12, yn - (f > 34 ? 15 : 13), 13.5, wi - bw - 12, on ? '#fff' : t.ink); fit(m.live ? 'live, today so far' : m.last.k + '’s close', xi + bw + 12, yn + 1.5, 12, wi - bw - 12, sm, 600);
+      const low = (m.ev ? 1 : 0) + (m.nx ? 1 : 0), yl = bot - low * 19, sc = score(m, 1), isC = m.last && m.last.called && (m.last.dir != null || m.last.zone != null), ex = (isC ? 18 : 0) + (sc ? 17 : 0), tt = m.live && m.last ? m.last.k + ': ' + pct2(m.last.c) + '. ' + m.last.t : m.last ? m.last.t : '', fz = on && P ? 15 : 13.5, lh = fz * 1.36, room = yl - yn - 8 - ex - 6, l = tt ? clip(wrap(tt, fz, 600, wi), Math.max(1, Math.floor(room / lh)), fz, 600, wi) : [];
+      l.forEach((q, i) => tx(q, xi, yn + 9 + fz + i * lh, fz, on ? '#fff' : t.ink, 600)); let q = yn + 9 + fz + (l.length - 1) * lh + 21; if (tick(m, xi, q, on)) q += 17; const bh = P ? 100 : 78, sp = yl - 22 - (q - 8);
+      if (sc && on && sp >= bh) { const B = [['Direction right', m.sc.dir], ['Opened in our zone', m.sc.zone]].filter(b => b[1][1]), bw1 = (wi - 9 * (B.length - 1)) / B.length, yb1 = q - 2 + Math.min(P ? 24 : 6, (sp - bh) / 2); B.forEach(([n, a], i) => { const x1 = xi + i * (bw1 + 9), pr = a[0] / a[1]; S += `<rect x="${x1}" y="${yb1}" width="${bw1}" height="${bh}" rx="14" fill="rgba(255,255,255,.14)"/>`; fit(n, x1 + 12, yb1 + (P ? 22 : 18), 12, bw1 - 24, wd, 600); tx(rate(a), x1 + 12, yb1 + (P ? 53 : 43), P ? 27 : 22, '#fff', 700, 'start', num);
+          if (a[1] >= 5) tx(a[0] + ' of ' + a[1], x1 + bw1 - 12, yb1 + (P ? 53 : 43), 12, wd, 600, 'end', num); const by = yb1 + (P ? 64 : 51); S += `<rect x="${x1 + 12}" y="${by}" width="${bw1 - 24}" height="7" rx="3.5" fill="rgba(255,255,255,.24)"/><rect x="${x1 + 12}" y="${by}" width="${Math.max(7, (bw1 - 24) * pr)}" height="7" rx="3.5" fill="#fff"/>`; if (P || bh > 70) fit('since ' + new Date(m.sc.since + 'T12:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: m.sc.since.slice(0, 4) === iso(Date.now()).slice(0, 4) ? undefined : 'numeric', timeZone: 'UTC' }), x1 + 12, by + (P ? 24 : 19), 11, bw1 - 24, wd, 600); }); }
+      else if (sc) fit('Right so far: ' + sc, xi, q, 12, wi, on ? '#fff' : t.ink, 700);
+      if (m.nx) tx(m.nx, xi, bot - (m.ev ? 20 : 0), 12.5, sm); evt(m, xi, bot, wi, on); };
+    const top = M.top, sub = M.sub, LW = P || !sub ? W : Math.round(W * .585), oh = P && sub ? Math.max(206, Math.min(252, HT * .385)) : 0, LH = P && sub ? HT - oh - g : HT, c2 = top.us ? ['#1d4ed8', '#0e7490'] : ['#6d28d9', '#3730a3'];
+    defs += `<linearGradient id="skl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c2[0]}"/><stop offset="1" stop-color="${c2[1]}"/></linearGradient><clipPath id="sklc"><rect x="${X0}" y="${y2}" width="${LW}" height="${LH}" rx="22"/></clipPath>`;
+    open(); S += `<rect x="${X0}" y="${y2}" width="${LW}" height="${LH}" rx="22" fill="url(#skl)"/><g clip-path="url(#sklc)" fill="#fff"><circle cx="${X0 + LW - 20}" cy="${y2 + 14}" r="100" opacity=".08"/><circle cx="${X0 + LW + 8}" cy="${y2 + LH - 6}" r="80" opacity=".07"/></g>`;
+    if (!top.call) recap(top, X0, y2, LW, LH, 1); else {
+      const c = top.call, x = X0 + 18, wi = LW - 36, rows = Math.ceil(c.q.length / 3), yh = y2 + (P ? 31 : 28), yb = y2 + LH - (P ? 17 : 12), sc = score(top); let best = null;
+      for (const f of P ? [28, 25, 22, 20] : [22, 19, 17]) { for (const chh of P ? [rows > 1 ? 46 : 56, 40, 27] : [rows > 1 ? 27 : 42, 27]) { const l = wrap(c.h, f, 700, wi), a = yh + f + (P ? 16 : 9), b = a + (l.length - 1) * f * 1.22 + f * .25 + (c.w ? 15 : 0), rl = b + (P ? 30 : 23), rb = rl + (c.z ? 48 : 0), ct = rb + 13, cb = ct + rows * (chh + 7) - 7, lg = cb + (P ? 21 : 16), need = (P || sc ? lg : cb) + (top.ev ? (P ? 21 : 16) : 0); best = { f, chh, l, a, b, rl, ct, slack: yb - need }; if (best.slack >= 0) break; } if (best.slack >= 0) break; }
+      const e = Math.max(0, Math.min(P ? 20 : 8, best.slack / 3)), { f, chh, l, a } = best, rl = best.rl + e, ct = best.ct + 2 * e; head(top, x, yh, wi, 1); l.forEach((v, i) => tx(v, x, a + i * f * 1.22, f, '#fff', 700)); if (c.w) fit(c.w, x, best.b, 13.5, wi, wd, 600);
+      if (c.z) { const lo = Math.min(c.prev, c.z[0]), hi = Math.max(c.prev, c.z[1]), pad = (hi - lo) * .2 || 1, X = v => x + wi * (v - lo + pad) / (hi - lo + 2 * pad), pz = X(c.prev); tx('Likely opening zone', x, rl, 12, wd); tx(nf(top, c.z[0]) + ' to ' + nf(top, c.z[1]), x + wi, rl + 1, 15.5, '#fff', 700, 'end', num);
+        S += `<rect x="${x}" y="${rl + 18}" width="${wi}" height="8" rx="4" fill="rgba(255,255,255,.24)"/><rect x="${X(c.z[0])}" y="${rl + 15}" width="${X(c.z[1]) - X(c.z[0])}" height="14" rx="7" fill="#fff"/><rect x="${pz - 1.5}" y="${rl + 10}" width="3" height="24" rx="1.5" fill="#0f2036" stroke="#fff" stroke-width="1.5"/>`; const lb = 'Last close ' + nf(top, c.prev), lw = ixTw(lb, 11.5, 600); tx(lb, Math.max(x, Math.min(x + wi - lw, pz - lw / 2)), rl + 48, 11.5, wd); }
+      else fit(top.us ? 'The opening zone comes with S&P futures' : 'The opening zone appears after 7 am, once Asia is trading', x, rl - 2, 12, wi, wd, 600);
+      const cw = (wi - 14) / 3, sl = chh < 34; c.q.forEach((q, i) => { const a1 = x + i % 3 * (cw + 7), b1 = ct + (i / 3 | 0) * (chh + 7), v = pc1({ d: q[1] }), fv = sl ? 12 : 14.5; S += `<rect x="${a1}" y="${b1}" width="${cw}" height="${chh}" rx="11" fill="rgba(255,255,255,.15)"/><circle cx="${a1 + (sl ? 9 : 13)}" cy="${b1 + (sl ? chh / 2 : chh * .34)}" r="4" fill="${q[2] > 0 ? '#6ee7b7' : q[2] < 0 ? '#fda4af' : '#cbd5e1'}"/>`;
+        if (sl) { let fn = 11; while (fn > 8.5 && ixTw(q[0], fn, 600) + ixTw(v, fv, 700) + 28 > cw) fn -= .25; tx(q[0], a1 + 17, b1 + chh / 2 + 4, fn, wd); tx(v, a1 + cw - 6, b1 + chh / 2 + 4.3, fv, '#fff', 700, 'end', num); } else { tx(q[0], a1 + 22, b1 + chh * .34 + 4, 11.5, wd); tx(v, a1 + 10, b1 + chh * .84, fv, '#fff', 700, 'start', num); } });
+      const cb = ct + rows * (chh + 7) - 7, lg = cb + (P ? 21 : 16) + e * .3, room = !(top.ev && lg > yb - 14); if (rows && room) { S += `<circle cx="${x + 4}" cy="${lg - 4}" r="4" fill="#6ee7b7"/><circle cx="${x + 54}" cy="${lg - 4}" r="4" fill="#fda4af"/>`; tx('helps', x + 12, lg, 11.5, wd); tx('hurts', x + 62, lg, 11.5, wd); }
+      if (sc && room) { const a1 = 'Right so far: ' + sc; let fs = 12; while (fs > 9.5 && ixTw(a1, fs, 700) > wi - 100) fs -= .25; tx(a1, x + wi, lg, fs, '#fff', 700, 'end'); } evt(top, x, yb, wi, 1); }
+    close();
+    if (sub) { const x = P ? X0 : X0 + LW + 11, y = P ? y2 + LH + g : y2, W1 = P ? W : X1 - x, H1 = P ? oh : HT; open(); box(x, y, W1, H1, 20); if (!sub.call) recap(sub, x, y, W1, H1, 0); else {
+        const c = sub.call, p = P ? 18 : 16, xi = x + p, wi = W1 - 2 * p, bot = y + H1 - (P ? 16 : 13); head(sub, xi, y + (P ? 30 : 28), wi, 0); const f = P ? 19 : 16.5, l = clip(wrap(c.h, f, 700, wi), 2, f, 700, wi); let q = y + (P ? 58 : 54); l.forEach((v, i) => tx(v, xi, q + i * f * 1.22, f, t.ink, 700)); q += (l.length - 1) * f * 1.22 + 19; if (c.w) { const l2 = clip(wrap(c.w, 13, 600, wi), 2, 13, 600, wi); l2.forEach((v, i) => tx(v, xi, q + i * 17, 13, t.dim)); q += l2.length * 17 + 8; }
+        if (c.z) { tx('Likely opening zone', xi, q, 12, t.dim); tx(nf(sub, c.z[0]) + ' to ' + nf(sub, c.z[1]), xi, q + 20, 16, t.ink, 700, 'start', num); q += 40; } const sc = score(sub, 1); if (sc && q < bot - 16) fit('Right so far: ' + sc, xi, q, 12, wi, t.ink, 700); evt(sub, xi, bot, wi, 0); } close(); }
   }
   if (k === 'gold') {
     const mc = DAY ? ['#c98a12', '#64748b'] : ['#f5c451', '#cbd5e1'], mt = DAY ? ['#7c5200', '#3f4f66'] : ['#f7cf6b', '#dbe4ef'], rs = v => '₹' + Math.round(v).toLocaleString('en-IN'), dl = i => new Date(i + 'T12:00:00+05:30').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }), ev = M.ev;
