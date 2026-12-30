@@ -101,6 +101,14 @@ for (const eng of ENGINES) {
         dsHide(); return { n: L.length, tabs, sources, dated, news, charts, tags, out: [...new Set(out)].slice(0, 12) }; });
       console.log(`stock pop-up checked: ${eng} ${sz} ${pop.n} stocks, ${pop.tabs} tabs, ${pop.sources} source lines, ${pop.news} headlines, ${pop.dated} dates, ${pop.charts} of 4 charts, signals ${JSON.stringify(pop.tags)}`);
       if (pop.out.length) problems.push({ eng, look, sz, slide: 'stock pop-up', bad: pop.out }); }
+    // the weather pop-up in Ambient with live weather: every hour of the city, every tab, day and night
+    if (look === 'ambient') { const w = await pg.evaluate(async () => { const out = [], wait = ms => new Promise(r => setTimeout(r, ms)), real = daylightNow; let hours = 0, days = 0, src = 0; if (!WX2) return { out: ['no weather loaded'] };
+        for (const day of [true, false]) { daylightNow = () => day; dsWeather(); await wait(day ? 5000 : 800); const el = document.getElementById('dsheet'), n = day ? 'day' : 'night'; if (!el.querySelector('.kw-c')) { out.push(n + ': did not open'); continue; }
+          const T = () => el.querySelector('.kw-t').textContent; hours = KW.D.L.length; for (let i = 0; i < hours; i++) { KW.hit = i; kwDraw(); if (/…|undefined|NaN|null/.test(T())) { out.push(n + ' hour ' + i + ': a value is missing'); break; } if (!el.querySelector('.kw-c canvas')) { out.push(n + ': no city'); break; } } KW.hit = 0; kwDraw();
+          [...el.querySelectorAll('.k-pn')].forEach((x, i) => { el.querySelectorAll('.k-tb button')[i].click(); const t = n + ' tab ' + (i + 1); if (/undefined|NaN|\bnull\b|Infinity|ot available|not arrived|Loading|…/.test(x.textContent)) out.push(t + ': something is missing'); if (x.scrollWidth > x.clientWidth + 1) out.push(t + ': wider than its box'); for (const c of x.querySelectorAll('.k-c')) if (!c.querySelector('.k-src')) out.push(t + ': a block without its source'); src += x.querySelectorAll('.k-src').length; });
+          for (const e of el.querySelectorAll('.k-h, .k-h *, .kw-t *, .k-tb *, .kw-g *, .kw-l, .kw-d *')) { const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > innerWidth + 1)) { out.push(n + ': off screen'); break; } } days = el.querySelectorAll('.kw-d').length; }
+        daylightNow = real; dsHide(); if (hours < 20) out.push('only ' + hours + ' hours'); if (days !== 7) out.push(days + ' days instead of 7'); return { hours, days, src, out: [...new Set(out)] }; });
+      console.log(`weather pop-up checked: ${eng} ${sz} ${w.hours} hours, ${w.days} days, ${w.src} source lines`); if (w.out.length) problems.push({ eng, look, sz, slide: 'weather pop-up', bad: w.out }); await pg.waitForTimeout(300); }
     if (errs.length) problems.push({ eng, look, sz, slide: '(page)', bad: errs.slice(0, 5).map(e => 'script error: ' + e) });
     await ctx.close(); break;
    } catch (e) {
