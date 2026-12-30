@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.77-2026-12-30">
+<meta name="ticker-version" content="v25.78-2026-12-30">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1759,6 +1759,43 @@ html body.amb.light.wxv2 .wxn .w-now .u{color:#0b3f66}
 html body.amb.light.wxday:not(.xmas) .date,html body.amb.light.wxday:not(.xmas) .pan,html body.amb.light.wxday:not(.xmas) .mkt,html body.amb.light.wxday:not(.xmas) .pill,html body.amb.light.wxday:not(.xmas) .time .sec,html body.amb.light.wxday:not(.xmas) #mode,html body.amb.light.wxday:not(.xmas) .time small,html body.amb.light.wxday:not(.xmas) .viewbtn{color:#1e293b!important} html body.amb.light.wxday:not(.xmas) .viewbtn{opacity:.9}
 html body.amb.light.wxday:not(.xmas) .mkt .shut{color:#8f0f33!important} html body.amb.light.wxday:not(.xmas) .mkt .open{color:#045a40!important} html body.amb.light.wxday:not(.xmas) .pfest b,html body.amb.light.wxday:not(.xmas) .pan b{color:#7a2a08!important}
 html body.amb.light.wxv2 .wxn .sunt{color:#5c1e0a} html body.amb.light.wxv2 .wxn .sune b{color:#0f172a} html body.amb.light.wxv2 .wxn .sunp [stroke="#ffd166"]{stroke:#c2410c}
+/* v25.78: the stock pop-up in Ambient (Shivam's pick, 30 Dec 2026): chart and range stay in view, four tabs, and a source under everything */
+#dsheet.kx{--k-ink:#0f2036;--k-dim:#3d4d63;--k-lab:#4b5a70;--k-up:#047857;--k-dn:#be123c;--k-am:#92400e;--k-card:rgba(255,255,255,.8);--k-edge:rgba(15,32,54,.11);--k-trk:rgba(15,32,54,.12);--k-bg:linear-gradient(168deg,#d5ecff 0%,#eef6ff 45%,#fff4e6 100%);--k-on:#0f2036;--k-ont:#fff;--k-G:#10b981;--k-A:#f59e0b;--k-R:#f43f5e;
+  background:rgba(120,165,200,.5);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));color:var(--k-ink);font:600 14px/1.4 Manrope,-apple-system,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal;text-transform:none}
+#dsheet.kx.kn{--k-ink:#fff;--k-dim:#c9d4e6;--k-lab:#b3c0d6;--k-up:#34d399;--k-dn:#ff8a94;--k-am:#f7c25e;--k-card:rgba(255,255,255,.075);--k-edge:rgba(255,255,255,.15);--k-trk:rgba(255,255,255,.17);--k-bg:linear-gradient(168deg,#0f2148 0%,#0d1730 48%,#1b1440 100%);--k-on:#fff;--k-ont:#0f2036;background:rgba(3,7,18,.72)}
+:where(#dsheet.kx) *{box-sizing:border-box;min-width:0;margin:0}
+:where(#dsheet.kx) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.k-s{width:100%;height:100%;max-width:1180px;max-height:720px;background:var(--k-bg);border:1px solid var(--k-edge);border-radius:24px;box-shadow:0 18px 50px rgba(8,20,45,.28);padding:14px 18px;display:grid;gap:12px 18px;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.k-s.solo{grid-template-columns:minmax(0,1fr)}
+.k-src{font-size:11.5px;line-height:1.35;color:var(--k-lab);font-weight:600}.k-src b{font-weight:800}
+.k-u{color:var(--k-up)}.k-d{color:var(--k-dn)}.k-a{color:var(--k-am)}
+.k-h{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.k-lg{width:42px;height:42px;border-radius:50%;background:#1f5fa8;color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;overflow:hidden}.k-lg img{width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
+.k-nm{font-size:20px;line-height:1.15;font-weight:800;overflow:hidden;text-overflow:ellipsis}.k-nm.lo{font-size:16px}.k-nm small{display:block;font-size:12px;color:var(--k-lab);font-weight:600}
+.k-px{margin-left:auto;text-align:right;flex:none}.k-px>div:first-child{display:flex;gap:10px;align-items:baseline;justify-content:flex-end;white-space:nowrap}.k-px strong{font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}.k-px span{font-size:15px;font-weight:800}
+#dsheet.kx .k-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--k-edge);background:var(--k-card);color:var(--k-ink);margin-left:0;flex:none;display:grid;place-items:center}
+.k-l{display:flex;flex-direction:column;gap:8px;min-height:0}
+.k-rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#dsheet.kx .k-rg button{min-height:44px;border-radius:13px;border:1px solid var(--k-edge);background:var(--k-card);line-height:1.2;font-size:12.5px;font-weight:700}.k-rg em{display:block;font-style:normal;font-weight:800;font-size:13.5px}#dsheet.kx .k-rg .on,#dsheet.kx .k-tb .on{background:var(--k-on);color:var(--k-ont);border-color:transparent}.k-rg .on em{color:inherit}
+.k-ch{flex:1;min-height:92px;position:relative;touch-action:pan-y;cursor:crosshair}.k-ch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.k-ch text{font:700 11.5px Manrope,Arial,sans-serif;fill:var(--k-lab)}
+.k-bar{height:8px;border-radius:9px;background:var(--k-trk);position:relative;margin:5px 0}.k-bar i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--k-ink);opacity:.55}.k-bar u{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--k-ink);border:3px solid #fff}.kn .k-bar u{border-color:#5b6f96}
+.k-ln{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}.k-ln b{font-weight:800}
+.k-r{display:flex;flex-direction:column;gap:10px;min-height:0}
+.k-tb{display:grid;grid-template-columns:repeat(4,auto);gap:3px;padding:4px;border-radius:15px;background:var(--k-trk);flex:none}#dsheet.kx .k-tb button{min-height:38px;border-radius:11px;font-weight:700;font-size:13.5px;padding:0 6px;white-space:nowrap}
+.k-pn{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:none;flex-direction:column;gap:9px;padding-bottom:4px}.k-pn::-webkit-scrollbar{display:none}.k-pn.on{display:flex}
+.k-pn.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),#0003);mask-image:linear-gradient(#000 calc(100% - 30px),#0003)}
+.k-c{background:var(--k-card);border:1px solid var(--k-edge);border-radius:17px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;flex:none}
+.k-t{font-size:14px;font-weight:700;color:var(--k-dim)}.k-big{white-space:nowrap;font-size:21px;font-weight:800;line-height:1.15}.k-big small{font-size:15px}.k-ro{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.k-dip{height:12px;border-radius:9px;background:var(--k-trk);position:relative;overflow:hidden}.k-dip i{position:absolute;inset:0 auto 0 0;background:var(--k-A);border-radius:9px}
+.k-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.k-3 div{border-left:4px solid var(--q);padding-left:9px}.k-3 b{display:block;font-size:16.5px;font-weight:800;line-height:1.2}
+.k-v{display:flex;gap:min(3px,.5%)}.k-v i{flex:1;height:22px;border-radius:4px}
+.k-tg{position:relative;height:48px;margin:2px 6px 0}.k-tg hr{position:absolute;left:0;right:0;top:21px;border:0;height:6px;border-radius:9px;background:var(--k-trk)}.k-tg i{position:absolute;top:15px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:3px solid #fff}.k-tg span{position:absolute;font-size:12px;font-weight:800;white-space:nowrap;line-height:1.1}
+.k-n{border-top:1px solid var(--k-edge);padding-top:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px}.k-c>.k-n:first-child{border:0;padding-top:0}.k-n>b{font-weight:800;font-size:15px}.k-n p{grid-column:1/-1;font-size:13px;color:var(--k-dim)}.k-n .k-src{color:var(--k-lab);font-size:11.5px}
+#dsheet.kx .k-w{display:block;color:inherit;text-decoration:none;border-top:1px solid var(--k-edge);padding-top:8px;font-weight:700;font-size:14.5px;line-height:1.32}
+.k-e{display:grid;grid-template-columns:46px minmax(0,1fr);gap:11px;align-items:center;border-top:1px solid var(--k-edge);padding-top:8px}.k-e time{text-align:center;background:var(--k-trk);border-radius:11px;padding:4px 0;font-size:11.5px;line-height:1.15}.k-e time b{display:block;font-size:17px}.k-e strong{font-weight:700;font-size:14.5px;display:block;line-height:1.3}.k-e small{display:block;font-size:12.5px;color:var(--k-dim)}
+@media (orientation:portrait),(max-width:700px){.k-s{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);max-height:none;max-width:720px;padding:14px}.k-s.solo{grid-template-rows:auto minmax(0,1fr)}
+  .k-h{flex-wrap:wrap}.k-nm{flex:1}.k-px{order:3;width:100%;text-align:left;margin-left:0}.k-px>div:first-child{justify-content:flex-start}.k-s:not(.solo) .k-ch{height:17vh;flex:none}}
+@media (max-height:480px){.k-s{padding:9px 16px;gap:7px 16px;border-radius:20px}.k-lg{width:36px;height:36px}.k-px strong{font-size:24px}#dsheet.kx .k-rg button{min-height:40px}.k-tb{padding:3px}#dsheet.kx .k-tb button{min-height:34px}.k-pn{gap:7px}.k-c{padding:8px 12px;gap:4px}.k-p0 .k-ln{display:none}.k-dip{height:9px}.k-big{font-size:18px}.k-3 b{font-size:15px}.k-src{font-size:11px}.k-v i{height:16px}.k-bar{margin:4px 0}.k-l{gap:6px}}
+@media (max-height:480px),(orientation:portrait){.k-lt{display:none!important}}
 </style></head>
 <body>
 <div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="fxCity" aria-hidden="true"></div><div id="skBg" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="ixCity" aria-hidden="true"></div><div id="skCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
@@ -2205,8 +2242,9 @@ function timingFor(sym) {
   const t = ((FEED && FEED.tech) || {})[sigKey(sym)], q = ((FEED && FEED.quotes) || {})[sym], p = q && q.p;
   if (!t || !t.sma50 || !p) return null;
   const T = TIMING, m = mktOf(sym), f = t.f, d50 = (p / t.sma50 - 1) * 100, d200 = t.sma200 ? (p / t.sma200 - 1) * 100 : null;
-  const offHi = t.hi ? Math.max(0, (1 - p / t.hi) * 100) : null, need = dipNeed(m, f), val = valueOf(m, f);
-  const base = { t, p, d50, d200, offHi, need, val, m, parts: [] };
+  const h52 = (q.hi52 || t.hi52), top = h52 && (!t.hi || h52 >= t.hi * .97 && h52 <= t.hi * 1.3) ? h52 : t.hi;      // the same 1-year high as on the slides (the day's highest price); a doubtful one falls back to the closing prices
+  const offHi = top ? Math.max(0, (1 - p / top) * 100) : null, need = dipNeed(m, f), val = valueOf(m, f);
+  const base = { t, p, top, d50, d200, offHi, need, val, m, parts: [] };
   if (d200 != null && d200 < -T.fall200) return { ...base, cls: 'weak', icon: '↘', label: 'Falling', line: Math.abs(d200).toFixed(0) + '% under 200-day avg',
     sentence: 'Sliding for months (' + Math.abs(d200).toFixed(0) + '% under its 200-day average). ' + (d50 < 0 ? 'Wait until it closes back above its 50-day average (' + (m === 'in' ? '₹' : '$') + Math.round(t.sma50).toLocaleString(m === 'in' ? 'en-IN' : 'en-US') + ') before treating a fall as a dip.' : 'It is back above its 50-day average; see if it holds there for a couple of weeks.') };
   const spike = t.chg5 != null && t.chg5 > T.spike5, stretched = d50 > T.stretch50;
@@ -2295,7 +2333,7 @@ function sigBlock(sym, split) {
   if (g.offHi != null) rows += row('Dip', g.offHi < 0.5 ? 'At high' : Math.round(g.offHi) + '% off', g.offHi >= g.need ? 'g' : 'n',
     (g.offHi < 0.5 ? 'At its 1-year high.' : Math.round(g.offHi) + '% below its 1-year high.') + ' For ' + (g.m === 'us' ? 'US stocks' : g.need === 10 ? 'a large cap' : g.need === 15 ? 'a mid cap' : 'a small cap') + ' a dip counts from ' + g.need + '%.', '');
   // price trend
-  const d200 = t.sma200 ? (g.p / t.sma200 - 1) * 100 : null, fromHi = t.hi ? (1 - g.p / t.hi) * 100 : null, T = TIMING;
+  const d200 = t.sma200 ? (g.p / t.sma200 - 1) * 100 : null, fromHi = g.offHi, T = TIMING;
   const up = d200 == null || d200 >= 0;
   const near = Math.abs(g.d50) <= T.near50 ? 'near its 50-day average' : Math.abs(g.d50).toFixed(0) + '% ' + (g.d50 > 0 ? 'above' : 'below') + ' its 50-day average';
   const mood = t.rsi > T.rsiHot ? 'running hot' : t.rsi < T.rsiLo ? 'weak' : 'calm';
@@ -2471,6 +2509,7 @@ function dsShell(html) {
     });
     DS.el.addEventListener('touchend', e => e.stopPropagation());
   }
+  DS.el.classList.remove('kx', 'kn');
   DS.el.innerHTML = '<div class="box">' + html + '<div class="foot">Tap outside to close · closes on its own after ' + (DS.ms || 20000) / 1000 + ' seconds</div></div>';
   clearInterval(timer); clearTimeout(resumeTimer); document.body.classList.add('paused');      // hold the slide while the card is open
   requestAnimationFrame(() => DS.el.classList.add('open'));
@@ -2512,6 +2551,7 @@ function dsEvents(sym, us) {
     '<div class="evf">Stock dates from Yahoo Finance' + (own.some(x => /expected/.test(x[1])) ? '; "expected" = not confirmed by the company yet' : '') + '.' + (mrows ? ' Market dates from the same list as Markets · today &amp; next.' : '') + '</div></div>';
 }
 function dsStock(sym) {
+  if (LOOK === 'ambient') return ksStock(sym);
   const info = [...(typeof W_IN !== 'undefined' ? W_IN : []), ...(typeof W_US !== 'undefined' ? W_US : [])].find(x => x.sym === sym) || {};
   const idx = DS_INDEX[sym], us = /^(NASDAQ|NYSE|NYSEARCA|BATS)|INDEXSP|INDEXNASDAQ|INDEXDJX/.test(sym), cur = idx ? '' : us ? '$' : '₹';
   const q = (wsData || {})[sym] || {}, name = idx ? idx[0] : info.name || sym.split(':')[1], tick = info.tick || sym.split(':')[1];
@@ -2590,6 +2630,120 @@ function dsRange(r) {
     lab.innerHTML = [t0, (t0 + t1) / 2, t1].map(t => '<span>' + new Date(t).toLocaleString('en-IN', f) + '</span>').join('');
     if (r === '1d') dsStats(sym);
   });
+}
+/* ---------- the stock pop-up in Ambient (30 Dec 2026): every block names its source. "Source" = as given by that service;
+   "Worked out by the ticker" = our fixed rules on those figures; "Written by AI" = the one-line theme ---------- */
+var KS = { r: '1m', hit: null, ro: null };
+const KS_R = { '1d': ['1D', 'Prices every 5 minutes, latest session.'], '1m': ['1M', 'Daily closing prices, past month.'], '3mo': ['3M', 'Daily closing prices, past 3 months.'], '1y': ['1Y', 'Weekly closing prices, past year.'] };
+const ksSrc = (t, h) => '<p class="k-src"><b>' + (h || 'Source:') + '</b> ' + t + '</p>', ksDay = (t, us) => new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: us ? 'America/New_York' : 'Asia/Kolkata' });
+const ksPc = v => { const q = v.toFixed(Math.abs(v) < 9.995 ? 2 : 1); return +q ? (v < 0 ? '−' : '+') + q.replace('-', '') + '%' : '0.00%'; }, ksCol = v => v == null || Math.abs(v) < .005 ? '' : v < 0 ? 'k-d' : 'k-u';
+// a year, 3 months or a day of history, ended by the price on show so that the line, the change and the header agree
+function ksHist(sym, r) {
+  const h = (DS.hist[sym + '|' + (r === '1m' ? '3mo' : r)] || {}).v; if (!h || !h.pts || h.pts.length < 2) return null;
+  const q = (wsData || {})[sym] || {}, tz = h.tz || 'Asia/Kolkata', day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: tz }), P = h.pts.map(x => x.slice()), e = P[P.length - 1];
+  if (q.price != null && Math.abs(q.price / e[1] - 1) < .25) { if (r === '1y' ? Date.now() - e[0] < 7 * 864e5 : day(e[0]) === day(Date.now())) e[1] = +q.price; }
+  const pts = r === '1m' ? P.slice(-22) : P, chg = r === '1d' && q.pct != null && isFinite(q.pct) ? +q.pct : r === '1d' ? (h.prev ? (e[1] / h.prev - 1) * 100 : null) : (e[1] / pts[0][1] - 1) * 100;
+  return { pts, chg, tz, prev: r === '1d' ? h.prev : null };
+}
+function ksDraw() {
+  if (!DS.el || !DS.el.classList.contains('kx') || !DS.sym) return;
+  const sym = DS.sym, el = DS.el, us = KS.us, r = KS.r, cur = KS.cur;
+  el.querySelectorAll('.k-rg button').forEach(b => { const H = ksHist(sym, b.dataset.kr), em = b.querySelector('em'); b.classList.toggle('on', b.dataset.kr === r); b.setAttribute('aria-pressed', b.dataset.kr === r); em.textContent = H && H.chg != null ? ksPc(H.chg) : '…'; em.className = H ? ksCol(H.chg) : ''; });
+  const s = el.querySelector('.k-ch svg'), W = s.clientWidth, HH = s.clientHeight, H = ksHist(sym, r); if (!W || HH < 40) return;
+  if (!H) { s.innerHTML = '<text x="' + W / 2 + '" y="' + HH / 2 + '" text-anchor="middle">' + (KS.done && KS.done[r === '1m' ? '3mo' : r] ? 'Chart not available right now' : 'Loading chart…') + '</text>'; return; }
+  const v = H.pts.map(x => x[1]), n = v.length, base = H.prev || v[0], lo = Math.min(...v), hi = Math.max(...v), l0 = Math.min(lo, base), h0 = Math.max(hi, base), X = i => i / (n - 1) * (W - 10) + 2, Y = q => 20 + (h0 - q) / ((h0 - l0) || 1) * (HH - 46), c = 'var(--k-' + (v[n - 1] < base ? 'dn' : 'up') + ')';
+  const f = o => new Date(H.pts[o][0]).toLocaleString('en-IN', r === '1d' ? { hour: 'numeric', minute: '2-digit', timeZone: H.tz } : r === '1y' ? { day: 'numeric', month: 'short', year: '2-digit', timeZone: H.tz } : { day: 'numeric', month: 'short', timeZone: H.tz }), m = q => cur + dsNum(q, q < 1000 ? 2 : 0), d = v.map((q, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(q).toFixed(1)).join('');
+  const i = KS.hit == null ? n - 1 : Math.min(n - 1, KS.hit), x = X(i);
+  s.innerHTML = '<defs><linearGradient id="ksg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="' + c + '" stop-opacity=".3"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></linearGradient></defs><path d="' + d + 'L' + X(n - 1) + ' ' + (HH - 20) + 'L2 ' + (HH - 20) + 'Z" fill="url(#ksg)"/><line x1="2" x2="' + (W - 8) + '" y1="' + Y(base) + '" y2="' + Y(base) + '" stroke="var(--k-lab)" stroke-dasharray="3 5" opacity=".7"/><path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<text x="2" y="' + (HH - 4) + '">' + f(0) + '</text><text x="' + (W - 4) + '" y="' + (HH - 4) + '" text-anchor="end">' + f(n - 1) + '</text>' + (KS.hit != null ? '<line x1="' + x + '" x2="' + x + '" y1="16" y2="' + (HH - 20) + '" stroke="var(--k-ink)" opacity=".5"/><text x="' + Math.max(72, Math.min(W - 76, x)) + '" y="11" text-anchor="middle" style="fill:var(--k-ink);font-size:13px">' + m(v[i]) + ', ' + f(i) + '</text>' : '<text x="2" y="11">high ' + m(hi) + ', low ' + m(lo) + '</text>') + '<circle cx="' + x + '" cy="' + Y(v[i]) + '" r="5.5" fill="' + c + '" stroke="#fff" stroke-width="2"/>';
+  // the 1-year range: from the price sheet (Google Finance), else from Yahoo
+  const q = (wsData || {})[sym] || {}, hs = ['1y', '1d'].map(k => (DS.hist[sym + '|' + k] || {}).v).find(k => k && k.hi52), g = KS.g, G = q.hi52 && q.lo52 && (!g || g.top === q.hi52), top = G ? q.hi52 : g && g.top || hs && hs.hi52, low = G ? q.lo52 : hs && hs.lo52, px = q.price != null ? +q.price : v[n - 1], box = el.querySelector('.k-yr');
+  if (top && low && top > low) { const z = Math.max(0, Math.min(100, (px - low) / (top - low) * 100)), off = Math.max(0, (1 - px / top) * 100); box.innerHTML = '<div class="k-ln"><span>1-year low <b>' + cur + dsNum(low, low < 1000 ? 2 : 0) + '</b></span>' + '<span>' + (off < .05 ? 'at the high' : '<b>' + off.toFixed(1) + '%</b> below') + '</span><span>high <b>' + cur + dsNum(top, top < 1000 ? 2 : 0) + '</b></span></div><div class="k-bar"><i style="width:' + z + '%"></i><u style="left:' + z + '%"></u></div>'; }
+  el.querySelector('.k-cs').innerHTML = ksSrc((G ? 'chart Yahoo Finance, 1-year range Google Finance. ' : 'Yahoo Finance. ') + KS_R[r][1]);
+  const b = el.querySelector('.k-px strong'); if (q.price == null && b.textContent.includes('--')) { const o = ksHist(sym, '1d'); if (o) { b.textContent = cur + dsNum(o.pts[o.pts.length - 1][1], 2); const sp = el.querySelector('.k-px span'); sp.textContent = o.chg != null ? ksPc(o.chg) + ' today' : ''; sp.className = ksCol(o.chg); } }
+}
+function ksFade() { DS.el && DS.el.querySelectorAll('.k-pn').forEach(e => e.classList.toggle('more', e.scrollHeight - e.clientHeight - e.scrollTop > 6)); }
+function ksSummary(sym, g, us) {
+  if (!g) return '<div class="k-c"><p>The price signal needs this stock\'s price history, which arrives within the hour.</p></div>';
+  const T = TIMING, f = g.t.f, o = g.offHi, o1 = o == null ? '' : o.toFixed(1), big = us ? 'a US stock' : g.need === 10 ? 'a large company' : g.need === 15 ? 'a mid-size company' : 'a small company';
+  const say = g.cls === 'mid' && o != null ? (o < g.need ? 'Not a dip yet: ' + o1 + '% below its 1-year high. For ' + big + ', a dip starts at ' + g.need + '%.' : o1 + '% below its 1-year high, but its recent pace (RSI ' + Math.round(g.t.rsi) + ') is outside the calm ' + T.rsiLo + ' to ' + T.rsiHi + ' this signal needs.') : (g.cls === 'good' || g.cls === 'pricey') ? g.sentence.replace(/^\d+%/, o1 + '%') : g.sentence;
+  const [Q, V, M, combo] = ksChecks(g), cv = { g: 'var(--k-G)', a: 'var(--k-A)', r: 'var(--k-R)', n: 'var(--k-trk)' }, bar = o != null && g.cls !== 'weak' && g.cls !== 'hot';
+  return '<div class="k-c"><div class="k-ro"><div class="k-t">Price signal</div><span class="k-big ' + ({ good: 'k-u', pricey: 'k-a', hot: 'k-a', weak: 'k-d' }[g.cls] || '') + '">' + esc(g.label) + '</span></div><p>' + esc(say) + '</p>' + (bar ? '<div class="k-dip" role="img" aria-label="' + o1 + '% below the high, a dip starts at ' + g.need + '%"><i style="width:' + Math.min(100, o / g.need * 100).toFixed(0) + '%' + (o >= g.need ? ';background:var(--k-G)' : '') + '"></i></div><div class="k-ln"><span>At the high</span><span>Dip starts, ' + g.need + '%</span></div>' : '') + ksSrc('from Yahoo Finance prices' + (((FEED.quotes || {})[sym] || {}).hi52 === g.top ? ' and Google Finance’s 1-year high' : '') + ', by a fixed rule. Not advice.', 'Worked out by the ticker') + '</div>' +
+    '<div class="k-c"><div class="k-3">' + [['Quality', Q], ['Value', V], ['Trend', M]].map(([n, x]) => '<div style="--q:' + cv[x[1]] + '">' + n + '<b>' + x[0] + '</b></div>').join('') + '</div>' + (combo ? '<p><b>' + combo + '.</b></p>' : '') + ksSrc('from Yahoo Finance company figures and prices. The Numbers tab shows how.', 'Worked out by the ticker') + '</div>';
+}
+// the three checks in words, with the same limits as before
+function ksChecks(g) {
+  const f = g.t.f, v = g.val, Q = !f || f.roe == null ? ['No data', 'n'] : f.roe >= .15 && (f.de == null || f.de < 1) ? ['Strong', 'g'] : f.roe < .1 || (f.de != null && f.de >= 2) ? ['Weak', 'r'] : ['Fair', 'a'];
+  const V = !v ? [f ? 'No P/E' : 'No data', 'n'] : [v.name, v.name === 'Cheap' ? 'g' : v.ok ? 'a' : 'r'], M = g.cls === 'weak' ? ['Falling', 'r'] : g.cls === 'hot' ? ['Overheated', 'a'] : g.d200 == null || g.d200 >= 0 ? ['Rising', 'g'] : ['Slipping', 'a'];
+  const combo = Q[1] === 'g' && M[1] === 'r' ? 'Good business, price still falling' : Q[1] === 'g' && g.cls === 'good' ? 'Quality on sale' : Q[1] === 'g' && V[1] === 'r' ? 'Strong, but priced for it' : Q[1] === 'r' && V[1] === 'g' ? 'Cheap, but check why' : Q[1] === 'g' && M[1] === 'g' ? 'Strong and rising' : '';
+  return [Q, V, M, combo];
+}
+function ksAnalysts(sym, g, us) {
+  const A = analystOf(sym), t = ((FEED && FEED.tech) || {})[sigKey(sym)], f = t && t.f;
+  if (!A) return '<div class="k-c"><p>' + (f && f.an ? 'Fewer than 3 analysts cover this stock, so there is no useful average.' : f ? 'Yahoo Finance lists no analysts for this stock.' : 'Analyst figures arrive within the hour.') + '</p></div>';
+  const c = f.an.c, B = c[0] + c[1], H = c[2], S = c[3] + c[4], at = f.at ? ', ' + ksDay(f.at) : '', m = v => A.cur + dsNum(v, v < 1000 ? 2 : 0), p = g ? g.p : ((wsData || {})[sym] || {}).price, cl = A.cls === 'g' ? 'k-u' : A.cls === 'a' ? 'k-a' : 'k-d';
+  let h = '<div class="k-c"><div class="k-ro"><div class="k-t">View of ' + A.n + ' analysts</div><span class="k-big ' + cl + '">' + A.label + '</span></div><div class="k-v" role="img" aria-label="' + B + ' buy, ' + H + ' hold, ' + S + ' sell">' + Array.from({ length: A.n }, (_, i) => '<i style="background:var(--k-' + (i < B ? 'G' : i < B + H ? 'A' : 'R') + ')"></i>').join('') + '</div><div class="k-ln"><b class="k-u">' + B + ' buy</b><b class="k-a">' + H + ' hold</b><b class="k-d">' + S + ' sell</b></div>' + ksSrc('Yahoo Finance' + at + '.' + (A.calls.length ? '' : ' It doesn\'t name the brokers for this stock.')) + '</div>';
+  if (A.tm) { const lo = A.tl && p ? Math.min(A.tl, p, A.tm) : A.tl, hi = A.th && p ? Math.max(A.th, p, A.tm) : A.th, X = v => (v - lo) / (hi - lo) * 100, dot = (v, col, lab, y) => { const x = X(v); return '<i style="left:' + x + '%;background:var(' + col + ')"></i><span style="left:' + x + '%;top:' + y + 'px;transform:translateX(-' + Math.max(0, Math.min(100, x < 15 ? x * 3 : x > 85 ? 100 - (100 - x) * 3 : 50)) + '%)">' + lab + '</span>'; };
+    h += '<div class="k-c"><div class="k-ro"><div class="k-t">Average target price</div><span class="k-big">' + m(A.tm) + (p ? ' <small class="' + ksCol(A.tm / p - 1) + '">' + (A.tm >= p ? '+' : '−') + Math.abs((A.tm / p - 1) * 100).toFixed(0) + '%</small>' : '') + '</span></div>' + (lo && hi > lo && p ? '<div class="k-tg"><hr>' + dot(p, '--k-ink', 'now ' + m(p), 37) + dot(A.tm, '--k-G', 'average', 0) + '</div><div class="k-ln"><span>Lowest target <b>' + m(A.tl) + '</b></span><span>highest <b>' + m(A.th) + '</b></span></div>' : '') + ksSrc('12-month targets, Yahoo Finance' + at + '. The % is worked out against the price now.') + '</div>'; }
+  if (A.calls.length) h += '<div class="k-c"><div class="k-t">Recent calls</div>' + A.calls.map(x => '<div class="k-n"><span>' + esc(x.f) + '</span><b>' + esc(x.g) + (x.pt ? ', ' + m(x.pt) : '') + '</b>' + ksSrc(esc(x.f) + ' via Yahoo Finance, ' + ksDay(x.t, us)) + '</div>').join('') + '</div>';
+  if (A.cls === 'g' && g && (g.cls === 'high' || g.cls === 'hot')) h += '<div class="k-c"><p>Analysts like it for the next 12 months. The price signal only says it isn\'t a dip today. Both can be true.</p></div>';
+  return h;
+}
+function ksNumbers(sym, g, us) {
+  if (!g) return '<div class="k-c"><p>The figures for this stock arrive within the hour.</p></div>';
+  const t = g.t, f = t.f, T = TIMING, cur = us ? '$' : '₹', pct = (x, d = 0) => (x * 100).toFixed(d) + '%', mn = us ? 'S&amp;P 500' : 'Nifty 50', YF = 'Yahoo Finance company figures' + (f && f.at ? ', ' + ksDay(f.at) : ''), [Q, V, M] = ksChecks(g), cl = { g: 'k-u', a: 'k-a', r: 'k-d', n: '' }, L = [];
+  const row = (n, w, c, d, s) => L.push('<div class="k-n"><span>' + n + '</span><b class="' + c + '">' + w + '</b><p>' + d + '</p>' + ksSrc(s) + '</div>');
+  if (!f) row('Company figures', 'Loading', '', 'They arrive within the hour.', 'Yahoo Finance');
+  else {
+    if (g.val) row('Value', V[0], cl[V[1]], 'P/E ' + f.pe.toFixed(1) + ', which is ' + g.val.r.toFixed(1) + ' times the ' + mn + '’s ' + g.val.M.pe.toFixed(1) + '.' + (f.pb != null ? ' Price to book ' + f.pb.toFixed(1) + '.' : ''), YF + '. ' + mn + ' P/E: ' + (g.val.M.at ? 'Yahoo Finance, index fund, ' + ksDay(g.val.M.at) : 'a typical value until today’s arrives'));
+    else row('Value', 'No P/E', '', (f.margin != null && f.margin < 0) || (f.pe != null && f.pe <= 0) ? 'The company made a loss over the last year, so there is no P/E.' : 'P/E not available for this stock.', YF);
+    if (f.roe != null) row('Quality', Q[0], cl[Q[1]], (f.roe < 0 ? 'Loses ' + pct(-f.roe) : 'Earns ' + pct(f.roe)) + ' on shareholders’ money' + (f.de == null ? '' : f.de < .1 ? ', with almost no debt' : ', with ' + (f.de < 1 ? 'moderate' : 'high') + ' debt (' + f.de.toFixed(1) + ' times equity)') + '.' + (f.margin != null ? ' Net margin ' + pct(f.margin) + '.' : ''), YF); else row('Quality', 'No data', '', 'Return on equity not available for this stock.', YF);
+    if (f.rev != null) { const v = f.rev > .15 ? ['Fast', 'k-u'] : f.rev >= .05 ? ['Steady', 'k-u'] : f.rev >= 0 ? ['Slow', 'k-a'] : ['Shrinking', 'k-d']; row('Growth', v[0], v[1], 'Sales ' + (f.rev >= 0 ? 'up ' : 'down ') + pct(Math.abs(f.rev)) + ' over the last year.', YF); }
+    if (f.mcap != null) { const c = f.mcap; row('Size', us ? (c >= 1e10 ? 'Large company' : c >= 2e9 ? 'Mid-size company' : 'Small company') : c >= 1e12 ? 'Large company' : c >= 3e11 ? 'Mid-size company' : 'Small company', '', 'Market value ' + (us ? (c >= 1e12 ? '$' + (c / 1e12).toFixed(2) + ' trillion' : '$' + (c / 1e9).toFixed(1) + ' billion') : c >= 1e12 ? '₹' + (c / 1e12).toFixed(1) + ' lakh crore' : '₹' + Math.round(c / 1e7).toLocaleString('en-IN') + ' crore') + '.' + (f.div ? ' Dividend ' + pct(f.div, 1) + ' a year.' : ''), YF); }
+  }
+  row('Trend', M[0], cl[M[1]], (g.d200 != null ? Math.abs(g.d200).toFixed(0) + '% ' + (g.d200 >= 0 ? 'above' : 'below') + ' its 200-day average, ' : '') + Math.abs(g.d50).toFixed(0) + '% ' + (g.d50 >= 0 ? 'above' : 'below') + ' its 50-day average. RSI ' + Math.round(t.rsi) + ', ' + (t.rsi > T.rsiHot ? 'running hot' : t.rsi < T.rsiLo ? 'weak' : 'normal') + '.' + (t.chg5 != null ? ' ' + ksPc(t.chg5) + ' in 5 days.' : ''), 'worked out by the ticker from a year of Yahoo Finance closing prices');
+  return '<div class="k-c">' + L.join('') + '<div class="k-n" style="display:block">' + ksSrc('the words on the right, like Fair or Pricey, by fixed rules on these figures. Value is judged against the whole market, not its sector.', 'Worked out by the ticker:') + '</div></div>';
+}
+// news and dates; each headline names its publisher, each date the calendar it comes from
+function ksNews(sym, name, tick, us, idx) {
+  const nw = (FEED && FEED.news) || {}, split = x => { const k = String(x.t).lastIndexOf(' - '); return { t: k > 20 ? x.t.slice(0, k) : x.t, src: k > 20 ? x.t.slice(k + 3) : '', u: x.u, at: x.at }; };
+  let L = ((nw.BySym || {})[sym] || []).slice(); if (!L.length) L = ((nw.Watch || {}).items || []).concat((nw.WatchUS || {}).items || []).filter(x => x.sym === sym).map(split);
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }, ago = t => { const h = (Date.now() - t) / 36e5; return h < 1 ? 'in the last hour' : h < 24 ? Math.round(h) + (Math.round(h) === 1 ? ' hour ago' : ' hours ago') : Math.round(h / 24) + (Math.round(h / 24) === 1 ? ' day ago' : ' days ago'); };
+  return L.slice(0, 5).map(x => { const h = host(x.u); return { t: x.t, u: x.u, sec: x.kind === 'sec' ? x.label : '', s: esc(x.src || (/news\.google/.test(h) ? 'Google News' : h) || 'publisher not given') + (x.at ? ', ' + ago(x.at) : '') }; });
+}
+const ksItem = x => '<a class="k-w" href="#" data-url="' + esc(x.u || '') + '">' + (x.sec ? '<span class="k-src">Sector news, ' + esc(x.sec) + '</span><br>' : '') + esc(x.t) + ksSrc(x.s + (x.u ? '. Tap to read' : '')) + '</a>';
+const ksCal = n => /RBI/.test(n) ? 'Reserve Bank of India calendar' : /Fed /.test(n) ? 'US Federal Reserve calendar' : /US GDP|PCE/.test(n) ? 'US Bureau of Economic Analysis calendar' : /^US/.test(n) ? 'US Bureau of Labor Statistics calendar' : /Budget/.test(n) ? 'the usual 1 February date, not confirmed yet' : /^India/.test(n) ? 'MoSPI (India’s statistics ministry) calendar' : 'the ticker’s market calendar';
+function ksDates(sym, us) {
+  const t = ((FEED && FEED.tech) || {})[sigKey(sym)], ev = t && t.f && t.f.ev, now = Date.now(), day = 864e5, tz = us ? 'America/New_York' : 'Asia/Kolkata', cur = us ? '$' : '₹', pd = (ms, o, z = tz) => new Date(ms).toLocaleDateString('en-IN', { ...o, timeZone: z }), L = [], ok = ms => ms && ms > now - day;
+  if (ev) { const er = (ev.er || []).filter(ok);
+    if (er.length) { const b = er[er.length - 1], two = er.length > 1 && pd(er[0], { day: 'numeric', month: 'short' }) !== pd(b, { day: 'numeric', month: 'short' }); L.push([er[0], 'Quarterly results' + (ev.est ? ', expected' : ''), two ? 'Between ' + pd(er[0], { day: 'numeric', month: 'short' }) + ' and ' + pd(b, { day: 'numeric', month: 'short' }) : '', 'Yahoo Finance' + (ev.est ? '. Not confirmed by the company yet' : ''), tz]); }
+    if (ok(ev.exd)) L.push([ev.exd, 'Ex-dividend', 'Own the shares before this day to get the dividend' + (ev.last ? '. Last one ' + cur + dsNum(ev.last, ev.last < 10 ? 2 : 0) : ''), 'Yahoo Finance', tz]);
+    if (ok(ev.divd)) L.push([ev.divd, 'Dividend paid', '', 'Yahoo Finance', tz]); }
+  const own = L.length, E = ((FEED && FEED.mkt && Array.isArray(FEED.mkt.events)) ? FEED.mkt.events : []).map(e => { const d = e[0].length === 10; return { d, t: Date.parse(d ? e[0] + 'T12:00:00+05:30' : e[0]), n: e[1], w: e[2] }; }).filter(x => (x.w === 'both' || x.w === (us ? 'us' : 'in')) && !/closed|holiday/i.test(x.n) && x.t > now - (x.d ? day : 0) && x.t - now < 45 * day).sort((a, b) => a.t - b.t).slice(0, 2);
+  E.forEach(x => L.push([x.t, x.n, 'Whole market' + (x.d ? '' : ', ' + new Date(x.t).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).replace(':00', '') + ' India time'), ksCal(x.n), 'Asia/Kolkata']));
+  return (own ? '' : '<p>' + (ev ? 'Yahoo Finance lists no results or dividend date for this stock yet.' : 'This stock’s own dates arrive within a day.') + '</p>') + L.sort((a, b) => a[0] - b[0]).map(x => '<div class="k-e"><time><b>' + pd(x[0], { day: 'numeric' }, x[4]) + '</b>' + pd(x[0], { month: 'short' }, x[4]) + '</time><div><strong>' + esc(x[1]) + '</strong>' + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + ksSrc(x[3]) + '</div></div>').join('');
+}
+function ksStock(sym) {
+  const info = [...W_IN, ...W_US].find(x => x.sym === sym) || {}, idx = DS_INDEX[sym], us = /^(NASDAQ|NYSE|NYSEARCA|BATS)|INDEXSP|INDEXNASDAQ|INDEXDJX/.test(sym), cur = idx ? '' : us ? '$' : '₹', q = (wsData || {})[sym] || {}, name = idx ? idx[0] : info.name || sym.split(':')[1], tick = info.tick || sym.split(':')[1];
+  const g = idx ? null : timingFor(sym), at = q.at || (FEED && FEED.at), old = at && Date.now() - at > 20 * 36e5, N = ksNews(sym, name, tick, us, idx), th = (((FEED && FEED.tech) || {})[sigKey(sym)] || {}).th;
+  if (!DS.el) { dsShell(''); }
+  DS.sym = sym; DS.ms = 60000; Object.assign(KS, { r: idx ? '1d' : '1m', hit: null, us, cur, g, done: {} });
+  const el = DS.el; el.classList.add('kx'); el.classList.toggle('kn', !daylightNow());
+  const logo = info.dom && !info.icon ? '<img src="https://www.google.com/s2/favicons?domain=' + esc(info.dom) + '&sz=128" alt="" onerror="this.replaceWith(document.createTextNode(\'' + esc(name.slice(0, 1)).replace(/'/g, '') + '\'))">' : esc(info.icon || name.slice(0, 1));
+  const tabs = [['Summary', () => ksSummary(sym, g, us) + (N.length ? '<div class="k-c k-lt"><div class="k-t">Latest news</div><p style="font-size:15px;font-weight:700">' + esc(N[0].t) + '</p>' + ksSrc(N[0].s) + '</div>' : '')], ['Analysts', () => ksAnalysts(sym, g, us)], ['Numbers', () => ksNumbers(sym, g, us)],
+    ['News &amp; dates', () => (th && th.text ? '<div class="k-c"><div class="k-t">In one line</div><p style="font-size:15.5px;font-weight:700;line-height:1.35">' + esc(th.text) + '</p>' + ksSrc('from this stock’s recent headlines, so it can miss things.', 'Written by AI') + '</div>' : '') + '<div class="k-c"><div class="k-t">News this week</div>' + (N.map(ksItem).join('') || '<p>No headlines about this stock this week.</p>') + '</div><div class="k-c"><div class="k-t">Dates to watch</div>' + ksDates(sym, us) + '</div>']];
+  el.innerHTML = '<div class="k-s' + (idx ? ' solo' : '') + '" role="dialog" aria-label="' + esc(name) + '"><div class="k-h"><div class="k-lg">' + logo + '</div><div class="k-nm' + (name.length > 24 ? ' lo' : '') + '">' + esc(name) + '<small>' + esc(idx ? idx[1].replace(' · ', ', ') : (us ? 'US' : 'NSE') + ': ' + tick) + '</small></div><div class="k-px"><div><strong>' + cur + dsNum(q.price, 2) + '</strong><span class="' + ksCol(q.pct) + '">' + (q.pct != null && isFinite(q.pct) ? dsPct(q.pct) + (q.change != null && isFinite(q.change) ? ' (' + (q.change > 0 ? '+' : q.change < 0 ? '−' : '') + dsNum(Math.abs(q.change), 2) + ')' : '') + ' today' : '') + '</span></div>' +
+    ksSrc((q.src === 'google' ? 'Google Finance' : 'Yahoo Finance') + (at ? ', ' + (q.at ? '' : 'updated ') + (old ? ksDay(at) + ', ' : '') + istTime(new Date(at)) : '')) + '</div><button type="button" class="k-x x" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>' +
+    '<div class="k-l"><div class="k-rg">' + Object.keys(KS_R).map(k => '<button type="button" data-kr="' + k + '">' + KS_R[k][0] + '<em>…</em></button>').join('') + '</div><div class="k-ch"><svg role="img" aria-label="Price chart"></svg></div><div class="k-yr"></div><div class="k-cs"></div></div>' +
+    (idx ? '' : '<div class="k-r"><div class="k-tb" role="tablist">' + tabs.map((x, i) => '<button type="button" role="tab" data-kt="' + i + '"' + (i ? '' : ' class="on"') + '>' + x[0] + '</button>').join('') + '</div>' + tabs.map((x, i) => { let h = ''; try { h = x[1](); } catch (e) { console.warn('sheet', e); h = '<div class="k-c"><p>Not available right now.</p></div>'; } return '<div class="k-pn k-p' + i + (i ? '' : ' on') + '">' + h + '</div>'; }).join('') + '</div>') + '</div>';
+  clearInterval(timer); clearTimeout(resumeTimer); document.body.classList.add('paused'); requestAnimationFrame(() => el.classList.add('open')); dsArm();
+  el.querySelector('.k-rg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { KS.r = b.dataset.kr; KS.hit = null; ksDraw(); } });
+  const tb = el.querySelector('.k-tb'); if (tb) tb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tb.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); el.querySelectorAll('.k-pn').forEach((x, i) => x.classList.toggle('on', i === +b.dataset.kt)); ksFade(); });
+  el.querySelectorAll('.k-pn').forEach(x => x.addEventListener('scroll', () => { ksFade(); dsArm(); }, { passive: true }));
+  const c = el.querySelector('.k-ch'), mv = e => { const H = ksHist(DS.sym, KS.r); if (!H) return; const b = c.getBoundingClientRect(), n = H.pts.length; KS.hit = Math.max(0, Math.min(n - 1, Math.round((e.clientX - b.left - 2) / (b.width - 10) * (n - 1)))); dsArm(); ksDraw(); }, off = () => { KS.hit = null; ksDraw(); };
+  c.addEventListener('pointerdown', mv); c.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) mv(e); }); ['pointerleave', 'pointerup', 'pointercancel'].forEach(k => c.addEventListener(k, off));
+  if (KS.ro) KS.ro.disconnect(); KS.ro = new ResizeObserver(() => { ksDraw(); ksFade(); }); KS.ro.observe(c); el.querySelectorAll('.k-pn').forEach(x => KS.ro.observe(x));
+  ksDraw(); ['3mo', '1d', '1y'].forEach(k => dsFetch(sym, k).then(() => { if (DS.sym === sym) { KS.done[k] = 1; ksDraw(); } }));
 }
 function dsWeather() {
   DS.ms = 20000;

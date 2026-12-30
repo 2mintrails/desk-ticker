@@ -86,6 +86,21 @@ for (const eng of ENGINES) {
       if (bad.length) { const kn = KNOWN.find(x => (x.look instanceof RegExp ? x.look.test(look) : x.look === look) && sz.includes(x.sz) && x.slide.test(title));
         (kn ? known : problems).push({ eng, look, sz, slide: title, bad, shot: f, why: kn && kn.why }); }
     }
+    // the stock pop-up in Ambient: every stock, every tab, day and night: nothing empty, cut off or without a source (prints counts and a stock's position, never a name or price)
+    if (look === 'ambient') { const pop = await pg.evaluate(async () => { const out = [], tags = {}, L = W_IN.concat(W_US.filter(x => !/^INDEX/.test(x.sym))).map(x => x.sym), wait = ms => new Promise(r => setTimeout(r, ms)), realF = dsFetch, realD = daylightNow; let tabs = 0, dated = 0, news = 0, sources = 0, charts = 0;
+        const look1 = (w, idx) => { const el = document.getElementById('dsheet'), P = idx ? [null] : [...el.querySelectorAll('.k-pn')]; if (!idx && P.length !== 4) out.push(w + ' has ' + P.length + ' tabs');
+          P.forEach((p, i) => { if (p) { el.querySelectorAll('.k-tb button')[i].click(); tabs++; } const R = p || el.querySelector('.k-s'), n = w + ' tab ' + (i + 1);
+            if (/undefined|NaN|\bnull\b|Infinity|Not available right now|publisher not given/.test(R.textContent)) out.push(n + ': a missing value on show');
+            for (const c of R.querySelectorAll('.k-c')) if (!c.querySelector('.k-src') && !/arrive|Fewer than|lists no|No headlines|Both can be true/.test(c.textContent)) out.push(n + ': a block without its source');
+            sources += R.querySelectorAll('.k-src').length; if (R.scrollWidth > R.clientWidth + 1) out.push(n + ': wider than its box');
+            for (const e of el.querySelectorAll('.k-h, .k-h *, .k-rg *, .k-tb *, .k-ln, .k-ro, .k-yr')) { const r = e.getBoundingClientRect(); if (r.width && (r.left < -1 || r.right > innerWidth + 1)) { out.push(n + ': off screen'); break; } } });
+          if (!idx) { dated += el.querySelectorAll('.k-e').length; news += el.querySelectorAll('.k-w').length; const b = el.querySelector('.k-p0 .k-big'); if (b) tags[b.textContent] = (tags[b.textContent] || 0) + 1; } };
+        dsFetch = () => Promise.resolve(null); for (let i = 0; i < L.length; i++) { daylightNow = () => i % 2 === 0; dsStock(L[i]); await wait(30); look1('stock ' + (i + 1)); }
+        dsFetch = realF; daylightNow = realD; for (const [w, y] of [['first stock', W_IN[0].sym], ['last stock', L[L.length - 1]], ['Nifty', 'INDEXNSE:NIFTY_50'], ['S&P', 'INDEXSP:.INX']]) { dsStock(y); await wait(4500); look1(w, /^INDEX/.test(y));
+          const g = [...document.querySelectorAll('#dsheet .k-rg em')].map(e => e.textContent); if (g.some(t => !/%/.test(t))) out.push(w + ': ' + g.filter(t => !/%/.test(t)).length + ' of 4 charts missing'); else charts++; if (!document.querySelector('#dsheet .k-bar')) out.push(w + ': no 1-year range'); }
+        dsHide(); return { n: L.length, tabs, sources, dated, news, charts, tags, out: [...new Set(out)].slice(0, 12) }; });
+      console.log(`stock pop-up checked: ${eng} ${sz} ${pop.n} stocks, ${pop.tabs} tabs, ${pop.sources} source lines, ${pop.news} headlines, ${pop.dated} dates, ${pop.charts} of 4 charts, signals ${JSON.stringify(pop.tags)}`);
+      if (pop.out.length) problems.push({ eng, look, sz, slide: 'stock pop-up', bad: pop.out }); }
     if (errs.length) problems.push({ eng, look, sz, slide: '(page)', bad: errs.slice(0, 5).map(e => 'script error: ' + e) });
     await ctx.close(); break;
    } catch (e) {
