@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.76-2026-12-30">
+<meta name="ticker-version" content="v25.77-2026-12-30">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -4642,6 +4642,8 @@ function skView() {
   // title, freshness and how many are up or down
   const up = L.filter(x => x.d > .005).length, dn = L.filter(x => x.d < -.005).length, ty = yT + (P ? 22 : 16), NM = { spot: 'Leaders and laggards', board: us ? 'Where my US stocks stand' : 'Where my stocks stand', cards: (us ? 'My US stocks' : 'All my stocks') + (pages > 1 ? ', ' + (page + 1) + ' of ' + pages : ''), range: 'Near 1-year high or low', sect: 'Sectors, best to worst' }[k];
   if (k !== 'mood' && k !== 'news' && k !== 'gold' && k !== 'outlook') { const bw = P ? 104 : 150, x = X1 - 4 - bw, tot = Math.max(1, up + dn), f = fit(NM, X0 + 4, ty, P ? 19 : 16.5, P ? W - bw - 22 : W * .45), y = ty - 5; if (P) tx(stat, X0 + 4, ty + 15, 11.5, t.dim); else tx(stat, X0 + 14 + ixTw(NM, f, 700), ty, 11.5, t.dim);
+    if ((k === 'cards' || k === 'spot') && L.some(v => v.m)) {      // what the line on each tile shows (he asked: 1 month, 3 months or a year?)
+      const v = 'Lines: past 1 month'; if (P) tx(v, X1 - 4, ty + 15, 11.5, t.dim, 600, 'end'); else { const a = X0 + 14 + ixTw(NM, f, 700) + ixTw(stat, 11.5, 600) + 16; tx(a + ixTw(v, 11.5, 600) < x - 10 ? v : 'Lines: 1 month', a, ty, 11.5, t.dim); } }
     if (N) { tx(up + ' up', x, y - 6, 11.5, t.up, 700); tx(dn + ' down', x + bw, y - 6, 11.5, t.dn, 700, 'end'); const a = up && dn ? bw * up / tot : up ? bw : 0; if (a) S += `<rect x="${x}" y="${y}" width="${Math.max(2, a - (dn ? 1.5 : 0))}" height="6" rx="3" fill="${t.U}"/>`; if (dn) S += `<rect x="${x + a + (up ? 1.5 : 0)}" y="${y}" width="${Math.max(2, bw - a - (up ? 1.5 : 0))}" height="6" rx="3" fill="${t.D}"/>`; } }
   const y0 = yT + (P ? 47 : 28), HH = yB - y0;
   if (k === 'spot') { const n = Math.min(3, Math.ceil(N / 2)), A = [L.slice(0, n), L.slice(Math.max(n, N - 3)).reverse()], T = ['Leaders', 'Laggards'].map(v => v + (td || ', last session')), hc = c => c.length < 2 ? 1 : .54;
