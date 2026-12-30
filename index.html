@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.75-2026-12-29">
+<meta name="ticker-version" content="v25.76-2026-12-30">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1751,7 +1751,15 @@ body.amb.light b.hf .hfg{color:#be123c} body.amb:not(.light) b.hf .hfg{color:#ff
   .olk .mk2 .m{border-top:0;padding-top:0} .olk .mk2 .m + .m{border-left:1px solid var(--line);padding-left:3vw} .olk .mk2 .t{font-size:clamp(13px,3.8vh,18px)} }
 </style>
 <style>html body.amb.fxsky .fx .fx-c.down{color:#ffb0b0!important} html body.amb.fxsky .fx .fx-c.up{color:#9af5cf!important}
-html body.amb.fxsky .fx .fxc{text-shadow:0 1px 3px rgba(4,20,45,.55),0 0 14px rgba(4,20,45,.45)} html body.amb.fxsky .fx .fx-k,html body.amb.fxsky .fx .fxm{color:#fff!important} html body.amb.fxsky .fx ~ .mnote{color:rgba(255,255,255,.9)!important}</style></head>
+html body.amb.fxsky .fx .fxc{text-shadow:0 1px 3px rgba(4,20,45,.55),0 0 14px rgba(4,20,45,.45)} html body.amb.fxsky .fx .fx-k,html body.amb.fxsky .fx .fxm{color:#fff!important} html body.amb.fxsky .fx ~ .mnote{color:rgba(255,255,255,.9)!important}
+/* v25.76: bright sky and dark text from sunrise to sunset on the weather slide */
+html body.amb.light.wxv2 .wxn{--fg:#0f172a;--dim:rgba(15,23,42,.82);--line:rgba(15,23,42,.18)}
+html body.amb.light.wxv2 .wxn .wt{background:none!important;box-shadow:none!important;text-shadow:0 0 6px rgba(255,255,255,.55),0 0 2px rgba(255,255,255,.5)}
+html body.amb.light.wxv2 .wxn .w-now .u{color:#0b3f66}
+html body.amb.light.wxday:not(.xmas) .date,html body.amb.light.wxday:not(.xmas) .pan,html body.amb.light.wxday:not(.xmas) .mkt,html body.amb.light.wxday:not(.xmas) .pill,html body.amb.light.wxday:not(.xmas) .time .sec,html body.amb.light.wxday:not(.xmas) #mode,html body.amb.light.wxday:not(.xmas) .time small,html body.amb.light.wxday:not(.xmas) .viewbtn{color:#1e293b!important} html body.amb.light.wxday:not(.xmas) .viewbtn{opacity:.9}
+html body.amb.light.wxday:not(.xmas) .mkt .shut{color:#8f0f33!important} html body.amb.light.wxday:not(.xmas) .mkt .open{color:#045a40!important} html body.amb.light.wxday:not(.xmas) .pfest b,html body.amb.light.wxday:not(.xmas) .pan b{color:#7a2a08!important}
+html body.amb.light.wxv2 .wxn .sunt{color:#5c1e0a} html body.amb.light.wxv2 .wxn .sune b{color:#0f172a} html body.amb.light.wxv2 .wxn .sunp [stroke="#ffd166"]{stroke:#c2410c}
+</style></head>
 <body>
 <div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="fxCity" aria-hidden="true"></div><div id="skBg" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="ixCity" aria-hidden="true"></div><div id="skCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -4126,8 +4134,9 @@ function daylightNow() {
   return now >= t.rise && now < t.set;
 }
 function applyLight(force) {
-  const wxDark = THEME === 'ambient' && slides[idx] && slides[idx].hasAttribute('data-wx') && (cityWx() || wxKind === 'rain' || wxKind === 'storm') || fxSky();   // dark sky, light text, even by day (22 Dec 2026)
-  const want = THEME === 'ambient' && mode !== 'night' && !wxDark && (XM || daylightNow());   // winter themes keep light cards all day
+  const wxDark = THEME === 'ambient' && slides[idx] && (cityWx() && wxNight || fxSky());   // bright sky and dark text by day, also for rain; the city's own night stays dark (30 Dec 2026)
+  const want = THEME === 'ambient' && mode !== 'night' && !wxDark && (XM || daylightNow() || cityWx());   // winter themes keep light cards all day
+  document.body.classList.toggle('wxday', want && cityWx());      // darker small header text, only on the bright weather slide
   if (want === isLight && !force) return;
   isLight = want; document.body.classList.toggle('light', want);
   sceneNow = ''; if (slides[idx]) setScene(sceneFor(slides[idx]));
@@ -4167,11 +4176,11 @@ const WXFX = {
    lights follow the weather shown. Bengaluru and Aligarh have their own landmarks, every other place a general skyline. No mosque in Aligarh (Shivam).
    Sky and city are drawn once; only clouds, rain, fog and trees move, and they move by CSS so the phone isn't redrawing all the time. ---------- */
 const CITY_PAL = {
-  clear:    { sky:['#23598d','#3b77a9','#7ba5bf','#e3cda9'], cl:['#ffffff30','#eaf3f938','#d5e5ee34'], b:['#93a9b8','#64798f','#384a63'], hz:'226,208,176', ha:.4, win:.12, gr:'#1f3140', tr:['#2a5a44','#224b3b','#33684e'], mix:'#a9b2b5' },
-  overcast: { sky:['#34485f','#53677f','#8d8b92','#dcb494'], cl:['#64768ca8','#74869ba0','#54667da8'], b:['#858b9c','#5f697d','#364257'], hz:'217,190,163', ha:.55, win:.35, gr:'#1f2c3b', tr:['#24463f','#1d3b37','#2a5148'], mix:'#a49a99' },
-  haze:     { sky:['#54606c','#77787b','#a3947f','#cfb38a'], cl:['#8b8a8680','#9b968c80','#7d7e8080'], b:['#a0958a','#77736f','#464a53'], hz:'208,184,146', ha:.95, win:.35, gr:'#272d36', tr:['#33483f','#2b3d38','#3b5247'], mix:'#b3a590' },
-  fog:      { sky:['#43505d','#566370','#75818c','#a3abb1'], cl:['#6d7a8770','#7a869270','#64707d70'], b:['#97a0a8','#74808b','#48545f'], hz:'158,167,175', ha:.85, win:.5, gr:'#28323c', tr:['#3a4e4c','#314341','#435855'], mix:'#a9b0b4' },
-  rain:     { sky:['#1f2b3b','#3a4a5e','#5d6c7d','#7f8a94'], cl:['#2b3848d0','#3c4a5cc0','#4b5a6cb0'], b:['#56636f','#3b4756','#1e2836'], hz:'140,152,165', ha:.5, win:.8, gr:'#141c27', tr:['#17332f','#122a27','#1c3b36'], mix:'#69747f' },
+  clear: { day:1, sun:1, sky:['#6cbcf5','#98d1f8','#c8e7fb','#edf7fd'], cl:['#ffffffe0','#ffffffd0','#f7fbffd8'], b:['#c3d8e7','#97b5cc','#6c91b0'], hz:'236,245,250', ha:.42, win:.8, gl:'#e9f6ff', gr:'#8fc07c', g2:'#cfe7bd', tr:['#4f9a5c','#43894f','#62ad6b'], mix:'#dbe7ef' },
+  overcast: { day:1, sky:['#a3b9cb','#bccddb','#d5e0e9','#eaeff3'], cl:['#ffffffb8','#f1f5f8b8','#e3eaf0c0'], b:['#c2cdd7','#9fb0bf','#778da1'], hz:'232,237,241', ha:.5, win:.8, gl:'#eef5fa', gr:'#93b48b', g2:'#cfddc6', tr:['#56876a','#4a785d','#669877'], mix:'#d5dee5' },
+  haze: { day:1, sky:['#cfc6b2','#dcd3c0','#e8e0cf','#f2ecdf'], cl:['#f7f1e4a0','#efe8d9a0','#f4eee0a0'], b:['#d3cab9','#b9af9f','#978f84'], hz:'236,226,204', ha:.8, win:.8, gl:'#f7f0df', gr:'#aeb486', g2:'#dbdcc0', tr:['#7a9468','#6b855c','#8aa376'], mix:'#e0d8c8' },
+  fog: { day:1, sky:['#bcc6cd','#ccd4da','#dce2e6','#eaeef0'], cl:['#f2f5f7a0','#e9eef1a0','#eef2f4a0'], b:['#cdd5da','#b2bdc5','#90a0ab'], hz:'228,234,238', ha:.85, win:.8, gl:'#f3f7f9', gr:'#a3b59f', g2:'#d5ddd1', tr:['#78967f','#6b8872','#88a48e'], mix:'#dde3e7' },
+  rain: { day:1, sky:['#a3b5c4','#b4c3cf','#c8d3dc','#dce3e8'], cl:['#dfe6ecc8','#cdd7dfc8','#d6dee5c0'], b:['#aebbc6','#8a9cab','#647a8d'], hz:'212,221,228', ha:.5, win:.9, gl:'#fff0c4', gr:'#86a583', g2:'#c3d2bf', tr:['#4b7a60','#3f6b53','#5a8b6e'], mix:'#c9d3db' },
   night:    { sky:['#050b1f','#0e1b3d','#24365f','#41527c'], cl:['#2b3d6890','#22325c90','#35497880'], b:['#24345a','#17244a','#0b1430'], hz:'70,88,130', ha:.35, win:1, gr:'#070d1f', tr:['#10222b','#0c1b23','#142a33'], mix:'#1a2850', nt:1 },
   nightwet: { sky:['#070c18','#121b2d','#232f45','#39465a'], cl:['#1d2738d8','#263247c8','#303d52b8'], b:['#25304a','#18223a','#0a1122'], hz:'74,88,112', ha:.5, win:1, gr:'#060a14', tr:['#0d1c22','#0a161c','#11242a'], mix:'#1a2438', nt:1 } };
 const CITY_HALF = { ub: 44, vidhana: 122, clock: 12, gate: 54 };       // half widths, so ordinary buildings and trees keep clear
@@ -4213,16 +4222,16 @@ function cityFront(w, h, gy, S, spots) {   // skyline, landmarks and ground
       g.fillStyle = col; g.fillRect(x, y, b, H + 2);
       if (m > .5) g.fillRect(x + b * .2, y - 9, b * .28, 10); if (m < .25) g.fillRect(x + b * .6, y - 18, 1.6, 18);
       if (win) for (let a = x + 5; a < x + b - 6; a += 9) for (let e = y + 9; e < gy - 8; e += 13) { const o = r();
-        if (o > 1 - .5 * k.win) { g.fillStyle = o > .93 ? '#fff1c0' : '#ffcb74'; g.globalAlpha = .85; g.fillRect(a, e, 4, 6); g.globalAlpha = 1; } }
+        if (o > 1 - .5 * k.win) { g.fillStyle = k.gl || (o > .93 ? '#fff1c0' : '#ffcb74'); g.globalAlpha = k.gl ? .5 : .85; g.fillRect(a, e, 4, 6); g.globalAlpha = 1; } }
       x += b + 2 + r() * 6; } };
     const haze = a => { g.fillStyle = cityGrad(g, h * .3, gy, `rgba(${k.hz},0)`, `rgba(${k.hz},${Math.min(.92, a * k.ha * S.air)})`); g.fillRect(0, h * .3, w, gy - h * .3); };
-    row(0, k.b[0], tall, 31); haze(1); row(k.win > .6, k.b[1], tall * .7, 57); haze(.7);
+    row(0, k.b[0], tall, 31); haze(1); row(k.win > .6 && !k.gl, k.b[1], tall * .7, 57); haze(.7);
     const lm = cityLandmarks(g, k);
     for (const [n, c, z] of spots) {
       if (k.nt) { const q = CITY_HALF[n] * z * 1.25 + 30, x = c * w, y = gy - 34 * z, gl = g.createRadialGradient(x, y, 0, x, y, q); gl.addColorStop(0, '#ffc46a48'); gl.addColorStop(1, '#ffc46a00'); g.fillStyle = gl; g.fillRect(x - q, y - q, q * 2, q * 2); }
       g.save(); g.translate(c * w, gy); g.scale(z, z); lm[n](); g.restore(); }
     haze(.22); row(1, k.b[2], tall * .6, 83, true);
-    g.fillStyle = cityGrad(g, gy, h, k.gr, '#070c16'); g.fillRect(0, gy, w, h - gy);
+    g.fillStyle = cityGrad(g, gy, h, k.gr, k.g2 || '#070c16'); g.fillRect(0, gy, w, h - gy);
   });
 }
 /* ---------- Currency slide scene (27 Dec 2026, Ambient; Shivam picked the coins): each currency is a coin whose height is its move against the rupee
@@ -4786,27 +4795,28 @@ function cityView() {
     return;
   }
   cityKey = key; cityMin = min; el.textContent = '';
-  const r = cityRnd(5), sky = cityCanvas(w, h, g => { g.fillStyle = cityGrad(g, 0, h, ...k.sky); g.fillRect(0, 0, w, h);
+  const r = cityRnd(5), sky = cityCanvas(w, h, g => { g.fillStyle = cityGrad(g, 0, k.day ? gy : h, ...k.sky); g.fillRect(0, 0, w, h);
+    if (k.sun && S.n <= 6) { const x = w * (up ? .86 : .46), y = h * (up ? .492 : .2), q = Math.min(w, h); let gl = g.createRadialGradient(x, y, 0, x, y, q * .5); gl.addColorStop(0, '#fff6c8f0'); gl.addColorStop(.25, '#fff2b470'); gl.addColorStop(1, '#fff2b400'); g.fillStyle = gl; g.fillRect(0, 0, w, h); g.fillStyle = '#ffe27a'; cityDot(g, x, y, q * .055); }
     if (k.nt && S.n <= 6 && !S.fog) for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(255,255,255,${.15 + r() * .55})`; cityDot(g, r() * w, r() * h * .6, .4 + r() * .9); } });
   el.appendChild(sky);
   const add = (c, cls, st) => { const x = c || document.createElement('i'); x.className = cls; Object.assign(x.style, st); el.appendChild(x); return x; };
   for (let i = 0; i < S.n; i++) {      // clouds drift with the wind, from somewhere in the middle of their trip
     const z = .9 + (i % 4) * .45, cw = 175 * z, ch = 74 * z, T = (w + cw) / ((2 + (i % 3) * 1.5) * (.6 + S.wind / 20));
-    const c = cityCanvas(cw, ch, g => { g.scale(z, z); g.fillStyle = k.cl[i % 3]; [[24, 46, 24], [58, 33, 33], [98, 42, 27], [128, 49, 18], [74, 45, 28]].forEach(q => cityDot(g, q[0], q[1], q[2])); });
+    const c = cityCanvas(cw, ch, g => { g.scale(z, z); g.fillStyle = k.cl[i % 3].slice(0, 7); [[24, 46, 24], [58, 33, 33], [98, 42, 27], [128, 49, 18], [74, 45, 28]].forEach(q => cityDot(g, q[0], q[1], q[2])); });
     add(c, 'cc', { top: (h * (.0 + (i * .083 % .4)) - 18) + 'px', animationDuration: T.toFixed(1) + 's', animationDelay: (-T * ((i * .137 + .21) % 1)).toFixed(1) + 's' });
-    c.style.setProperty('--go', (w + cw) + 'px'); c.style.left = -cw + 'px';
+    c.style.setProperty('--go', (w + cw) + 'px'); c.style.left = -cw + 'px'; c.style.opacity = parseInt(k.cl[i % 3].slice(7), 16) / 255;
   }
   if (S.storm) add(null, 'cl');
   const f = cityFront(w, h, gy, S, spots); add(f, 'cf');
   for (let i = 0; i < w / 62; i++) {   // trees sway a little more when it's windier
     const x = 22 + i * 66, z = .62 + (i % 3) * .12;
     if (spots.some(([n, c, q]) => n !== 'ub' && Math.abs(x - c * w) < CITY_HALF[n] * q * (n === 'clock' ? 1 : .62))) continue;
-    const t = cityCanvas(56, 56, g => { g.translate(28, 53); g.scale(z, z); g.strokeStyle = '#121c26'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 4); g.lineTo(2, -24); g.stroke();
+    const t = cityCanvas(56, 56, g => { g.translate(28, 53); g.scale(z, z); g.strokeStyle = k.day ? '#7a5c42' : '#121c26'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 4); g.lineTo(2, -24); g.stroke();
       [[0, -36, 14], [-10, -27, 10], [11, -28, 11]].forEach((q, j) => { g.fillStyle = k.tr[j]; cityDot(g, q[0], q[1], q[2]); }); });
     add(t, 'ct', { left: (x - 28) + 'px', top: (gy - 53) + 'px', animationDuration: (3.2 + (i % 4) * .5) + 's', animationDelay: -(i * .7) + 's' }).style.setProperty('--sw', (S.wind / 9).toFixed(1) + 'deg');
   }
   if (S.fog) [[.3, .3], [.45, .28]].forEach((q, i) => add(null, 'cg', { top: q[0] * 100 + '%', height: q[1] * 100 + '%', opacity: k.nt ? .3 : .55, animationDelay: -i * 14 + 's' }));
-  if (S.wet) { const c = cityCanvas(228, 720, g => { const q = cityRnd(11); g.strokeStyle = '#d5e4f45c'; g.lineWidth = 1.2; g.beginPath();
+  if (S.wet) { const c = cityCanvas(228, 720, g => { const q = cityRnd(11); g.strokeStyle = k.day ? '#4a6a8a66' : '#d5e4f45c'; g.lineWidth = 1.2; g.beginPath();
       for (let i = 0; i < 62; i++) { const x = q() * 228, y = q() * 700; for (const a of [0, 228]) { g.moveTo(x + a, y); g.lineTo(x + a - 6, y + 19); } } g.stroke(); });
     add(null, 'cr', { backgroundImage: 'url(' + c.toDataURL() + ')' }); }
 }
@@ -4832,7 +4842,7 @@ function edgeTint() {
   if (LOOK !== 'ambient') return;
   // when iOS leaves a strip below the page, the home bar sits in that strip: the page needn't keep room for it as well (all slides gain ~26 pt)
   const g0 = edgeGap(), low = g0 >= 34 && g0 < 140; if (document.body.classList.contains('lowgap') !== low) { document.body.classList.toggle('lowgap', low); cityKey = ''; try { cityView(); fxView(); ixSoon(); skSoon(); } catch (e) {} }
-  const g = g0, on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? ixEnd : skSlide() ? SK_TH[daylightNow() ? 'day' : 'night'].end : fxSky() ? (daylightNow() ? '#2c4756' : '#0f1937') : cityWx() ? '#050a12' : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
+  const g = g0, on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? ixEnd : skSlide() ? SK_TH[daylightNow() ? 'day' : 'night'].end : fxSky() ? (daylightNow() ? '#2c4756' : '#0f1937') : cityWx() ? (CITY_PAL[cityNow().pal].g2 || '#050a12') : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
   document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c && !ixSky() && !skSlide() && !fxSky())); }      // the index and currency slides already end in this colour, and their text would fade under it
 }
 function wxFxUpdate(replay) {
@@ -6060,7 +6070,7 @@ async function loadWxDays() {
 // air quality in short words on this slide only (other themes and screens keep the full US names)
 const AQI_SHORT = ['Good', 'Moderate', 'Poor', 'Unhealthy', 'Bad', 'Hazardous'];
 const AQI_TILE_NIGHT = ['#3ddc84', '#facc15', '#fb923c', '#f87171', '#c084fc', '#fb7185'];
-const AQI_TILE_DAY = ['#0f7a43', '#8a5a00', '#b8430a', '#b91c1c', '#7e22ce', '#9f1239'];
+const AQI_TILE_DAY = ['#0b6638', '#734800', '#9a3606', '#a81616', '#7e22ce', '#9f1239'];
 // v25.60: ONE rain rule for the tile and the pop-up, so they can't disagree: the highest chance in the next 12 hours, plus a later line
 // when the 12 hours after that are higher. Every time says today or tomorrow. {v: big text, s: when, later, r: near chance (null when in mm)}
 function wxHr(h) { return ((h % 12) || 12) + '\u00A0' + (h < 12 ? 'am' : 'pm'); }
@@ -6090,8 +6100,8 @@ function sunBox(sx, now, st, rise, set, tf, arc) {
   const q = (u, a, b, c) => (1 - u) * (1 - u) * a + 2 * (1 - u) * u * b + u * u * c, P = [16, 100, 184], Q = [60, -40, 60];
   const n = 40, seg = (a, b) => { let d = ''; for (let i = 0; i <= n; i++) { const u = a + (b - a) * i / n; d += (i ? 'L' : 'M') + q(u, ...P).toFixed(1) + ' ' + q(u, ...Q).toFixed(1); } return d; };
   const x = up ? q(sx, ...P) : 0, y = up ? q(sx, ...Q) : 0; let rays = ''; if (up) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; rays += 'M' + (x + Math.cos(a) * 11).toFixed(1) + ' ' + (y + Math.sin(a) * 11).toFixed(1) + 'L' + (x + Math.cos(a) * 15).toFixed(1) + ' ' + (y + Math.sin(a) * 15).toFixed(1); }
-  const svg = '<svg class="sunp" viewBox="0 -12 200 76" aria-hidden="true"><path d="' + seg(0, 1) + '" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>' +
-    (up ? '<path d="' + seg(0, sx) + '" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>' : '') + '<line x1="2" x2="198" y1="60" y2="60" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>' +
+  const svg = '<svg class="sunp" viewBox="0 -12 200 76" aria-hidden="true"><path d="' + seg(0, 1) + '" fill="none" stroke="var(--fg)" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>' +
+    (up ? '<path d="' + seg(0, sx) + '" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>' : '') + '<line x1="2" x2="198" y1="60" y2="60" stroke="var(--fg)" stroke-opacity=".55" stroke-width="1.5"/>' +
     (up ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="19" fill="#ffd166" opacity=".28"/><path d="' + rays + '" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round"/><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="8" fill="#ffc93f"/>'
       : '<path d="M8 60a8 8 0 0 1 16 0z" fill="#ffc93f"/><path d="M16 49v-5M24.2 52.6l3.4-3.6M7.8 52.6l-3.4-3.6" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round"/>') + '</svg>';
   return '<div class="wlab">Sun</div><div class="arc">' + arc + '</div><div class="sunr"><span>↑ ' + tf(rise) + '</span><span>↓ ' + tf(set) + '</span></div>' +
