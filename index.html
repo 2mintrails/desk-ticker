@@ -2769,11 +2769,11 @@ const kwMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(
 const KW_T = [[0, '#5b7cf0'], [8, '#38a3f0'], [15, '#2fbfa8'], [21, '#8fcf4f'], [26, '#f7c23c'], [32, '#f5873a'], [40, '#e5403f']], kwTc = t => { for (let i = 1; i < KW_T.length; i++) if (t <= KW_T[i][0]) { const [a, p] = KW_T[i - 1], [b, q] = KW_T[i]; return kwMix(p, q, Math.max(0, (t - a) / (b - a))); } return KW_T[6][1]; };
 const KW_AQ = ['#10b981', '#eab308', '#f97316', '#ef4444', '#a855f7', '#9f1239'], kwB = v => { const i = AQI_BANDS_US.findIndex(b => v <= b[0]); return i < 0 ? 5 : i; };
 async function kwMore() {
-  const x = KW.x; if (LAT == null || (x && x.lat === LAT && x.lon === LON && Date.now() - x.at < 3600e3)) return;
-  const lat = LAT, lon = LON, get = u => fetch(u).then(q => q.ok ? q.json() : null).catch(() => null), at = '?latitude=' + lat + '&longitude=' + lon + '&timezone=Asia%2FKolkata';
+  const x = KW.x; if (LAT == null || (x && x.lat === LAT && x.lon === LON && x.wind && x.days && x.air && Date.now() - x.at < 3600e3)) return;
+  const lat = LAT, lon = LON, get = (u, again = 1) => fetch(u).then(q => q.ok ? q.json() : Promise.reject(new Error('HTTP ' + q.status))).catch(e => { KW.err = String(e.message || e); return again ? new Promise(z => setTimeout(z, 1200)).then(() => get(u, 0)) : null; }), at = '?latitude=' + lat + '&longitude=' + lon + '&timezone=Asia%2FKolkata';
   const [f, a] = await Promise.all([get('https://api.open-meteo.com/v1/forecast' + at + '&hourly=wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=8'), get('https://air-quality-api.open-meteo.com/v1/air-quality' + at + '&hourly=us_aqi&forecast_days=3')]);
   if (LAT !== lat || LON !== lon) return;
-  KW.x = { lat, lon, at: Date.now(), wind: f && f.hourly, days: f && f.daily, air: a && a.hourly };
+  const o = x && x.lat === lat && x.lon === lon ? x : {}; KW.x = { lat, lon, at: Date.now(), wind: f && f.hourly || o.wind, days: f && f.daily || o.days, air: a && a.hourly || o.air };      // a failed request keeps the last good copy and is tried again next time
 }
 function kwData() {
   const W = WX2, hb = W.hb, now = Date.now(), X = KW.x && KW.x.lat === LAT && KW.x.lon === LON ? KW.x : null, today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), st = sunTimes(today), sr = kwH(st.rise), ss = kwH(st.set), isDay = t => { const h = kwH(t); return h >= sr && h < ss; };
