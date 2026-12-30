@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.80-2026-12-30">
+<meta name="ticker-version" content="v25.81-2026-12-30">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1776,9 +1776,19 @@ html body.amb.light.wxv2 .wxn .sunt{color:#5c1e0a} html body.amb.light.wxv2 .wxn
 .st.home .st-p{display:none}.st.sec .st-n{display:none}#setWrap .st-bk{display:grid}.st-g{grid-template-columns:repeat(2,minmax(0,1fr))}.st-l{grid-template-columns:minmax(0,1fr)}.st-da,.st-cy,.st-ct,.st-th{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(pointer:coarse) and (orientation:portrait){#setWrap{padding-top:max(58px,calc(env(safe-area-inset-top) + 10px));padding-bottom:max(24px,calc(env(safe-area-inset-bottom) + 10px))}}
 @media(max-height:480px){.st{padding:9px 16px;gap:8px 16px;grid-template-columns:minmax(0,250px) minmax(0,1fr)}#setWrap .st-f input,#setWrap .st-dn{height:38px}.st-f>svg{top:10px}#setWrap .st-i{min-height:44px;padding:3px 10px 3px 5px}.st-ic{width:34px;height:34px}.st-n>em{padding:3px 4px 0}}
+/* v25.81: vision board (30 Dec 2026): 1 photo fills the screen, 2 to 6 become a grid; drawn to the real edges like the other Ambient slides */
+#vbLay{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s;font-family:Manrope,-apple-system,Arial,sans-serif;letter-spacing:0;text-transform:none;text-shadow:none}#vbLay.on{opacity:1;visibility:visible;transition:opacity .8s ease}body.night #vbLay{display:none}
+#vbLay *{font-family:inherit;text-shadow:none}#vbLay img,#vbLay .vbp>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#vbLay .vbo{position:absolute;inset:0;color:#fff}#vbLay .vbo::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a1830b8,#0a183000 26%,#0a183000 56%,#0a1830d9)}#vbLay .vbt{position:absolute;z-index:1}#vbLay .vbt b{display:block;font-size:clamp(28px,7.6vmin,46px);line-height:1.12;font-weight:800}#vbLay .vbt span{font-size:clamp(15px,3.9vmin,20px);font-weight:600}
+#vbLay .vbg{position:absolute;display:grid;gap:9px}#vbLay .vbg .vbp{position:relative;border-radius:20px;overflow:hidden;min-width:0;min-height:0;background:#8a97a8}#vbLay .vbg span{position:absolute;left:9px;bottom:9px;max-width:calc(100% - 18px);background:#fffffff0;color:#0f2036;border-radius:12px;padding:6px 11px;font-weight:800;font-size:14px;line-height:1.2}#vbLay .vbg small{display:block;font-size:12.5px;font-weight:600;color:#3d4d63}
+#vbLay .n2{grid-template:repeat(2,minmax(0,1fr))/minmax(0,1fr)}#vbLay .n3{grid-template:minmax(0,1.3fr) minmax(0,1fr)/repeat(2,minmax(0,1fr))}#vbLay .n4{grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr))}#vbLay .n5,#vbLay .n6{grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr))}#vbLay .n3 .vbp:first-child,#vbLay .n5 .vbp:first-child{grid-column:1/-1}
+@media(orientation:landscape){#vbLay .n2{grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr))}#vbLay .n3{grid-template:minmax(0,1fr)/repeat(3,minmax(0,1fr))}#vbLay .n5,#vbLay .n6{grid-template:repeat(2,minmax(0,1fr))/repeat(3,minmax(0,1fr))}#vbLay .n3 .vbp:first-child{grid-column:auto}#vbLay .n5 .vbp:first-child{grid-column:auto;grid-row:1/3}}@media(max-height:480px){#vbLay .vbg small{display:none}#vbLay .vbg span{font-size:13px;padding:5px 10px}}
+#vbEd{position:fixed;z-index:4;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#fffffff0;color:#0f2036;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 8px #0003}#vbEd[hidden]{display:none}#vbEd::after{content:"";position:absolute;inset:-5px}#vbEd svg{width:18px;height:18px}#vbEd:focus-visible{outline:2px solid #0284c7;outline-offset:2px}
+#setWrap .st-ph{display:block;position:relative;padding:0}.st-ph img,.st-ph svg{display:block;width:100%;height:92px!important;object-fit:cover}.st-ph.big img,.st-ph.big svg{height:150px!important;border-radius:14px}@media(max-height:480px){.st-ph.big img,.st-ph.big svg{height:84px!important}}
+#setWrap label.st-b{display:inline-flex;align-items:center;cursor:pointer}#setWrap label.st-b.off{opacity:.5;pointer-events:none}#setWrap .st-c input[type=file],#setWrap .st-hd input[type=file]{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}.st-lg svg{width:100%;height:100%}
 </style></head>
 <body>
-<div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="fxCity" aria-hidden="true"></div><div id="skBg" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="ixCity" aria-hidden="true"></div><div id="skCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
+<div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="fxCity" aria-hidden="true"></div><div id="skBg" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="ixCity" aria-hidden="true"></div><div id="vbLay" aria-hidden="true"></div><div id="skCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div><div class="vignette"></div><div id="edge" aria-hidden="true"></div>
 <div class="setwrap" id="setWrap" hidden><div class="st" id="setPanel" role="dialog" aria-label="Settings"></div><div class="st-to" id="setToast" role="status" hidden><span></span><button type="button">Undo</button></div><div class="csvpop" id="csvPop" hidden></div></div>
@@ -1891,6 +1901,10 @@ html body.amb.light.wxv2 .wxn .sunt{color:#5c1e0a} html body.amb.light.wxv2 .wxn
       </div>
     </section>
 
+    <!-- 3b. VISION BOARD: his own photos, drawn in #vbLay; skipped while there are none -->
+    <section class="slide" id="vbSlide" data-title="Vision board" data-accent="#db2777" data-vb="1"></section>
+    <button type="button" id="vbEd" aria-label="Change the vision board" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.500a2.100 2.100 0 013 3L8 19z"/></svg></button>
+
     <!-- 4. GOLD & SILVER -->
     <section class="slide bull" data-title="Bullion · Bengaluru" data-accent="#f5c451" data-views="in">
       <div class="metals">
@@ -1944,7 +1958,7 @@ html body.amb.light.wxv2 .wxn .sunt{color:#5c1e0a} html body.amb.light.wxv2 .wxn
 
 <script>
 // A screen that was never unlocked with the PIN keeps no data: copies saved before the lock existed (3 Dec 2026) are wiped (Shivam 8 Dec)
-try { if (!localStorage.getItem('deskTickerKey')) ['deskTickerFeed', 'deskTickerSettings'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+try { if (!localStorage.getItem('deskTickerKey')) { ['deskTickerFeed', 'deskTickerSettings', 'deskTickerVision'].forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('deskTickerVision'); } } catch (e) {}
 /* ---------- NO ZOOM (30 Nov 2026): pinch-zooming in and out made iOS run out of memory and kill the page
    ("A problem repeatedly occurred"). The ticker has nothing to zoom, so pinch and double-tap zoom are blocked. ---------- */
 (function () { const stop = e => e.preventDefault();
@@ -2112,13 +2126,13 @@ function applyEff(init) {
   if (tm(map['Night clock ends'])) MODES.day = tm(map['Night clock ends']);
   const off = k => /^(false|no|0|off)$/i.test(String(map[k] == null ? '' : map[k]).trim());
   HIDE = { cur: off('Show Currencies slide'), wx: off('Show Weather slide'), gold: off('Show Gold & silver slide'),
-           ni: off('Show India News slide'), nw: off('Show Global News slide'), ol: off('Show Market outlook slide') };
+           ni: off('Show India News slide'), nw: off('Show Global News slide'), ol: off('Show Market outlook slide'), vb: off('Show Vision board slide') };
   if (!init) { try { applyMode(true); start(); if (FEED) setTimeout(() => applyFeed(FEED), 0); } catch (e) { console.warn('settings', e); } }
 }
 function hiddenBySetting(s) {
   const t = s.dataset.title || '';
   return (HIDE.cur && t.startsWith('Currencies')) || (HIDE.wx && s.hasAttribute('data-wx')) || (HIDE.gold && t.startsWith('Bullion')) ||
-         (HIDE.ni && !!s.querySelector('#newsIN') && !s.querySelector('#newsMK')) || (HIDE.nw && !!s.querySelector('#newsWD')) || (HIDE.ol && !!s.dataset.ol);
+         (HIDE.ni && !!s.querySelector('#newsIN') && !s.querySelector('#newsMK')) || (HIDE.nw && !!s.querySelector('#newsWD')) || (HIDE.ol && !!s.dataset.ol) || (HIDE.vb && !!s.dataset.vb);
 }
 try { applySettings(JSON.parse(localStorage.getItem('deskTickerSettings') || 'null') || {}, true); } catch (e) {}
 document.body.classList.toggle('nofx', !DEV.fx);
@@ -3833,7 +3847,7 @@ function srv(path, opt = {}) {
   opt.headers = Object.assign({}, opt.headers, KEY ? { 'X-Desk-Key': KEY } : {});
   return fetch(SERVER_URL + path, opt).then(r => {
     if (r.status === 401) {
-      KEY = ''; try { ['deskTickerKey', 'deskTickerFeed', 'deskTickerSettings'].forEach(k => localStorage.removeItem(k)); } catch (e) {}   // refused (removed, or never unlocked): keep no data on this screen
+      KEY = ''; try { ['deskTickerKey', 'deskTickerFeed', 'deskTickerSettings'].forEach(k => localStorage.removeItem(k)); } catch (e) {} try { vbWipe(); } catch (e) {}   // refused (removed, or never unlocked): keep no data on this screen
       showUnlock();
     }
     return r;
@@ -3955,6 +3969,7 @@ function applyFeed(f) {
   step('prices', () => renderPrices(f));
   step('signals', () => renderSignals());
   step('outlook', () => renderOutlook());
+  step('vision', () => vbSync(f.vision));
   step('status', () => feedStatus(f));
 }
 function feedFailed() {
@@ -4381,7 +4396,7 @@ function daylightNow() {
   return now >= t.rise && now < t.set;
 }
 function applyLight(force) {
-  const wxDark = THEME === 'ambient' && slides[idx] && (cityWx() && wxNight || fxSky());   // bright sky and dark text by day, also for rain; the city's own night stays dark (30 Dec 2026)
+  const wxDark = THEME === 'ambient' && slides[idx] && (cityWx() && wxNight || fxSky() || vbOn() && vbReady().length === 1);   // bright sky and dark text by day, also for rain; the city's own night stays dark (30 Dec 2026)
   const want = THEME === 'ambient' && mode !== 'night' && !wxDark && (XM || daylightNow() || cityWx());   // winter themes keep light cards all day
   document.body.classList.toggle('wxday', want && cityWx());      // darker small header text, only on the bright weather slide
   if (want === isLight && !force) return;
@@ -4855,7 +4870,7 @@ function skView() {
   const el = document.getElementById('skCity'); if (!el) return;
   if (SKS) { if (skSlide() && skSlide()._sk.k === 'gold') return; SKS = null; }      // a finger is on the line: redraw when it lifts
   const s = skSlide(), DAY = daylightNow(); el.classList.toggle('on', !!s);
-  skSky(s || (ixSky() && DAY && IXV !== 'city'), DAY ? 'day' : 'night');
+  skSky(s || vbOn() || (ixSky() && DAY && IXV !== 'city'), DAY ? 'day' : 'night');
   if (!s) { skHits = null; skPlots = null; skWho = ''; clearInterval(skNT); return; }
   const { k, mkt, page, pages } = s._sk, us = mkt === 'us', t = SK_TH[DAY ? 'day' : 'night'], W0 = innerWidth, H0 = innerHeight, P = H0 > W0, z = P ? Math.max(.6, Math.min(W0 / 396, H0 / 780)) : Math.max(.6, Math.min(H0 / 396, W0 / 800)), w = W0 / z, h = H0 / z;
   const st = document.querySelector('.stage').getBoundingClientRect(), ft = document.getElementById('bars').getBoundingClientRect(), gr = document.getElementById('gearBtn').getBoundingClientRect(), yT = st.top / z, yB = Math.min((ft.height ? ft.top : H0 - 30), gr.height ? gr.top + 4 : H0) / z - 7;
@@ -5071,8 +5086,8 @@ function cityView() {
       for (let i = 0; i < 62; i++) { const x = q() * 228, y = q() * 700; for (const a of [0, 228]) { g.moveTo(x + a, y); g.lineTo(x + a - 6, y + 19); } } g.stroke(); });
     add(null, 'cr', { backgroundImage: 'url(' + c.toDataURL() + ')' }); }
 }
-setInterval(() => { try { cityView(); fxView(); ixView(); skView(); edgeTint(); } catch (e) {} }, 15e3);      // clock faces, air quality and sunset
-addEventListener('resize', () => setTimeout(() => { try { cityView(); fxView(); ixView(); skView(); edgeTint(); } catch (e) {} }, 250));
+setInterval(() => { try { cityView(); fxView(); ixView(); skView(); vbView(); edgeTint(); } catch (e) {} }, 15e3);      // clock faces, air quality and sunset
+addEventListener('resize', () => setTimeout(() => { try { cityView(); fxView(); ixView(); skView(); vbView(); edgeTint(); } catch (e) {} }, 250));
 /* The strip at the bottom (27 Dec 2026): an iPhone Home Screen app is sometimes told the screen is ~55 pt shorter than it is. Nothing can be drawn in the
    part left over, iOS fills it with the page's own colour. So the page takes the colour of the slide's bottom edge, and the slide fades into it. */
 const EDGE = { dark: { nifty:'#085e77', us:'#1c46a6', india:'#0d795a', news:'#2f3a49', gold:'#593f0d' }, light: { nifty:'#8bdffc', us:'#a3cdfd', india:'#79edf1', news:'#b3c0f2', gold:'#d5ed72' } };
@@ -5093,14 +5108,15 @@ function edgeTint() {
   if (LOOK !== 'ambient') return;
   // when iOS leaves a strip below the page, the home bar sits in that strip: the page needn't keep room for it as well (all slides gain ~26 pt)
   const g0 = edgeGap(), low = g0 >= 34 && g0 < 140; if (document.body.classList.contains('lowgap') !== low) { document.body.classList.toggle('lowgap', low); cityKey = ''; try { cityView(); fxView(); ixSoon(); skSoon(); } catch (e) {} }
-  const g = g0, on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? ixEnd : skSlide() ? SK_TH[daylightNow() ? 'day' : 'night'].end : fxSky() ? (daylightNow() ? '#2c4756' : '#0f1937') : cityWx() ? (CITY_PAL[cityNow().pal].g2 || '#050a12') : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
-  document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c && !ixSky() && !skSlide() && !fxSky())); }      // the index and currency slides already end in this colour, and their text would fade under it
+  const g = g0, on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? ixEnd : vbOn() && vbReady().length === 1 ? '#0a1830' : skSlide() || vbOn() ? SK_TH[daylightNow() ? 'day' : 'night'].end : fxSky() ? (daylightNow() ? '#2c4756' : '#0f1937') : cityWx() ? (CITY_PAL[cityNow().pal].g2 || '#050a12') : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
+  document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c && !ixSky() && !skSlide() && !fxSky() && !vbOn())); }      // the index and currency slides already end in this colour, and their text would fade under it
 }
 function wxFxUpdate(replay) {
   try { cityView(); } catch (e) { console.warn('city', e); }
   try { fxView(); } catch (e) { console.warn('fx', e); }
   try { ixView(); } catch (e) { console.warn('ix', e); }
   try { skView(); } catch (e) { console.warn('sk', e); }
+  try { vbView(); } catch (e) { console.warn('vb', e); }
   try { edgeTint(); } catch (e) {}
   const el = document.getElementById('wxfx'); if (!el) return;
   const sl = slides[idx], k = THEME === 'ambient' && !cityWx() && sl && sl.hasAttribute('data-wx') && WXFX[wxKind] ? wxKind : '';
@@ -5111,6 +5127,76 @@ function wxFxUpdate(replay) {
 
 
 
+
+/* ---------- VISION BOARD (v25.81, 30 Dec 2026): 1 to 6 photos with a few words, chosen in Settings ----------
+   The list and the photos live on the server for unlocked devices only (/v2/vision). This screen keeps a copy (words in localStorage, photos in the browser's
+   own database) so it needn't download them again; the copy is wiped if this screen is locked out. A picture without a photo is one of 8 small drawings. */
+const VB_PIC = ['<rect width="200" height="200" fill="#ffcf99"/><circle cx="150" cy="56" r="21" fill="#fff3cf"/><path d="M0 128q50-34 100-12t100-14v98H0z" fill="#8fb573"/><path d="M0 154q70-22 200 0v46H0z" fill="#6a9a58"/><path d="M50 156v-46l42-32 42 32v46z" fill="#fff6e8"/><path d="M42 114l50-40 50 40" fill="none" stroke="#a8482c" stroke-width="10" stroke-linejoin="round"/><rect x="83" y="124" width="18" height="32" rx="2" fill="#a8482c"/><rect x="59" y="120" width="16" height="15" fill="#ffd36a"/><rect x="109" y="120" width="16" height="15" fill="#ffd36a"/><circle cx="157" cy="126" r="19" fill="#4f8248"/><rect x="154" y="138" width="6" height="20" fill="#72503a"/>',
+  '<rect width="200" height="200" fill="#8ccaf0"/><circle cx="48" cy="48" r="15" fill="#fff4bf"/><path d="M-10 160L62 62l46 60 26-34 76 82z" fill="#5674a3"/><path d="M62 62l-22 30 14-3 9 9 9-10 11 2zM134 88l-13 17 10-2 6 5 12-3z" fill="#fff"/><path d="M0 152q52-24 104-4t96-9v61H0z" fill="#356b63"/><path d="M0 178q80-20 200 2v20H0z" fill="#24504b"/>',
+  '<rect width="200" height="200" fill="#ffb58f"/><circle cx="100" cy="92" r="42" fill="#ffe3a8"/><path d="M0 134h200v66H0z" fill="#3f7f8c"/><path d="M0 158q100-22 200 0v42H0z" fill="#2c616d"/><g stroke="#1f2b4d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M102 88l-8 32 17 16-4 26M94 120l-14 17-18-3M101 95l19 12 13-10M100 96l-17 8-4 17"/></g><circle cx="108" cy="72" r="11" fill="#1f2b4d"/>',
+  '<rect width="200" height="200" fill="#e9dcc3"/><rect y="146" width="200" height="54" fill="#9c6a44"/><rect x="40" y="128" width="96" height="18" rx="3" fill="#2d6a8e"/><rect x="50" y="110" width="84" height="18" rx="3" fill="#d2653b"/><rect x="44" y="92" width="80" height="18" rx="3" fill="#3f8060"/><path d="M146 146v-26h28v26z" fill="#fff"/><path d="M174 126q14 0 10 10t-12 4" fill="none" stroke="#fff" stroke-width="4"/><path d="M154 112q-5-7 0-13t0-13M166 112q-5-7 0-13t0-13" stroke="#fff" stroke-width="3" fill="none"/><circle cx="60" cy="42" r="21" fill="#ffd98a"/>',
+  '<rect width="200" height="200" fill="#c5e8d2"/><rect y="150" width="200" height="50" fill="#74aa85"/><path d="M66 150l8-44h52l8 44z" fill="#c26a3d"/><rect x="62" y="98" width="76" height="13" rx="4" fill="#d98253"/><path d="M100 98V46" stroke="#2f6b46" stroke-width="6"/><path d="M100 74q-34-2-36-28 32 0 36 28zM100 62q30-2 34-28-32 2-34 28z" fill="#3f8f5c"/><circle cx="100" cy="36" r="13" fill="#f2b830"/><circle cx="60" cy="42" r="9" fill="#f2b830"/><circle cx="140" cy="30" r="9" fill="#f2b830"/>',
+  '<rect width="200" height="200" fill="#c9b8f2"/><circle cx="150" cy="44" r="17" fill="#fff6d8"/><path d="M0 146q100-28 200 0v54H0z" fill="#6f8f55"/><path d="M60 166v-40q0-14 13-14t13 14v40z" fill="#23456e"/><circle cx="73" cy="99" r="12" fill="#8c5a3c"/><path d="M114 166v-38q0-14 13-14t13 14v38z" fill="#b83b5e"/><circle cx="127" cy="102" r="12" fill="#a06a47"/><path d="M92 166v-20q0-9 8-9t8 9v20z" fill="#f2b830"/><circle cx="100" cy="128" r="9" fill="#a06a47"/>',
+  '<rect width="200" height="200" fill="#bcd8f5"/><circle cx="42" cy="44" r="16" fill="#fff4bf"/><path d="M0 200v-34h50v-28h50v-28h50V84h50v116z" fill="#3b6ea8"/><path d="M0 200v-20h200v20z" fill="#2c5585"/><path d="M172 84V38" stroke="#23324f" stroke-width="5"/><path d="M172 40h-34l9 11-9 11h34z" fill="#e4572e"/>',
+  '<rect width="200" height="200" fill="#ffe1ea"/><path d="M100 40c-42 0-68 28-68 62s28 60 60 60c14 0 12-13 8-21-6-13 3-20 16-20h22c18 0 30-10 30-27 0-32-30-54-68-54z" fill="#c98f5c"/><circle cx="66" cy="92" r="11" fill="#e4572e"/><circle cx="92" cy="68" r="11" fill="#f2b830"/><circle cx="124" cy="70" r="11" fill="#3f8f5c"/><circle cx="144" cy="94" r="11" fill="#3b6ea8"/>'];
+const VB_ASK = [['Home','What does home look like in 3 years?'],['Travel','Where do you want to have been?'],['Health','How do you want to feel?'],['Learning','What do you want to know or read?'],['Money','What should money make possible?'],['Family','What do you want more of together?'],['Work','What role or work do you want?'],['Creating','What do you want to have made?']];
+var VB = { items: [], at: 0, img: {}, busy: false, no: false };
+try { const v = JSON.parse(localStorage.getItem('deskTickerVision')); if (v && Array.isArray(v.items)) { VB.items = v.items; VB.at = v.at || 0; } } catch (e) {}
+const vbTxt = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), vbGood = d => typeof d === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d);
+function vbReady() { return typeof VB === 'undefined' || !VB ? [] : VB.items.filter(x => x.id ? VB.img[x.id] : VB_PIC[x.k]); }
+function vbOn() { return typeof mode !== 'undefined' && mode !== 'night' && !!slides[idx] && !!slides[idx].dataset.vb; }
+const vbDraw = k => '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + (VB_PIC[k] || '<rect width="200" height="200" fill="#8a97a8"/>') + '</svg>';
+const vbPic = x => x.u || VB.img[x.id] ? '<img alt="" src="' + (x.u || VB.img[x.id]) + '">' : vbDraw(x.k);
+// the browser's own database: f gets the store and returns a request
+const vbDb = (how, f) => new Promise(res => { try { const o = indexedDB.open('deskTickerVision', 1); o.onupgradeneeded = () => o.result.createObjectStore('p'); o.onerror = () => res(null);
+  o.onsuccess = () => { const d = o.result; try { const q = f(d.transaction('p', how).objectStore('p')); q.onsuccess = () => { res(q.result); d.close(); }; q.onerror = () => { res(null); d.close(); }; } catch (e) { d.close(); res(null); } }; } catch (e) { res(null); } });
+function vbWipe() { VB.items = []; VB.at = 0; VB.img = {}; try { localStorage.removeItem('deskTickerVision'); indexedDB.deleteDatabase('deskTickerVision'); } catch (e) {} if (vbOn()) applyMode(true); }
+function vbKeep(j) { VB.items = j.items || []; VB.at = j.at || 0; try { localStorage.setItem('deskTickerVision', JSON.stringify({ items: VB.items, at: VB.at })); } catch (e) {} }
+async function vbLoad() {                 // photos on the list that this screen doesn't have yet: from its own copy, else from the server
+  if (VB.busy) return; VB.busy = true; let got = false;
+  try {
+    for (const x of VB.items.slice()) { if (!x.id || VB.img[x.id]) continue;
+      let d = await vbDb('readonly', t => t.get(x.id));
+      if (!vbGood(d) && KEY) { const r = await srv('/v2/vision/photo?id=' + x.id); d = r.ok ? await r.text() : null; if (vbGood(d)) vbDb('readwrite', t => t.put(d, x.id)); }
+      if (vbGood(d)) { VB.img[x.id] = d; got = true; } }
+    if (document.getElementById('setWrap').hidden) { const use = VB.items.map(x => x.id); Object.keys(VB.img).forEach(id => { if (!use.includes(id)) delete VB.img[id]; });      // tidy up photos that left the board (Undo needs them while Settings is open)
+      const ks = await vbDb('readonly', t => t.getAllKeys()); for (const k of ks || []) if (!use.includes(k)) await vbDb('readwrite', t => t.delete(k)); }
+  } catch (e) {}
+  VB.busy = false; if (got) vbShow();
+}
+function vbShow() { vbKey = ''; applyMode(true); vbView(); if (!document.getElementById('setWrap').hidden && SX.cur === 'board') renderSettings(); }
+async function vbSync(v) {                // the feed only says when the board last changed
+  if (!v || VB.no || VB.saving) return;
+  if (v.at === VB.at) { if (VB.items.some(x => x.id && !VB.img[x.id])) vbLoad(); return; }
+  try { const r = await srv('/v2/vision'); if (r.status === 403) { VB.no = true; return; } if (!r.ok || VB.saving) return; vbKeep(await r.json()); vbShow(); vbLoad(); } catch (e) {}
+}
+let vbKey = '', vbOff = 0;
+function vbView() {
+  const el = document.getElementById('vbLay'), ed = document.getElementById('vbEd'), on = vbOn(), L = on ? vbReady() : []; el.classList.toggle('on', on && !!L.length); ed.hidden = !on;
+  if (!on) { if (vbKey) { vbKey = ''; clearTimeout(vbOff); vbOff = setTimeout(() => { if (!vbOn()) el.textContent = ''; }, 1200); } return; }      // photos leave the memory when the slide does
+  const P = innerHeight > innerWidth, st = document.querySelector('.stage').getBoundingClientRect(), bs = document.getElementById('bars').getBoundingClientRect(), gr = document.getElementById('gearBtn').getBoundingClientRect(), q = id => document.getElementById(id).getBoundingClientRect(), na = q('navPrev'), nb = q('navNext');
+  const yT = Math.round(st.top + 2), yB = Math.round(Math.min(bs.height ? bs.top : innerHeight - 30, gr.height ? gr.top + 4 : innerHeight) - 8), x0 = Math.round(Math.max(P ? 16 : 24, st.left + 2, !P && na.width ? na.right + 8 : 0)), x1 = Math.round(Math.min(innerWidth - (P ? 16 : 24), st.right - 2, !P && nb.width ? nb.left - 8 : innerWidth));
+  ed.style.left = (x1 - 46) + 'px'; ed.style.top = (yT + 10) + 'px';
+  const key = JSON.stringify([innerWidth, innerHeight, yT, yB, x0, x1, L.map(x => [x.id, x.k, x.t, x.l])]); if (key === vbKey) return; vbKey = key; clearTimeout(vbOff);
+  if (L.length === 1) { el.innerHTML = '<div class="vbo vbp">' + vbPic(L[0]) + '</div>' + (L[0].t || L[0].l ? '<div class="vbt" style="color:#fff;left:' + x0 + 'px;width:' + (x1 - x0) + 'px;bottom:' + (innerHeight - yB + 6) + 'px"><b>' + vbTxt(L[0].t) + '</b><span>' + vbTxt(L[0].l) + '</span></div>' : ''); return; }
+  el.innerHTML = '<div class="vbg n' + L.length + '" style="left:' + x0 + 'px;top:' + yT + 'px;width:' + (x1 - x0) + 'px;height:' + (yB - yT) + 'px">' + L.map(x => '<div class="vbp">' + vbPic(x) + (x.t || x.l ? '<span>' + vbTxt(x.t) + (x.l ? '<small>' + vbTxt(x.l) + '</small>' : '') + '</span>' : '') + '</div>').join('') + '</div>';
+}
+document.getElementById('vbEd').addEventListener('click', e => { e.stopPropagation(); document.getElementById('gearBtn').click(); stGo('board'); });
+// a photo from the phone: made smaller here (longest side 1600), which also drops its location and other hidden details
+async function vbShrink(file) {
+  const u = URL.createObjectURL(file);
+  try { const im = await new Promise((y, n) => { const i = new Image(); i.onload = () => y(i); i.onerror = () => n(new Error('read')); i.src = u; }), k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); let d = ''; for (const z of [.84, .7, .55, .4]) { d = c.toDataURL('image/jpeg', z); if (d.length < 1.2e6) break; } c.width = c.height = 1; if (!vbGood(d)) throw new Error('read'); return d; }
+  finally { URL.revokeObjectURL(u); }
+}
+async function vbUpload(d) { const r = await srv('/v2/vision/photo', { method: 'POST', body: d }), j = await r.json().catch(() => ({})); if (!r.ok || !j.id) throw new Error(j.error || 'server'); VB.img[j.id] = d; vbDb('readwrite', t => t.put(d, j.id)); return j.id; }
+const vbFail = e => setMsg(e && e.message === 'read' ? 'That photo couldn’t be read. Try another one.' : e && e.message && !/server|fetch|load|not found|private/i.test(e.message) ? e.message : 'Couldn’t reach the server, so nothing was saved. Try again.', true);
+async function vbSave(items) {            // the whole board in one go; nothing changes on screen until the server has it
+  VB.saving = true;
+  try { const r = await srv('/v2/vision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: items.map(x => ({ id: x.id || '', k: x.k == null ? null : x.k, t: x.t || '', l: x.l || '' })) }) }), j = await r.json().catch(() => ({})); if (!r.ok || !Array.isArray(j.items)) throw new Error(j.error || 'server'); vbKeep(j); vbShow(); return true; }
+  catch (e) { vbFail(e); return false; } finally { VB.saving = false; }
+}
+if (VB.items.length) setTimeout(vbLoad, 0);
 
 /* ---------- ROTATION + DAY / EVENING / NIGHT MODES ---------- */
 const allSlides = [...document.querySelectorAll('.slide')];
@@ -5222,7 +5308,7 @@ function applyMode(force, fresh) {
   const V = VIEW || 'all';
   slides = allSlides.filter(s => (V !== 'all' ? (s.dataset.views || '') === V                  // a stock mode: its own set, any time of day
                                               : !s.dataset.only && (!s.dataset.mode || s.dataset.mode === m))
-    && !hiddenBySetting(s) && !(s.dataset.ol && !olShow()) && !(s.dataset.needs === 'news' && !newsReady) && !(s.querySelector('#newsMK') && !document.getElementById('newsMK').children.length)
+    && !hiddenBySetting(s) && !(s.dataset.ol && !olShow()) && !(s.dataset.vb && !vbReady().length) && !(s.dataset.needs === 'news' && !newsReady) && !(s.querySelector('#newsMK') && !document.getElementById('newsMK').children.length)
     && !(s.querySelector('#newsUS') && !document.getElementById('newsUS').children.length)
     && !(s.dataset.ws && s.dataset.empty) && !(s._pv && s.dataset.empty)
     && !['newsLC', 'newsWL', 'newsWLU'].some(id => s.querySelector('#' + id) && !document.getElementById(id).children.length));
@@ -5634,7 +5720,7 @@ document.querySelectorAll('#viewMenu button[data-dev]').forEach(b => {
    Shared settings and the watchlist live on the server: a change here reaches all your screens within a minute.
    Saving needs the settings PIN (chosen the first time, then entered once on each screen). "This screen" settings stay on this device. */
 const SHOWS = [['Show Currencies slide', 'Currencies'], ['Show Weather slide', 'Weather'], ['Show Gold & silver slide', 'Gold & silver'],
-               ['Show India News slide', 'India News'], ['Show Global News slide', 'Global News'], ['Show Market outlook slide', 'Market outlook']];
+               ['Show India News slide', 'India News'], ['Show Global News slide', 'Global News'], ['Show Market outlook slide', 'Market outlook'], ['Show Vision board slide', 'Vision board']];
 try { localStorage.removeItem('deskTickerPin'); } catch (e) {}     // older versions kept the PIN on the device; not any more
 let setNeedsReload = false, DEVS = null;
 /* ---------- LOAD THE PORTFOLIO FROM A CSV FILE (v25.48, Settings → Stocks; manual Add stays) ----------
@@ -5781,11 +5867,12 @@ function workingWatch() {
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* The settings screen (v25.80). SX.cur = the open section; on an upright phone SX.home = the first page with the tiles.
    "All your screens" is saved on the server, "Only this screen" on this device. Every section is a function that returns its cards. */
-var SX = { cur: 'slides', home: true, slot: 0, mk: 'in', q: '' };
+var SX = { ph: null, cur: 'slides', home: true, slot: 0, mk: 'in', q: '' };
 const ST_CU = {USD:['$','US Dollar','#2f8f5b'],EUR:['€','Euro','#2b62c4'],AED:['د','UAE Dirham','#1b7f79'],GBP:['£','British Pound','#7a3fb0'],SGD:['S$','Singapore Dollar','#d0453d'],JPY:['¥','Japanese Yen','#c93663'],AUD:['A$','Australian Dollar','#c7861b'],CAD:['C$','Canadian Dollar','#c2452d'],CHF:['Fr','Swiss Franc','#d63031'],SAR:['﷼','Saudi Riyal','#24784a']};
 const stSky = (k,w=120,h=62)=>`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="${w}" height="${h}" fill="#9fd3f7"/><circle cx="96" cy="16" r="8" fill="#ffd54a"/><g fill="#7fa3c0"><path d="M0 62V38h12V30h10v14h12V34h12v28zM74 62V40h10V28h9v12h11V34h16v28z"/></g>${k==='blr'?'<g fill="#efe6d6"><path d="M34 62V44h52v18z"/><path d="M50 44a10 11 0 0 1 20 0z"/><path d="M59 34h2v-6h-2z" fill="#e2a93a"/></g><path d="M40 62V49M46 62V49M52 62V49M58 62V49M64 62V49M70 62V49M76 62V49M81 62V49" stroke="#8b7f6d" stroke-width="2"/>':k==='ali'?'<g fill="#b8604d"><path d="M38 62V42h44v20z"/><path d="M54 42V24h12v18z"/></g><path d="M52 24h16l-8-9z" fill="#e9c9a3"/><circle cx="60" cy="31" r="4" fill="#fff"/><path d="M54 62V52a6 6 0 0 1 12 0v10z" fill="#4b2620"/>':''}<rect y="59" width="${w}" height="4" fill="#79b06a"/></svg>`;
 const ST_PV = {'Currencies':'<rect width="120" height="68" fill="#a5d6f8"/><circle cx="28" cy="32" r="14" fill="#2f8f5b"/><circle cx="60" cy="26" r="14" fill="#2b62c4"/><circle cx="92" cy="34" r="14" fill="#d63031"/><g fill="#fff" font-family="Arial" font-weight="700" font-size="15" text-anchor="middle"><text x="28" y="37">$</text><text x="60" y="31">€</text><text x="92" y="39">Fr</text></g><path d="M0 60q30-8 60 0t60 0v8H0z" fill="#8cc27c"/>','Weather':null,'Gold & silver':'<rect width="120" height="68" fill="#fdf0d2"/><path d="M18 52l7-17h26l7 17z" fill="#e3a51e"/><path d="M34 34l6-14h24l6 14z" fill="#f2c043"/><path d="M66 52l7-17h24l7 17z" fill="#a9b6c4"/><rect y="52" width="120" height="3" fill="#c9b78f"/>','India News':'<rect width="120" height="68" fill="#fff7ef"/><rect x="12" y="11" width="42" height="34" rx="4" fill="#ff9f43"/><path d="M16 41l11-14 8 9 6-6 9 11z" fill="#fff"/><path d="M64 16h44M64 25h38M64 34h42M12 54h96" stroke="#8a5a3a" stroke-width="4" stroke-linecap="round"/>','Global News':'<rect width="120" height="68" fill="#e6eefc"/><circle cx="60" cy="34" r="23" fill="#3b82d6"/><path d="M44 24q8-8 17-7l4 6-9 4 2 8-9 5-6-6zM66 36l10-3 4 6-7 12-7-4z" fill="#7ccf8a"/><path d="M16 22h16M16 34h12M16 46h16M88 22h16M92 34h12M88 46h16" stroke="#9db4d6" stroke-width="4" stroke-linecap="round"/>','Market outlook':'<rect width="120" height="68" fill="#e2f6ec"/><path d="M10 50l22-10 18 5 22-18 18 6" fill="none" stroke="#0f9d6b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 33l18-14" stroke="#0f9d6b" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round"/><circle cx="108" cy="18" r="6" fill="#0f9d6b"/>'};
 const stPic = k=>k==='Weather'?stSky('blr',120,68).replace('preserveAspectRatio="xMidYMax slice" ',''):`<svg viewBox="0 0 120 68" aria-hidden="true">${ST_PV[k]}</svg>`;
+ST_PV['Vision board'] = '<rect width="120" height="68" fill="#ffe1ea"/><rect x="12" y="10" width="46" height="48" rx="6" fill="#ff9f6b"/><path d="M12 48l16-16 14 14 8-8 8 8v6a6 6 0 01-6 6H18a6 6 0 01-6-6z" fill="#3b6ea8"/><rect x="63" y="10" width="45" height="21" rx="6" fill="#79b06a"/><rect x="63" y="36" width="45" height="22" rx="6" fill="#f2c043"/>';
 const stI = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>', stCard = (id, h) => '<div class="st-c"' + (id ? ' id="st-' + id + '"' : '') + '>' + h + '</div>';
 const st12 = t => { const [h, m] = String(t).split(':').map(Number); return isNaN(h) ? t : ((h % 12) || 12) + ':' + String(m || 0).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); }, stMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
 const stOn = k => { const m = effSettings(); return !/^(false|no|0|off)$/i.test(String(m[k] == null ? '' : m[k]).trim()); };
@@ -5801,7 +5888,7 @@ const stSwitch = (id, dev, t, note, on) => '<div class="st-r" id="st-' + id + '"
 const ST_ALL = 'All your screens', ST_ONE = 'Only this screen';
 const ST_SEC = {
   slides: { g: ST_ALL, t: 'Slides', c: '#2563eb', i: '<rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 21h8"/>', s: () => SHOWS.filter(([k]) => stOn(k)).length + ' of ' + SHOWS.length + ' on, ' + SLIDE_SECONDS + 's each',
-    p: () => '<svg viewBox="0 0 150 34">' + SHOWS.map(([k], i) => '<rect x="' + i * 25.4 + '" width="22" height="34" rx="5" fill="' + (stOn(k) ? ['#a5d6f8', '#79b06a', '#f2c043', '#ff9f43', '#3b82d6', '#0f9d6b'][i] : '#8a97a8') + '" opacity="' + (stOn(k) ? 1 : .35) + '"/>').join('') + '</svg>',
+    p: () => '<svg viewBox="0 0 150 34">' + SHOWS.map(([k], i) => '<rect x="' + i * 150 / SHOWS.length + '" width="' + (150 / SHOWS.length - 3.2) + '" height="34" rx="4.500" fill="' + (stOn(k) ? ['#a5d6f8', '#79b06a', '#f2c043', '#ff9f43', '#3b82d6', '#0f9d6b', '#db2777'][i] : '#8a97a8') + '" opacity="' + (stOn(k) ? 1 : .35) + '"/>').join('') + '</svg>',
     h: () => stCard('slides', '<b>Which slides to show</b><div class="st-g">' + SHOWS.map(([k, l]) => '<button type="button" class="st-sl" data-show="' + k + '" aria-pressed="' + stOn(k) + '">' + stPic(l) + '<i>' + stI('<path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.5"/>') + '</i><span>' + l + '</span></button>').join('') + '</div>') +
       stCard('sec', '<b>How long each slide stays</b><div class="st-sg">' + [...new Set([10, 15, 20, 30, 45, 60, +SLIDE_SECONDS])].sort((a, b) => a - b).map(v => '<button type="button" data-sec="' + v + '" aria-pressed="' + (v === +SLIDE_SECONDS) + '">' + v + 's</button>').join('') + '</div>') },
   stocks: { g: ST_ALL, t: 'Stocks', c: '#0f9d6b', i: '<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>', s: () => { const w = workingWatch(); return w.in.length + ' India, ' + w.us.length + ' US'; },
@@ -5817,6 +5904,13 @@ const ST_SEC = {
       stCard('', '<b>Change ' + F[SX.slot] + ' to</b><div class="st-cy">' + Object.keys(CUR).filter(k => !F.includes(k)).map(k => '<button type="button" data-cur="' + k + '"><span class="st-cn" style="background:' + ST_CU[k][2] + '">' + ST_CU[k][0] + '</span>' + CUR[k][1] + '</button>').join('') + '</div>'); } },
   night: { g: ST_ALL, t: 'Late-night clock', c: '#4338ca', i: '<path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500z"/>', s: () => st12(MODES.night) + ' to ' + st12(MODES.day), p: () => stNight(34),
     h: () => { const d = ((stMin(MODES.day) - stMin(MODES.night) + 1440) % 1440) / 60; return stCard('night', '<b>Shows only the clock for ' + +d.toFixed(1) + ' hours at night</b><div class="st-nb">' + stNight(74) + '</div><div class="st-ax"><span>12 am</span><span>6 am</span><span>noon</span><span>6 pm</span><span>12 am</span></div><div class="st-tm"><label>Starts<input type="time" data-set="Night clock starts" value="' + MODES.night + '"></label><label>Ends<input type="time" data-set="Night clock ends" value="' + MODES.day + '"></label></div>'); } },
+  board: { g: ST_ALL, t: 'Vision board', wd: 1, c: '#db2777', i: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1.500"/>', s: () => VB.items.length ? VB.items.length + (VB.items.length === 1 ? ' photo' : ' photos') : 'No photos yet',
+    p: () => '<svg viewBox="0 0 150 34">' + (VB.items.length ? VB.items : [0, 0, 0]).slice(0, 4).map((x, i) => !x ? '<rect x="' + (i * 38 + 1) + '" y="1" width="32" height="32" rx="7" fill="none" stroke="#8a97a8" stroke-width="2" stroke-dasharray="4 4"/>' : VB.img[x.id] ? '<image href="' + VB.img[x.id] + '" x="' + i * 38 + '" width="34" height="34" preserveAspectRatio="xMidYMid slice"/>' : '<svg x="' + i * 38 + '" width="34" height="34" viewBox="0 0 200 200">' + (VB_PIC[x.k] || '<rect width="200" height="200" fill="#8a97a8"/>') + '</svg>').join('') + '</svg>',
+    h: () => { const B = VB.items, M = SX.ph, b = M && M.b, no = VB.no; if (no) return stCard('photos', '<p class="st-nt">The vision board isn’t available on this device.</p>');
+      return stCard('photos', '<div class="st-hd"><b>Your photos</b>' + (B.length < 6 ? '<label class="st-b pri' + (VB.up ? ' off' : '') + '">Add photos<input type="file" id="vbMany" accept="image/*" multiple></label>' : '') + '</div><p class="st-nt">' + (!B.length ? 'One photo fills the slide. Two to six become a grid. With none, the slide is skipped.' : B.length === 1 ? 'One photo fills the whole slide. Add more for a grid.' : 'Shown as a grid. Tap a photo to change it or its words.') + '</p>' +
+          (B.length ? '<div class="st-ct">' + B.map((x, i) => '<div class="st-cc' + (M && M.i === i ? ' on' : '') + '"><button type="button" data-ei="' + i + '"><span class="st-ph">' + vbPic(x) + '</span><span>' + (vbTxt(x.t) || 'Photo ' + (i + 1)) + '<small>' + (vbTxt(x.l) || '&nbsp;') + '</small></span></button><button type="button" class="st-xx" data-xi="' + i + '" aria-label="Remove ' + (vbTxt(x.t) || 'photo ' + (i + 1)) + '"><i>×</i></button></div>').join('') + '</div>' : '')) +
+        (M ? stCard('words', '<b>' + (M.a != null ? VB_ASK[M.a][1] : 'About this photo') + '</b><span class="st-ph big">' + vbPic(b) + '</span><div class="st-ad"><label class="st-b">' + (b.id || b.u ? 'Change photo' : 'Choose a photo') + '<input type="file" id="vbOne" accept="image/*"></label></div><div class="st-ad"><input type="text" id="vbT" maxlength="24" placeholder="A few words" aria-label="A few words" autocomplete="off" value="' + vbTxt(b.t) + '"><input type="text" id="vbL" maxlength="28" placeholder="By when?" aria-label="By when" autocomplete="off" value="' + vbTxt(b.l) + '"></div><div class="st-ad"><button type="button" class="st-b pri" data-act="vbsave">' + (M.i == null ? 'Add to my board' : 'Save') + '</button><button type="button" class="st-b" data-act="vbcancel">Cancel</button></div><p class="st-nt">You can leave the words empty.</p>') : '') +
+        (B.length < 6 && !(M && M.i != null) ? stCard('ideas', '<b>Not sure what to add?</b><p class="st-nt">Pick what matters to you and answer one question.</p><div class="st-cy">' + VB_ASK.map((a, i) => '<button type="button" data-idea="' + i + '"><span class="st-lg">' + vbDraw(i) + '</span>' + a[0] + '</button>').join('') + '</div>') : '') + '<p class="st-nt" style="padding:0 4px">Only devices unlocked with your PIN can see these.</p>'; } },
   devs: { g: ST_ALL, t: 'Devices and PIN', wd: 1, c: '#be123c', i: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', s: () => DEVS ? DEVS.devices.length + (DEVS.devices.length === 1 ? ' device' : ' devices') + ' unlocked' : 'Who can open the app',
     p: () => '<svg viewBox="0 0 150 34">' + (DEVS ? DEVS.devices.slice(0, 5) : []).map((d, i) => '<rect x="' + (4 + i * 30) + '" y="1" width="19" height="32" rx="4" fill="' + (d.id === DEVS.me ? '#0f9d6b' : '#8a97a8') + '"/><rect x="' + (6.5 + i * 30) + '" y="5" width="14" height="23" rx="1.5" fill="#fff" opacity=".85"/>').join('') + '</svg>',
     h: () => stCard('devs', '<b>Unlocked devices</b>' + (!DEVS ? '<div class="st-r"><span><small>The list is on the server.</small></span><button type="button" class="st-b" data-act="devload">Show</button></div>' :
@@ -5836,10 +5930,10 @@ const ST_SEC = {
   data: { g: 'Check', t: 'Is everything updating?', wd: 1, c: '#15803d', i: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4.500h-4.5"/>', s: () => stRuns().say,
     p: () => '<svg viewBox="0 0 150 34">' + stRuns().L.map((x, i) => '<circle cx="' + (9 + i * 16) + '" cy="17" r="5.5" fill="' + (!x[1] ? '#8a97a8' : x[1].ok ? '#0f9d6b' : '#e11d48') + '"/>').join('') + '</svg>',
     h: () => { const R = stRuns(), t = a => { const m = String(a || '').slice(11, 16); return /^\d\d:\d\d$/.test(m) ? st12(m) : ''; }; return stCard('data', '<div><b style="font-size:17px;font-weight:800;color:var(--' + (R.ok ? 'ok' : 'bad') + ')">' + (R.ok ? 'Yes, everything is up to date' : R.say) + '</b><p class="st-nt">' + (FEED ? (feedSavedAt ? 'Showing a saved copy from ' + tm2(feedSavedAt) + '.' : 'Last read from the server at ' + tm2(FEED.at) + '.') : 'Nothing has arrived from the server yet.') + '</p></div><div class="st-da">' + R.L.map(([l, x]) => '<div class="' + (!x ? 'none' : x.ok ? '' : 'bad') + '"><i></i><span>' + l + '<small>' + (x ? (x.ok ? 'updated ' : 'failed ') + t(x.at) : 'not yet') + '</small></span></div>').join('') + '</div>'); } } };
-const ST_ORD = ['slides', 'stocks', 'fx', 'night', 'devs', 'loc', 'look', 'data'];
+const ST_ORD = ['slides', 'stocks', 'fx', 'night', 'board', 'devs', 'loc', 'look', 'data'];
 const stAgo = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 2 ? 'just now' : m < 60 ? m + ' minutes ago' : m < 1440 ? Math.round(m / 60) + (Math.round(m / 60) === 1 ? ' hour ago' : ' hours ago') : new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); };
 // what the search box knows: [name, section, the card to show, other words for it]
-const stIndex = () => SHOWS.map(([, l]) => [l + ' slide', 'slides', 'slides', 'show hide turn on off']).concat([['Seconds per slide', 'slides', 'sec', 'speed time duration how long fast slow'], ['Add a stock', 'stocks', 'add', 'portfolio share ticker company'], ['Remove a stock', 'stocks', 'list', 'portfolio share delete list'], ['Load stocks from a CSV file', 'stocks', 'csv', 'import kite zerodha broker upload'], ['Currencies shown', 'fx', 'fx', 'dollar euro pound yen dirham franc riyal money exchange rate'], ['Late-night clock times', 'night', 'night', 'sleep dark hours start end screen'], ['City for weather and news', 'loc', 'loc', 'location place gps follow phone where'], ['Save another city', 'loc', 'city', 'add location place'], ['Theme', 'look', 'look', 'ambient retro santa snow winter style colours design'], ['Auto stock mode', 'look', 'auto', 'market open automatic india us'], ['Moving effects', 'look', 'move', 'animation scanlines background motion'], ['Unlocked devices', 'devs', 'devs', 'phone remove sign out security friend'], ['Change the PIN', 'devs', 'pin', 'password lock security code'], ['Data status', 'data', 'data', 'updating refresh server failing error old']], XMAS_ON ? [['Calm winter scenery', 'look', 'still', 'snow santa motion stop']] : [], skOn() ? [] : [['How your stocks show', 'look', 'pf', 'portfolio boxes ladder view']]);
+const stIndex = () => SHOWS.map(([, l]) => [l + ' slide', 'slides', 'slides', 'show hide turn on off']).concat([['Seconds per slide', 'slides', 'sec', 'speed time duration how long fast slow'], ['Add a stock', 'stocks', 'add', 'portfolio share ticker company'], ['Remove a stock', 'stocks', 'list', 'portfolio share delete list'], ['Load stocks from a CSV file', 'stocks', 'csv', 'import kite zerodha broker upload'], ['Currencies shown', 'fx', 'fx', 'dollar euro pound yen dirham franc riyal money exchange rate'], ['Late-night clock times', 'night', 'night', 'sleep dark hours start end screen'], ['City for weather and news', 'loc', 'loc', 'location place gps follow phone where'], ['Save another city', 'loc', 'city', 'add location place'], ['Vision board photos', 'board', 'photos', 'image picture goals dream add remove words'], ['Theme', 'look', 'look', 'ambient retro santa snow winter style colours design'], ['Auto stock mode', 'look', 'auto', 'market open automatic india us'], ['Moving effects', 'look', 'move', 'animation scanlines background motion'], ['Unlocked devices', 'devs', 'devs', 'phone remove sign out security friend'], ['Change the PIN', 'devs', 'pin', 'password lock security code'], ['Data status', 'data', 'data', 'updating refresh server failing error old']], XMAS_ON ? [['Calm winter scenery', 'look', 'still', 'snow santa motion stop']] : [], skOn() ? [] : [['How your stocks show', 'look', 'pf', 'portfolio boxes ladder view']]);
 function renderSettings() {
   const root = document.getElementById('setPanel'), wrap = document.getElementById('setWrap'); wrap.classList.toggle('stn', LOOK === 'retro' || !daylightNow());
   if (!root.firstChild) root.innerHTML = '<div class="st-h"><b>Settings</b><div class="st-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="stQ" type="text" enterkeyhint="search" placeholder="Find a setting" aria-label="Find a setting" autocomplete="off" autocorrect="off" spellcheck="false"><div class="st-hits" id="stHits" hidden></div></div><button type="button" class="st-dn" data-act="close">Done</button></div><div class="st-n" id="stNav"></div><div class="st-p" id="stPane"></div>';
@@ -5850,7 +5944,7 @@ function renderSettings() {
   pn.innerHTML = '<div class="st-ti"><button type="button" class="st-bk" data-act="back" aria-label="All settings">' + stI('<path d="M15 5l-7 7 7 7"/>') + '</button><b>' + q.t + '</b>' + (q.g === 'Check' ? '' : '<span class="st-sc">' + q.g + '</span>') + '</div>' + q.h(); pn.dataset.sec = SX.cur + SX.mk; pn.scrollTop = same ? y : 0;
   keep.forEach(([id, v]) => { const e = document.getElementById(id); if (e) e.value = v; }); if (foc) { const e = document.getElementById(foc[0]); if (e) { e.focus({ preventScroll: true }); try { e.setSelectionRange(foc[1], foc[2]); } catch (x) {} } }
 }
-function stGo(k, id) { SX.cur = k; SX.home = false; SX.q = ''; if (CSVI && k !== 'stocks') CSVI = null; const pn = document.getElementById('stPane'); if (pn) pn.dataset.sec = ''; renderSettings(); if (k === 'devs' && !DEVS) devicesCall(null, true);
+function stGo(k, id) { SX.ph = null; SX.cur = k; SX.home = false; SX.q = ''; if (CSVI && k !== 'stocks') CSVI = null; const pn = document.getElementById('stPane'); if (pn) pn.dataset.sec = ''; renderSettings(); if (k === 'devs' && !DEVS) devicesCall(null, true);
   if (id) { const e = document.getElementById('st-' + id); if (e) { e.scrollIntoView({ block: 'center' }); e.classList.add('st-hl'); } } }
 (function () {
   const wrap = document.getElementById('setWrap'), panel = document.getElementById('setPanel'), $ = id => document.getElementById(id);
@@ -5858,9 +5952,9 @@ function stGo(k, id) { SX.cur = k; SX.home = false; SX.q = ''; if (CSVI && k !==
     const b = e.target.closest('[data-csv]'); if (!b || b.disabled) return;
     if (b.dataset.csv === 'close') e.currentTarget.hidden = true; else csvSave(b.dataset.csv);
   });
-  const close = () => { CSVI = null; $('csvPop').hidden = true; $('setToast').hidden = true; wrap.hidden = true; panel.innerHTML = ''; if (setNeedsReload) { setNeedsReload = false; location.reload(); } };
+  const close = () => { CSVI = null; SX.ph = null; setTimeout(vbLoad, 6000); $('csvPop').hidden = true; $('setToast').hidden = true; wrap.hidden = true; panel.innerHTML = ''; if (setNeedsReload) { setNeedsReload = false; location.reload(); } };
   $('gearBtn').addEventListener('click', e => {
-    e.stopPropagation(); $('viewMenu').classList.remove('open'); Object.assign(SX, { cur: 'slides', home: true, slot: 0, mk: 'in', q: '' }); panel.innerHTML = ''; renderSettings(); wrap.hidden = false; if (!DEVS) devicesCall(null, true);
+    e.stopPropagation(); $('viewMenu').classList.remove('open'); Object.assign(SX, { ph: null, cur: 'slides', home: true, slot: 0, mk: 'in', q: '' }); panel.innerHTML = ''; renderSettings(); wrap.hidden = false; if (!DEVS) devicesCall(null, true);
   });
   $('setToast').lastElementChild.addEventListener('click', () => { const f = setUndo; $('setToast').hidden = true; setUndo = null; if (f) f(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !wrap.hidden) { e.stopPropagation(); if (!$('csvPop').hidden) $('csvPop').hidden = true; else close(); } });
@@ -5868,12 +5962,26 @@ function stGo(k, id) { SX.cur = k; SX.home = false; SX.q = ''; if (CSVI && k !==
   const save = async (body, say, back) => { if (await saveShared(body)) { setMsg(say, false, back && (async () => { if (await saveShared(back)) setMsg('Put back.'); })); return true; } return false; };
   const saveDev = () => { try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {} };
   const sure = b => { if (b.classList.contains('sure')) return true; panel.querySelectorAll('.sure').forEach(x => { x.classList.remove('sure'); x.textContent = x.dataset.t; }); b.dataset.t = b.textContent; b.textContent = 'Tap again to confirm'; b.classList.add('sure'); setTimeout(() => { if (b.isConnected && b.classList.contains('sure')) { b.classList.remove('sure'); b.textContent = b.dataset.t; } }, 4000); return false; };
+  // vision board: the form is redrawn with what was typed; every change can be undone
+  const vbWords = () => { if (SX.ph && $('vbT')) { SX.ph.b.t = $('vbT').value.trim(); SX.ph.b.l = $('vbL').value.trim(); } };
+  const vbForm = () => { const pn = $('stPane'), y = pn.scrollTop; pn.dataset.sec = ''; renderSettings(); $('stPane').scrollTop = y; const f = $('st-words'); if (f) f.scrollIntoView({ block: 'nearest' }); };
+  const vbPut = async (items, say) => { const was = VB.items.slice(); if (!(await vbSave(items))) return false; SX.ph = null; if (!wrap.hidden && $('stPane')) vbForm(); setMsg(say, false, async () => { if (await vbSave(was)) { SX.ph = null; if ($('stPane')) vbForm(); setMsg('Put back.'); } }); return true; };
+  const vbFiles = async (id, files) => {
+    if (VB.up) return; VB.up = true;
+    try {
+      if (id === 'vbOne') { vbWords(); const M = SX.ph; setMsg('Reading the photo…'); const u = await vbShrink(files[0]); if (M) M.b.u = u; $('setToast').hidden = true; }
+      else { const n = Math.min(files.length, 6 - VB.items.length), add = []; renderSettings(); for (let i = 0; i < n; i++) { setMsg(n === 1 ? 'Adding your photo…' : 'Adding photo ' + (i + 1) + ' of ' + n + '…'); add.push({ id: await vbUpload(await vbShrink(files[i])), k: null, t: '', l: '' }); }
+        VB.up = false; await vbPut(VB.items.concat(add), (n === 1 ? 'Photo added' : n + ' photos added') + (files.length > n ? '. The board holds 6' : '')); }
+    } catch (e) { vbFail(e); }
+    VB.up = false; if ($('stPane') && SX.cur === 'board') vbForm();
+  };
   const find = () => { const v = $('stQ').value.trim().toLowerCase(), h = $('stHits'); if (!v) { h.hidden = true; return; } const w = v.split(/\s+/), L = stIndex().filter(q => w.every(x => (q[0] + ' ' + q[3] + ' ' + ST_SEC[q[1]].t).toLowerCase().includes(x))).slice(0, 6); h.hidden = false; h.innerHTML = L.map(q => '<button type="button" data-hit="' + q[1] + '" data-id="' + q[2] + '">' + q[0] + '<small>in ' + ST_SEC[q[1]].t + '</small></button>').join('') || '<p>Nothing by that name. Try “city”, “news” or “PIN”.</p>'; };
   panel.addEventListener('input', e => { if (e.target.id === 'stQ') find(); else if (e.target.id === 'stFil') { SX.q = e.target.value; renderSettings(); } });
   panel.addEventListener('focusout', e => { if (e.target.type === 'time') setTimeout(() => { if (!wrap.hidden) renderSettings(); }, 50); });
   panel.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = { cityIn: '[data-act="city"]', wAdd: '[data-act="wadd"]', pinNew: '[data-act="pinchange"]', stQ: '[data-hit]' }[e.target.id], x = b && panel.querySelector(b); if (x) x.click(); });
   panel.addEventListener('change', e => {
     const el = e.target;
+    if (el.id === 'vbMany' || el.id === 'vbOne') { const f = [...(el.files || [])]; el.value = ''; if (f.length) vbFiles(el.id, f); return; }
     if (el.id === 'csvFile') { csvStart(el.files && el.files[0], SX.mk); el.value = ''; return; }
     if (el.dataset.set && el.value) { const k = el.dataset.set, was = /starts/.test(k) ? MODES.night : MODES.day; if (was === el.value) return; const other = /starts/.test(k) ? MODES.day : MODES.night; if (other === el.value) { el.value = was; return setMsg('The start and the end can’t be the same time.', true); } save({ set: { [k]: el.value } }, 'Night clock ' + (/starts/.test(k) ? 'starts' : 'ends') + ' at ' + st12(el.value), { set: { [k]: was } }); }
   });
@@ -5892,7 +6000,7 @@ function stGo(k, id) { SX.cur = k; SX.home = false; SX.q = ''; if (CSVI && k !==
     else if (d.pf) pvSetView(d.pf);
     else if (d.themeTo) { if (d.themeTo === LOOK) return; try { localStorage.setItem('deskTickerLook', d.themeTo); } catch (x) {} location.reload(); }
     else if (act === 'close') close();
-    else if (act === 'back') { SX.home = true; CSVI = null; renderSettings(); }
+    else if (act === 'back') { SX.home = true; SX.ph = null; CSVI = null; renderSettings(); }
     else if (act === 'csvpick') $('csvFile').click();
     else if (act === 'csvask') { $('setToast').hidden = true; csvAsk(); }
     else if (act === 'csvcancel') { CSVI = null; csvRedraw(); }
@@ -5901,6 +6009,13 @@ function stGo(k, id) { SX.cur = k; SX.home = false; SX.q = ''; if (CSVI && k !==
       const w = workingWatch(); w[u.g] = u.list;
       if (await saveShared({ watch: w })) { try { localStorage.removeItem(CSV_UNDO_KEY); } catch (x) {} renderSettings(); setMsg('Import undone. The list is back as it was.'); }
     }
+    else if (d.ei) { $('setToast').hidden = true; SX.ph = { i: +d.ei, b: { ...VB.items[d.ei] } }; vbForm(); }
+    else if (d.idea) { $('setToast').hidden = true; SX.ph = { a: +d.idea, b: { id: '', k: +d.idea, t: '', l: '' } }; vbForm(); }
+    else if (d.xi) { const x = VB.items[+d.xi]; if (x) await vbPut(VB.items.filter(y => y !== x), (x.t || 'Photo ' + (+d.xi + 1)) + ' removed'); }
+    else if (act === 'vbcancel') { SX.ph = null; vbForm(); }
+    else if (act === 'vbsave') { vbWords(); const M = SX.ph; if (!M || VB.up) return; VB.up = true; b.disabled = true; setMsg('Saving…');
+      try { if (M.b.u) { M.b.id = await vbUpload(M.b.u); M.b.k = null; delete M.b.u; } const L = VB.items.slice(); if (M.i == null) L.push(M.b); else L[M.i] = M.b; await vbPut(L.slice(0, 6), M.i == null ? 'Added to your vision board' : 'Saved'); } catch (err) { vbFail(err); }
+      VB.up = false; b.disabled = false; }
     else if (act === 'devload') devicesCall();
     else if (act === 'devdel') { if (sure(b) && await devicesCall({ remove: d.id })) setMsg('Device removed. It needs the PIN to open the app again.'); }
     else if (act === 'devothers') { if (sure(b) && await devicesCall({ removeOthers: true })) setMsg('All other devices are signed out.'); }

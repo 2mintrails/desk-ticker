@@ -1572,6 +1572,34 @@ async function saveSettings(env, body) {
   await dbPut(env, 'cfg', cfg);
   return [200, { ok: true, settings: cfg.settings, watch: cfg.watch, places: cfg.places || [], at: cfg.at }];
 }
+// vision board (30 Dec 2026): up to 6 photos with a few words. Private: only devices unlocked with the PIN, never the automatic checks.
+// 'vb' = { items: [{ id, k, t, l }], gone }; each photo sits in its own row 'vbp:<id>' as plain text (a JPEG data link), so nothing big is parsed here.
+// A photo taken off the board is kept 15 minutes for Undo, then deleted for good (on the next save or feed request).
+const VB_MAX = 6, VB_KEEP = 15 * 60e3, VB_ID = /^[a-f0-9]{12}$/;
+async function vbGet(env) { return (await dbGet(env, ['vb'])).vb || { v: { items: [] }, at: 0 }; }
+async function vbClean(env, items) {
+  const q = items.filter(x => x.id).map(x => 'vbp:' + x.id);
+  await env.DB.prepare("DELETE FROM kv WHERE k LIKE 'vbp:%' AND at < ?" + (q.length ? ` AND k NOT IN (${q.map(() => '?').join(',')})` : '')).bind(Date.now() - VB_KEEP, ...q).run();
+}
+async function visionPhoto(env, text) {
+  if (text.length < 100 || text.length > 1500000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]/.test(text.slice(0, 40))) return [400, { error: 'That photo couldn’t be read. Try another one.' }];
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM kv WHERE k LIKE 'vbp:%'").first();
+  if (n && n.n >= 24) return [429, { error: 'Too many photos at once. Try again in 15 minutes.' }];
+  const id = rnd(6);
+  await env.DB.prepare('INSERT INTO kv (k, v, at) VALUES (?, ?, ?)').bind('vbp:' + id, text, Date.now()).run();
+  return [200, { id }];
+}
+async function visionSave(env, body) {
+  if (!Array.isArray(body.items)) return [400, { error: 'Nothing to save.' }];
+  const was = (await vbGet(env)).v.items || [], { results } = await env.DB.prepare("SELECT k FROM kv WHERE k LIKE 'vbp:%'").all(), have = new Set(results.map(x => x.k.slice(4)));
+  const items = body.items.map(x => ({ id: VB_ID.test(x && x.id) && have.has(x.id) ? x.id : '', k: Number.isInteger(x && x.k) && x.k >= 0 && x.k < 8 ? x.k : null, t: String((x && x.t) || '').trim().slice(0, 24), l: String((x && x.l) || '').trim().slice(0, 28) }))
+    .filter(x => x.id || x.k != null).slice(0, VB_MAX);
+  const off = was.filter(x => x.id && !items.some(y => y.id === x.id));
+  for (const x of off) await env.DB.prepare('UPDATE kv SET at = ? WHERE k = ?').bind(Date.now(), 'vbp:' + x.id).run();      // its 15 minutes start now
+  await dbPut(env, 'vb', { items, gone: Date.now() });
+  await vbClean(env, items);
+  const v = await vbGet(env); return [200, { items: v.v.items, at: v.at }];
+}
 // find a stock by its ticker: NSE (then BSE) for India, US exchanges for the US
 async function lookup(q, mkt) {
   q = String(q || '').trim().toUpperCase().replace(/^(NSE|BSE|NASDAQ|NYSE):/, '');
@@ -1595,8 +1623,10 @@ const rateOf = v => { const m = String(v || '').match(/([\d,]+(?:\.\d+)?)\s*(?:\
 const isoDay = s => { const t = Date.parse(s); return t ? new Date(t + 6 * 3600e3).toISOString().slice(0, 10) : null; };
 async function feed(env) {
   const cfg = await getCfg(env);
-  const keys = ['sheet1', 'idx', 'env', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'news_Local', 'news_Watch', 'news_WatchUS', 'news_BySym', 'news_BySymUS', 'news_Bullion', 'mood', 'tech', 'outlook', 'gold_read'];
-  const d = await dbGet(env, keys), E = d.env?.v || {}, rows = (d.sheet1?.v || []).slice(1);
+  const keys = ['vb', 'sheet1', 'idx', 'env', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'news_Local', 'news_Watch', 'news_WatchUS', 'news_BySym', 'news_BySymUS', 'news_Bullion', 'mood', 'tech', 'outlook', 'gold_read'];
+  const d = await dbGet(env, keys), VB = d.vb; delete d.vb;
+  if (VB?.v?.gone && Date.now() - VB.v.gone > VB_KEEP) { try { await vbClean(env, VB.v.items); await env.DB.prepare('UPDATE kv SET v = ? WHERE k = ? AND at = ?').bind(JSON.stringify({ items: VB.v.items }), 'vb', VB.at).run(); } catch (e) {} }
+  const E = d.env?.v || {}, rows = (d.sheet1?.v || []).slice(1);
   const quotes = {};
   rows.forEach(r => {
     const sym = String(r[0] || '').trim(), p = num(r[1]), c = num(r[2]);
@@ -1668,6 +1698,7 @@ async function feed(env) {
     metar: E.metar || [],
     airports: (E.airports || []).map(x => ({ code: x[0], lat: num(x[1]), lon: num(x[2]), name: x[3], raw: x[4] })),
     settings: cfg.settings, watchlist: cfg.watch, places: cfg.places || [], settingsAt: cfg.at,
+    vision: { at: VB?.at || 0 },                          // only when the board last changed; words and photos come from /v2/vision
     tech: d.tech?.v || {},
     outlook: d.outlook?.v || null,
     mkt: { events: mktEvents() },
@@ -1696,6 +1727,13 @@ export default {
       if (!me) return out({ error: 'locked' }, 401);
       if (u.pathname === '/v2/settings' && req.method === 'POST') { const [code, o] = await saveSettings(env, await body()); return out(o, code); }
       if (u.pathname === '/v2/devices') { const [code, o] = await devicesApi(env, me, req.method === 'POST' ? await body() : {}); return out(o, code); }
+      if (u.pathname === '/v2/vision' || u.pathname === '/v2/vision/photo') {
+        if (me.id === 'ci') return out({ error: 'private' }, 403);
+        if (u.pathname === '/v2/vision') { if (req.method === 'POST') { const [code, o] = await visionSave(env, await body()); return out(o, code); } const v = await vbGet(env); return out({ items: v.v.items || [], at: v.at }); }
+        if (req.method === 'POST') { if (+req.headers.get('Content-Length') > 1600000) return out({ error: 'That photo is too big.' }, 413); const [code, o] = await visionPhoto(env, await req.text()); return out(o, code); }
+        const id = u.searchParams.get('id') || '', row = VB_ID.test(id) ? await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind('vbp:' + id).first() : null;
+        return row ? new Response(row.v, { headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } }) : out({ error: 'not found' }, 404);
+      }
       if (u.pathname === '/v2/hist') return out(await hist(env, String(u.searchParams.get('sym') || '').slice(0, 40), u.searchParams.get('r')));
       if (u.pathname === '/v2/lookup') return out(await lookup(u.searchParams.get('q'), u.searchParams.get('mkt')));
       if (u.pathname === '/v2/local') return out(await localHere(env, +u.searchParams.get('lat'), +u.searchParams.get('lon'), u.searchParams.get('city')));
