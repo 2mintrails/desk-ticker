@@ -1462,7 +1462,7 @@ async function getCfg(env) {
   await dbPut(env, 'cfg', cfg);
   return cfg;
 }
-const SETTING_KEYS = /^(Seconds per slide|Show .+ slide|Currency [123]|Night clock (starts|ends))$/;
+const SETTING_KEYS = /^(Seconds per slide|Show .+ slide|Currency [123]|Night clock (starts|ends)|Reminder (morning|midday|evening|weekends|photo|strip))$/;
 // saved cities (⚙ Settings → Location, 21 Dec 2026): one list for all of Shivam's screens; each screen still picks its own place
 function cleanPlaces(a) {
   const out = [];
@@ -1577,34 +1577,133 @@ async function saveSettings(env, body) {
 // Screens send small steps, not the whole week, so two screens can't wipe each other's changes.
 const WK_ID = /^[a-z0-9]{6,16}$/, WK_MON = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && new Date(x + 'T00:00:00Z').getUTCDay() === 1, wkInt = (v, n) => Number.isInteger(v) && v >= 0 && v <= n;
 const wkTxt = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+// changes Google still has to hear about once the task itself has left the week; they wait 20 seconds so Undo can take them back
+const wkOut = (w, op, x) => { w.out = [...(w.out || []).filter(q => q.id !== x.id), { op, id: x.id, gid: x.gid, b: x.b, at: Date.now() }].slice(-60); };
 function wkStep(w, o) {                 // one step; returns a message when it can't be done
   const T = w.tasks, G = w.goals;
   if (o.op === 'begin') { if (!WK_MON(o.start)) return 'bad week'; if (!w.start || (!T.length && !G.length)) w.start = o.start; return; }
   if (o.op === 'goal') { if (!WK_ID.test(o.id)) return 'bad goal'; const t = wkTxt(o.t, 40), g = G.find(x => x.id === o.id); if (!t) return 'A goal needs a name.'; if (g) g.t = t; else { if (G.length >= 5) return 'Five goals is the most for one week.'; G.push({ id: o.id, t }); } return; }
   if (o.op === 'delgoal') { w.goals = G.filter(x => x.id !== o.id); T.forEach(x => { if (x.g === o.id) x.g = ''; }); return; }
   if (o.op === 'task') { if (!WK_ID.test(o.id)) return 'bad task'; let x = T.find(y => y.id === o.id); const t = o.t === undefined ? (x ? x.t : '') : wkTxt(o.t, 60); if (!t) return 'Type the task first.';
-    if (!x) { if (T.length >= 40) return 'Forty tasks is the most for one week.'; x = { id: o.id, g: '', t, d: 0, s: 0 }; T.push(x); }
-    x.t = t; if (o.g !== undefined) x.g = G.some(g => g.id === o.g) ? o.g : ''; if (wkInt(o.d, 6)) x.d = o.d; if (wkInt(o.s, 2)) x.s = o.s; return; }
-  if (o.op === 'deltask') { w.tasks = T.filter(x => x.id !== o.id); return; }
+    if (!x) { if (T.length >= 40) return 'Forty tasks is the most for one week.'; x = { id: o.id, g: '', t, d: 0, s: 0 }; const z = (w.out || []).find(q => q.id === o.id); if (z) { x.gid = z.gid; x.b = z.b; w.out = w.out.filter(q => q !== z); } T.push(x); }      // Undo of a delete: it is still the same Google task
+    x.t = t; if (o.g !== undefined) x.g = G.some(g => g.id === o.g) ? o.g : ''; if (wkInt(o.d, 6)) x.d = o.d; if (wkInt(o.s, 2)) x.s = o.s;
+    if (typeof o.k === 'boolean') { if (!o.k && x.gid) { wkOut(w, 'del', x); delete x.gid; delete x.b; } x.k = o.k; } return; }
+  if (o.op === 'deltask') { const x = T.find(q => q.id === o.id); if (x && x.gid) wkOut(w, 'del', x); w.tasks = T.filter(q => q !== x); return; }
   if (o.op === 'review') {               // close the week: every unfinished task goes to next week (0), was done (1) or is dropped (2)
     if (w.start !== o.from || !WK_MON(o.start) || o.start <= w.start) return 'This week was already reviewed.';
     const to = o.to || {}, how = x => x.s === 2 ? 1 : wkInt(to[x.id], 2) ? to[x.id] : 0, n = k => T.filter(x => how(x) === k).length, used = G.filter(g => T.some(x => x.g === g.id));
     const rec = { start: w.start, plan: T.length, done: n(1), moved: n(0), dropped: n(2), goals: used.length, reached: used.filter(g => T.every(x => x.g !== g.id || how(x) === 1)).length };
-    w.prev = { at: Date.now(), start: w.start, goals: G, tasks: T };
+    w.prev = { at: Date.now(), start: w.start, goals: G, tasks: T }; T.forEach(x => { if (x.gid && x.s < 2 && how(x)) wkOut(w, how(x) === 1 ? 'done' : 'del', x); });
     if (T.length) w.past = [...w.past.filter(x => x.start !== rec.start), rec].slice(-52);
     const moved = T.filter(x => how(x) === 0), keep = Array.isArray(o.keep) ? o.keep : [];
     w.goals = G.filter(g => keep.includes(g.id) || moved.some(x => x.g === g.id)).map(g => ({ ...g })); w.tasks = moved.map(x => ({ ...x, d: wkInt(o.day, 6) ? o.day : 0, s: 0 })); w.start = o.start; return; }
-  if (o.op === 'unreview') { const p = w.prev; if (!p || Date.now() - p.at > 15 * 60e3) return 'It’s too late to undo that.'; w.past = w.past.filter(x => x.start !== p.start); w.start = p.start; w.goals = p.goals; w.tasks = p.tasks; delete w.prev; return; }
+  if (o.op === 'unreview') { const p = w.prev; if (!p || Date.now() - p.at > 15 * 60e3) return 'It’s too late to undo that.'; w.past = w.past.filter(x => x.start !== p.start); w.start = p.start; w.goals = p.goals; w.tasks = p.tasks; w.out = (w.out || []).filter(q => !p.tasks.some(x => x.id === q.id)); delete w.prev; return; }
   return 'unknown step';
 }
-async function weekApi(env, body) {
-  const d = (await dbGet(env, ['wk'])).wk, w = { start: null, goals: [], tasks: [], past: [], ...(d?.v || {}) }, show = at => ({ start: w.start, goals: w.goals, tasks: w.tasks, past: w.past, at });
-  if (!body) return [200, show(d?.at || 0)];
+const wkRead = async env => { const d = (await dbGet(env, ['wk'])).wk; return { w: { start: null, goals: [], tasks: [], past: [], ...(d?.v || {}) }, at: d?.at || 0 }; };
+// saved only if nobody else saved in between; returns the new time, or 0 (then read again and repeat)
+async function wkWrite(env, w, at) {
+  const now = Math.max(Date.now(), at + 1), v = JSON.stringify(w);
+  const q = at ? await env.DB.prepare("UPDATE kv SET v = ?, at = ? WHERE k = 'wk' AND at = ?").bind(v, now, at).run() : await env.DB.prepare("INSERT OR IGNORE INTO kv (k, v, at) VALUES ('wk', ?, ?)").bind(v, now).run();
+  return q.meta && q.meta.changes ? now : 0;
+}
+async function weekApi(env, body, ctx) {
+  const on = !!(await dbGet(env, ['g'])).g?.v?.rt, show = (w, at) => ({ start: w.start, goals: w.goals, tasks: w.tasks.map(x => ({ id: x.id, g: x.g, t: x.t, d: x.d, s: x.s, k: !!(on && x.k) })), past: w.past, google: on, at });
+  if (!body) { const { w, at } = await wkRead(env); return [200, show(w, at)]; }
   if (!Array.isArray(body.ops) || !body.ops.length || body.ops.length > 60) return [400, { error: 'Nothing to save.' }];
-  for (const o of body.ops) { const e = wkStep(w, o || {}); if (e) return [400, { error: e, week: d ? { start: d.v.start, goals: d.v.goals, tasks: d.v.tasks, past: d.v.past, at: d.at } : null }]; }
-  if (w.prev && Date.now() - w.prev.at > 15 * 60e3) delete w.prev;
-  await dbPut(env, 'wk', w);
-  return [200, show((await dbGet(env, ['wk'])).wk.at)];
+  for (let n = 0; n < 6; n++) {
+    const { w, at } = await wkRead(env), old = JSON.parse(JSON.stringify(w));
+    for (const o of body.ops) { const e = wkStep(w, o || {}); if (e) return [400, { error: e, week: show(old, at) }]; }
+    if (w.prev && Date.now() - w.prev.at > 15 * 60e3) delete w.prev;
+    const t = await wkWrite(env, w, at); if (!t) continue;
+    if (on && ctx) ctx.waitUntil(gSync(env).catch(() => {}));
+    return [200, show(w, t)];
+  }
+  return [409, { error: 'Two screens saved at once. Try again.' }];
+}
+/* ---------------- Google Tasks (31 Dec 2026) ----------------
+   Connected from Settings with Google's own sign-in page. Google only offers "all your tasks", so the one-list limit is kept here: nothing outside the list
+   "My week" is ever read or changed. The lasting key is stored encrypted (AES-GCM, key made from PIN_PEPPER) and is cancelled at Google on Disconnect.
+   Needs two Cloudflare secrets from GitHub: GOOGLE_ID and GOOGLE_SECRET. Google Tasks shares only the day of a task, not its time. */
+const G_LIST = 'My week', G_API = 'https://tasks.googleapis.com/tasks/v1', gBack = u => u.origin + '/v2/google/back';
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const gKey = async env => crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('google:' + (env.PIN_PEPPER || ''))), 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function gSeal(env, t) { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64(iv) + '.' + b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await gKey(env), new TextEncoder().encode(t))); }
+async function gOpen(env, t) { const [iv, d] = t.split('.').map(unb64); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await gKey(env), d)); }
+const gGet = async env => (await dbGet(env, ['g'])).g?.v || null, gForm = o => ({ method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString() });
+async function gState(env) { const g = await gGet(env); return { ready: !!(env.GOOGLE_ID && env.GOOGLE_SECRET), on: !!g?.rt, email: g?.email || '', at: g?.at || 0, err: g?.err || '' }; }
+async function gStart(env, u) {
+  if (!env.GOOGLE_ID || !env.GOOGLE_SECRET) return [400, { error: 'Google isn’t set up for Desk Ticker yet.' }];
+  const st = rnd(24); await dbPut(env, 'g_state', { h: await sha256(st), at: Date.now() });
+  return [200, { url: 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: env.GOOGLE_ID, redirect_uri: gBack(u), response_type: 'code', scope: 'openid email https://www.googleapis.com/auth/tasks', access_type: 'offline', prompt: 'consent', state: st }) }];
+}
+const gPage = (t, p, ok) => new Response(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#e4f1ff;color:#0f2036;font:600 17px/1.5 -apple-system,Arial,sans-serif"><main style="max-width:420px;padding:28px;text-align:center"><svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${ok ? '#0f9d6b' : '#be123c'}"/><path d="${ok ? 'M7 12.5l3.5 3.5 6.500-7.500' : 'M8 8l8 8M16 8l-8 8'}" fill="none" stroke="#fff" stroke-width="2.500"/></svg><h1 style="font-size:24px;margin:14px 0 6px">${t}</h1><p style="margin:0">${p}</p></main></body></html>`, { status: ok ? 200 : 400, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'", 'Referrer-Policy': 'no-referrer' } });
+async function gReturn(env, u, ctx) {
+  const st = u.searchParams.get('state') || '', code = u.searchParams.get('code'), d = (await dbGet(env, ['g_state'])).g_state?.v;
+  if (!d || !d.h || !/^[a-f0-9]{48}$/.test(st) || d.h !== await sha256(st) || Date.now() - d.at > 10 * 60e3) return gPage('That link has expired', 'Go back to Desk Ticker and tap Connect again.');
+  await dbPut(env, 'g_state', {});                                    // works once
+  if (!code) return gPage('Not connected', 'Nothing was changed. You can close this page.');
+  const r = await fetch('https://oauth2.googleapis.com/token', gForm({ code, client_id: env.GOOGLE_ID, client_secret: env.GOOGLE_SECRET, redirect_uri: gBack(u), grant_type: 'authorization_code' })), j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.refresh_token) return gPage('Google didn’t finish', 'Go back to Desk Ticker and tap Connect again.');
+  if (!String(j.scope || '').split(' ').includes('https://www.googleapis.com/auth/tasks')) { fetch('https://oauth2.googleapis.com/revoke', gForm({ token: j.refresh_token })).catch(() => {}); return gPage('One box was missed', 'Tap Connect again and tick the box for your tasks on Google’s page.'); }
+  let email = ''; try { email = String(JSON.parse(atob(j.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '').slice(0, 80); } catch (e) {}
+  await dbPut(env, 'g', { rt: await gSeal(env, j.refresh_token), tk: await gSeal(env, j.access_token), exp: Date.now() + (j.expires_in - 120) * 1000, email, list: '', at: 0, err: '' });
+  for (let n = 0; n < 6; n++) { const { w, at } = await wkRead(env); if (!w.tasks.length) break; w.tasks.forEach(x => { x.k = true; delete x.gid; delete x.b; }); w.out = []; if (await wkWrite(env, w, at)) break; }      // this week's tasks go along
+  if (ctx) ctx.waitUntil(gSync(env).catch(() => {}));
+  return gPage('Google Tasks is connected', 'Close this page and go back to Desk Ticker.', true);
+}
+async function gOff(env, keep) {
+  const g = await gGet(env); if (g?.rt) { try { await fetch('https://oauth2.googleapis.com/revoke', gForm({ token: await gOpen(env, g.rt) })); } catch (e) {} }
+  await env.DB.prepare("DELETE FROM kv WHERE k IN ('g', 'g_state')").bind().run();
+  for (let n = 0; n < 6; n++) { const { w, at } = await wkRead(env); if (!at) break; if (!keep) w.tasks = w.tasks.filter(x => !x.k); w.tasks.forEach(x => { delete x.k; delete x.gid; delete x.b; }); w.out = []; if (await wkWrite(env, w, at)) break; }
+}
+async function gToken(env, g) {
+  if (g.tk && g.exp > Date.now()) return gOpen(env, g.tk);
+  const r = await fetch('https://oauth2.googleapis.com/token', gForm({ refresh_token: await gOpen(env, g.rt), client_id: env.GOOGLE_ID, client_secret: env.GOOGLE_SECRET, grant_type: 'refresh_token' })), j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error === 'invalid_grant' ? 'signin' : 'google ' + r.status);
+  g.tk = await gSeal(env, j.access_token); g.exp = Date.now() + (j.expires_in - 120) * 1000; return j.access_token;
+}
+const gDay = (start, d) => new Date(Date.parse(start + 'T00:00:00Z') + d * 864e5).toISOString().slice(0, 10);
+async function gSync(env) {
+  const g = await gGet(env); if (!g?.rt || !env.GOOGLE_ID) return 'off';
+  const now = Date.now(), lock = await env.DB.prepare("INSERT INTO kv (k, v, at) VALUES ('g_lock', '1', ?) ON CONFLICT(k) DO UPDATE SET at = excluded.at WHERE kv.at < ?").bind(now, now - 45e3).run();
+  if (!(lock.meta && lock.meta.changes)) return 'busy';
+  let calls = 0, note = 'ok', again = false;
+  try {
+    const tk = await gToken(env, g), api = async (m, p, b) => { calls++; const r = await fetch(G_API + p, { method: m, headers: { Authorization: 'Bearer ' + tk, ...(b ? { 'Content-Type': 'application/json' } : {}) }, ...(b ? { body: JSON.stringify(b) } : {}) }); if (r.status === 404 || r.status === 410) return null; if (r.status === 401) { g.exp = 0; throw new Error('google 401'); } if (!r.ok) throw new Error('google ' + r.status); return r.status === 204 ? {} : r.json(); };
+    const pull = async () => { const L = []; let pg = '', n = 0; do { const j = await api('GET', '/lists/' + encodeURIComponent(g.list) + '/tasks?maxResults=100&showCompleted=true&showHidden=true' + (pg ? '&pageToken=' + encodeURIComponent(pg) : '')); if (!j) return null; L.push(...(j.items || [])); pg = j.nextPageToken || ''; } while (pg && ++n < 6); return { L, all: !pg }; };
+    let P = g.list ? await pull() : null, fresh = false;
+    if (!P) { const all = (await api('GET', '/users/@me/lists?maxResults=100'))?.items || [], l = all.find(x => x.title === G_LIST) || await api('POST', '/users/@me/lists', { title: G_LIST }); g.list = l.id; fresh = true; P = await pull(); if (!P) throw new Error('google list'); }
+    const { w, at } = await wkRead(env); if (fresh) w.tasks.forEach(x => { if (x.gid && !P.L.some(q => q.id === x.gid)) { delete x.gid; delete x.b; } });      // the list was deleted at Google: make it again rather than lose the tasks
+    const by = new Map(P.L.map(q => [q.id, q])), S = w.start, snap = new Map(w.tasks.map(x => [x.id, { t: x.t, d: x.d, s: x.s }])), fix = new Map(), add = [], done = [], used = new Set([...w.tasks.map(x => x.gid), ...(w.out || []).map(q => q.gid)].filter(Boolean));
+    const see = q => ({ t: wkTxt(q.title, 60), day: q.due ? q.due.slice(0, 10) : '', done: q.status === 'completed' }), dayNo = iso => S && iso ? Math.round((Date.parse(iso) - Date.parse(S)) / 864e5) : null, room = () => calls < 32;
+    const td = (() => { const p = istParts(), n = dayNo(`${p.y}-${p2(p.mo)}-${p2(p.d)}`); return n == null ? 0 : Math.min(6, Math.max(0, n)); })();
+    // 1. what left the week here
+    for (const o of w.out || []) { if (now - o.at < 20e3) { continue; } if (!room()) break; if (by.has(o.gid)) await (o.op === 'del' ? api('DELETE', '/lists/' + g.list + '/tasks/' + o.gid) : api('PATCH', '/lists/' + g.list + '/tasks/' + o.gid, { status: 'completed' })); done.push(o.id); }
+    // 2. tasks in the week that belong in Google
+    for (const x of w.tasks) { if (!x.k || !S) continue; const me = { t: x.t, day: gDay(S, x.d), done: x.s === 2 };
+      if (!x.gid) { const twin = P.L.find(q => !used.has(q.id) && see(q).t === me.t && see(q).day === me.day); if (!twin && !room()) break;      // the same task is already there (an earlier try was cut off): link it, don't make a second one
+        const q = twin || await api('POST', '/lists/' + g.list + '/tasks', { title: x.t, due: me.day + 'T00:00:00.000Z', status: me.done ? 'completed' : 'needsAction' }); if (!q) continue; used.add(q.id); fix.set(x.id, { gid: q.id, b: twin ? see(q) : me }); continue; }
+      const q = by.get(x.gid); if (!q) { if (P.all) fix.set(x.id, { gone: true }); continue; }
+      const it = see(q), b = x.b || it, send = {}, set = {}, nb = { ...it };      // each part on its own: whoever changed it wins; if both did, this side does
+      if (me.t !== b.t) { if (me.t !== it.t) send.title = me.t; nb.t = me.t; } else if (it.t && it.t !== b.t) set.t = it.t;
+      if (me.day !== b.day) { if (me.day !== it.day) send.due = me.day + 'T00:00:00.000Z'; nb.day = me.day; } else if (it.day !== b.day) { const n = dayNo(it.day); if (n != null && n >= 0 && n <= 6) set.d = n; else if (n != null && n > 6) { fix.set(x.id, { gone: true }); continue; } }      // moved past this week at Google: it leaves this week
+      if (me.done !== b.done) { if (me.done !== it.done) send.status = me.done ? 'completed' : 'needsAction'; nb.done = me.done; } else if (it.done !== b.done) set.s = it.done ? 2 : 0;
+      if (Object.keys(send).length) { if (!room()) continue; if (!await api('PATCH', '/lists/' + g.list + '/tasks/' + x.gid, send)) continue; }
+      if (Object.keys(set).length || JSON.stringify(nb) !== JSON.stringify(x.b)) fix.set(x.id, { ...set, b: nb }); }
+    // 3. open tasks added at Google
+    for (const q of P.L) { const it = see(q); if (used.has(q.id) || it.done || !it.t || q.deleted) continue; const n = dayNo(it.day); if (S && n != null && n > 6) continue; add.push({ id: rnd(5), g: '', t: it.t, d: n == null ? td : Math.max(0, n), s: 0, k: true, gid: q.id, b: it }); }
+    // 4. write it all into the week as it is now
+    if (fix.size || add.length || done.length) for (let n = 0; n < 6; n++) { const f = await wkRead(env), W = f.w; if (!W.start) { const p = istParts(), t = Date.UTC(p.y, p.mo - 1, p.d); W.start = new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); }
+      for (const [id, c] of fix) { const x = W.tasks.find(q => q.id === id), o = snap.get(id); if (!x) { if (c.gid) wkOut(W, 'del', { id, gid: c.gid, b: c.b }); continue; } if (c.gone) { if (x.t === o.t && x.d === o.d && x.s === o.s) W.tasks = W.tasks.filter(q => q !== x); else { delete x.gid; delete x.b; } continue; }
+        if (c.gid) x.gid = c.gid; if (c.b) x.b = c.b; for (const k of ['t', 'd', 's']) if (c[k] !== undefined && x[k] === o[k]) x[k] = c[k]; }
+      for (const x of add) if (W.tasks.length < 40 && !W.tasks.some(q => q.gid === x.gid)) W.tasks.push(x);
+      W.out = (W.out || []).filter(q => !done.includes(q.id)); const t = await wkWrite(env, W, f.at); if (t) { again = f.at !== at; break; } }
+    g.err = ''; g.at = Date.now();
+  } catch (e) { note = e.message || 'failed'; g.err = note === 'signin' ? 'signin' : 'wait'; }
+  const cur = await gGet(env); if (cur && cur.rt === g.rt) await dbPut(env, 'g', g);      // unless it was disconnected meanwhile
+  await env.DB.prepare("UPDATE kv SET at = 0 WHERE k = 'g_lock'").bind().run();
+  return again && note === 'ok' ? gSync(env) : note;
 }
 // vision board (30 Dec 2026): up to 6 photos with a few words. Private: only devices unlocked with the PIN, never the automatic checks.
 // 'vb' = { items: [{ id, k, t, l }], gone }; each photo sits in its own row 'vbp:<id>' as plain text (a JPEG data link), so nothing big is parsed here.
@@ -1749,8 +1848,8 @@ const corsFor = req => { const o = req.headers.get('Origin') || '';
     'Cache-Control': 'no-store', 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }; };
 export default {
   // two crons: every minute = the regular jobs; every 5 minutes = the news judge alone (its own allowance of outside calls)
-  async scheduled(event, env, ctx) { ctx.waitUntil(event.cron === '*/5 * * * *' ? runJob(env, 'judge').then(() => runJob(env, 'goldread')) : tick(env, event.scheduledTime)); },
-  async fetch(req, env) {
+  async scheduled(event, env, ctx) { ctx.waitUntil(event.cron === '*/5 * * * *' ? runJob(env, 'judge').then(() => runJob(env, 'goldread')) : event.cron === '1-59/2 * * * *' ? gSync(env).catch(() => {}) : tick(env, event.scheduledTime)); },
+  async fetch(req, env, ctx) {
     const u = new URL(req.url), CORS = corsFor(req);
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: CORS });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -1758,6 +1857,7 @@ export default {
       const body = async () => { try { return await req.json(); } catch (e) { return {}; } };
       if (u.pathname === '/v2/unlock' && req.method === 'POST') { const [code, o] = await unlock(env, await body()); return out(o, code); }
       if (u.pathname === '/' ) return new Response('Desk Ticker server.', { headers: { 'Content-Type': 'text/plain' } });
+      if (u.pathname === '/v2/google/back') return gReturn(env, u, ctx);      // Google sends the person here; the one-time state is the check
       const me = await whoIs(env, req);                      // everything below needs a trusted device (or the automatic check)
       if (!me) return out({ error: 'locked' }, 401);
       if (u.pathname === '/v2/settings' && req.method === 'POST') { const [code, o] = await saveSettings(env, await body()); return out(o, code); }
@@ -1771,7 +1871,15 @@ export default {
       }
       if (u.pathname === '/v2/week') {
         if (me.id === 'ci') return out({ error: 'private' }, 403);
-        const [code, o] = await weekApi(env, req.method === 'POST' ? await body() : null); return out(o, code);
+        const [code, o] = await weekApi(env, req.method === 'POST' ? await body() : null, ctx); return out(o, code);
+      }
+      if (u.pathname.startsWith('/v2/google')) {
+        if (me.id === 'ci') return out({ error: 'private' }, 403);
+        if (u.pathname === '/v2/google') return out(await gState(env));
+        if (req.method === 'POST' && u.pathname === '/v2/google/start') { const [code, o] = await gStart(env, u); return out(o, code); }
+        if (req.method === 'POST' && u.pathname === '/v2/google/sync') { const g = await gGet(env); if (g && Date.now() - (g.at || 0) > 15e3) await gSync(env); return out(await gState(env)); }
+        if (req.method === 'POST' && u.pathname === '/v2/google/off') { await gOff(env, (await body()).keep !== false); return out(await gState(env)); }
+        return out({ error: 'not found' }, 404);
       }
       if (u.pathname === '/v2/hist') return out(await hist(env, String(u.searchParams.get('sym') || '').slice(0, 40), u.searchParams.get('r')));
       if (u.pathname === '/v2/lookup') return out(await lookup(u.searchParams.get('q'), u.searchParams.get('mkt')));

@@ -36,11 +36,13 @@ jobs:
         run: wrangler deploy 2>&1 | tee deploy.log
       - name: Keys for air quality and the sheet
         if: env.SKIP != '1'
-        env: { IQAIR_KEY: '${{ secrets.IQAIR_KEY }}', WAQI_KEY: '${{ secrets.WAQI_KEY }}', SHEET_PUB: '${{ secrets.SHEET_PUB }}' }
+        env: { IQAIR_KEY: '${{ secrets.IQAIR_KEY }}', WAQI_KEY: '${{ secrets.WAQI_KEY }}', SHEET_PUB: '${{ secrets.SHEET_PUB }}', GOOGLE_ID: '${{ secrets.GOOGLE_ID }}', GOOGLE_SECRET: '${{ secrets.GOOGLE_SECRET }}' }
         run: |
           [ -n "$IQAIR_KEY" ] && echo "$IQAIR_KEY" | wrangler secret put IQAIR_KEY || true
           [ -n "$WAQI_KEY" ] && echo "$WAQI_KEY" | wrangler secret put WAQI_KEY || true
           [ -n "$SHEET_PUB" ] && echo "$SHEET_PUB" | wrangler secret put SHEET_PUB || true
+          [ -n "$GOOGLE_ID" ] && printf '%s' "$GOOGLE_ID" | tr -d '[:space:]' | wrangler secret put GOOGLE_ID || true
+          [ -n "$GOOGLE_SECRET" ] && printf '%s' "$GOOGLE_SECRET" | tr -d '[:space:]' | wrangler secret put GOOGLE_SECRET || true
       - name: Security keys
         if: env.SKIP != '1'
         run: |
