@@ -2759,7 +2759,7 @@ function ksStock(sym) {
   ksDraw(); ['3mo', '1d', '1y'].forEach(k => dsFetch(sym, k).then(() => { if (DS.sym === sym) { KS.done[k] = 1; ksDraw(); } }));
 }
 /* ---------- the weather pop-up in Ambient (30 Dec 2026): the city, hour by hour. The first hour is what the slide shows as "now", the rest is the
-   same forecast as on the slide; wind and air by hour and the 7 days are asked for when it opens (Open-Meteo, kept for an hour) ---------- */
+   same forecast as on the slide; air by hour and the 7 days come from Open-Meteo (kept for an hour) ---------- */
 var KW = { hit: 0, raf: 0, key: '', x: null, D: null, ro: null };
 const KW_CL = '<path d="M20 47a10 10 0 0 1 1-20 14 14 0 0 1 27 4 8.5 8.5 0 0 1-1 16z" ', kwSun = (x, y, q) => '<circle cx="' + x + '" cy="' + y + '" r="' + q + '" fill="#ffc83d"/><path stroke="#ffc83d" stroke-width="3.5" stroke-linecap="round" d="' + Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a); return 'M' + (x + c * (q + 5)).toFixed(1) + ' ' + (y + s * (q + 5)).toFixed(1) + 'L' + (x + c * (q + 9)).toFixed(1) + ' ' + (y + s * (q + 9)).toFixed(1); }).join('') + '"/>', KW_MO = '<path d="M38 12a20 20 0 1 0 14 30A17 17 0 0 1 38 12z" fill="#f5c84c"/>', kwCl = (f, s) => KW_CL + 'fill="' + f + '" stroke="' + s + '" stroke-width="1.5"/>';
 const KW_IC = { sun: kwSun(32, 32, 12), pc: kwSun(24, 22, 9) + kwCl('#fff', '#b9c8d8'), cl: kwCl('#eef3f8', '#aebdcd'), mo: KW_MO, mc: '<g transform="translate(-6 -6) scale(.8)">' + KW_MO + '</g>' + kwCl('#dfe7f1', '#a5b4c8'), ra: '<g transform="translate(0 -8)">' + kwCl('#dbe4ee', '#9fb0c3') + '</g><path d="M23 46l-3 9M33 46l-3 9M43 46l-3 9" stroke="#3b9cf2" stroke-width="4" stroke-linecap="round"/>', st: '<g transform="translate(0 -8)">' + kwCl('#c3cedb', '#8c9db2') + '</g><path d="M35 36l-9 13h7l-3 11 11-15h-7z" fill="#ffc83d"/>', fo: '<g transform="translate(0 -10)">' + kwCl('#e3e9ef', '#aab8c6') + '</g><path d="M14 46h36M19 54h28" stroke="#9fb0c3" stroke-width="4" stroke-linecap="round"/>' };
@@ -2768,11 +2768,16 @@ const kwH = t => { const p = new Date(t).toLocaleTimeString('en-GB', { timeZone:
 const kwMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const KW_T = [[0, '#5b7cf0'], [8, '#38a3f0'], [15, '#2fbfa8'], [21, '#8fcf4f'], [26, '#f7c23c'], [32, '#f5873a'], [40, '#e5403f']], kwTc = t => { for (let i = 1; i < KW_T.length; i++) if (t <= KW_T[i][0]) { const [a, p] = KW_T[i - 1], [b, q] = KW_T[i]; return kwMix(p, q, Math.max(0, (t - a) / (b - a))); } return KW_T[6][1]; };
 const KW_AQ = ['#10b981', '#eab308', '#f97316', '#ef4444', '#a855f7', '#9f1239'], kwB = v => { const i = AQI_BANDS_US.findIndex(b => v <= b[0]); return i < 0 ? 5 : i; };
-async function kwMore() {
-  const x = KW.x, same = x && x.lat === LAT && x.lon === LON; if (LAT == null || (same && x.wind && x.days && x.air && Date.now() - x.at < 3600e3)) return;
-  const lat = LAT, lon = LON, at = '?latitude=' + lat + '&longitude=' + lon + '&timezone=Asia%2FKolkata', X = KW.x = same ? x : { lat, lon, at: Date.now() }, log = KW.log = [];      // a failed request keeps the last good copy and is tried again next time
-  const get = (n, u, use, again = 1) => { const t0 = Date.now(), c = new AbortController(), z = setTimeout(() => c.abort(), 9000); return fetch(u, { signal: c.signal }).then(q => q.ok ? q.json() : Promise.reject(new Error('HTTP ' + q.status))).then(j => { clearTimeout(z); use(j); X.at = Date.now(); log.push(n + ' ok ' + (Date.now() - t0) + ' ms'); if (KW.x === X && LAT === lat && LON === lon) kwPanels(); }).catch(e => { clearTimeout(z); log.push(n + ' ' + String(e.message || e).slice(0, 60) + ' ' + (Date.now() - t0) + ' ms'); return again ? new Promise(r => setTimeout(r, 1200)).then(() => get(n, u, use, 0)) : null; }); };
-  await Promise.all([get('forecast', 'https://api.open-meteo.com/v1/forecast' + at + '&hourly=wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=8', j => { X.wind = j.hourly; X.days = j.daily; }), get('air', 'https://air-quality-api.open-meteo.com/v1/air-quality' + at + '&hourly=us_aqi&forecast_days=3', j => { X.air = j.hourly; })]);
+// 7 days and air by hour (Open-Meteo). Its answer normally takes under a second but now and then never comes, so each request gives up after 4 s
+// and is asked again, up to 3 times. Asked for quietly when the weather slide comes on, so the pop-up opens complete; a failure keeps the last good copy
+function kwMore() {
+  if (LAT == null) return Promise.resolve();
+  const lat = LAT, lon = LON, k = lat + ',' + lon; if (KW.job && KW.job.k === k) return KW.job.p;
+  let X = KW.x; if (!X || X.lat !== lat || X.lon !== lon) X = KW.x = { lat, lon, t: {} };
+  const at = '?latitude=' + lat + '&longitude=' + lon + '&timezone=Asia%2FKolkata', now = Date.now(), log = KW.log = [], show = () => { if (KW.x === X && LAT === lat && LON === lon) kwPanels(); };
+  const ask = async (n, u, use) => { if (X.t[n] && now - X.t[n] < 3600e3) return; for (let i = 0; i < 3; i++) { const c = new AbortController(), z = setTimeout(() => c.abort(), 4000), t0 = Date.now(); try { const q = await fetch(u, { signal: c.signal }); if (!q.ok) throw new Error('HTTP ' + q.status); use(await q.json()); X.t[n] = Date.now(); log.push(n + ' ok ' + (Date.now() - t0) + ' ms'); show(); return; } catch (e) { log.push(n + ' ' + String(e.message || e).slice(0, 40) + ' ' + (Date.now() - t0) + ' ms'); } finally { clearTimeout(z); } } };
+  const p = Promise.all([ask('days', 'https://api.open-meteo.com/v1/forecast' + at + '&hourly=wind_direction_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=8', j => { X.wind = j.hourly; X.days = j.daily; }), ask('air', 'https://air-quality-api.open-meteo.com/v1/air-quality' + at + '&hourly=us_aqi&forecast_days=3', j => { X.air = j.hourly; })]).then(() => { if (KW.job && KW.job.p === p) KW.job = null; });
+  KW.job = { k, p }; return p;
 }
 function kwData() {
   const W = WX2, hb = W.hb, now = Date.now(), X = KW.x && KW.x.lat === LAT && KW.x.lon === LON ? KW.x : null, today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), st = sunTimes(today), sr = kwH(st.rise), ss = kwH(st.set), isDay = t => { const h = kwH(t); return h >= sr && h < ss; };
@@ -2780,9 +2785,9 @@ function kwData() {
   const aq = parseFloat((document.getElementById('wAqi') || {}).textContent), aq0 = aq > 0 ? Math.round(aq) : null, m0 = near(X && X.air, 'us_aqi', now), fix = aq0 && m0 ? Math.max(.5, Math.min(2, aq0 / m0)) : 1, air = t => { const v = near(X && X.air, 'us_aqi', t); return v == null ? null : Math.round(Math.min(500, v * fix)); };
   const amt = k => W.met ? (hb.rain_mm ? hb.rain_mm[k] || 0 : 0) : (hb.precipitation_probability ? hb.precipitation_probability[k] || 0 : 0), wetAt = v => W.met ? v >= .2 : v >= 30, L = [];
   const d = W.desc || '', k0 = /thunder/i.test(d) ? 'st' : /rain|drizzle|shower/i.test(d) ? 'ra' : /fog|mist|haze|smoke/i.test(d) ? 'fo' : /overcast|mostly cloudy/i.test(d) ? 'cl' : /partly|mostly/i.test(d) ? (isDay(now) ? 'pc' : 'mc') : isDay(now) ? 'sun' : 'mo';
-  L.push({ tt: now, t: Math.round(W.t), r: 0, now: W.wetNow ? 'raining' : k0 === 'ra' || k0 === 'st' ? 'likely' : '', wet: !!W.wetNow || k0 === 'ra' || k0 === 'st', w: Math.round(W.wind), dir: W.dir != null ? W.dir : near(X && X.wind, 'wind_direction_10m', now), a: aq0, k: k0 });
+  L.push({ tt: now, t: Math.round(W.t), r: 0, now: W.wetNow ? 'raining' : k0 === 'ra' || k0 === 'st' ? 'likely' : '', wet: !!W.wetNow || k0 === 'ra' || k0 === 'st', w: Math.round(W.wind), dir: W.dir != null ? W.dir : near(X && X.wind, 'wind_direction_10m', now) ?? ((hb && hb.wind_direction_10m) || [])[0] ?? null, a: aq0, k: k0 });
   if (hb && hb.time) hb.time.forEach((x, k) => { const tt = Date.parse(x + ':00+05:30'); if (tt <= now || L.length > 23 || hb.temperature_2m[k] == null) return; let c = hb.weather_code ? hb.weather_code[k] : 3; const r = amt(k); if (c >= 51 && !(W.met ? r >= .3 : r >= 50)) c = 2;      // a trace of drizzle isn't rain (same rule as the slide)
-    const w = near(X && X.wind, 'wind_speed_10m', tt); L.push({ tt, t: Math.round(W.adj(hb.temperature_2m[k], (tt - now) / 36e5)), r, wet: wetAt(r), w: w == null ? null : Math.round(w), dir: near(X && X.wind, 'wind_direction_10m', tt), a: air(tt), k: kwKind(c, isDay(tt)) }); });
+    const w = hb.wind_speed_10m ? hb.wind_speed_10m[k] : null, wd = hb.wind_direction_10m ? hb.wind_direction_10m[k] : null; L.push({ tt, t: Math.round(W.adj(hb.temperature_2m[k], (tt - now) / 36e5)), r, wet: wetAt(r), w: w == null ? null : Math.round(w), dir: wd != null ? wd : near(X && X.wind, 'wind_direction_10m', tt), a: air(tt), k: kwKind(c, isDay(tt)) }); });
   return { L, sr, ss, st, isDay, met: W.met, X, aq0 };
 }
 const kwRain = (p, met) => p.now ? p.now : met ? (p.r >= .1 ? p.r.toFixed(1) + ' mm' : 'dry') : p.r >= 5 ? Math.round(p.r) + '%' : 'dry';
@@ -2794,7 +2799,7 @@ function kwDraw() {
   const el = DS.el, D = KW.D, box = el && el.querySelector('.kw-c'); if (!box || !D || D.L.length < 2) return;
   const W = box.clientWidth, H = box.clientHeight; if (!W || H < 60) return;
   const L = D.L, n = L.length, i = Math.max(0, Math.min(n - 1, KW.hit)), f = Math.min(n - 2, Math.floor(i)), ii = Math.round(i), p = L[ii], tt = L[f].tt + (L[f + 1].tt - L[f].tt) * (i - f), hh = kwH(tt), day = hh >= D.sr && hh < D.ss, storm = p.k === 'st', wet = p.k === 'ra' || storm, cl = p.k, dull = wet || cl === 'cl' || cl === 'fo', gy = H - 46;
-  el.querySelector('.kw-t').innerHTML = [['Temp', p.t + '°'], ['Rain', kwRain(p, D.met)], ['Wind', p.w == null ? '…' : p.w + ' km/h'], ['Air', p.a == null ? '…' : '<i style="background:' + KW_AQ[kwB(p.a)] + '"></i>' + p.a]].map(q => '<div>' + q[0] + '<em>' + q[1] + '</em></div>').join('');
+  el.querySelector('.kw-t').innerHTML = [['Temp', p.t + '°'], ['Rain', kwRain(p, D.met)], ['Wind', p.w == null ? '–' : p.w + ' km/h'], ['Air', p.a == null ? (KW.done ? '–' : '…') : '<i style="background:' + KW_AQ[kwB(p.a)] + '"></i>' + p.a]].map(q => '<div>' + q[0] + '<em>' + q[1] + '</em></div>').join('');
   const up = innerHeight > innerWidth && W < 430, key = [LAT, LON, W, H, Math.round(i * 2), p.k, p.a].join();
   if (key !== KW.key) { KW.key = key; const pal = day ? (wet ? 'rain' : cl === 'fo' ? 'fog' : cl === 'cl' ? 'overcast' : 'clear') : wet || cl === 'fo' ? 'nightwet' : 'night', z = Math.min(1.5, gy / (up ? 215 : 225)), a = p.a || 0;
     const spots = CITY_SPOTS[cityTown()][up ? 'p' : 'l'].map(q => [q[0], q[1], q[2] * z * (up ? .86 : .9)]); cityAt = new Date(tt); let c; try { c = cityFront(W, H, gy, { pal, town: cityTown(), air: !a ? 1 : a > 200 ? 1.7 : a > 150 ? 1.4 : a > 100 ? 1.15 : a > 50 ? .9 : .6 }, spots); } finally { cityAt = null; } const o = box.querySelector('canvas'); o ? o.replaceWith(c) : box.insertBefore(c, box.children[1]); }
@@ -2802,7 +2807,7 @@ function kwDraw() {
   const u = day ? (hh - D.sr) / (D.ss - D.sr) : (hh >= D.ss ? hh - D.ss : hh + 24 - D.ss) / (D.sr + 24 - D.ss), x = 24 + (W - 48) * u, y = gy - 14 - Math.sin(u * Math.PI) * (gy - 52); let B = '', q = 7; const R = m => (q = q * 16807 % 2147483647) % m;
   B += '<path d="' + Array.from({ length: 31 }, (_, k) => (k ? 'L' : 'M') + (24 + (W - 48) * k / 30).toFixed(1) + ' ' + (gy - 14 - Math.sin(k / 30 * Math.PI) * (gy - 52)).toFixed(1)).join('') + '" fill="none" stroke="#fff" stroke-opacity=".28" stroke-dasharray="2 6" stroke-width="1.5"/>';
   if (!day) for (let k = 0; k < 46; k++) B += '<circle cx="' + R(W) + '" cy="' + R(gy - 40) + '" r="' + (.5 + k % 3 * .4) + '" fill="#fff" opacity="' + (dull ? .15 : .75) + '"/>';
-  if (day) B += '<circle cx="' + x + '" cy="' + y + '" r="38" fill="#ffe08a" opacity="' + (g ? .16 : .32) + '"/><circle cx="' + x + '" cy="' + y + '" r="15" fill="' + (g ? '#fff0b8' : '#ffd54a') + '"/>';
+  if (day) B += '<circle cx="' + x + '" cy="' + y + '" r="38" fill="#ffe08a" opacity="' + (g ? .16 : .32) + '"/><circle cx="' + x + '" cy="' + y + '" r="15" fill="' + (g ? '#fff0b8' : '#ffd54a') + '" opacity="' + (cl === 'cl' || wet ? .3 : 1) + '"/>';
   else if (moonAlt(tt) >= 0) B += '<circle cx="' + x + '" cy="' + y + '" r="26" fill="#dfe8ff" opacity=".16"/><text x="' + x + '" y="' + (y + 9) + '" text-anchor="middle" style="font-size:26px"' + (dull ? ' opacity=".5"' : '') + '>' + moonPhase(tt)[1] + '</text>';
   const nC = { sun: 0, mo: 0, pc: 3, mc: 3, fo: 4, cl: 6, ra: 7, st: 7 }[cl]; for (let k = 0; k < nC; k++) { const z = .8 + k % 3 * .35, cx = ((k * .37 + .08 + i * .022 * (1 + k % 2)) % 1.2 - .1) * W, cy = 16 + (k * 37 % 60) / 100 * (gy - 60); B += '<g transform="translate(' + (cx - 34 * z) + ' ' + (cy - 20 * z) + ') scale(' + z + ')" opacity="' + (day ? .88 : .42) + '"><path d="M14 40a11 11 0 0 1 2-21 17 17 0 0 1 33 3 10 10 0 0 1 1 18z" fill="' + (day ? (wet ? '#c9d3dd' : '#fff') : wet ? '#46536e' : '#5b6a94') + '"/></g>'; }
   box.children[0].innerHTML = B;
@@ -2840,13 +2845,13 @@ function kwAir(D) {
     '<div class="k-c"><div class="k-t">What it means</div><p>' + KW_SAY[i] + '</p>' + ksSrc('based on the US EPA guide for this level') + '</div>' + (H.length > 5 ? '<div class="k-c"><div class="k-ln"><span>Cleanest <b>' + T(H[0]) + '</b></span><span>Worst <b>' + T(H[H.length - 1]) + '</b></span></div>' + ksSrc('Open-Meteo air model, next 24 hours' + (fresh ? ', matched to the reading now' : '')) + '</div>' : '');
 }
 function kwDays(D) {
-  const d = D.X && D.X.days; if (!d || !d.time || d.time.length < 4) return '<div class="k-c"><p>' + (KW.done ? 'The next days are not available right now.' : 'Loading the next days…') + '</p></div>';
+  const near3 = wxDays && wxDays.lat === LAT && wxDays.lon === LON ? wxDays : null, full = D.X && D.X.days, d = full || (near3 && near3.d), dAt = full ? D.X.t.days : near3 && near3.at; if (!d || !d.time || d.time.length < 4) return '<div class="k-c"><p>' + (KW.done ? 'The next days are not available right now.' : 'Loading the next days…') + '</p></div>';
   const A = d.time.map((t, i) => [t, d.weather_code[i], Math.round(d.temperature_2m_min[i]), Math.round(d.temperature_2m_max[i]), d.precipitation_probability_max[i]]).slice(1), lo = Math.min(...A.map(q => q[2])), hi = Math.max(...A.map(q => q[3])), x = q => 13 + (q - lo) / ((hi - lo) || 1) * 74;
-  return '<div class="k-c">' + A.map(q => '<div class="kw-d"><b>' + new Date(q[0] + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' }) + '</b><span class="kw-di">' + kwIcon(kwKind(q[1] >= 51 && q[4] < 30 ? 2 : q[1], true)) + '</span><div class="kw-r"><hr><i style="left:' + x(q[2]) + '%;width:' + (x(q[3]) - x(q[2])) + '%"></i><span style="right:' + (102 - x(q[2])) + '%">' + q[2] + '°</span><span style="left:' + (x(q[3]) + 2) + '%">' + q[3] + '°</span></div><small>' + (q[4] == null ? '' : q[4] >= 5 ? q[4] + '% rain' : 'dry') + '</small></div>').join('') + ksSrc('Open-Meteo daily forecast, ' + new Date(D.X.at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).toLowerCase() + '. Later days are less certain.') + '</div>';
+  return '<div class="k-c">' + A.map(q => '<div class="kw-d"><b>' + new Date(q[0] + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' }) + '</b><span class="kw-di">' + kwIcon(kwKind(q[1] >= 51 && q[4] < 30 ? 2 : q[1], true)) + '</span><div class="kw-r"><hr><i style="left:' + x(q[2]) + '%;width:' + (x(q[3]) - x(q[2])) + '%"></i><span style="right:' + (102 - x(q[2])) + '%">' + q[2] + '°</span><span style="left:' + (x(q[3]) + 2) + '%">' + q[3] + '°</span></div><small>' + (q[4] == null ? '' : q[4] >= 5 ? q[4] + '% rain' : 'dry') + '</small></div>').join('') + ksSrc('Open-Meteo daily forecast, ' + new Date(dAt).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).toLowerCase() + '. Later days are less certain.') + '</div>';
 }
 function kwPanels() {
   const el = DS.el; if (!el || !el.querySelector('.kw-c')) return; const D = KW.D = kwData(); [kwToday, kwAir, kwDays].forEach((f, i) => { let h; try { h = f(D); } catch (e) { console.warn('sheet', e); h = '<div class="k-c"><p>Not available right now.</p></div>'; } el.querySelector('.k-p' + i).innerHTML = h; });
-  const W = WX2; el.querySelector('.kw-cs').innerHTML = ksSrc((W.met ? 'MET Norway' : wxModel && wxModel.src === 'blend' ? 'middle of ' + wxModel.models + ' forecasts (ECMWF, GFS, ICON' + (wxModel.models > 3 ? ', MET Norway' : '') + ')' : 'Open-Meteo') + '; wind and air by hour, Open-Meteo.'); kwDraw(); ksFade();
+  const W = WX2; el.querySelector('.kw-cs').innerHTML = ksSrc((W.met ? 'MET Norway' : wxModel && wxModel.src === 'blend' ? 'middle of ' + wxModel.models + ' forecasts (ECMWF, GFS, ICON' + (wxModel.models > 3 ? ', MET Norway' : '') + ')' : 'Open-Meteo') + '; air by hour, Open-Meteo.'); kwDraw(); ksFade();
 }
 function kwStop() { cancelAnimationFrame(KW.raf); KW.raf = 0; const b = DS.el && DS.el.querySelector('.kw-p'); if (b) b.textContent = 'Play'; }
 function kwPlay() {
@@ -5059,6 +5064,7 @@ let cityKey = '', cityMin = '', wxNight = false, sunMin = '';
 function cityView() {
   const el = document.getElementById('wxCity'); if (!el) return;
   const on = cityWx(); el.classList.toggle('on', on); if (!on) return;
+  if (Date.now() - (KW.ask || 0) > 3e5 || (KW.x && (KW.x.lat !== LAT || KW.x.lon !== LON))) { KW.ask = Date.now(); kwMore(); }      // the pop-up's extra data, so it opens complete
   { const m = new Date().toTimeString().slice(0, 5); if (m !== sunMin) { sunMin = m; try { renderWx2(); } catch (e) {} } }      // the sun on its path, every minute
   const w = innerWidth, h = innerHeight, up = h > w, gy = Math.round(h * (up ? .678 : .65)), S = cityNow(), k = CITY_PAL[S.pal]; let spots = CITY_SPOTS[S.town][up ? 'p' : 'l'];
   // the text above keeps the height it needs and the ground rows start at the skyline's foot, however short the phone says the screen is
@@ -6485,6 +6491,7 @@ async function loadMetNo() {
       weather_code: metCode(sym(ts[0])), is_day: isDay(ts[0].time) },
     hourly: { time: hrs.map(x => key(x.time)), temperature_2m: temps,
       weather_code: hrs.map(x => metCode(sym(x))), is_day: hrs.map(x => isDay(x.time)),
+      wind_speed_10m: hrs.map(x => (x.data.instant.details.wind_speed || 0) * 3.6), wind_direction_10m: hrs.map(x => x.data.instant.details.wind_from_direction ?? null),
       rain_mm: hrs.map(x => x.data.next_1_hours.details.precipitation_amount || 0) },
     daily: { temperature_2m_max: [Math.max(...temps)], temperature_2m_min: [Math.min(...temps)],
       rain12: hrs.slice(0, 12).reduce((a, x) => a + (x.data.next_1_hours.details.precipitation_amount || 0), 0) },
@@ -6493,7 +6500,7 @@ async function loadMetNo() {
 async function loadOpenMeteo() {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}` +
     `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,is_day` +
-    `&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day&forecast_hours=24` +
+    `&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day,wind_speed_10m,wind_direction_10m&forecast_hours=24` +
     `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=5&timezone=Asia%2FKolkata`;
   const res = await fetch(url), j = await res.json();
   if (!res.ok || !j.current) throw new Error(j.reason || ('HTTP ' + res.status));
@@ -6537,7 +6544,7 @@ async function loadBlend() {
       wind_speed_10m: wind[i0] ?? 0, weather_code: code[i0], is_day: day[i0] ?? 1 },
     past: { time: H.time.slice(0, i0 + 1), temperature_2m: temp.slice(0, i0 + 1) },   // to compare with a measured report
     hourly: { time: fut.map(i => H.time[i]), temperature_2m: fut.map(i => temp[i]), weather_code: fut.map(i => code[i]),
-      is_day: fut.map(i => day[i] ?? 1), precipitation: fut.map(i => rain[i] ?? 0), precipitation_probability: fut.map(i => prob[i] ?? 0) },
+      is_day: fut.map(i => day[i] ?? 1), wind_speed_10m: fut.map(i => wind[i]), precipitation: fut.map(i => rain[i] ?? 0), precipitation_probability: fut.map(i => prob[i] ?? 0) },
     daily: { temperature_2m_max: [Math.max(...temps24)], temperature_2m_min: [Math.min(...temps24)],
       precipitation_probability_max: [Math.max(0, ...fut.slice(0, 12).map(i => prob[i] ?? 0))] },
   };
