@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.81-2026-12-30">
+<meta name="ticker-version" content="v25.82-2026-12-31">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -1786,11 +1786,36 @@ html body.amb.light.wxv2 .wxn .sunt{color:#5c1e0a} html body.amb.light.wxv2 .wxn
 #vbEd{position:fixed;z-index:4;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#fffffff0;color:#0f2036;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 8px #0003}#vbEd[hidden]{display:none}#vbEd::after{content:"";position:absolute;inset:-5px}#vbEd svg{width:18px;height:18px}#vbEd:focus-visible{outline:2px solid #0284c7;outline-offset:2px}
 #setWrap .st-ph{display:block;position:relative;padding:0}.st-ph img,.st-ph svg{display:block;width:100%;height:92px!important;object-fit:cover}.st-ph.big img,.st-ph.big svg{height:150px!important;border-radius:14px}@media(max-height:480px){.st-ph.big img,.st-ph.big svg{height:84px!important}}
 #setWrap label.st-b{display:inline-flex;align-items:center;cursor:pointer}#setWrap label.st-b.off{opacity:.5;pointer-events:none}#setWrap .st-c input[type=file],#setWrap .st-hd input[type=file]{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}.st-lg svg{width:100%;height:100%}
+/* v25.82: My week (31 Dec 2026): goals and a task list for the week; bright by day, dark at night and in Retro */
+.mwk,#wkPop{--ink:#0f2036;--dim:#3d4d63;--lab:#4b5a70;--card:rgba(255,255,255,.8);--edge:rgba(15,32,54,.12);--trk:rgba(15,32,54,.12);--on:#0f2036;--ont:#fff;--ok:#047857;--bad:#be123c;--am:#92480a;--sheet:#f3f8fe;color:var(--ink);font:600 14px/1.35 Manrope,-apple-system,Arial,sans-serif;letter-spacing:0;text-transform:none;text-align:left}
+.mwk.wkn,#wkPop.wkn{--ink:#fff;--dim:#c9d4e6;--lab:#b3c0d6;--card:rgba(255,255,255,.08);--edge:rgba(255,255,255,.16);--trk:rgba(255,255,255,.18);--on:#fff;--ont:#0f2036;--ok:#34d399;--bad:#ff8a94;--am:#f7c25e;--sheet:#13203f}
+body:not(.amb) .mwk.wkn{--card:#0d1512;--edge:#24443a}
+.mwk *,:where(#wkPop) *{box-sizing:border-box;min-width:0;margin:0}#wkSlide .mwk svg{position:static;inset:auto;overflow:visible;display:block;filter:none;pointer-events:none}.mwk *,#wkPop *{font-family:inherit!important;letter-spacing:0!important;text-shadow:none!important;text-transform:none!important}.mwk button,#wkPop button,#wkPop input{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}.mwk button:focus-visible,#wkPop button:focus-visible,#wkPop input:focus-visible{outline:2px solid #0284c7;outline-offset:2px}
+.mwk{position:absolute;display:grid;gap:10px;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}.mwk[hidden]{display:none}.wk-c{background:var(--card);border:1px solid var(--edge);border-radius:20px;padding:12px 14px}
+.wk-s{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:2px 13px;align-items:center}.wk-s>svg{width:78px;height:78px;grid-row:1/3}.wk-s h2{font-size:18px;font-weight:800;line-height:1.2;align-self:end}.wk-s p{color:var(--dim);font-size:13px;align-self:start}#wkSlide .wk-lk,#wkPop .wk-lk{grid-row:1/3;grid-column:3;min-height:40px;border-radius:99px;border:1px solid var(--lab);padding:0 14px;font-weight:700;font-size:13px;text-align:center;line-height:1.15}#wkSlide .wk-lk.go{background:var(--on);color:var(--ont);border-color:transparent}
+.wk-d{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;grid-column:1/-1;margin-top:6px}.wk-d span{text-align:center;font-size:12px;color:var(--dim);border-radius:10px;padding:4px 0 5px}.wk-d b{display:block;font-size:13px;color:var(--ink);font-weight:800}.wk-d .now{background:var(--on);color:var(--ont)}.wk-d .now b{color:inherit}
+.wk-g{display:grid;gap:7px;align-content:space-evenly}.wk-g button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;width:100%}.wk-g b{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wk-g span{font-size:13px;color:var(--dim)}.wk-g i{grid-column:1/-1;height:6px;border-radius:9px;background:var(--trk);overflow:hidden}.wk-g i::before{content:"";display:block;height:100%;border-radius:9px;width:var(--w);background:var(--k);transition:width .4s}
+.wk-t{display:flex;flex-direction:column;gap:5px;padding-bottom:6px}.wk-h{display:flex;align-items:center;gap:8px;flex:none}.wk-sg{display:flex;background:var(--trk);border-radius:13px;padding:3px;flex:1}#wkSlide .wk-sg button{flex:1;text-align:center;min-height:38px;border-radius:10px;font-size:13px;font-weight:700}#wkSlide .wk-sg [aria-pressed=true]{background:var(--on);color:var(--ont)}
+#wkSlide .wk-b,#wkPop .wk-b{min-height:44px;border-radius:99px;padding:0 18px;background:var(--on);color:var(--ont);font-weight:800;text-align:center;white-space:nowrap}#wkPop .wk-b.q{background:none;color:var(--ink);border:1px solid var(--lab)}#wkPop .wk-b.x{background:none;color:var(--bad);border:1px solid var(--bad)}.wk-b:disabled{opacity:.5}
+.wk-l{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}.wk-l::-webkit-scrollbar{display:none}.wk-l h3{font-size:12.5px;color:var(--lab);font-weight:700;padding:8px 2px 2px}#wkSlide .wk-l h3 button{font-weight:700;min-height:30px;text-decoration:underline;text-underline-offset:3px}.wk-l>p{padding:12px 4px;color:var(--dim)}
+.wk-r{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:stretch;min-height:48px;border-top:1px solid var(--edge)}.wk-l>.wk-r:first-child,.wk-l h3+.wk-r{border-top:0}.wk-r>button{display:block}.wk-r>button:first-child{display:grid;place-items:center start;padding-left:3px!important}.wk-r svg{width:26px;height:26px}.wk-r>button+button{align-self:stretch;padding:5px 0!important}.wk-r b{font-weight:700;font-size:14.5px;line-height:1.25;display:block}.wk-r small{font-size:12px;color:var(--lab);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wk-r small.late{color:var(--bad);font-weight:700}.wk-r small.do{color:var(--am);font-weight:700}.wk-r.dn b{text-decoration:line-through;opacity:.65}
+.mwk.pw{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}.wk-p{display:flex;flex-direction:column;gap:9px}.wk-p h2{font-size:18px;font-weight:800;line-height:1.25}.wk-p>p{color:var(--dim);font-size:13px}.wk-ph{display:flex;align-items:center;gap:10px;justify-content:space-between}.wk-ba{flex:1;min-height:80px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}#wkSlide .wk-ba button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;line-height:1.25;text-align:center;color:var(--dim)}.wk-ba i{width:100%;max-width:38px;flex:1;min-height:0;display:flex;align-items:flex-end;background:var(--trk);border-radius:10px;overflow:hidden}.wk-ba i::before{content:"";width:100%;height:var(--h);background:#3b82d6;border-radius:10px}.wk-ba [aria-pressed=true] i::before{background:#0f9d6b}.wk-ba b{color:var(--ink);font-size:13px;font-weight:800}
+.wk-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wk-n div{border:1px solid var(--edge);border-radius:14px;padding:8px 11px;font-size:12.5px;color:var(--dim)}.wk-n b{display:block;font-size:21px;font-weight:800;color:var(--ink);line-height:1.15;white-space:nowrap}
+.wk-0{place-self:center;grid-row:1/-1;max-width:430px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:24px 22px}.wk-0 h2{font-size:21px;font-weight:800;line-height:1.2}.wk-0 p{color:var(--dim);font-size:14px}.mwk.em{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#wkPop{position:fixed;inset:0;z-index:290;background:#0a183099;display:flex;align-items:flex-start;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}#wkPop[hidden]{display:none}@media(pointer:coarse) and (orientation:portrait){#wkPop{padding-top:max(58px,calc(env(safe-area-inset-top) + 10px))}}@media(min-height:700px) and (min-width:700px){#wkPop{align-items:center}}
+.wk-x{background:var(--sheet);color:var(--ink);width:100%;max-width:600px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;border-radius:24px;padding:18px 16px 0;display:flex;flex-direction:column;gap:11px;box-shadow:0 18px 50px #0006}.wk-x>*{flex:none}.wk-x h2{font-size:21px;font-weight:800;line-height:1.2}.wk-x p{color:var(--dim);font-size:13px}.wk-x h3{font-size:13px;color:var(--lab);font-weight:700;margin-bottom:-5px}#wkPop .wk-x input{height:48px;width:100%;border-radius:14px;border:1px solid var(--lab);background:var(--card);padding:0 14px;font-size:16px;cursor:text;-webkit-appearance:none;appearance:none}#wkPop input::placeholder{color:var(--lab);opacity:1}
+.wk-ch{display:flex;flex-wrap:wrap;gap:7px}#wkPop .wk-ch button{min-height:42px;border-radius:99px;border:1px solid var(--edge);background:var(--card);padding:0 14px;font-weight:700;font-size:13.5px}#wkPop .wk-ch [aria-pressed=true]{background:var(--on);color:var(--ont)}.wk-f{display:flex;gap:9px;position:sticky;bottom:0;background:var(--sheet);margin:0 -16px;padding:10px 16px 16px}.wk-f .wk-b{flex:1}.wk-rv{border-top:1px solid var(--edge);padding-top:10px}.wk-rv b{display:block;font-size:15px;margin-bottom:6px;font-weight:700}.wk-er{color:var(--bad)!important;font-weight:700}
+#wkTo{position:fixed;left:50%;bottom:max(44px,calc(env(safe-area-inset-bottom) + 34px));transform:translateX(-50%);z-index:295;background:#0f2036;color:#fff;border:1px solid #ffffff33;border-radius:22px;padding:8px 9px 8px 18px;display:flex;gap:14px;align-items:center;box-shadow:0 10px 30px #0006;width:max-content;max-width:calc(100% - 32px);font:600 14px/1.35 Manrope,Arial,sans-serif}#wkTo[hidden]{display:none}#wkTo.bad{background:#9f1239}#wkTo span{padding:5px 8px 5px 0}#wkTo button{font:inherit;border:0;background:#fff;color:#0f2036;border-radius:99px;padding:8px 16px;font-weight:800;cursor:pointer}#wkTo button[hidden]{display:none}
+@media(orientation:landscape){.mwk{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr)}.wk-t{grid-column:2;grid-row:1/3}.mwk.pw{grid-template:minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr)}.mwk.pw .wk-p:last-child{overflow-y:auto}}
+@media(orientation:landscape) and (min-height:600px){.wk-g{align-self:start;gap:14px;padding:18px 16px}}
+@media(orientation:portrait){.mwk.al .wk-g{display:none}.mwk.al{grid-template-rows:auto minmax(0,1fr)}.mwk.ng{grid-template-rows:auto minmax(0,1fr)}}
+@media(max-height:480px){.mwk{gap:9px}.wk-c{padding:9px 13px}.wk-s{grid-template-columns:58px minmax(0,1fr) auto}.wk-s>svg{width:58px;height:58px}.wk-s h2{font-size:16px}.wk-d{margin-top:0}.wk-d span{padding:2px 0 3px}.wk-g{gap:4px}.wk-n b{font-size:17px}.wk-n div{padding:5px 11px}.wk-x{gap:8px;padding-top:13px}#wkPop .wk-x input{height:42px}#wkPop .wk-ch button{min-height:38px}}
 </style></head>
 <body>
 <div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="fxCity" aria-hidden="true"></div><div id="skBg" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="ixCity" aria-hidden="true"></div><div id="vbLay" aria-hidden="true"></div><div id="skCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div><div class="vignette"></div><div id="edge" aria-hidden="true"></div>
+<div id="wkPop" hidden></div><div id="wkTo" role="status" hidden><span></span><button type="button">Undo</button></div>
 <div class="setwrap" id="setWrap" hidden><div class="st" id="setPanel" role="dialog" aria-label="Settings"></div><div class="st-to" id="setToast" role="status" hidden><span></span><button type="button">Undo</button></div><div class="csvpop" id="csvPop" hidden></div></div>
 <div class="xdeco" id="xdeco"></div><div class="xfw" id="xfw"></div>
 
@@ -1802,7 +1827,7 @@ html body.amb.light.wxv2 .wxn .sunt{color:#5c1e0a} html body.amb.light.wxv2 .wxn
       <div class="mkt" id="mkt"></div>
       <div class="pill" id="pill"><i></i><span id="lockIc"></span><span id="title">Nifty 50</span></div>
       <div class="viewsel"><button class="viewbtn" id="viewBtn">All ▾</button>
-        <div class="viewmenu" id="viewMenu"><div class="mh">Slides</div><button data-v="all">All</button><button data-v="in">🇮🇳 Indian stock mode</button><button data-v="us">🇺🇸 US stock mode</button><div class="sep"></div><div class="mh">Focus</div><div class="looks"><button data-focus="15">🎯 15 min</button><button data-focus="30">🎯 30 min</button><button data-focus="45">🎯 45 min</button><button data-off="1">🌙 Screen off</button></div><div class="sep"></div><div class="mh" id="lookName">Theme</div><div class="swatches"><button data-look="ambient" title="✨ Ambient" aria-label="✨ Ambient" style="--sw:linear-gradient(135deg,#7fb4e6,#c7a7f0)"></button><button data-look="retro" title="📟 Retro" aria-label="📟 Retro" style="--sw:radial-gradient(circle,#39ff6a 30%,#0a0a0a 34%)"></button></div><div class="pvmw" id="pvMenu" hidden><div class="mh">View as · portfolio slides</div><div class="looks pvm"><button data-pv="compact">▦ Compact</button><button data-pv="range">▭ Range</button><button data-pv="sector">▤ By sector</button></div></div><div class="dataline" id="dataLine"></div><div class="diag" id="diag"></div></div></div>
+        <div class="viewmenu" id="viewMenu"><div class="mh">Slides</div><button data-v="all">All</button><button data-v="in">🇮🇳 Indian stock mode</button><button data-v="us">🇺🇸 US stock mode</button><button data-v="life">⭐ My life</button><div class="sep"></div><div class="mh">Focus</div><div class="looks"><button data-focus="15">🎯 15 min</button><button data-focus="30">🎯 30 min</button><button data-focus="45">🎯 45 min</button><button data-off="1">🌙 Screen off</button></div><div class="sep"></div><div class="mh" id="lookName">Theme</div><div class="swatches"><button data-look="ambient" title="✨ Ambient" aria-label="✨ Ambient" style="--sw:linear-gradient(135deg,#7fb4e6,#c7a7f0)"></button><button data-look="retro" title="📟 Retro" aria-label="📟 Retro" style="--sw:radial-gradient(circle,#39ff6a 30%,#0a0a0a 34%)"></button></div><div class="pvmw" id="pvMenu" hidden><div class="mh">View as · portfolio slides</div><div class="looks pvm"><button data-pv="compact">▦ Compact</button><button data-pv="range">▭ Range</button><button data-pv="sector">▤ By sector</button></div></div><div class="dataline" id="dataLine"></div><div class="diag" id="diag"></div></div></div>
     </div>
   </header>
 
@@ -1905,6 +1930,9 @@ html body.amb.light.wxv2 .wxn .sunt{color:#5c1e0a} html body.amb.light.wxv2 .wxn
     <section class="slide" id="vbSlide" data-title="Vision board" data-accent="#db2777" data-vb="1"></section>
     <button type="button" id="vbEd" aria-label="Change the vision board" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.500a2.100 2.100 0 013 3L8 19z"/></svg></button>
 
+    <!-- 3c. MY WEEK: goals and tasks; skipped in All while nothing is planned, always there in My life -->
+    <section class="slide" id="wkSlide" data-title="My week" data-accent="#0f9d6b" data-wk="1"><div class="mwk" id="wk"></div></section>
+
     <!-- 4. GOLD & SILVER -->
     <section class="slide bull" data-title="Bullion · Bengaluru" data-accent="#f5c451" data-views="in">
       <div class="metals">
@@ -1958,7 +1986,7 @@ html body.amb.light.wxv2 .wxn .sunt{color:#5c1e0a} html body.amb.light.wxv2 .wxn
 
 <script>
 // A screen that was never unlocked with the PIN keeps no data: copies saved before the lock existed (3 Dec 2026) are wiped (Shivam 8 Dec)
-try { if (!localStorage.getItem('deskTickerKey')) { ['deskTickerFeed', 'deskTickerSettings', 'deskTickerVision'].forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('deskTickerVision'); } } catch (e) {}
+try { if (!localStorage.getItem('deskTickerKey')) { ['deskTickerFeed', 'deskTickerSettings', 'deskTickerVision', 'deskTickerWeek'].forEach(k => localStorage.removeItem(k)); indexedDB.deleteDatabase('deskTickerVision'); } } catch (e) {}
 /* ---------- NO ZOOM (30 Nov 2026): pinch-zooming in and out made iOS run out of memory and kill the page
    ("A problem repeatedly occurred"). The ticker has nothing to zoom, so pinch and double-tap zoom are blocked. ---------- */
 (function () { const stop = e => e.preventDefault();
@@ -2126,13 +2154,13 @@ function applyEff(init) {
   if (tm(map['Night clock ends'])) MODES.day = tm(map['Night clock ends']);
   const off = k => /^(false|no|0|off)$/i.test(String(map[k] == null ? '' : map[k]).trim());
   HIDE = { cur: off('Show Currencies slide'), wx: off('Show Weather slide'), gold: off('Show Gold & silver slide'),
-           ni: off('Show India News slide'), nw: off('Show Global News slide'), ol: off('Show Market outlook slide'), vb: off('Show Vision board slide') };
+           ni: off('Show India News slide'), nw: off('Show Global News slide'), ol: off('Show Market outlook slide'), vb: off('Show Vision board slide'), wk: off('Show My week slide') };
   if (!init) { try { applyMode(true); start(); if (FEED) setTimeout(() => applyFeed(FEED), 0); } catch (e) { console.warn('settings', e); } }
 }
 function hiddenBySetting(s) {
   const t = s.dataset.title || '';
   return (HIDE.cur && t.startsWith('Currencies')) || (HIDE.wx && s.hasAttribute('data-wx')) || (HIDE.gold && t.startsWith('Bullion')) ||
-         (HIDE.ni && !!s.querySelector('#newsIN') && !s.querySelector('#newsMK')) || (HIDE.nw && !!s.querySelector('#newsWD')) || (HIDE.ol && !!s.dataset.ol) || (HIDE.vb && !!s.dataset.vb);
+         (HIDE.ni && !!s.querySelector('#newsIN') && !s.querySelector('#newsMK')) || (HIDE.nw && !!s.querySelector('#newsWD')) || (HIDE.ol && !!s.dataset.ol) || (HIDE.vb && !!s.dataset.vb) || (HIDE.wk && !!s.dataset.wk);
 }
 try { applySettings(JSON.parse(localStorage.getItem('deskTickerSettings') || 'null') || {}, true); } catch (e) {}
 document.body.classList.toggle('nofx', !DEV.fx);
@@ -3847,7 +3875,7 @@ function srv(path, opt = {}) {
   opt.headers = Object.assign({}, opt.headers, KEY ? { 'X-Desk-Key': KEY } : {});
   return fetch(SERVER_URL + path, opt).then(r => {
     if (r.status === 401) {
-      KEY = ''; try { ['deskTickerKey', 'deskTickerFeed', 'deskTickerSettings'].forEach(k => localStorage.removeItem(k)); } catch (e) {} try { vbWipe(); } catch (e) {}   // refused (removed, or never unlocked): keep no data on this screen
+      KEY = ''; try { ['deskTickerKey', 'deskTickerFeed', 'deskTickerSettings'].forEach(k => localStorage.removeItem(k)); } catch (e) {} try { vbWipe(); wkWipe(); } catch (e) {}   // refused (removed, or never unlocked): keep no data on this screen
       showUnlock();
     }
     return r;
@@ -3970,6 +3998,7 @@ function applyFeed(f) {
   step('signals', () => renderSignals());
   step('outlook', () => renderOutlook());
   step('vision', () => vbSync(f.vision));
+  step('week', () => wkSync(f.week));
   step('status', () => feedStatus(f));
 }
 function feedFailed() {
@@ -4870,7 +4899,7 @@ function skView() {
   const el = document.getElementById('skCity'); if (!el) return;
   if (SKS) { if (skSlide() && skSlide()._sk.k === 'gold') return; SKS = null; }      // a finger is on the line: redraw when it lifts
   const s = skSlide(), DAY = daylightNow(); el.classList.toggle('on', !!s);
-  skSky(s || vbOn() || (ixSky() && DAY && IXV !== 'city'), DAY ? 'day' : 'night');
+  skSky(s || vbOn() || wkOn() || (ixSky() && DAY && IXV !== 'city'), DAY ? 'day' : 'night');
   if (!s) { skHits = null; skPlots = null; skWho = ''; clearInterval(skNT); return; }
   const { k, mkt, page, pages } = s._sk, us = mkt === 'us', t = SK_TH[DAY ? 'day' : 'night'], W0 = innerWidth, H0 = innerHeight, P = H0 > W0, z = P ? Math.max(.6, Math.min(W0 / 396, H0 / 780)) : Math.max(.6, Math.min(H0 / 396, W0 / 800)), w = W0 / z, h = H0 / z;
   const st = document.querySelector('.stage').getBoundingClientRect(), ft = document.getElementById('bars').getBoundingClientRect(), gr = document.getElementById('gearBtn').getBoundingClientRect(), yT = st.top / z, yB = Math.min((ft.height ? ft.top : H0 - 30), gr.height ? gr.top + 4 : H0) / z - 7;
@@ -5086,8 +5115,8 @@ function cityView() {
       for (let i = 0; i < 62; i++) { const x = q() * 228, y = q() * 700; for (const a of [0, 228]) { g.moveTo(x + a, y); g.lineTo(x + a - 6, y + 19); } } g.stroke(); });
     add(null, 'cr', { backgroundImage: 'url(' + c.toDataURL() + ')' }); }
 }
-setInterval(() => { try { cityView(); fxView(); ixView(); skView(); vbView(); edgeTint(); } catch (e) {} }, 15e3);      // clock faces, air quality and sunset
-addEventListener('resize', () => setTimeout(() => { try { cityView(); fxView(); ixView(); skView(); vbView(); edgeTint(); } catch (e) {} }, 250));
+setInterval(() => { try { cityView(); fxView(); ixView(); skView(); vbView(); wkView(); edgeTint(); } catch (e) {} }, 15e3);      // clock faces, air quality and sunset
+addEventListener('resize', () => setTimeout(() => { try { cityView(); fxView(); ixView(); skView(); vbView(); wkView(); edgeTint(); } catch (e) {} }, 250));
 /* The strip at the bottom (27 Dec 2026): an iPhone Home Screen app is sometimes told the screen is ~55 pt shorter than it is. Nothing can be drawn in the
    part left over, iOS fills it with the page's own colour. So the page takes the colour of the slide's bottom edge, and the slide fades into it. */
 const EDGE = { dark: { nifty:'#085e77', us:'#1c46a6', india:'#0d795a', news:'#2f3a49', gold:'#593f0d' }, light: { nifty:'#8bdffc', us:'#a3cdfd', india:'#79edf1', news:'#b3c0f2', gold:'#d5ed72' } };
@@ -5108,8 +5137,8 @@ function edgeTint() {
   if (LOOK !== 'ambient') return;
   // when iOS leaves a strip below the page, the home bar sits in that strip: the page needn't keep room for it as well (all slides gain ~26 pt)
   const g0 = edgeGap(), low = g0 >= 34 && g0 < 140; if (document.body.classList.contains('lowgap') !== low) { document.body.classList.toggle('lowgap', low); cityKey = ''; try { cityView(); fxView(); ixSoon(); skSoon(); } catch (e) {} }
-  const g = g0, on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? ixEnd : vbOn() && vbReady().length === 1 ? '#0a1830' : skSlide() || vbOn() ? SK_TH[daylightNow() ? 'day' : 'night'].end : fxSky() ? (daylightNow() ? '#2c4756' : '#0f1937') : cityWx() ? (CITY_PAL[cityNow().pal].g2 || '#050a12') : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
-  document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c && !ixSky() && !skSlide() && !fxSky() && !vbOn())); }      // the index and currency slides already end in this colour, and their text would fade under it
+  const g = g0, on = mode !== 'night' && g > 8 && g < 140, c = ixSky() ? ixEnd : vbOn() && vbReady().length === 1 ? '#0a1830' : skSlide() || vbOn() || wkOn() ? SK_TH[daylightNow() ? 'day' : 'night'].end : fxSky() ? (daylightNow() ? '#2c4756' : '#0f1937') : cityWx() ? (CITY_PAL[cityNow().pal].g2 || '#050a12') : (isLight ? EDGE.light : EDGE.dark)[sceneNow] || '', el = document.getElementById('edge');
+  document.body.style.backgroundColor = on && c ? c : ''; if (el) { el.style.setProperty('--e', c || 'transparent'); el.classList.toggle('on', !!(on && c && !ixSky() && !skSlide() && !fxSky() && !vbOn() && !wkOn())); }      // the index and currency slides already end in this colour, and their text would fade under it
 }
 function wxFxUpdate(replay) {
   try { cityView(); } catch (e) { console.warn('city', e); }
@@ -5117,6 +5146,7 @@ function wxFxUpdate(replay) {
   try { ixView(); } catch (e) { console.warn('ix', e); }
   try { skView(); } catch (e) { console.warn('sk', e); }
   try { vbView(); } catch (e) { console.warn('vb', e); }
+  try { wkView(); } catch (e) { console.warn('wk', e); }
   try { edgeTint(); } catch (e) {}
   const el = document.getElementById('wxfx'); if (!el) return;
   const sl = slides[idx], k = THEME === 'ambient' && !cityWx() && sl && sl.hasAttribute('data-wx') && WXFX[wxKind] ? wxKind : '';
@@ -5197,6 +5227,124 @@ async function vbSave(items) {            // the whole board in one go; nothing 
   catch (e) { vbFail(e); return false; } finally { VB.saving = false; }
 }
 if (VB.items.length) setTimeout(vbLoad, 0);
+
+/* ---------- MY WEEK (v25.82, 31 Dec 2026): up to 5 goals and a list of tasks, Monday to Sunday ----------
+   Kept on the server for unlocked devices only (/v2/week); this screen keeps a copy. Each change is sent as one small step, shown at once and put back if it fails.
+   A week ends with a review: every unfinished task moves to next week, was done after all, or is dropped. Finished weeks stay as numbers under Past weeks. */
+const WK_D = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], WK_C = ['#0f9d6b', '#3b82d6', '#c77a12', '#7c5cd6', '#db2777'];
+var WK = { d: { start: null, goals: [], tasks: [], past: [] }, at: 0, wait: 0, no: false, tab: 'today', past: false, sel: null, form: null };
+try { const v = JSON.parse(localStorage.getItem('deskTickerWeek')); if (v && v.d && Array.isArray(v.d.tasks)) { WK.d = v.d; WK.at = v.at || 0; } } catch (e) {}
+function wkAny() { return typeof WK !== 'undefined' && !!WK && (WK.d.tasks.length > 0 || WK.d.goals.length > 0); }
+function wkHas() { return wkAny() || typeof WK !== 'undefined' && !!WK && WK.d.past.length > 0; }      // after the first week it stays in the round, to plan the next one
+function wkOn() { return typeof mode !== 'undefined' && mode !== 'night' && !!slides[idx] && !!slides[idx].dataset.wk; }
+const wkIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), wkDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const wkToday = () => (new Date().getDay() + 6) % 7, wkMonday = (plus = 0) => { const d = new Date(); return wkIso(new Date(d.getFullYear(), d.getMonth(), d.getDate() - wkToday() + plus)); };
+const wkDay = (s, i = 0) => { const d = wkDate(s); d.setDate(d.getDate() + i); return d; }, wkFmt = d => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }), wkNew = () => [...crypto.getRandomValues(new Uint8Array(5))].map(x => x.toString(16).padStart(2, '0')).join('');
+// where the planned week stands: 'now', 'over' (needs its review) or 'soon' (next week, already planned)
+const wkWhen = () => { const s = WK.d.start, m = wkMonday(); return !s || s === m ? 'now' : s < m ? 'over' : 'soon'; }, wkTd = () => { const w = wkWhen(); return w === 'now' ? wkToday() : w === 'over' ? 7 : -1; };
+function wkSaveCopy() { try { localStorage.setItem('deskTickerWeek', JSON.stringify({ d: WK.d, at: WK.at })); } catch (e) {} }
+function wkWipe() { WK.d = { start: null, goals: [], tasks: [], past: [] }; WK.at = 0; try { localStorage.removeItem('deskTickerWeek'); } catch (e) {} wkClose(); applyMode(true); }
+function wkTake(j) { WK.d = { start: j.start || null, goals: j.goals || [], tasks: j.tasks || [], past: j.past || [] }; WK.at = j.at || 0; wkSaveCopy(); }
+function wkShow() { wkKey = ''; const was = slides.some(s => s.dataset.wk), now = VIEW === 'life' || VIEW === 'all' && wkHas() && !HIDE.wk; if (was !== now) applyMode(true); wkView(); }
+async function wkSync(v) { if (!v || WK.no || WK.wait || v.at === WK.at || !document.getElementById('wkPop').hidden) return;
+  try { const r = await srv('/v2/week'); if (r.status === 403) { WK.no = true; return; } if (!r.ok || WK.wait) return; wkTake(await r.json()); wkShow(); } catch (e) {} }
+// the same small steps as the server, so a tap shows at once
+function wkApply(o) { const w = WK.d, T = w.tasks;
+  if (o.op === 'begin') { if (!w.start || (!T.length && !w.goals.length)) w.start = o.start; }
+  else if (o.op === 'goal') { const g = w.goals.find(x => x.id === o.id); if (g) g.t = o.t; else w.goals.push({ id: o.id, t: o.t }); }
+  else if (o.op === 'delgoal') { w.goals = w.goals.filter(x => x.id !== o.id); T.forEach(x => { if (x.g === o.id) x.g = ''; }); }
+  else if (o.op === 'task') { let x = T.find(y => y.id === o.id); if (!x) { x = { id: o.id, g: '', t: '', d: 0, s: 0 }; T.push(x); } ['t', 'g', 'd', 's'].forEach(k => { if (o[k] !== undefined) x[k] = o[k]; }); }
+  else if (o.op === 'deltask') w.tasks = T.filter(x => x.id !== o.id); }
+let wkQ = Promise.resolve();
+function wkSend(ops, quiet) {            // returns true once the server has it; steps go out one after another
+  const local = ops.every(o => !/review/.test(o.op)); WK.wait++; if (local) { ops.forEach(wkApply); wkShow(); }
+  const go = async () => { let ok = false, say = 'Couldn’t reach the server, so nothing was saved. Try again.';
+    try { const r = await srv('/v2/week', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops }) }), j = await r.json().catch(() => ({})); if (r.ok && Array.isArray(j.tasks)) { ok = true; WK.good = j; } else { if (j.error && r.status === 400) say = j.error; if (j.week) WK.good = j.week; } } catch (e) {}
+    WK.wait--; if (!ok) { WK.bad = say; } if (!WK.wait) { if (WK.good) { wkTake(WK.good); WK.good = null; wkShow(); } else if (WK.bad) { try { const v = JSON.parse(localStorage.getItem('deskTickerWeek')); if (v) { WK.d = v.d; WK.at = v.at; } else WK.d = { start: null, goals: [], tasks: [], past: [] }; } catch (e) {} wkShow(); } if (WK.bad) { if (!quiet) wkSay(WK.bad, null, true); WK.bad = ''; } }
+    return ok; };
+  return wkQ = wkQ.then(go, go);
+}
+let wkToT = 0, wkUndo = null;
+function wkSay(t, undo, bad) { const el = document.getElementById('wkTo'); wkUndo = undo || null; el.hidden = !t; el.firstElementChild.textContent = t || ''; el.lastElementChild.hidden = !undo; el.classList.toggle('bad', !!bad); clearTimeout(wkToT); wkToT = setTimeout(() => { el.hidden = true; }, bad ? 7000 : 5000); }
+document.getElementById('wkTo').addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('button')) { const f = wkUndo; wkSay(''); if (f) f(); } });
+const wkMark = v => v === 2 ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0f9d6b"/><path d="M7 12.500l3.500 3.500 6.500-7.500" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>' : v === 1 ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#c77a12" stroke-width="2"/><path d="M12 5a7 7 0 010 14z" fill="#c77a12"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/></svg>';
+const wkRow = (x, td, goal) => { const late = x.s < 2 && x.d < td, g = WK.d.goals.find(q => q.id === x.g), say = late ? 'Was for ' + WK_D[x.d] : x.s === 1 ? 'Doing now' : x.s === 2 ? 'Done' : x.d === td ? 'Today' : WK_D[x.d]; return '<div class="wk-r' + (x.s === 2 ? ' dn' : '') + '"><button type="button" data-tick="' + x.id + '" aria-label="' + vbTxt(x.t) + ': ' + ['to do', 'doing', 'done'][x.s] + '. Tap to change">' + wkMark(x.s) + '</button><button type="button" data-edit="' + x.id + '" aria-label="Edit ' + vbTxt(x.t) + '"><b>' + vbTxt(x.t) + '</b><small class="' + (late ? 'late' : x.s === 1 ? 'do' : '') + '">' + say + (goal && g ? ', ' + vbTxt(g.t) : '') + '</small></button></div>'; };
+const wkRing = (d, n) => { const L = 2 * Math.PI * 34; return '<svg viewBox="0 0 84 84" role="img" aria-label="' + d + ' of ' + n + ' done"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--trk)" stroke-width="10"/>' + (d ? '<circle cx="42" cy="42" r="34" fill="none" stroke="#0f9d6b" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (L * d / n) + ' ' + L + '" transform="rotate(-90 42 42)"/>' : '') + '<text x="42" y="47" text-anchor="middle" fill="currentColor" style="font:800 20px Manrope,Arial">' + d + '</text><text x="42" y="59" text-anchor="middle" fill="currentColor" style="font:700 11px Manrope,Arial">of ' + n + '</text></svg>'; };
+function wkMain() {
+  const { goals: G, tasks: T, start } = WK.d, w = wkWhen(), td = wkTd(), n = T.length, d = T.filter(x => x.s === 2).length, late = T.filter(x => x.s < 2 && x.d < td).length, left = T.filter(x => x.s < 2 && x.d === td).length, by = (a, b) => a.d - b.d, rv = w === 'over' || w === 'now' && td === 6 && n > 0;
+  const head = w === 'over' ? 'That week is over' : !n ? 'Add your first task' : d === n ? 'All done this week' : w === 'soon' ? 'Ready for Monday' : late ? late + (late > 1 ? ' tasks' : ' task') + ' behind' : 'On track';
+  const sub = w === 'over' ? wkFmt(wkDate(start)) + ' to ' + wkFmt(wkDay(start, 6)) : w === 'soon' ? 'Starts ' + wkFmt(wkDate(start)) : 'Day ' + (td + 1) + ' of 7' + (left ? '. ' + left + ' left today' : n ? '. Nothing left today' : '');
+  let list; if (WK.tab === 'goal') list = G.map(g => { const a = T.filter(x => x.g === g.id).sort(by); return '<h3 id="wkg-' + g.id + '"><button type="button" data-goal="' + g.id + '" aria-label="Edit goal ' + vbTxt(g.t) + '">' + vbTxt(g.t) + ', ' + a.filter(x => x.s === 2).length + ' of ' + a.length + '</button></h3>' + a.map(x => wkRow(x, td)).join(''); }).join('') + (o => o.length ? '<h3>' + (G.length ? 'No goal' : 'Tasks') + '</h3>' + o.sort(by).map(x => wkRow(x, td)).join('') : '')(T.filter(x => !G.some(g => g.id === x.g)));
+  else { const a = T.filter(x => x.d === td || x.d < td && x.s < 2).sort((p, q) => (p.s === 2) - (q.s === 2) || p.d - q.d), up = T.filter(x => x.d > td && x.s < 2).sort(by); list = a.map(x => wkRow(x, td, 1)).join('') + (!a.length && n && w === 'now' ? '<p>Nothing for today.</p>' : '') + (up.length ? '<h3>' + (w === 'soon' ? 'Your plan' : 'Coming up') + '</h3>' + up.map(x => wkRow(x, td, 1)).join('') : ''); }
+  if (!n) list = '<p>Break each goal into small tasks and give each one a day.</p>' + (WK.tab === 'goal' ? list : '');
+  return ['mwk' + (WK.tab === 'goal' ? ' al' : '') + (G.length ? '' : ' ng'), '<div class="wk-c wk-s">' + wkRing(d, n) + '<h2>' + head + '</h2><p>' + sub + '</p><button type="button" class="wk-lk' + (rv ? ' go' : '') + '" data-wk="' + (rv ? 'review' : 'past') + '">' + (rv ? 'Review' : 'Past weeks') + '</button><div class="wk-d">' + WK_D.map((q, i) => { const a = T.filter(x => x.d === i); return '<span class="' + (i === td ? 'now' : '') + '">' + q + '<b>' + (a.length ? a.filter(x => x.s === 2).length + '/' + a.length : '–') + '</b></span>'; }).join('') + '</div></div>' +
+    (G.length ? '<div class="wk-c wk-g">' + G.map((g, k) => { const a = T.filter(x => x.g === g.id), q = a.filter(x => x.s === 2).length; return '<button type="button" data-jump="' + g.id + '"><b>' + vbTxt(g.t) + '</b><span>' + (a.length ? q + ' of ' + a.length : 'no tasks yet') + '</span><i style="--w:' + (a.length ? q / a.length * 100 : 0) + '%;--k:' + WK_C[k % 5] + '"></i></button>'; }).join('') + '</div>' : '') +
+    '<div class="wk-c wk-t"><div class="wk-h"><div class="wk-sg"><button type="button" data-tab="today" aria-pressed="' + (WK.tab !== 'goal') + '">' + (w === 'now' ? 'Today' : 'By day') + '</button><button type="button" data-tab="goal" aria-pressed="' + (WK.tab === 'goal') + '">By goal</button></div><button type="button" class="wk-b" data-wk="add">Add</button></div><div class="wk-l">' + list + '</div></div>'];
+}
+function wkPastView() {
+  const P = WK.d.past.slice(-8), back = '<button type="button" class="wk-lk" data-wk="this">This week</button>', pc = x => x.plan ? Math.round(x.done / x.plan * 100) : 0;
+  if (!P.length) return ['mwk em', '<div class="wk-c wk-0"><h2>No past weeks yet</h2><p>Your first one appears here after you review a week.</p>' + back + '</div>'];
+  const x = P.find(q => q.start === WK.sel) || P[P.length - 1], pl = P.reduce((a, q) => a + q.plan, 0), dn = P.reduce((a, q) => a + q.done, 0), ap = Math.round(pl / P.length), ad = Math.round(dn / P.length);
+  return ['mwk pw', '<div class="wk-c wk-p"><div class="wk-ph"><h2>You finish ' + (pl ? Math.round(dn / pl * 100) : 0) + '% of what you plan</h2>' + back + '</div><p>' + (P.length === 1 ? 'Your first week.' : 'Last ' + P.length + ' weeks. Tap a week to see it.') + '</p><div class="wk-ba">' + P.map(q => { const c = wkFmt(wkDate(q.start)).split(' '); return '<button type="button" data-week="' + q.start + '" aria-pressed="' + (q === x) + '" aria-label="Week of ' + c.join(' ') + ', ' + pc(q) + '% done"><b>' + pc(q) + '%</b><i style="--h:' + pc(q) + '%"></i>' + c[0] + '<br>' + (c[1] || '') + '</button>'; }).join('') + '</div></div>' +
+    '<div class="wk-c wk-p"><h2>Week of ' + wkFmt(wkDate(x.start)) + '</h2><div class="wk-n"><div><b>' + x.done + ' of ' + x.plan + '</b>tasks done</div><div><b>' + x.moved + '</b>moved to next week</div><div><b>' + x.dropped + '</b>dropped</div><div><b>' + x.reached + ' of ' + x.goals + '</b>goals reached</div></div>' + (P.length >= 3 && ap > ad + 1 ? '<p>You plan about ' + ap + ' tasks a week and finish about ' + ad + '. Planning ' + (ad + 1) + ' would be more realistic.</p>' : '') + '</div>'];
+}
+let wkKey = '', wkPastT = 0;
+function wkView() {
+  const el = document.getElementById('wk'), on = wkOn(); if (!on) { if (WK.past) { WK.past = false; wkKey = ''; } return; }
+  const dark = LOOK === 'retro' || !daylightNow(), P = innerHeight > innerWidth, q = id => document.getElementById(id).getBoundingClientRect(), st = document.querySelector('.stage').getBoundingClientRect(), bs = q('bars'), gr = q('gearBtn'), na = q('navPrev'), nb = q('navNext');
+  const yB = Math.round(Math.min(bs.height ? bs.top : innerHeight - 30, gr.height ? gr.top + 4 : innerHeight) - 8), x0 = Math.round(Math.max(P ? 16 : 24, st.left + 2, !P && na.width ? na.right + 8 : 0)), x1 = Math.round(Math.min(innerWidth - (P ? 16 : 24), st.right - 2, !P && nb.width ? nb.left - 8 : innerWidth));
+  Object.assign(el.style, { left: x0 - st.left + 'px', top: '2px', width: Math.min(1100, x1 - x0) + 'px', height: Math.round(yB - st.top - 2) + 'px', marginLeft: Math.max(0, (x1 - x0 - 1100) / 2) + 'px' });
+  const key = JSON.stringify([WK.d, WK.tab, WK.past, WK.sel, wkMonday(), wkToday(), dark]); if (key === wkKey) return; wkKey = key;
+  const l = el.querySelector('.wk-l'), y = l ? l.scrollTop : 0, [c, h] = !wkAny() && !WK.past ? ['mwk em', '<div class="wk-c wk-0"><h2>Plan your week</h2><p>Pick a few things you want to achieve, then break them into small tasks.</p><button type="button" class="wk-b" data-wk="plan">Start planning</button>' + (WK.d.past.length ? '<button type="button" class="wk-lk" data-wk="past">Past weeks</button>' : '') + '</div>'] : WK.past ? wkPastView() : wkMain();
+  el.className = c + (dark ? ' wkn' : ''); el.innerHTML = h; const m = el.querySelector('.wk-l'); if (m) m.scrollTop = y;
+}
+/* the sheets: plan the goals, add or change a task, change a goal, review the week */
+const wkPop = () => document.getElementById('wkPop');
+function wkClose() { const p = wkPop(); if (p.hidden) return; if (document.activeElement && p.contains(document.activeElement)) document.activeElement.blur(); p.hidden = true; p.textContent = ''; WK.form = null; wkStill(); setTimeout(wkStill, 350); if (!locked) goManual(0, idx); }
+// typing on a phone can push the page up; put it back
+function wkStill() { scrollTo(0, 0); document.body.scrollTop = 0; for (const q of ['.app', '.stage', '#wkSlide']) { const e = document.querySelector(q); if (e) e.scrollTop = 0; } }
+function wkSheet(f, focus) { wkSay(''); WK.form = f; const p = wkPop(); p.classList.toggle('wkn', LOOK === 'retro' || !daylightNow()); clearInterval(timer); clearTimeout(resumeTimer); document.body.classList.add('paused'); wkDrawSheet(); p.hidden = false; if (focus) { const e = document.getElementById(focus); if (e) e.focus(); } }
+function wkDrawSheet() {
+  const f = WK.form, p = wkPop(), old = p.querySelector('.wk-x'), y = old ? old.scrollTop : 0, G = WK.d.goals, er = f.err ? '<p class="wk-er" role="alert">' + vbTxt(f.err) + '</p>' : '', btn = (a, t, c) => '<button type="button" class="wk-b' + (c ? ' ' + c : '') + '" data-sh="' + a + '">' + t + '</button>'; let h = '';
+  if (f.k === 'plan') h = '<h2>What do you want to achieve?</h2><p>Start with 1 to 3 goals. You can change them later, and add up to 5.</p>' + f.g.map((t, i) => '<input type="text" id="wkG' + i + '" maxlength="40" autocomplete="off" placeholder="' + ['Like: Exercise 4 times', 'Like: Read 3 chapters', 'Like: Finish the insurance form', 'Another goal', 'Another goal'][i] + '" aria-label="Goal ' + (i + 1) + '" value="' + vbTxt(t) + '">').join('') + er + '<div class="wk-f">' + btn('x', 'Cancel', 'q') + btn('plan', 'Save goals') + '</div>';
+  if (f.k === 'task') { const td = Math.max(0, wkTd()), w = wkWhen(); h = '<h2>' + (f.id ? 'Change this task' : 'Add a task') + '</h2><input type="text" id="wkT" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="What needs doing?" aria-label="Task" value="' + vbTxt(f.t) + '"><h3>For which goal</h3><div class="wk-ch">' + G.map(g => '<button type="button" data-fg="' + g.id + '" aria-pressed="' + (f.g === g.id) + '">' + vbTxt(g.t) + '</button>').join('') + '<button type="button" data-fg="" aria-pressed="' + (!f.g && !f.ng) + '">No goal</button>' + (G.length < 5 ? '<button type="button" data-fg="new" aria-pressed="' + !!f.ng + '">New goal</button>' : '') + '</div>' + (f.ng ? '<input type="text" id="wkNG" maxlength="40" autocomplete="off" placeholder="Name the new goal" aria-label="New goal" value="' + vbTxt(f.nt || '') + '">' : '') +
+    '<h3>Which day</h3><div class="wk-ch">' + WK_D.map((q, i) => w === 'now' && i < td && i !== f.d ? '' : '<button type="button" data-fd="' + i + '" aria-pressed="' + (f.d === i) + '">' + (w === 'now' && i === td ? 'Today' : q + ' ' + wkDay(WK.d.start || wkMonday(), i).getDate()) + '</button>').join('') + '</div>' + er + '<div class="wk-f">' + (f.id ? btn('del', 'Delete', 'x') : btn('x', 'Cancel', 'q')) + btn('task', f.id ? 'Save' : 'Add task') + '</div>'; }
+  if (f.k === 'goal') h = '<h2>Change this goal</h2><input type="text" id="wkG0" maxlength="40" autocomplete="off" aria-label="Goal" value="' + vbTxt(f.t) + '"><p>If you delete it, its tasks stay in your list.</p>' + er + '<div class="wk-f">' + btn('delgoal', 'Delete', 'x') + btn('goal', 'Save') + '</div>';
+  if (f.k === 'review') { const T = WK.d.tasks, O = T.filter(x => x.s < 2), later = T.length - O.length, nx = wkDate(f.start); h = '<h2>Review your week</h2><p>You finished ' + later + ' of ' + T.length + '.' + (O.length ? ' What should happen to the ' + (O.length === 1 ? 'one' : O.length) + ' left?' : ' Well done.') + '</p>' + O.map(x => '<div class="wk-rv"><b>' + vbTxt(x.t) + '</b><div class="wk-ch">' + ['Next week', 'Done', 'Drop'].map((q, k) => '<button type="button" data-rv="' + x.id + '-' + k + '" aria-pressed="' + ((f.to[x.id] || 0) === k) + '">' + q + '</button>').join('') + '</div></div>').join('') +
+    (G.length ? '<div class="wk-rv"><b>Keep these goals next week</b><div class="wk-ch">' + G.map(g => { const must = O.some(x => x.g === g.id && !(f.to[x.id] || 0)); return '<button type="button" data-kg="' + g.id + '" aria-pressed="' + (must || f.keep.includes(g.id)) + '"' + (must ? ' data-must="1"' : '') + '>' + vbTxt(g.t) + '</button>'; }).join('') + '</div></div>' : '') + er + '<div class="wk-f">' + btn('x', 'Later', 'q') + btn('review', 'Start ' + wkFmt(nx)) + '</div>'; }
+  p.innerHTML = '<div class="wk-x" role="dialog" aria-modal="true" aria-label="My week">' + h + '</div>'; p.firstChild.scrollTop = y;
+}
+function wkRead() { const f = WK.form, v = id => { const e = document.getElementById(id); return e ? e.value.replace(/\s+/g, ' ').trim() : ''; }; if (!f) return; if (f.k === 'plan') f.g = f.g.map((_, i) => v('wkG' + i)); if (f.k === 'task') { f.t = v('wkT'); if (f.ng) f.nt = v('wkNG'); } if (f.k === 'goal') f.t = v('wkG0'); }
+const wkBegin = () => WK.d.start && wkAny() ? [] : [{ op: 'begin', start: WK.d.start > wkMonday() ? WK.d.start : wkMonday() }], wkErr = t => { WK.form.err = t; wkDrawSheet(); };
+wkPop().addEventListener('click', async e => {
+  e.stopPropagation(); if (e.target === e.currentTarget) return wkClose(); const b = e.target.closest('button'); if (!b || !WK.form) return; wkRead(); const f = WK.form, d = b.dataset, a = d.sh; f.err = '';
+  if (d.fg !== undefined) { f.ng = d.fg === 'new'; f.g = f.ng ? '' : d.fg; wkDrawSheet(); if (f.ng) document.getElementById('wkNG').focus(); }
+  else if (d.fd) { f.d = +d.fd; wkDrawSheet(); }
+  else if (d.rv) { const i = d.rv.lastIndexOf('-'); f.to[d.rv.slice(0, i)] = +d.rv.slice(i + 1); wkDrawSheet(); }
+  else if (d.kg) { if (d.must) return wkErr('That goal still has tasks moving to next week.'); f.keep = f.keep.includes(d.kg) ? f.keep.filter(x => x !== d.kg) : f.keep.concat(d.kg); wkDrawSheet(); }
+  else if (a === 'x') wkClose();
+  else if (a === 'plan') { const g = f.g.filter(Boolean); if (!g.length) return wkErr('Type at least one goal.'); wkClose(); wkSend([...wkBegin(), ...g.map(t => ({ op: 'goal', id: wkNew(), t }))]); }
+  else if (a === 'task') { if (!f.t) return wkErr('Type the task first.'); if (f.ng && !f.nt) return wkErr('Name the new goal, or pick another one.'); const o = wkBegin(); if (f.ng) { f.g = wkNew(); o.push({ op: 'goal', id: f.g, t: f.nt }); } if (!f.id && WK.d.tasks.length >= 40) return wkErr('Forty tasks is the most for one week.'); o.push({ op: 'task', id: f.id || wkNew(), t: f.t, g: f.g || '', d: f.d }); wkClose(); if (await wkSend(o)) wkSay(f.id ? 'Saved' : 'Task added'); }
+  else if (a === 'del') { const x = { ...WK.d.tasks.find(q => q.id === f.id) }; wkClose(); if (x.id && await wkSend([{ op: 'deltask', id: x.id }])) wkSay('Task deleted', () => wkSend([{ op: 'task', id: x.id, t: x.t, g: x.g, d: x.d, s: x.s }])); }
+  else if (a === 'goal') { if (!f.t) return wkErr('A goal needs a name.'); wkClose(); wkSend([{ op: 'goal', id: f.id, t: f.t }]); }
+  else if (a === 'delgoal') { const g = { ...WK.d.goals.find(q => q.id === f.id) }, T = WK.d.tasks.filter(x => x.g === f.id).map(x => x.id); wkClose(); if (g.id && await wkSend([{ op: 'delgoal', id: g.id }])) wkSay('Goal deleted', () => wkSend([{ op: 'goal', id: g.id, t: g.t }, ...T.map(id => ({ op: 'task', id, g: g.id }))])); }
+  else if (a === 'review') { b.disabled = true; const ok = await wkSend([{ op: 'review', from: WK.d.start, start: f.start, to: f.to, keep: f.keep, day: wkWhen() === 'over' ? wkToday() : 0 }]); b.disabled = false; if (ok) { WK.tab = 'today'; wkClose(); wkShow(); wkSay('Week closed. Next one is ready to plan', () => wkSend([{ op: 'unreview' }])); } }
+});
+wkPop().addEventListener('focusin', () => setTimeout(() => { document.body.scrollTop = 0; }, 0));
+wkPop().addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') wkClose(); if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const n = [...wkPop().querySelectorAll('input')], i = n.indexOf(e.target); if (WK.form.k === 'plan' && i < n.length - 1 && e.target.value.trim()) n[i + 1].focus(); else { const b = wkPop().querySelector('.wk-f .wk-b:last-child'); e.target.blur(); b.click(); } } });
+document.getElementById('wk').addEventListener('click', e => {
+  if (!e.target.closest('.wk-c')) return; e.stopPropagation(); if (swiped) { swiped = false; return; } if (!locked) goManual(0, idx);      // the slides wait a minute, like moving by hand
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, a = d.wk;
+  if (d.tick) { const x = WK.d.tasks.find(q => q.id === d.tick); if (x) wkSend([{ op: 'task', id: x.id, s: (x.s + 1) % 3 }]); }
+  else if (d.edit) { const x = WK.d.tasks.find(q => q.id === d.edit); if (x) wkSheet({ k: 'task', id: x.id, t: x.t, g: x.g, d: x.d }); }
+  else if (d.goal) { const g = WK.d.goals.find(q => q.id === d.goal); if (g) wkSheet({ k: 'goal', id: g.id, t: g.t }); }
+  else if (d.jump) { WK.tab = 'goal'; wkView(); const h = document.getElementById('wkg-' + d.jump), l = document.querySelector('#wk .wk-l'); if (h) l.scrollTop += h.getBoundingClientRect().top - l.getBoundingClientRect().top; }
+  else if (d.tab) { WK.tab = d.tab; wkView(); } else if (d.week) { WK.sel = d.week; wkView(); }
+  else if (a === 'past') { WK.past = true; WK.sel = null; wkView(); clearTimeout(wkPastT); wkPastT = setTimeout(() => { if (WK.past) { WK.past = false; wkView(); } }, 60000); } else if (a === 'this') { WK.past = false; wkView(); }
+  else if (a === 'plan') wkSheet({ k: 'plan', g: ['', '', ''] }, 'wkG0');
+  else if (a === 'add') wkSheet({ k: 'task', t: '', g: WK.d.goals.length === 1 ? WK.d.goals[0].id : '', d: Math.min(6, Math.max(0, wkTd())) }, 'wkT');
+  else if (a === 'review') wkSheet({ k: 'review', to: {}, keep: [], start: wkWhen() === 'over' ? wkMonday() : wkMonday(7) });
+});
 
 /* ---------- ROTATION + DAY / EVENING / NIGHT MODES ---------- */
 const allSlides = [...document.querySelectorAll('.slide')];
@@ -5306,9 +5454,9 @@ function applyMode(force, fresh) {
   applyLight(true);
   if (m === 'night') { clearInterval(timer); nightTick(); return; }
   const V = VIEW || 'all';
-  slides = allSlides.filter(s => (V !== 'all' ? (s.dataset.views || '') === V                  // a stock mode: its own set, any time of day
+  slides = allSlides.filter(s => (V === 'life' ? s.dataset.vb || s.dataset.wk : V !== 'all' ? (s.dataset.views || '') === V                  // a stock mode: its own set, any time of day
                                               : !s.dataset.only && (!s.dataset.mode || s.dataset.mode === m))
-    && !hiddenBySetting(s) && !(s.dataset.ol && !olShow()) && !(s.dataset.vb && !vbReady().length) && !(s.dataset.needs === 'news' && !newsReady) && !(s.querySelector('#newsMK') && !document.getElementById('newsMK').children.length)
+    && (!hiddenBySetting(s) || V === 'life' && s.dataset.wk) && !(s.dataset.wk && V !== 'life' && !wkHas()) && !(s.dataset.ol && !olShow()) && !(s.dataset.vb && !vbReady().length) && !(s.dataset.needs === 'news' && !newsReady) && !(s.querySelector('#newsMK') && !document.getElementById('newsMK').children.length)
     && !(s.querySelector('#newsUS') && !document.getElementById('newsUS').children.length)
     && !(s.dataset.ws && s.dataset.empty) && !(s._pv && s.dataset.empty)
     && !['newsLC', 'newsWL', 'newsWLU'].some(id => s.querySelector('#' + id) && !document.getElementById(id).children.length));
@@ -5344,7 +5492,7 @@ document.body.addEventListener('click', e => {
 let tx = 0, ty = 0, txChart = false, txAt = 0;
 document.addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; txAt = Date.now(); txChart = !!(chartOf(e.target, t) || metalPlotOf(e.target) || skPlotAt(e.target, t)); }, { passive: true });
 document.addEventListener('touchend', e => {
-  if (e.target.closest && e.target.closest('#setWrap')) return;          // swiping inside the settings panel
+  if (e.target.closest && e.target.closest('#setWrap, #wkPop, #wkTo')) return;          // swiping inside the settings panel
   const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
   if (txChart && !((ixSky() || skSlide()) && Date.now() - txAt < 280 && Math.abs(dx) > 60)) return;      // a finger on the Nifty / S&P chart scrubs it; a quick flick still changes the slide
   if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy) && mode !== 'night') {
@@ -5655,7 +5803,7 @@ document.querySelectorAll('#viewMenu button[data-focus]').forEach(b => b.addEven
 
 /* ---------- VIEW PICKER: All slides, or Indian stock mode (remembered on each phone) ---------- */
 var VIEW = 'all';
-try { const v = localStorage.getItem('deskTickerView'); VIEW = v === 'in' || v === 'us' ? v : 'all'; } catch (e) {}
+try { const v = localStorage.getItem('deskTickerView'); VIEW = v === 'in' || v === 'us' || v === 'life' ? v : 'all'; } catch (e) {}
 // Automatic switching: Indian stock mode while NSE is open (Mon–Fri 9:15–3:30 IST), US stock mode while the
 // US market is open (Mon–Fri 9:30–4:00 New York time), All otherwise. It only acts when a market opens or closes,
 // so a mode you pick by hand stays until the next open/close.
@@ -5676,7 +5824,7 @@ function autoView() {
 function setView(v) {
   const changed = v !== VIEW;
   VIEW = v; try { localStorage.setItem('deskTickerView', v); } catch (e) {}
-  document.getElementById('viewBtn').textContent = (v === 'in' ? '🇮🇳 Stocks' : v === 'us' ? '🇺🇸 Stocks' : 'All') + ' ▾';
+  document.getElementById('viewBtn').textContent = (v === 'in' ? '🇮🇳 Stocks' : v === 'us' ? '🇺🇸 Stocks' : v === 'life' ? '⭐ My life' : 'All') + ' ▾';
   document.querySelectorAll('#viewMenu button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (typeof applyMode === 'function' && mode) { if (changed) idx = 0; applyMode(true, changed); }
 }
@@ -5720,7 +5868,7 @@ document.querySelectorAll('#viewMenu button[data-dev]').forEach(b => {
    Shared settings and the watchlist live on the server: a change here reaches all your screens within a minute.
    Saving needs the settings PIN (chosen the first time, then entered once on each screen). "This screen" settings stay on this device. */
 const SHOWS = [['Show Currencies slide', 'Currencies'], ['Show Weather slide', 'Weather'], ['Show Gold & silver slide', 'Gold & silver'],
-               ['Show India News slide', 'India News'], ['Show Global News slide', 'Global News'], ['Show Market outlook slide', 'Market outlook'], ['Show Vision board slide', 'Vision board']];
+               ['Show India News slide', 'India News'], ['Show Global News slide', 'Global News'], ['Show Market outlook slide', 'Market outlook'], ['Show Vision board slide', 'Vision board'], ['Show My week slide', 'My week']];
 try { localStorage.removeItem('deskTickerPin'); } catch (e) {}     // older versions kept the PIN on the device; not any more
 let setNeedsReload = false, DEVS = null;
 /* ---------- LOAD THE PORTFOLIO FROM A CSV FILE (v25.48, Settings → Stocks; manual Add stays) ----------
@@ -5872,6 +6020,7 @@ const ST_CU = {USD:['$','US Dollar','#2f8f5b'],EUR:['€','Euro','#2b62c4'],AED:
 const stSky = (k,w=120,h=62)=>`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="${w}" height="${h}" fill="#9fd3f7"/><circle cx="96" cy="16" r="8" fill="#ffd54a"/><g fill="#7fa3c0"><path d="M0 62V38h12V30h10v14h12V34h12v28zM74 62V40h10V28h9v12h11V34h16v28z"/></g>${k==='blr'?'<g fill="#efe6d6"><path d="M34 62V44h52v18z"/><path d="M50 44a10 11 0 0 1 20 0z"/><path d="M59 34h2v-6h-2z" fill="#e2a93a"/></g><path d="M40 62V49M46 62V49M52 62V49M58 62V49M64 62V49M70 62V49M76 62V49M81 62V49" stroke="#8b7f6d" stroke-width="2"/>':k==='ali'?'<g fill="#b8604d"><path d="M38 62V42h44v20z"/><path d="M54 42V24h12v18z"/></g><path d="M52 24h16l-8-9z" fill="#e9c9a3"/><circle cx="60" cy="31" r="4" fill="#fff"/><path d="M54 62V52a6 6 0 0 1 12 0v10z" fill="#4b2620"/>':''}<rect y="59" width="${w}" height="4" fill="#79b06a"/></svg>`;
 const ST_PV = {'Currencies':'<rect width="120" height="68" fill="#a5d6f8"/><circle cx="28" cy="32" r="14" fill="#2f8f5b"/><circle cx="60" cy="26" r="14" fill="#2b62c4"/><circle cx="92" cy="34" r="14" fill="#d63031"/><g fill="#fff" font-family="Arial" font-weight="700" font-size="15" text-anchor="middle"><text x="28" y="37">$</text><text x="60" y="31">€</text><text x="92" y="39">Fr</text></g><path d="M0 60q30-8 60 0t60 0v8H0z" fill="#8cc27c"/>','Weather':null,'Gold & silver':'<rect width="120" height="68" fill="#fdf0d2"/><path d="M18 52l7-17h26l7 17z" fill="#e3a51e"/><path d="M34 34l6-14h24l6 14z" fill="#f2c043"/><path d="M66 52l7-17h24l7 17z" fill="#a9b6c4"/><rect y="52" width="120" height="3" fill="#c9b78f"/>','India News':'<rect width="120" height="68" fill="#fff7ef"/><rect x="12" y="11" width="42" height="34" rx="4" fill="#ff9f43"/><path d="M16 41l11-14 8 9 6-6 9 11z" fill="#fff"/><path d="M64 16h44M64 25h38M64 34h42M12 54h96" stroke="#8a5a3a" stroke-width="4" stroke-linecap="round"/>','Global News':'<rect width="120" height="68" fill="#e6eefc"/><circle cx="60" cy="34" r="23" fill="#3b82d6"/><path d="M44 24q8-8 17-7l4 6-9 4 2 8-9 5-6-6zM66 36l10-3 4 6-7 12-7-4z" fill="#7ccf8a"/><path d="M16 22h16M16 34h12M16 46h16M88 22h16M92 34h12M88 46h16" stroke="#9db4d6" stroke-width="4" stroke-linecap="round"/>','Market outlook':'<rect width="120" height="68" fill="#e2f6ec"/><path d="M10 50l22-10 18 5 22-18 18 6" fill="none" stroke="#0f9d6b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 33l18-14" stroke="#0f9d6b" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round"/><circle cx="108" cy="18" r="6" fill="#0f9d6b"/>'};
 const stPic = k=>k==='Weather'?stSky('blr',120,68).replace('preserveAspectRatio="xMidYMax slice" ',''):`<svg viewBox="0 0 120 68" aria-hidden="true">${ST_PV[k]}</svg>`;
+ST_PV['My week'] = '<rect width="120" height="68" fill="#e2ecfb"/><circle cx="32" cy="34" r="17" fill="none" stroke="#0f203622" stroke-width="7"/><path d="M32 17a17 17 0 11-16 23" fill="none" stroke="#0f9d6b" stroke-width="7" stroke-linecap="round"/><path d="M62 20h46M62 34h36M62 48h42" stroke="#3b82d6" stroke-width="6" stroke-linecap="round"/>';
 ST_PV['Vision board'] = '<rect width="120" height="68" fill="#ffe1ea"/><rect x="12" y="10" width="46" height="48" rx="6" fill="#ff9f6b"/><path d="M12 48l16-16 14 14 8-8 8 8v6a6 6 0 01-6 6H18a6 6 0 01-6-6z" fill="#3b6ea8"/><rect x="63" y="10" width="45" height="21" rx="6" fill="#79b06a"/><rect x="63" y="36" width="45" height="22" rx="6" fill="#f2c043"/>';
 const stI = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>', stCard = (id, h) => '<div class="st-c"' + (id ? ' id="st-' + id + '"' : '') + '>' + h + '</div>';
 const st12 = t => { const [h, m] = String(t).split(':').map(Number); return isNaN(h) ? t : ((h % 12) || 12) + ':' + String(m || 0).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); }, stMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
@@ -5888,7 +6037,7 @@ const stSwitch = (id, dev, t, note, on) => '<div class="st-r" id="st-' + id + '"
 const ST_ALL = 'All your screens', ST_ONE = 'Only this screen';
 const ST_SEC = {
   slides: { g: ST_ALL, t: 'Slides', c: '#2563eb', i: '<rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 21h8"/>', s: () => SHOWS.filter(([k]) => stOn(k)).length + ' of ' + SHOWS.length + ' on, ' + SLIDE_SECONDS + 's each',
-    p: () => '<svg viewBox="0 0 150 34">' + SHOWS.map(([k], i) => '<rect x="' + i * 150 / SHOWS.length + '" width="' + (150 / SHOWS.length - 3.2) + '" height="34" rx="4.500" fill="' + (stOn(k) ? ['#a5d6f8', '#79b06a', '#f2c043', '#ff9f43', '#3b82d6', '#0f9d6b', '#db2777'][i] : '#8a97a8') + '" opacity="' + (stOn(k) ? 1 : .35) + '"/>').join('') + '</svg>',
+    p: () => '<svg viewBox="0 0 150 34">' + SHOWS.map(([k], i) => '<rect x="' + i * 150 / SHOWS.length + '" width="' + (150 / SHOWS.length - 3.2) + '" height="34" rx="4.500" fill="' + (stOn(k) ? ['#a5d6f8', '#79b06a', '#f2c043', '#ff9f43', '#3b82d6', '#0f9d6b', '#db2777', '#7c5cd6'][i] : '#8a97a8') + '" opacity="' + (stOn(k) ? 1 : .35) + '"/>').join('') + '</svg>',
     h: () => stCard('slides', '<b>Which slides to show</b><div class="st-g">' + SHOWS.map(([k, l]) => '<button type="button" class="st-sl" data-show="' + k + '" aria-pressed="' + stOn(k) + '">' + stPic(l) + '<i>' + stI('<path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.5"/>') + '</i><span>' + l + '</span></button>').join('') + '</div>') +
       stCard('sec', '<b>How long each slide stays</b><div class="st-sg">' + [...new Set([10, 15, 20, 30, 45, 60, +SLIDE_SECONDS])].sort((a, b) => a - b).map(v => '<button type="button" data-sec="' + v + '" aria-pressed="' + (v === +SLIDE_SECONDS) + '">' + v + 's</button>').join('') + '</div>') },
   stocks: { g: ST_ALL, t: 'Stocks', c: '#0f9d6b', i: '<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>', s: () => { const w = workingWatch(); return w.in.length + ' India, ' + w.us.length + ' US'; },

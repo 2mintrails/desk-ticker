@@ -1572,6 +1572,40 @@ async function saveSettings(env, body) {
   await dbPut(env, 'cfg', cfg);
   return [200, { ok: true, settings: cfg.settings, watch: cfg.watch, places: cfg.places || [], at: cfg.at }];
 }
+// my week (31 Dec 2026): goals and tasks for one week (Monday to Sunday), plus a short record of past weeks. Private like the vision board.
+// 'wk' = { start, goals: [{ id, t }], tasks: [{ id, g, t, d, s }], past: [...], prev }; d = day 0 to 6, s = 0 to do, 1 doing, 2 done.
+// Screens send small steps, not the whole week, so two screens can't wipe each other's changes.
+const WK_ID = /^[a-z0-9]{6,16}$/, WK_MON = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && new Date(x + 'T00:00:00Z').getUTCDay() === 1, wkInt = (v, n) => Number.isInteger(v) && v >= 0 && v <= n;
+const wkTxt = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+function wkStep(w, o) {                 // one step; returns a message when it can't be done
+  const T = w.tasks, G = w.goals;
+  if (o.op === 'begin') { if (!WK_MON(o.start)) return 'bad week'; if (!w.start || (!T.length && !G.length)) w.start = o.start; return; }
+  if (o.op === 'goal') { if (!WK_ID.test(o.id)) return 'bad goal'; const t = wkTxt(o.t, 40), g = G.find(x => x.id === o.id); if (!t) return 'A goal needs a name.'; if (g) g.t = t; else { if (G.length >= 5) return 'Five goals is the most for one week.'; G.push({ id: o.id, t }); } return; }
+  if (o.op === 'delgoal') { w.goals = G.filter(x => x.id !== o.id); T.forEach(x => { if (x.g === o.id) x.g = ''; }); return; }
+  if (o.op === 'task') { if (!WK_ID.test(o.id)) return 'bad task'; let x = T.find(y => y.id === o.id); const t = o.t === undefined ? (x ? x.t : '') : wkTxt(o.t, 60); if (!t) return 'Type the task first.';
+    if (!x) { if (T.length >= 40) return 'Forty tasks is the most for one week.'; x = { id: o.id, g: '', t, d: 0, s: 0 }; T.push(x); }
+    x.t = t; if (o.g !== undefined) x.g = G.some(g => g.id === o.g) ? o.g : ''; if (wkInt(o.d, 6)) x.d = o.d; if (wkInt(o.s, 2)) x.s = o.s; return; }
+  if (o.op === 'deltask') { w.tasks = T.filter(x => x.id !== o.id); return; }
+  if (o.op === 'review') {               // close the week: every unfinished task goes to next week (0), was done (1) or is dropped (2)
+    if (w.start !== o.from || !WK_MON(o.start) || o.start <= w.start) return 'This week was already reviewed.';
+    const to = o.to || {}, how = x => x.s === 2 ? 1 : wkInt(to[x.id], 2) ? to[x.id] : 0, n = k => T.filter(x => how(x) === k).length, used = G.filter(g => T.some(x => x.g === g.id));
+    const rec = { start: w.start, plan: T.length, done: n(1), moved: n(0), dropped: n(2), goals: used.length, reached: used.filter(g => T.every(x => x.g !== g.id || how(x) === 1)).length };
+    w.prev = { at: Date.now(), start: w.start, goals: G, tasks: T };
+    if (T.length) w.past = [...w.past.filter(x => x.start !== rec.start), rec].slice(-52);
+    const moved = T.filter(x => how(x) === 0), keep = Array.isArray(o.keep) ? o.keep : [];
+    w.goals = G.filter(g => keep.includes(g.id) || moved.some(x => x.g === g.id)).map(g => ({ ...g })); w.tasks = moved.map(x => ({ ...x, d: wkInt(o.day, 6) ? o.day : 0, s: 0 })); w.start = o.start; return; }
+  if (o.op === 'unreview') { const p = w.prev; if (!p || Date.now() - p.at > 15 * 60e3) return 'It’s too late to undo that.'; w.past = w.past.filter(x => x.start !== p.start); w.start = p.start; w.goals = p.goals; w.tasks = p.tasks; delete w.prev; return; }
+  return 'unknown step';
+}
+async function weekApi(env, body) {
+  const d = (await dbGet(env, ['wk'])).wk, w = { start: null, goals: [], tasks: [], past: [], ...(d?.v || {}) }, show = at => ({ start: w.start, goals: w.goals, tasks: w.tasks, past: w.past, at });
+  if (!body) return [200, show(d?.at || 0)];
+  if (!Array.isArray(body.ops) || !body.ops.length || body.ops.length > 60) return [400, { error: 'Nothing to save.' }];
+  for (const o of body.ops) { const e = wkStep(w, o || {}); if (e) return [400, { error: e, week: d ? { start: d.v.start, goals: d.v.goals, tasks: d.v.tasks, past: d.v.past, at: d.at } : null }]; }
+  if (w.prev && Date.now() - w.prev.at > 15 * 60e3) delete w.prev;
+  await dbPut(env, 'wk', w);
+  return [200, show((await dbGet(env, ['wk'])).wk.at)];
+}
 // vision board (30 Dec 2026): up to 6 photos with a few words. Private: only devices unlocked with the PIN, never the automatic checks.
 // 'vb' = { items: [{ id, k, t, l }], gone }; each photo sits in its own row 'vbp:<id>' as plain text (a JPEG data link), so nothing big is parsed here.
 // A photo taken off the board is kept 15 minutes for Undo, then deleted for good (on the next save or feed request).
@@ -1623,8 +1657,8 @@ const rateOf = v => { const m = String(v || '').match(/([\d,]+(?:\.\d+)?)\s*(?:\
 const isoDay = s => { const t = Date.parse(s); return t ? new Date(t + 6 * 3600e3).toISOString().slice(0, 10) : null; };
 async function feed(env) {
   const cfg = await getCfg(env);
-  const keys = ['vb', 'sheet1', 'idx', 'env', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'news_Local', 'news_Watch', 'news_WatchUS', 'news_BySym', 'news_BySymUS', 'news_Bullion', 'mood', 'tech', 'outlook', 'gold_read'];
-  const d = await dbGet(env, keys), VB = d.vb; delete d.vb;
+  const keys = ['vb', 'wk', 'sheet1', 'idx', 'env', 'log', 'metal_hist', 'ibja', 'gr_silver', 'gr_gold', 'news_India', 'news_World', 'news_Markets', 'news_USMarkets', 'news_Local', 'news_Watch', 'news_WatchUS', 'news_BySym', 'news_BySymUS', 'news_Bullion', 'mood', 'tech', 'outlook', 'gold_read'];
+  const d = await dbGet(env, keys), VB = d.vb, WK = d.wk; delete d.vb; delete d.wk;
   if (VB?.v?.gone && Date.now() - VB.v.gone > VB_KEEP) { try { await vbClean(env, VB.v.items); await env.DB.prepare('UPDATE kv SET v = ? WHERE k = ? AND at = ?').bind(JSON.stringify({ items: VB.v.items }), 'vb', VB.at).run(); } catch (e) {} }
   const E = d.env?.v || {}, rows = (d.sheet1?.v || []).slice(1);
   const quotes = {};
@@ -1699,6 +1733,7 @@ async function feed(env) {
     airports: (E.airports || []).map(x => ({ code: x[0], lat: num(x[1]), lon: num(x[2]), name: x[3], raw: x[4] })),
     settings: cfg.settings, watchlist: cfg.watch, places: cfg.places || [], settingsAt: cfg.at,
     vision: { at: VB?.at || 0 },                          // only when the board last changed; words and photos come from /v2/vision
+    week: { at: WK?.at || 0 },                            // the same for 'My week' (/v2/week)
     tech: d.tech?.v || {},
     outlook: d.outlook?.v || null,
     mkt: { events: mktEvents() },
@@ -1733,6 +1768,10 @@ export default {
         if (req.method === 'POST') { if (+req.headers.get('Content-Length') > 1600000) return out({ error: 'That photo is too big.' }, 413); const [code, o] = await visionPhoto(env, await req.text()); return out(o, code); }
         const id = u.searchParams.get('id') || '', row = VB_ID.test(id) ? await env.DB.prepare('SELECT v FROM kv WHERE k = ?').bind('vbp:' + id).first() : null;
         return row ? new Response(row.v, { headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } }) : out({ error: 'not found' }, 404);
+      }
+      if (u.pathname === '/v2/week') {
+        if (me.id === 'ci') return out({ error: 'private' }, 403);
+        const [code, o] = await weekApi(env, req.method === 'POST' ? await body() : null); return out(o, code);
       }
       if (u.pathname === '/v2/hist') return out(await hist(env, String(u.searchParams.get('sym') || '').slice(0, 40), u.searchParams.get('r')));
       if (u.pathname === '/v2/lookup') return out(await lookup(u.searchParams.get('q'), u.searchParams.get('mkt')));
