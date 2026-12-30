@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.79-2026-12-30">
+<meta name="ticker-version" content="v25.80-2026-12-30">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -764,68 +764,7 @@
   /* phones in portrait: some iPhone/Safari setups report a zero status-bar inset, so keep a fixed gap under the clock */
   @media (pointer:coarse) and (orientation:portrait){
     .setwrap{padding-top:max(58px,calc(env(safe-area-inset-top) + 10px));padding-bottom:max(24px,calc(env(safe-area-inset-bottom) + 10px));align-items:flex-start}
-    .setpanel{max-height:100%}
   }
-  .setpanel, .setpanel *{font-family:"Space Grotesk",system-ui,sans-serif!important;letter-spacing:0;text-transform:none;text-shadow:none}
-  .setpanel{width:min(760px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:#171a21;color:#eef1f6;border-radius:16px;
-    border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 60px rgba(0,0,0,.6);padding:14px 16px;font-size:14px}
-  .setpanel h2{font-size:16px;font-weight:700;margin:0;display:flex;justify-content:space-between;align-items:center}
-  /* the title bar (Done, the PIN box, "Saved") stays at the top while the panel scrolls */
-  .sethead{position:sticky;top:-14px;z-index:2;margin:-14px -16px 10px;padding:14px 16px 8px;background:#171a21;border-bottom:1px solid rgba(255,255,255,.08)}
-  .sethead .setmsg{display:block;font-size:12px;opacity:.75;margin-top:4px;min-height:1em}
-  .sethead .setmsg:empty{display:none}
-  .setpanel h2 button.pri{padding:7px 16px;font-size:14px}
-  .setfoot .pri{flex:none;padding:7px 16px}
-  .setgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
-  @media (max-width:560px){ .setgrid{grid-template-columns:1fr} }
-  .setbox{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}
-  .setbox h3{font-size:11px;font-weight:700;letter-spacing:1.5px!important;text-transform:uppercase!important;opacity:.6;margin:0 0 6px}
-  .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;min-height:30px}
-  .setrow small{display:block;opacity:.55;font-size:11px}
-  .plset .seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:rgba(128,128,128,.18);flex:none} .plset .seg button{font:inherit;font-size:12.5px;border:0;border-radius:8px;padding:6px 10px;background:none;color:inherit;cursor:pointer;white-space:nowrap} .plset .seg button.on{background:rgba(128,128,128,.45);font-weight:700}
-  .setpanel select, .setpanel input[type=time], .setpanel button{font-size:13px;color:#eef1f6;background:#262b36;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 8px}
-  .setpanel button{cursor:pointer} .setpanel button.pri{background:#3b82f6;border-color:#3b82f6;font-weight:700}
-  .setpanel input[type=checkbox]{width:20px;height:20px;accent-color:#3b82f6;flex:none}
-  .setfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
-  .setfoot small{opacity:.55;font-size:11px;line-height:1.3}
-  .setfoot .setmsg.bad, .setmsg.bad{opacity:1;color:#ffb347}
-  .setbox.wide{grid-column:1 / -1}
-  /* collapsible sections: a one-line summary row; tap to open */
-  .setgrid{align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
-  @media (max-width:560px){ .setgrid{grid-template-columns:minmax(0,1fr)} }
-  .setgrid > *{min-width:0} .setpanel{overflow-x:hidden} .wchip{max-width:100%;min-width:0} .wchip small{overflow:hidden;text-overflow:ellipsis}
-  details.setbox{padding:0}
-  details.setbox > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 12px;min-height:44px;box-sizing:border-box}
-  details.setbox > summary::-webkit-details-marker{display:none}
-  details.setbox > summary h3{margin:0;flex:none}
-  details.setbox > summary .sum{flex:1;min-width:0;text-align:right;font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  details.setbox > summary::after{content:'›';font-size:20px;line-height:1;opacity:.6;transition:transform .15s;flex:none}
-  details.setbox[open] > summary::after{transform:rotate(90deg)}
-  details.setbox[open] > summary{border-bottom:1px solid rgba(255,255,255,.08)}
-  details.setbox > .setbody{padding:8px 12px 10px}
-  .sum .ok{color:#4ade80} .sum .bad{color:#f87171}
-  .pinbox{border:1px solid #3b82f6;background:rgba(59,130,246,.12);border-radius:12px;padding:10px;margin:8px 0 0}
-  .pinbox small{display:block;opacity:.75;font-size:12px;margin:2px 0 4px}
-  .pinbox .setrow{justify-content:flex-start}
-  #wMsg{font-size:12px;opacity:.75;display:block;min-height:1em}
-  .pinbox input{font-size:16px;color:#eef1f6;background:#262b36;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 10px;width:120px;letter-spacing:4px}
-  .wgrp{margin:2px 0 8px} .wlbl{font-size:12px;opacity:.75;margin-bottom:4px} .wlbl small{opacity:.6}
-  .wlist{display:flex;flex-wrap:wrap;gap:5px}
-  .wchip{display:inline-flex;align-items:center;gap:4px;font-size:12px;background:#222733;border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:2px 3px 2px 9px}
-  .wchip small{opacity:.55;font-size:10px}
-  .setpanel .wchip button{border:0;background:transparent;padding:0 6px;font-size:15px;line-height:1;opacity:.6}
-  .setpanel .wchip button:hover{opacity:1;color:#ff8a8a}
-  .wadd input{flex:1;min-width:0;font-size:13px;color:#eef1f6;background:#262b36;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 8px;text-transform:uppercase}
-  /* load the portfolio from a CSV file (Settings → Stocks), v25.48 */
-  .csvimp{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
-  .csvimp .wlbl{font-weight:700}
-  .csvimp .setrow{justify-content:flex-start;flex-wrap:wrap}
-  .csvimp .note{display:block;opacity:.55;font-size:11px;line-height:1.35}
-  .csvlist{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px;max-height:170px;overflow-y:auto}
-  .csvlist .wchip{padding:2px 9px}
-  .csvlist .have{border-color:rgba(120,200,150,.35)} .csvlist .new{border-color:rgba(96,165,250,.6);background:rgba(59,130,246,.16)}
-  .csvlist .miss{opacity:.6;text-decoration:line-through} .csvlist .wait{opacity:.45}
-  .csvcount{font-size:12px;margin:4px 0} .csvcount b{font-weight:700}
   .csvpop{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
   .csvpop[hidden]{display:none}
   .csvpop .box{width:min(400px,100%);background:#1d212a;color:#eef1f6;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px;font-family:"Space Grotesk",system-ui,sans-serif;font-size:14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -835,8 +774,6 @@
   .csvpop .opt.pri{background:#3b82f6;border-color:#3b82f6}
   .csvpop .opt:disabled{opacity:.4;cursor:default}
   .csvpop .cancel{display:block;margin:12px auto 0;background:none;border:0;color:inherit;opacity:.7;font:inherit;font-size:13px;cursor:pointer}
-  .runs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 12px;font-size:12px;margin-bottom:4px}
-  .run small{opacity:.55} .run .ok{color:#3ddc84} .run .bad{color:#ff6b6b} .run span{opacity:.9}
   .viewbtn{font:inherit;font-size:clamp(10px,3vh,13px);color:inherit;background:var(--glass);border:1px solid var(--line);
     border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap}
   .viewmenu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:190px;padding:6px;border-radius:14px;
@@ -1420,7 +1357,6 @@
   /* Calm: keep the scenery, stop the movement */
   body.xstill .xdeco *, body.xstill .xspot *, body.xstill .xfw *{animation-play-state:paused!important}
   body.xstill .xsl{display:none!important}
-  .setrow.locopt{border-radius:10px;padding-left:8px;padding-right:8px} .setrow.locopt.on{box-shadow:inset 0 0 0 1.5px rgba(120,200,150,.55)}
   /* unlock screen (a device enters the PIN once) */
   #unlock{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#000;font-family:inherit}   /* solid black: nothing of the app shows behind the PIN on a screen that isn't unlocked (Shivam 10 Dec) */
   #unlock .ulcard{width:min(320px,90vw);max-height:96vh;overflow:auto;text-align:center;color:#eef1f6;background:#141821;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 16px}
@@ -1523,14 +1459,6 @@ body.wxcity #pill::after{content:'\25BE';opacity:.8;margin-left:-2px;flex:none}
 .citypop .sep{height:1px;background:rgba(255,255,255,.08);margin:4px 6px}
 .citypop .ft{font-size:11px;opacity:.5;padding:6px 10px 4px}
 @media (orientation:landscape){ .citypop button{padding:6px 10px;font-size:13px} .citypop .ft{display:none} }
-.setpanel .locseg{display:flex;background:#262b36;border-radius:10px;padding:3px;margin:8px 0}
-.setpanel .locseg button{flex:1;border:0;background:none;border-radius:8px;padding:7px 4px;opacity:.7}
-.setpanel .locseg button.on{background:#3b82f6;opacity:1;font-weight:700}
-.setpanel .locchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
-.setpanel .locchip{display:inline-flex;align-items:center;background:#222733;border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:0 2px 0 0}
-.setpanel .locchip button{border:0;background:none;padding:6px 4px 6px 12px;font-size:13px}
-.setpanel .locchip button.x{padding:6px 8px 6px 4px;font-size:15px;opacity:.55}
-.setpanel .locchip.on{border-color:#7fd6a0} .setpanel .locchip.on button:first-child{color:#7fd6a0;font-weight:700}
 /* Weather slide v3, Ambient (17 Dec 2026, Shivam picked mockup C "Tiles"): separate tiles for now, air quality, rain, sun,
    humidity and wind, the next 6 hours and the next 3 days. Built by renderWx2; only themes listed in wx2On() show it. */
 .wxn{display:none}
@@ -1809,12 +1737,51 @@ html body.amb.light.wxv2 .wxn .sunt{color:#5c1e0a} html body.amb.light.wxv2 .wxn
 .kw-r{position:relative;height:20px}.kw-r hr{position:absolute;left:0;right:0;top:7px;height:6px;border:0;border-radius:9px;background:var(--k-trk)}.kw-r i{position:absolute;top:7px;height:6px;border-radius:9px;background:linear-gradient(90deg,#4aa8ee,#f59e0b)}.kw-r span{position:absolute;top:0;font-size:13px;font-weight:800;line-height:20px}
 @media (orientation:portrait),(max-width:700px){.kw-c{flex:none;height:26vh}}
 @media (max-height:480px){.kw-i{width:36px;height:36px}.kw-t div{min-height:40px}.kw-s i{height:13px}.kw-l{font-size:11px}.kw-g{gap:4px 8px}.kw-g svg{width:28px;height:28px}.kw-g .kw-sun svg{height:26px}.kw-g b{font-size:13px}.kw-g>div{font-size:11.5px;gap:1px}.kw-d{padding-top:2px;font-size:13px}.kw-di{width:20px;height:20px}.kw-r{height:18px}.kw-r span{line-height:18px}.kw-r hr,.kw-r i{top:6px}}
+/* v25.80: Settings redesigned (Shivam's pick, 30 Dec 2026): a list of sections with pictures, a search box, and undo. Bright by day and dark at night; always dark in Retro */
+#setWrap{--ink:#0f2036;--dim:#3d4d63;--lab:#4b5a70;--card:rgba(255,255,255,.82);--edge:rgba(15,32,54,.11);--trk:rgba(15,32,54,.12);--sh:linear-gradient(168deg,#d5ecff 0%,#eef6ff 45%,#fff4e6 100%);--on:#0f2036;--ont:#fff;--ok:#047857;--bad:#be123c;--go:#0f9d6b;background:rgba(120,165,200,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);align-items:stretch;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#setWrap.stn{--ink:#fff;--dim:#c9d4e6;--lab:#b3c0d6;--card:rgba(255,255,255,.075);--edge:rgba(255,255,255,.15);--trk:rgba(255,255,255,.17);--sh:linear-gradient(168deg,#0f2148 0%,#0d1730 48%,#1b1440 100%);--on:#fff;--ont:#0f2036;--ok:#34d399;--bad:#ff8a94;--go:#12b981;background:rgba(3,7,18,.75)}
+#setWrap[hidden]{display:none}#setWrap *{text-shadow:none!important}
+:where(#setWrap) *{box-sizing:border-box;min-width:0;margin:0}:where(#setWrap) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;letter-spacing:0;text-transform:none}
+#setWrap input{font:600 16px Manrope,Arial,sans-serif;color:var(--ink);letter-spacing:0;text-transform:none;-webkit-appearance:none;appearance:none;outline-offset:2px}#setWrap input::placeholder{color:var(--lab);opacity:1;text-transform:none}
+.st{width:100%;max-width:1080px;max-height:720px;min-height:0;margin:auto;height:100%;color:var(--ink);background:var(--sh);border:1px solid var(--edge);border-radius:24px;box-shadow:0 18px 50px rgba(8,20,45,.28);padding:14px 18px;display:grid;gap:12px 18px;grid-template:auto minmax(0,1fr)/minmax(0,300px) minmax(0,1fr);font:600 14px/1.4 Manrope,-apple-system,Arial,sans-serif;letter-spacing:0;text-transform:none;text-shadow:none;text-align:left}
+.st-h{grid-column:1/-1;display:flex;align-items:center;gap:12px}.st-h>b{font-size:23px;font-weight:800;line-height:1.1;flex:none}
+.st-f{flex:1;max-width:420px;margin-left:auto;position:relative}#setWrap .st-f input{width:100%;height:44px;border-radius:99px;border:1px solid var(--edge);background:var(--card);padding:0 16px 0 42px}.st-f>svg{position:absolute;left:15px;top:13px;width:18px;height:18px;color:var(--lab)}
+#setWrap .st-dn{height:44px;padding:0 22px;border-radius:99px;background:var(--on);color:var(--ont);font-weight:800;flex:none}
+.st-hits{position:absolute;z-index:5;top:50px;left:0;right:0;background:#fff;color:#0f2036;border-radius:18px;box-shadow:0 14px 40px rgba(8,20,45,.35);overflow:auto;max-height:52vh}.st-hits[hidden]{display:none}#setWrap .st-hits button{display:block;width:100%;padding:10px 16px;border-top:1px solid #0f203618;font-weight:700}.st-hits small{display:block;font-size:12px;color:#4b5a70;font-weight:600}.st-hits p{padding:12px 16px}
+.st-n{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:5px}.st-n::-webkit-scrollbar,.st-p::-webkit-scrollbar{display:none}.st-n>em{font-style:normal;font-size:12.5px;color:var(--lab);font-weight:700;padding:7px 4px 1px}.st-n>em:first-child{padding-top:0}
+#setWrap .st-i{display:grid;grid-template-columns:38px minmax(0,1fr);gap:1px 11px;align-items:center;padding:6px 10px 6px 7px;border-radius:15px;border:1px solid transparent;min-height:50px}#setWrap .st-i[aria-current=true]{background:var(--on);color:var(--ont)}.st-i[aria-current=true] small{color:inherit;opacity:.85}
+.st-ic{grid-row:1/3;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--c)}.st-ic svg{width:21px;height:21px}.st-i b{font-weight:800;font-size:15px;line-height:1.2;align-self:end}.st-i small{font-size:12.5px;color:var(--dim);font-weight:600;line-height:1.25;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-pv{display:none}.st-p{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+.st-ti{display:flex;align-items:center;gap:10px;flex:none}.st-ti>b{font-size:20px;font-weight:800;line-height:1.15}#setWrap .st-bk{display:none;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--edge);place-items:center;flex:none}.st-bk svg{width:22px;height:22px}.st-sc{margin-left:auto;font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;background:var(--trk);white-space:nowrap}
+.st-c{background:var(--card);border:1px solid var(--edge);border-radius:18px;padding:13px 14px;display:flex;flex-direction:column;gap:10px;flex:none}.st-c>b,.st-hd b{font-size:14.5px;font-weight:800}.st-nt{font-size:12.5px;color:var(--dim)}.st-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.st-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#setWrap .st-sl{border-radius:16px;border:2px solid transparent;background:var(--trk);overflow:hidden;position:relative;display:block}.st-sl>svg{display:block;width:100%;height:auto}.st-sl>span{display:block;padding:6px 9px 7px;font-weight:700;font-size:13px;line-height:1.2}#setWrap .st-sl[aria-pressed=true]{border-color:var(--go)}.st-sl[aria-pressed=false]>svg{filter:grayscale(1);opacity:.4}.st-sl i{position:absolute;right:7px;top:7px;width:24px;height:24px;border-radius:50%;background:#0f203688;display:grid;place-items:center}.st-sl i svg{width:14px;height:14px;visibility:hidden}.st-sl[aria-pressed=true] i{background:var(--go)}.st-sl[aria-pressed=true] i svg{visibility:visible}
+.st-sg{display:flex;gap:4px;padding:4px;border-radius:15px;background:var(--trk);flex:none}#setWrap .st-sg button{flex:1;min-height:42px;border-radius:11px;text-align:center;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#setWrap .st-sg [aria-pressed=true]{background:var(--on);color:var(--ont)}
+.st-r{display:flex;align-items:center;gap:12px;justify-content:space-between;min-height:44px}.st-r+.st-r{border-top:1px solid var(--edge);padding-top:9px}.st-r>span{flex:1}.st-r span b{display:block;font-weight:700;font-size:15px}.st-r small{display:block;font-size:12.5px;color:var(--dim)}
+#setWrap .st-sw{width:54px;height:32px;border-radius:99px;background:var(--trk);position:relative;flex:none;transition:background .15s}.st-sw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0005;transition:left .15s}#setWrap .st-sw[aria-checked=true]{background:var(--go)}.st-sw[aria-checked=true]::after{left:25px}
+#setWrap .st-b{min-height:42px;padding:0 16px;border-radius:99px;border:1px solid var(--edge);background:var(--card);font-weight:700;white-space:nowrap;flex:none}#setWrap .st-b.pri{background:var(--on);color:var(--ont);border-color:transparent}#setWrap .st-b.r{color:var(--bad)}#setWrap .st-b.sure{background:var(--bad);color:#fff}#setWrap.stn .st-b.sure{color:#2a0710}#setWrap .st-b:disabled{opacity:.45}
+.st-ad{display:flex;gap:8px;flex-wrap:wrap}#setWrap .st-ad input,#setWrap .st-tm input{flex:1 1 130px;height:44px;border-radius:13px;border:1px solid var(--edge);background:var(--card);padding:0 13px}#setWrap .st-fi{height:38px;width:130px;border-radius:99px;border:1px solid var(--edge);background:var(--card);padding:0 14px}
+.st-co{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}#setWrap .st-co button{text-align:center;border-radius:17px;padding:10px 4px;border:2px solid var(--edge)}#setWrap .st-co [aria-pressed=true]{border-color:var(--go);background:var(--card)}.st-cn{width:54px;height:54px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font:800 23px Arial,sans-serif;color:#fff;box-shadow:inset 0 0 0 4px #ffffff55,0 3px 8px #0003}.st-co b{display:block;font-weight:800;font-size:15px}.st-co small{font-size:12px;color:var(--dim)}
+.st-cy{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}#setWrap .st-cy button{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:14px;border:1px solid var(--edge);font-weight:700;font-size:13.5px;min-height:46px;line-height:1.25}.st-cy .st-cn{width:30px;height:30px;font-size:13px;margin:0;flex:none;box-shadow:inset 0 0 0 2px #ffffff55}
+.st-nb{height:74px;border-radius:15px;overflow:hidden}.st-nb svg{width:100%;height:100%;display:block}.st-ax{display:flex;justify-content:space-between;font-size:12px;color:var(--lab)}.st-tm{display:flex;gap:12px;flex-wrap:wrap}.st-tm label{flex:1 1 130px;font-size:12.5px;color:var(--dim)}#setWrap .st-tm input{display:block;width:100%;margin-top:3px;color-scheme:light}#setWrap.stn .st-tm input{color-scheme:dark}
+.st-ct,.st-th{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.st-cc{position:relative;border-radius:16px;overflow:hidden;border:2px solid transparent;background:var(--trk)}.st-cc.on{border-color:var(--go)}#setWrap .st-cc>button:first-child{display:block;width:100%;height:100%}.st-cc svg{display:block;width:100%;height:62px}.st-cc span{display:block;padding:7px 10px;font-weight:700;line-height:1.3}.st-cc small{display:block;color:var(--dim);font-size:12px;font-weight:600}#setWrap .st-xx{position:absolute;right:3px;top:3px;width:40px;height:40px;display:grid;place-items:center}.st-xx i{font-style:normal;width:30px;height:30px;border-radius:50%;background:#ffffffe0;color:#0f2036;display:grid;place-items:center;font-size:18px;line-height:1}
+.st-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px}.st-l>div{display:flex;align-items:center;gap:9px;border:1px solid var(--edge);border-radius:14px;padding:4px 3px 4px 8px;min-height:48px}.st-l b{font-weight:700;font-size:13.5px;line-height:1.2;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-l b small{display:block;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--lab);font-weight:600}.st-lg{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none;overflow:hidden}.st-lg img{width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}#setWrap .st-l button{width:42px;height:42px;border-radius:50%;text-align:center;font-size:19px;color:var(--lab);flex:none}
+.st-l .miss b{text-decoration:line-through;opacity:.7}.st-l .wait{opacity:.55}.st-l i{font-style:normal;font-size:12px;font-weight:800;padding-right:8px;white-space:nowrap}.st-l .new i{color:var(--ok)}.st-l .miss i{color:var(--bad)}
+.st-da{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.st-da div{display:flex;gap:9px;align-items:center;border:1px solid var(--edge);border-radius:14px;padding:8px 11px;font-weight:700;font-size:13.5px;line-height:1.25}.st-da small{display:block;font-size:12px;color:var(--dim);font-weight:600}.st-da i{width:11px;height:11px;border-radius:50%;background:var(--go);flex:none}.st-da .bad i{background:var(--bad)}.st-da .none i{background:var(--trk)}
+.st-hl{animation:sthl 1.8s}@keyframes sthl{0%,60%{box-shadow:0 0 0 3px #7c3aed}100%{box-shadow:0 0 0 3px #7c3aed00}}@media(prefers-reduced-motion:reduce){.st-hl{animation-duration:.01s}}
+.st-to{position:absolute;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px));transform:translateX(-50%);background:#0f2036;color:#fff;border:1px solid #ffffff33;border-radius:22px;padding:9px 10px 9px 18px;display:flex;gap:14px;align-items:center;box-shadow:0 10px 30px #0006;z-index:4;width:max-content;max-width:calc(100% - 32px);font:600 14px/1.35 Manrope,Arial,sans-serif;letter-spacing:0;text-transform:none}.st-to[hidden]{display:none}.st-to span{padding:4px 8px 4px 0}#setWrap .st-to button{background:#fff;color:#0f2036;border-radius:99px;padding:7px 15px;font-weight:800;flex:none}#setWrap .st-to button[hidden]{display:none}.st-to.bad{background:#9f1239}
+#setWrap .csvpop{font-family:Manrope,Arial,sans-serif}#setWrap .csvpop .box{background:var(--k,#fff);color:#0f2036;border:0;border-radius:20px;font-family:Manrope,Arial,sans-serif}#setWrap .csvpop .opt{color:#0f2036;background:#eaf2fa;border:0;border-radius:14px;padding:12px 14px;font-weight:700}#setWrap .csvpop .opt.pri{background:#0f2036;color:#fff}#setWrap .csvpop .cancel{display:block;margin:12px auto 0;font-weight:700;padding:8px 20px}#setWrap .csvpop .box>h4{margin-bottom:6px}#setWrap .csvpop .opt{margin-top:8px}
+@media(orientation:portrait),(max-width:680px){.st{grid-template-columns:minmax(0,1fr);padding:14px;max-height:none;max-width:640px}.st-h{flex-wrap:wrap;gap:10px}.st-f{order:3;flex:1 0 100%;max-width:none}.st-dn{margin-left:auto!important}
+.st-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start}.st-n>em{grid-column:1/-1}#setWrap .st-i,#setWrap .st-i[aria-current=true]{background:var(--card);color:inherit;border-color:var(--edge);grid-template-columns:34px minmax(0,1fr);padding:10px;align-content:space-between;min-height:108px;border-radius:19px}.st-ic{width:34px;height:34px;border-radius:11px;grid-row:auto}.st-i b{align-self:center}.st-i small,.st-i[aria-current=true] small{grid-column:1/-1;white-space:normal;color:var(--dim);opacity:1}.st-pv{display:block;grid-column:1/-1;height:34px}.st-pv svg{width:100%;height:100%;display:block}
+#setWrap .st-i.wd{grid-column:1/-1;min-height:62px;grid-template-columns:34px minmax(0,1fr) 120px;column-gap:11px;align-content:center}.wd .st-ic{grid-row:1/3}.wd b{align-self:end}.wd small,.wd[aria-current=true] small{grid-column:2;grid-row:2;align-self:start}.wd .st-pv{grid-column:3;grid-row:1/3;align-self:center;height:28px}
+.st.home .st-p{display:none}.st.sec .st-n{display:none}#setWrap .st-bk{display:grid}.st-g{grid-template-columns:repeat(2,minmax(0,1fr))}.st-l{grid-template-columns:minmax(0,1fr)}.st-da,.st-cy,.st-ct,.st-th{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(pointer:coarse) and (orientation:portrait){#setWrap{padding-top:max(58px,calc(env(safe-area-inset-top) + 10px));padding-bottom:max(24px,calc(env(safe-area-inset-bottom) + 10px))}}
+@media(max-height:480px){.st{padding:9px 16px;gap:8px 16px;grid-template-columns:minmax(0,250px) minmax(0,1fr)}#setWrap .st-f input,#setWrap .st-dn{height:38px}.st-f>svg{top:10px}#setWrap .st-i{min-height:44px;padding:3px 10px 3px 5px}.st-ic{width:34px;height:34px}.st-n>em{padding:3px 4px 0}}
 </style></head>
 <body>
 <div class="scene" id="sceneA"></div><div class="scene" id="sceneB"></div><div id="wxCity" aria-hidden="true"></div><div id="fxCity" aria-hidden="true"></div><div id="skBg" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="ixCity" aria-hidden="true"></div><div id="skCity" aria-hidden="true"></div><div id="wxfx" aria-hidden="true"></div>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div class="grain"></div><div class="vignette"></div><div id="edge" aria-hidden="true"></div>
-<div class="setwrap" id="setWrap" hidden><div class="setpanel" id="setPanel"></div><div class="csvpop" id="csvPop" hidden></div></div>
+<div class="setwrap" id="setWrap" hidden><div class="st" id="setPanel" role="dialog" aria-label="Settings"></div><div class="st-to" id="setToast" role="status" hidden><span></span><button type="button">Undo</button></div><div class="csvpop" id="csvPop" hidden></div></div>
 <div class="xdeco" id="xdeco"></div><div class="xfw" id="xfw"></div>
 
 <div class="app">
@@ -5708,25 +5675,16 @@ function csvSymbols(text) {          // → { syms } or { error }
   return syms.length ? { syms } : { error: 'The symbol column is empty.' };
 }
 function csvHTML() {
-  const u = csvUndo(), mk = g => g === 'us' ? 'US' : 'India';
-  let h = '<div class="wlbl">Load from a file (CSV)</div>' +
-    '<small class="note">Kite or any broker’s export. Only the symbol column is read; quantities and prices stay on this phone.</small>' +
-    '<div class="setrow"><select id="csvGrp"' + (CSVI && CSVI.phase === 'check' ? ' disabled' : '') + '><option value="in"' + (CSVI && CSVI.g === 'us' ? '' : ' selected') + '>Portfolio · India</option><option value="us"' + (CSVI && CSVI.g === 'us' ? ' selected' : '') + '>Portfolio · US</option></select>' +
-    '<button data-act="csvpick"' + (CSVI && CSVI.phase === 'check' ? ' disabled' : '') + '>Choose CSV file…</button>' +
-    '<input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></div>';
-  if (CSVI) {
-    const n = st => CSVI.rows.filter(r => r.st === st).length, done = CSVI.rows.length - n('wait');
-    h += '<div class="csvcount">' + esc(CSVI.file) + ' · ' + mk(CSVI.g) + ' · ' +
-      (CSVI.phase === 'check' ? 'checking ' + done + ' of ' + CSVI.rows.length + '…' :
-        '<b>' + n('have') + '</b> ✓ already in your list · <b>' + n('new') + '</b> + new · <b>' + n('miss') + '</b> ✗ not found') + '</div>' +
-      '<div class="csvlist">' + CSVI.rows.map(r => '<span class="wchip ' + r.st + '">' + ({ have: '✓ ', new: '+ ', miss: '✗ ', wait: '' }[r.st]) + esc(r.x ? r.x.name : r.q) + (r.x ? ' <small>' + esc(r.x.tick) + '</small>' : '') + '</span>').join('') + '</div>' +
-      (CSVI.phase === 'ready' ? (n('miss') ? '<small class="note">Not found are skipped (often gold bonds or ETFs Yahoo doesn’t know). You can add any of them by hand above.</small>' : '') +
-        '<div class="setrow"><button class="pri" data-act="csvask">Continue…</button><button data-act="csvcancel">Cancel</button></div>' : '');
-  }
-  if (u && !CSVI) h += '<div class="setrow"><button data-act="csvundo">↶ Undo import</button><small>Puts the ' + mk(u.g) + ' list back as it was before ' + new Date(u.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + ' (' + u.list.length + ' stocks)</small></div>';
-  return h + '<small id="csvMsg" class="setmsg"></small>';
+  const u = csvUndo(), nm = g => g === 'us' ? 'US' : 'India';
+  if (!CSVI) return '<div class="st-r"><span><b>Load from a broker file (CSV)</b><small>For your ' + nm(SX.mk) + ' list. Only the symbol column is read. Quantities and prices stay on this device.</small></span><button type="button" class="st-b" data-act="csvpick">Choose file</button></div>' +
+    (u ? '<div class="st-r"><span><b>Undo the last import</b><small>Puts the ' + nm(u.g) + ' list back as it was before ' + new Date(u.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + ', ' + u.list.length + ' stocks</small></span><button type="button" class="st-b" data-act="csvundo">Undo</button></div>' : '');
+  const n = st => CSVI.rows.filter(r => r.st === st).length, done = CSVI.rows.length - n('wait'), W = { have: 'in your list', new: 'new', miss: 'not found', wait: '…' };
+  return '<b>' + esc(CSVI.file) + ', for your ' + nm(CSVI.g) + ' list</b><p class="st-nt">' + (CSVI.phase === 'check' ? 'Checking ' + done + ' of ' + CSVI.rows.length + '…' : n('new') + ' new, ' + n('have') + ' already in your list, ' + n('miss') + ' not found') + '</p>' +
+    '<div class="st-l" style="max-height:230px;overflow-y:auto">' + CSVI.rows.map(x => '<div class="' + x.st + '"><b>' + esc(x.x ? x.x.name : x.q) + '<small>' + esc(x.x ? x.x.tick : '') + '</small></b><i>' + W[x.st] + '</i></div>').join('') + '</div>' +
+    (CSVI.phase === 'ready' && n('miss') ? '<p class="st-nt">Stocks not found are skipped (often gold bonds or ETFs that Yahoo doesn’t know).</p>' : '') +
+    '<div class="st-ad">' + (CSVI.phase === 'ready' ? '<button type="button" class="st-b pri" data-act="csvask">Continue</button>' : '') + '<button type="button" class="st-b" data-act="csvcancel">Cancel</button></div>';
 }
-const csvSay = (t, bad) => { setMsg(t, bad); const w = document.getElementById('wMsg'); if (w) w.textContent = ''; const c = document.getElementById('csvMsg'); if (c) { c.textContent = t; c.className = 'setmsg' + (bad ? ' bad' : ''); } };
+const csvSay = (t, bad) => { if (t) setMsg(t, bad); };
 const csvRedraw = () => { const b = document.getElementById('csvBox'); if (b) b.innerHTML = csvHTML(); };
 async function csvStart(file, g) {
   if (!file) return;
@@ -5770,10 +5728,12 @@ async function csvSave(how) {
   const keep = CSVI; CSVI = null;
   if (await saveShared({ watch: w })) {
     try { localStorage.setItem(CSV_UNDO_KEY, JSON.stringify({ g, list: before, at: Date.now() })); } catch (e) {}
-    renderSettings(); csvSay((how === 'replace' ? 'Replaced' : 'Merged') + ' · prices show after Done; tags and news for new stocks fill in over 1–2 hours');
+    renderSettings(); csvSay((how === 'replace' ? 'Replaced' : 'Merged') + '. Prices show after Done; tags and news for new stocks fill in over 1 to 2 hours');
   } else { CSVI = keep; csvRedraw(); }
 }
-const setMsg = (t, bad) => ['setMsg', 'wMsg', 'locMsg', 'devMsg'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = t; el.className = 'setmsg' + (bad ? ' bad' : ''); } });
+// a short message at the bottom of Settings; with undo, a button that puts the change back
+let setToastT = 0, setUndo = null;
+const setMsg = (t, bad, undo) => { const el = document.getElementById('setToast'); if (!el) return; setUndo = undo || null; el.hidden = !t; el.firstElementChild.textContent = t || ''; el.lastElementChild.hidden = !undo; el.classList.toggle('bad', !!bad); clearTimeout(setToastT); setToastT = setTimeout(() => { el.hidden = true; }, bad ? 8000 : 5000); };
 async function saveShared(body) {
   if (body.set) { Object.entries(body.set).forEach(([k, v]) => { if (v === null) delete sheetMap[k]; else sheetMap[k] = String(v); }); applyEff(); }
   setMsg('Saving…');
@@ -5785,20 +5745,21 @@ async function saveShared(body) {
   if (r && r.ok) {
     if (FEED) { FEED.settings = j.settings; FEED.watchlist = j.watch; if (Array.isArray(j.places)) FEED.places = j.places;
       try { localStorage.setItem(FEED_KEY, JSON.stringify(FEED)); } catch (e) {} }
-    sheetMap = j.settings || sheetMap; applyEff();
+    sheetMap = { ...(j.settings || sheetMap) }; applyEff();   // a copy, or a later failed save couldn't be put back
     if (body.watch) setNeedsReload = true;
-    renderSettings(); setMsg('Saved · all your screens update within a minute');
+    renderSettings(); setMsg('Saved. All your screens update within a minute.');
     return true;
   }
-  if (FEED) { sheetMap = FEED.settings || sheetMap; applyEff(); renderSettings(); }   // undo the change on screen
-  setMsg(r ? (r.status === 401 ? 'This screen is locked. Unlock it, then try again.' : j.error || 'Couldn’t save (' + r.status + ')') : 'Couldn’t reach the server — not saved. Try again.', true);
+  if (FEED) { sheetMap = { ...(FEED.settings || sheetMap) }; applyEff(); renderSettings(); }   // undo the change on screen
+  setMsg(r ? (r.status === 401 ? 'This screen is locked. Unlock it, then try again.' : j.error || 'Couldn’t save (' + r.status + ')') : 'Couldn’t reach the server, so nothing was saved. Try again.', true);
   return false;
 }
 // trusted devices (⚙ Settings → Devices): list, remove one, sign out all others, change the PIN
-async function devicesCall(body) {
+async function devicesCall(body, quiet) {
   let r, j = {};
   try { r = await srv('/v2/devices', body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); j = await r.json().catch(() => ({})); } catch (e) { r = null; }
   if (r && r.ok) { DEVS = j; renderSettings(); return true; }
+  if (quiet) return false;
   setMsg(!r ? 'Couldn’t reach the server. Try again.' : j.error === 'wrong-pin' ? 'That PIN didn’t match.' : j.error || 'Couldn’t do that (' + r.status + ')', true);
   return false;
 }
@@ -5818,126 +5779,138 @@ function workingWatch() {
   return { in: pick(oneIn(w)), large: [], us: pick(w.us) };
 }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let SET_OPEN = new Set();          // which settings sections are open (kept while the panel is re-drawn)
+/* The settings screen (v25.80). SX.cur = the open section; on an upright phone SX.home = the first page with the tiles.
+   "All your screens" is saved on the server, "Only this screen" on this device. Every section is a function that returns its cards. */
+var SX = { cur: 'slides', home: true, slot: 0, mk: 'in', q: '' };
+const ST_CU = {USD:['$','US Dollar','#2f8f5b'],EUR:['€','Euro','#2b62c4'],AED:['د','UAE Dirham','#1b7f79'],GBP:['£','British Pound','#7a3fb0'],SGD:['S$','Singapore Dollar','#d0453d'],JPY:['¥','Japanese Yen','#c93663'],AUD:['A$','Australian Dollar','#c7861b'],CAD:['C$','Canadian Dollar','#c2452d'],CHF:['Fr','Swiss Franc','#d63031'],SAR:['﷼','Saudi Riyal','#24784a']};
+const stSky = (k,w=120,h=62)=>`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="${w}" height="${h}" fill="#9fd3f7"/><circle cx="96" cy="16" r="8" fill="#ffd54a"/><g fill="#7fa3c0"><path d="M0 62V38h12V30h10v14h12V34h12v28zM74 62V40h10V28h9v12h11V34h16v28z"/></g>${k==='blr'?'<g fill="#efe6d6"><path d="M34 62V44h52v18z"/><path d="M50 44a10 11 0 0 1 20 0z"/><path d="M59 34h2v-6h-2z" fill="#e2a93a"/></g><path d="M40 62V49M46 62V49M52 62V49M58 62V49M64 62V49M70 62V49M76 62V49M81 62V49" stroke="#8b7f6d" stroke-width="2"/>':k==='ali'?'<g fill="#b8604d"><path d="M38 62V42h44v20z"/><path d="M54 42V24h12v18z"/></g><path d="M52 24h16l-8-9z" fill="#e9c9a3"/><circle cx="60" cy="31" r="4" fill="#fff"/><path d="M54 62V52a6 6 0 0 1 12 0v10z" fill="#4b2620"/>':''}<rect y="59" width="${w}" height="4" fill="#79b06a"/></svg>`;
+const ST_PV = {'Currencies':'<rect width="120" height="68" fill="#a5d6f8"/><circle cx="28" cy="32" r="14" fill="#2f8f5b"/><circle cx="60" cy="26" r="14" fill="#2b62c4"/><circle cx="92" cy="34" r="14" fill="#d63031"/><g fill="#fff" font-family="Arial" font-weight="700" font-size="15" text-anchor="middle"><text x="28" y="37">$</text><text x="60" y="31">€</text><text x="92" y="39">Fr</text></g><path d="M0 60q30-8 60 0t60 0v8H0z" fill="#8cc27c"/>','Weather':null,'Gold & silver':'<rect width="120" height="68" fill="#fdf0d2"/><path d="M18 52l7-17h26l7 17z" fill="#e3a51e"/><path d="M34 34l6-14h24l6 14z" fill="#f2c043"/><path d="M66 52l7-17h24l7 17z" fill="#a9b6c4"/><rect y="52" width="120" height="3" fill="#c9b78f"/>','India News':'<rect width="120" height="68" fill="#fff7ef"/><rect x="12" y="11" width="42" height="34" rx="4" fill="#ff9f43"/><path d="M16 41l11-14 8 9 6-6 9 11z" fill="#fff"/><path d="M64 16h44M64 25h38M64 34h42M12 54h96" stroke="#8a5a3a" stroke-width="4" stroke-linecap="round"/>','Global News':'<rect width="120" height="68" fill="#e6eefc"/><circle cx="60" cy="34" r="23" fill="#3b82d6"/><path d="M44 24q8-8 17-7l4 6-9 4 2 8-9 5-6-6zM66 36l10-3 4 6-7 12-7-4z" fill="#7ccf8a"/><path d="M16 22h16M16 34h12M16 46h16M88 22h16M92 34h12M88 46h16" stroke="#9db4d6" stroke-width="4" stroke-linecap="round"/>','Market outlook':'<rect width="120" height="68" fill="#e2f6ec"/><path d="M10 50l22-10 18 5 22-18 18 6" fill="none" stroke="#0f9d6b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M90 33l18-14" stroke="#0f9d6b" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round"/><circle cx="108" cy="18" r="6" fill="#0f9d6b"/>'};
+const stPic = k=>k==='Weather'?stSky('blr',120,68).replace('preserveAspectRatio="xMidYMax slice" ',''):`<svg viewBox="0 0 120 68" aria-hidden="true">${ST_PV[k]}</svg>`;
+const stI = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>', stCard = (id, h) => '<div class="st-c"' + (id ? ' id="st-' + id + '"' : '') + '>' + h + '</div>';
+const st12 = t => { const [h, m] = String(t).split(':').map(Number); return isNaN(h) ? t : ((h % 12) || 12) + ':' + String(m || 0).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); }, stMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + (m || 0); };
+const stOn = k => { const m = effSettings(); return !/^(false|no|0|off)$/i.test(String(m[k] == null ? '' : m[k]).trim()); };
+const stFx = () => [0, 1, 2].map(i => FX_LIST[i] || Object.keys(CUR).find(c => !FX_LIST.includes(c)));
+const stTown = x => x && x.lat != null ? (nearBLR(x.lat, x.lon) ? 'blr' : Math.hypot((x.lat - 27.88) * 111, (x.lon - 78.08) * 98) < 30 ? 'ali' : 'any') : 'any';
+const stNight = H => { const a = stMin(MODES.night) / 14.4, b = stMin(MODES.day) / 14.4; return '<svg viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="' + H + '" fill="#9fd3f7"/>' + (a < b ? [[a, b]] : [[a, 100], [0, b]]).map(q => '<rect x="' + q[0] + '" width="' + (q[1] - q[0]) + '" height="' + H + '" fill="#1b2a5c"/>').join('') + '</svg>'; };
+const ST_COL = ['#2563eb', '#0f9d8a', '#c2410c', '#7c3aed', '#be123c', '#0e7490', '#4d7c0f', '#a16207'], stCol = t => ST_COL[(t.charCodeAt(0) + t.length) % 8];
+const stLogo = x => { const w = [...W_IN, ...W_US].find(y => y.sym === x.sym) || {}, d = x.dom || w.dom, c = esc(x.name.slice(0, 1).toUpperCase()).replace(/'/g, ''); return '<span class="st-lg" style="background:' + stCol(x.tick || x.name) + '">' + (d ? '<img alt="" loading="lazy" src="https://www.google.com/s2/favicons?domain=' + esc(d) + '&sz=64" onerror="this.replaceWith(document.createTextNode(\'' + c + '\'))">' : c) + '</span>'; };
+const ST_RUN = [['prices', 'Prices'], ['metals', 'Gold and silver'], ['env', 'Weather and air'], ['news:India', 'India news'], ['news:World', 'World news'], ['news:Markets', 'Market news'], ['news:USMarkets', 'US market news'], ['news:Local', 'Local news'], ['news:Watch', 'News on your stocks']];
+const stRuns = () => { const r = (FEED && FEED.health && FEED.health.runs) || {}, L = ST_RUN.map(([k, l]) => [l, r[k]]), bad = L.filter(x => x[1] && !x[1].ok); return { L, bad, say: !FEED ? 'No data yet' : feedSavedAt ? 'Server can’t be reached' : bad.length ? bad.length + ' not updating' : 'Yes, all up to date', ok: FEED && !feedSavedAt && !bad.length }; };
+const ST_LOOK = () => [['ambient', 'Ambient', 'Bright by day, dark at night', stSky('blr')], ['retro', 'Retro', 'Green terminal', '<svg viewBox="0 0 120 62" preserveAspectRatio="xMidYMid slice"><rect width="120" height="62" fill="#06130b"/><path d="M12 16h50M12 28h72M12 40h36" stroke="#37d67a" stroke-width="5"/><rect x="54" y="36" width="8" height="9" fill="#37d67a"/></svg>']].concat(XMAS_ON ? [['xsnow', 'Snowy Santa', 'Until 6 January', '<svg viewBox="0 0 120 62" preserveAspectRatio="xMidYMid slice"><rect width="120" height="62" fill="#7fb2e6"/><path d="M0 48q30-12 60 0t60 0v14H0z" fill="#fff"/><path d="M80 48l12-24 12 24z" fill="#2d6a4f"/><g fill="#fff"><circle cx="20" cy="14" r="2.5"/><circle cx="46" cy="24" r="2"/><circle cx="66" cy="10" r="2.5"/><circle cx="30" cy="34" r="2"/></g></svg>']] : []);
+const stSwitch = (id, dev, t, note, on) => '<div class="st-r" id="st-' + id + '"><span><b>' + t + '</b><small>' + note + '</small></span><button type="button" class="st-sw" role="switch" aria-label="' + t + '" data-dev="' + dev + '" aria-checked="' + !!on + '"></button></div>';
+const ST_ALL = 'All your screens', ST_ONE = 'Only this screen';
+const ST_SEC = {
+  slides: { g: ST_ALL, t: 'Slides', c: '#2563eb', i: '<rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 21h8"/>', s: () => SHOWS.filter(([k]) => stOn(k)).length + ' of ' + SHOWS.length + ' on, ' + SLIDE_SECONDS + 's each',
+    p: () => '<svg viewBox="0 0 150 34">' + SHOWS.map(([k], i) => '<rect x="' + i * 25.4 + '" width="22" height="34" rx="5" fill="' + (stOn(k) ? ['#a5d6f8', '#79b06a', '#f2c043', '#ff9f43', '#3b82d6', '#0f9d6b'][i] : '#8a97a8') + '" opacity="' + (stOn(k) ? 1 : .35) + '"/>').join('') + '</svg>',
+    h: () => stCard('slides', '<b>Which slides to show</b><div class="st-g">' + SHOWS.map(([k, l]) => '<button type="button" class="st-sl" data-show="' + k + '" aria-pressed="' + stOn(k) + '">' + stPic(l) + '<i>' + stI('<path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3.5"/>') + '</i><span>' + l + '</span></button>').join('') + '</div>') +
+      stCard('sec', '<b>How long each slide stays</b><div class="st-sg">' + [...new Set([10, 15, 20, 30, 45, 60, +SLIDE_SECONDS])].sort((a, b) => a - b).map(v => '<button type="button" data-sec="' + v + '" aria-pressed="' + (v === +SLIDE_SECONDS) + '">' + v + 's</button>').join('') + '</div>') },
+  stocks: { g: ST_ALL, t: 'Stocks', c: '#0f9d6b', i: '<path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/>', s: () => { const w = workingWatch(); return w.in.length + ' India, ' + w.us.length + ' US'; },
+    p: () => '<svg viewBox="0 0 150 34">' + byName(workingWatch().in).slice(0, 5).map((x, i) => '<circle cx="' + (17 + i * 22) + '" cy="17" r="15" fill="' + ST_COL[i] + '" stroke="#fff" stroke-width="2"/><text x="' + (17 + i * 22) + '" y="22" text-anchor="middle" fill="#fff" style="font:800 14px Manrope,Arial">' + esc(x.name[0]) + '</text>').join('') + '</svg>',
+    h: () => { const w = workingWatch(), g = SX.mk, q = SX.q.toLowerCase(), L = byName(w[g]).filter(x => (x.name + ' ' + x.tick).toLowerCase().includes(q));
+      return '<div class="st-sg"><button type="button" data-mk="in" aria-pressed="' + (g === 'in') + '">India, ' + w.in.length + '</button><button type="button" data-mk="us" aria-pressed="' + (g === 'us') + '">US, ' + w.us.length + '</button></div>' +
+        stCard('add', '<b>Add a stock</b><div class="st-ad"><input type="text" id="wAdd" placeholder="Ticker, like ' + (g === 'us' ? 'NVDA' : 'TITAN') + '" aria-label="Ticker to add" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"><button type="button" class="st-b pri" data-act="wadd">Add</button></div>') +
+        '<div class="st-c" id="st-csv"><div id="csvBox" style="display:contents">' + csvHTML() + '</div><input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden></div>' +
+        stCard('list', '<div class="st-hd"><b>Your list</b><input type="text" id="stFil" class="st-fi" placeholder="Filter" aria-label="Filter your list" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(SX.q) + '"></div><div class="st-l">' + L.map(x => '<div>' + stLogo(x) + '<b>' + esc(x.name) + '<small>' + esc(x.tick) + '</small></b><button type="button" data-act="wdel" data-sym="' + esc(x.sym) + '" aria-label="Remove ' + esc(x.name) + '">×</button></div>').join('') + '</div>' + (L.length ? '' : '<p class="st-nt">' + (q ? 'Nothing matches.' : 'No stocks yet.') + '</p>')); } },
+  fx: { g: ST_ALL, t: 'Currencies', c: '#c7861b', i: '<circle cx="12" cy="12" r="9"/><path d="M15 9a3.5 3.5 0 1 0 0 6M9 11h4M9 13.500h4"/>', s: () => stFx().join(', '),
+    p: () => '<svg viewBox="0 0 150 34">' + stFx().map((k, i) => '<circle cx="' + (17 + i * 38) + '" cy="17" r="15" fill="' + ST_CU[k][2] + '" stroke="#fff" stroke-width="2"/><text x="' + (17 + i * 38) + '" y="22" text-anchor="middle" fill="#fff" style="font:800 14px Arial">' + ST_CU[k][0] + '</text>').join('') + '</svg>',
+    h: () => { const F = stFx(); return stCard('fx', '<b>Your three currencies</b><p class="st-nt">Tap one, then pick what should replace it.</p><div class="st-co">' + F.map((k, i) => '<button type="button" data-slot="' + i + '" aria-pressed="' + (i === SX.slot) + '"><span class="st-cn" style="background:' + ST_CU[k][2] + '">' + ST_CU[k][0] + '</span><b>' + k + '</b><small>' + CUR[k][1] + '</small></button>').join('') + '</div>') +
+      stCard('', '<b>Change ' + F[SX.slot] + ' to</b><div class="st-cy">' + Object.keys(CUR).filter(k => !F.includes(k)).map(k => '<button type="button" data-cur="' + k + '"><span class="st-cn" style="background:' + ST_CU[k][2] + '">' + ST_CU[k][0] + '</span>' + CUR[k][1] + '</button>').join('') + '</div>'); } },
+  night: { g: ST_ALL, t: 'Late-night clock', c: '#4338ca', i: '<path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500z"/>', s: () => st12(MODES.night) + ' to ' + st12(MODES.day), p: () => stNight(34),
+    h: () => { const d = ((stMin(MODES.day) - stMin(MODES.night) + 1440) % 1440) / 60; return stCard('night', '<b>Shows only the clock for ' + +d.toFixed(1) + ' hours at night</b><div class="st-nb">' + stNight(74) + '</div><div class="st-ax"><span>12 am</span><span>6 am</span><span>noon</span><span>6 pm</span><span>12 am</span></div><div class="st-tm"><label>Starts<input type="time" data-set="Night clock starts" value="' + MODES.night + '"></label><label>Ends<input type="time" data-set="Night clock ends" value="' + MODES.day + '"></label></div>'); } },
+  devs: { g: ST_ALL, t: 'Devices and PIN', wd: 1, c: '#be123c', i: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', s: () => DEVS ? DEVS.devices.length + (DEVS.devices.length === 1 ? ' device' : ' devices') + ' unlocked' : 'Who can open the app',
+    p: () => '<svg viewBox="0 0 150 34">' + (DEVS ? DEVS.devices.slice(0, 5) : []).map((d, i) => '<rect x="' + (4 + i * 30) + '" y="1" width="19" height="32" rx="4" fill="' + (d.id === DEVS.me ? '#0f9d6b' : '#8a97a8') + '"/><rect x="' + (6.5 + i * 30) + '" y="5" width="14" height="23" rx="1.5" fill="#fff" opacity=".85"/>').join('') + '</svg>',
+    h: () => stCard('devs', '<b>Unlocked devices</b>' + (!DEVS ? '<div class="st-r"><span><small>The list is on the server.</small></span><button type="button" class="st-b" data-act="devload">Show</button></div>' :
+        DEVS.devices.slice().sort((a, b) => (b.id === DEVS.me) - (a.id === DEVS.me) || (b.seen || 0) - (a.seen || 0)).map(d => '<div class="st-r"><span><b>' + esc(d.name) + '</b><small>' + (d.id === DEVS.me ? 'This device' : 'Added ' + new Date(d.added).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + (d.seen ? ', last used ' + stAgo(d.seen) : '')) + '</small></span>' + (d.id === DEVS.me ? '<b style="color:var(--ok)">In use</b>' : '<button type="button" class="st-b r" data-act="devdel" data-id="' + esc(d.id) + '">Remove</button>') + '</div>').join('') +
+        (DEVS.devices.length > 1 ? '<div class="st-r"><button type="button" class="st-b r" data-act="devothers">Sign out all other devices</button></div>' : ''))) +
+      stCard('pin', '<b>Change the PIN</b><div class="st-ad"><input type="password" inputmode="numeric" maxlength="8" id="pinOld" placeholder="Current PIN" aria-label="Current PIN" autocomplete="off"><input type="password" inputmode="numeric" maxlength="8" id="pinNew" placeholder="New, 6 digits" aria-label="New PIN" autocomplete="off"><button type="button" class="st-b pri" data-act="pinchange">Change</button></div><p class="st-nt">Devices that are already unlocked stay unlocked.</p>') },
+  loc: { g: ST_ONE, t: 'Location', c: '#0e7490', i: '<path d="M12 21s7-6.2 7-11.500a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', s: () => HOME.lat == null ? (LOC.mode === 'follow' ? 'Finding where you are…' : 'Not set') : HOME.name.split(',')[0] + (LOC.mode === 'fixed' ? '' : ', following'),
+    p: () => stSky(stTown(HOME)).replace('viewBox="0 0 120 62"', 'viewBox="0 14 120 48"'),
+    h: () => { const P = placesList(), fol = LOC.mode === 'follow'; return stCard('loc', '<b>Weather, air and local news for</b><div class="st-sg"><button type="button" data-act="locsaved" aria-pressed="' + !fol + '">A saved city</button><button type="button" data-act="locfollow" aria-pressed="' + fol + '">Where this phone is</button></div>' + (fol ? '<p class="st-nt">' + (locNote ? 'Location ' + esc(locNote) : HOME.lat != null ? 'Now ' + esc(HOME.name) + '. Checked every 30 minutes.' : 'Finding where you are…') + '</p>' : '') +
+        (P.length ? '<div class="st-ct">' + P.map((x, i) => { const on = isHerePlace(x), n = esc(x.name.split(',')[0]); return '<div class="st-cc' + (on ? ' on' : '') + '"><button type="button" data-act="placeuse" data-i="' + i + '" aria-pressed="' + on + '">' + stSky(stTown(x)) + '<span>' + n + '<small>' + (on ? 'On this screen now' : esc(x.name.split(',').slice(1).join(',').trim())) + '</small></span></button>' + (on ? '' : '<button type="button" class="st-xx" data-act="placedel" data-i="' + i + '" aria-label="Remove ' + n + '"><i>×</i></button>') + '</div>'; }).join('') + '</div>' : '<p class="st-nt">No saved cities yet. Add one below.</p>')) +
+      stCard('city', '<b>Save another city</b><div class="st-ad"><input type="text" id="cityIn" placeholder="City, like Noida" aria-label="City to save" autocomplete="off"><button type="button" class="st-b pri" data-act="city">Save</button></div><p class="st-nt">Saved cities appear on all your screens. Each screen picks its own.</p>'); } },
+  look: { g: ST_ONE, t: 'Look', c: '#7c3aed', i: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.5-1-1.5-1-3 0-1 1-1.5 2-1.500h2a4 4 0 0 0 4-4C21 6 17 3 12 3z"/><circle cx="8" cy="11" r=".8"/><circle cx="12" cy="7.5" r=".8"/><circle cx="16" cy="10" r=".8"/>', s: () => (ST_LOOK().find(x => x[0] === LOOK) || ['', LOOK])[1] + (DEV.auto ? ', auto stocks' : ''),
+    p: () => '<svg viewBox="0 0 150 34"><rect width="70" height="34" rx="7" fill="#9fd3f7"/><circle cx="54" cy="12" r="6" fill="#ffd54a"/><rect x="78" width="70" height="34" rx="7" fill="#06130b"/><path d="M86 11h34M86 19h46M86 27h24" stroke="#37d67a" stroke-width="3"/></svg>',
+    h: () => stCard('look', '<b>Theme</b><div class="st-th">' + ST_LOOK().map(x => '<div class="st-cc' + (LOOK === x[0] ? ' on' : '') + '"><button type="button" data-theme-to="' + x[0] + '" aria-pressed="' + (LOOK === x[0]) + '">' + x[3] + '<span>' + x[1] + '<small>' + x[2] + '</small></span></button></div>').join('') + '</div>') +
+      stCard('', stSwitch('auto', 'auto', 'Auto stock mode', 'Shows India or US stocks when that market opens', DEV.auto) + stSwitch('move', 'fx', 'Moving effects', 'Scan lines and background movement', DEV.fx) + (XMAS_ON ? stSwitch('still', 'still', 'Calm winter scenery', 'Snowy Santa keeps its scenery but stops moving', DEV.still) : '')) +
+      (skOn() ? '' : stCard('pf', '<b>How your stocks show</b><div class="st-sg">' + (pvOn() ? PV_VIEWS : [['box', 'Boxes'], ['ladder', 'Range ladder']]).map(([v, l]) => '<button type="button" data-pf="' + v + '" aria-pressed="' + (plStyle() === v) + '">' + l + '</button>').join('') + '</div>')) },
+  data: { g: 'Check', t: 'Is everything updating?', wd: 1, c: '#15803d', i: '<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4.500h-4.5"/>', s: () => stRuns().say,
+    p: () => '<svg viewBox="0 0 150 34">' + stRuns().L.map((x, i) => '<circle cx="' + (9 + i * 16) + '" cy="17" r="5.5" fill="' + (!x[1] ? '#8a97a8' : x[1].ok ? '#0f9d6b' : '#e11d48') + '"/>').join('') + '</svg>',
+    h: () => { const R = stRuns(), t = a => { const m = String(a || '').slice(11, 16); return /^\d\d:\d\d$/.test(m) ? st12(m) : ''; }; return stCard('data', '<div><b style="font-size:17px;font-weight:800;color:var(--' + (R.ok ? 'ok' : 'bad') + ')">' + (R.ok ? 'Yes, everything is up to date' : R.say) + '</b><p class="st-nt">' + (FEED ? (feedSavedAt ? 'Showing a saved copy from ' + tm2(feedSavedAt) + '.' : 'Last read from the server at ' + tm2(FEED.at) + '.') : 'Nothing has arrived from the server yet.') + '</p></div><div class="st-da">' + R.L.map(([l, x]) => '<div class="' + (!x ? 'none' : x.ok ? '' : 'bad') + '"><i></i><span>' + l + '<small>' + (x ? (x.ok ? 'updated ' : 'failed ') + t(x.at) : 'not yet') + '</small></span></div>').join('') + '</div>'); } } };
+const ST_ORD = ['slides', 'stocks', 'fx', 'night', 'devs', 'loc', 'look', 'data'];
+const stAgo = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 2 ? 'just now' : m < 60 ? m + ' minutes ago' : m < 1440 ? Math.round(m / 60) + (Math.round(m / 60) === 1 ? ' hour ago' : ' hours ago') : new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); };
+// what the search box knows: [name, section, the card to show, other words for it]
+const stIndex = () => SHOWS.map(([, l]) => [l + ' slide', 'slides', 'slides', 'show hide turn on off']).concat([['Seconds per slide', 'slides', 'sec', 'speed time duration how long fast slow'], ['Add a stock', 'stocks', 'add', 'portfolio share ticker company'], ['Remove a stock', 'stocks', 'list', 'portfolio share delete list'], ['Load stocks from a CSV file', 'stocks', 'csv', 'import kite zerodha broker upload'], ['Currencies shown', 'fx', 'fx', 'dollar euro pound yen dirham franc riyal money exchange rate'], ['Late-night clock times', 'night', 'night', 'sleep dark hours start end screen'], ['City for weather and news', 'loc', 'loc', 'location place gps follow phone where'], ['Save another city', 'loc', 'city', 'add location place'], ['Theme', 'look', 'look', 'ambient retro santa snow winter style colours design'], ['Auto stock mode', 'look', 'auto', 'market open automatic india us'], ['Moving effects', 'look', 'move', 'animation scanlines background motion'], ['Unlocked devices', 'devs', 'devs', 'phone remove sign out security friend'], ['Change the PIN', 'devs', 'pin', 'password lock security code'], ['Data status', 'data', 'data', 'updating refresh server failing error old']], XMAS_ON ? [['Calm winter scenery', 'look', 'still', 'snow santa motion stop']] : [], skOn() ? [] : [['How your stocks show', 'look', 'pf', 'portfolio boxes ladder view']]);
 function renderSettings() {
-  const m = effSettings(), on = k => !/^(false|no|0|off)$/i.test(String(m[k] == null ? '' : m[k]).trim());
-  const sec = String(SLIDE_SECONDS), secs = [...new Set(['10', '15', '20', '30', '45', '60', sec])].sort((a, b) => a - b);
-  const opt = (list, cur, label) => list.map(v => '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + (label ? label(v) : v) + '</option>').join('');
-  const chk = (attr, key, label, checked, note) => '<label class="setrow"><span>' + label + (note ? '<small>' + note + '</small>' : '') + '</span><input type="checkbox" ' + attr + '="' + key + '"' + (checked ? ' checked' : '') + '></label>';
-  const cur = [0, 1, 2].map(i => FX_LIST[i] || Object.keys(CUR).find(c => !FX_LIST.includes(c)));
-  const w = workingWatch();
-  const group = (k, label) => '<div class="wgrp"><div class="wlbl">' + label + ' <small>(' + w[k].length + ')</small></div><div class="wlist">' +
-    (w[k].length ? byName(w[k]).map(x => '<span class="wchip">' + esc(x.name) + ' <small>' + esc(x.tick) + '</small><button data-act="wdel" data-g="' + k + '" data-sym="' + esc(x.sym) + '" title="Remove">×</button></span>').join('') : '<small>None</small>') + '</div></div>';
-  const runs = (FEED && FEED.health && FEED.health.runs) || {};
-  const RUN = [['prices', 'Prices'], ['metals', 'Gold & silver'], ['env', 'Weather reports & AQI'], ['news:India', 'News · India'], ['news:World', 'News · World'], ['news:Markets', 'News · Markets'], ['news:USMarkets', 'News · US markets'], ['news:Local', 'News · Local'], ['news:Watch', 'News · Watchlist']];
-  const sec_ = (id, title, sum, cls, body) => '<details class="setbox' + cls + '" data-sec="' + id + '"' + (SET_OPEN.has(id) ? ' open' : '') + '>' +
-    '<summary><h3>' + title + '</h3><span class="sum">' + sum + '</span></summary><div class="setbody">' + body + '</div></details>';
-  const t12 = t => { const [h, mm] = String(t).split(':').map(Number); return isNaN(h) ? t : ((h % 12) || 12) + ':' + String(mm || 0).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
-  document.getElementById('setPanel').innerHTML =
-    '<div class="sethead"><h2><span>⚙ Settings</span><button class="pri" data-act="close">Done</button></h2><small id="setMsg" class="setmsg"></small></div><div class="setgrid">' +
-    sec_('slides', 'Slides', SHOWS.filter(([k]) => on(k)).length + ' of ' + SHOWS.length + ' shown · ' + sec + 's', '',
-      '<label class="setrow"><span>Seconds per slide</span><select data-set="Seconds per slide">' + opt(secs, sec) + '</select></label>' +
-      SHOWS.map(([k, l]) => chk('data-set', k, 'Show ' + l, on(k))).join('')) +
-    sec_('fx', 'Currencies', cur.join(' · '), '',
-      cur.map((c, i) => '<label class="setrow"><span>Currency ' + (i + 1) + '</span><select data-set="Currency ' + (i + 1) + '">' + opt(Object.keys(CUR), c, v => CUR[v][0] + ' ' + CUR[v][1]) + '</select></label>').join('')) +
-    sec_('night', 'Late-night clock', t12(MODES.night) + ' – ' + t12(MODES.day), '',
-      '<label class="setrow"><span>Starts</span><input type="time" data-set="Night clock starts" value="' + MODES.night + '"></label>' +
-      '<label class="setrow"><span>Ends</span><input type="time" data-set="Night clock ends" value="' + MODES.day + '"></label>') +
-    sec_('home', 'Location', HOME.lat == null ? '<span class="bad">Not set</span>' : esc(HOME.name.split(',')[0]) + (LOC.mode === 'fixed' ? ' · saved city' : ' · following'), '',
-      '<small style="opacity:.7">Weather, air quality and local news.' + (cityOn() ? ' Switch quickly by tapping the city name at the top of the weather or local news slide.' : '') + ' Each screen picks its own; the saved cities are the same on all your screens.</small>' +
-      '<div class="locseg"><button data-act="locfollow"' + (LOC.mode === 'follow' ? ' class="on"' : '') + '>📍 Follow phone</button><button data-act="locsaved"' + (LOC.mode === 'fixed' ? ' class="on"' : '') + '>🏙 Saved city</button></div>' +
-      (LOC.mode === 'follow' ? '<div class="setrow"><small style="opacity:.8;font-size:12px">' + (locNote ? 'Location ' + esc(locNote) : HOME.lat != null ? 'Now: ' + esc(HOME.name) + ' · checked every 30 min' : 'Finding where you are…') + '</small></div>' : '') +
-      '<div class="locchips">' + (placesList().length ? placesList().map((x, i) => '<span class="locchip' + (isHerePlace(x) ? ' on' : '') + '"><button data-act="placeuse" data-i="' + i + '">' + (isHerePlace(x) ? '✓ ' : '') + esc(x.name.split(',')[0]) + '</button><button class="x" data-act="placedel" data-i="' + i + '" title="Remove">×</button></span>').join('')
-        : '<small style="opacity:.6">No saved cities yet. Add one below.</small>') + '</div>' +
-      '<div class="setrow wadd"><input type="text" id="cityIn" placeholder="Add a city, e.g. Noida" autocomplete="off" style="text-transform:none"><button data-act="city">+ Save</button></div><small id="locMsg" class="setmsg"></small>') +
-    sec_('devs', 'Devices', DEVS ? DEVS.devices.length + ' unlocked' : 'Tap to see', '',
-      (!DEVS ? '<div class="setrow"><button data-act="devload">Show unlocked devices</button></div>' :
-        DEVS.devices.slice().sort((a, b) => (b.seen || 0) - (a.seen || 0)).map(d => '<div class="setrow"><span>' + esc(d.name) + (d.id === DEVS.me ? ' <small class="ok" style="display:inline">· this device</small>' : '') +
-          '<small>Added ' + new Date(d.added).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' · seen ' + tm2(d.seen) + '</small></span>' +
-          (d.id === DEVS.me ? '' : '<button data-act="devdel" data-id="' + esc(d.id) + '">Remove</button>') + '</div>').join('') +
-        (DEVS.devices.length > 1 ? '<div class="setrow"><button data-act="devothers">Sign out all other devices</button></div>' : '')) +
-      '<div class="setrow wadd"><input type="password" inputmode="numeric" maxlength="8" id="pinOld" placeholder="Current" style="min-width:0" autocomplete="off"><input type="password" inputmode="numeric" maxlength="8" id="pinNew" placeholder="New, 6 digits" style="min-width:0" autocomplete="off"><button data-act="pinchange">Change PIN</button></div>' +
-      '<small id="devMsg" class="setmsg"></small>') +
-    sec_('stocks', 'Stocks', w.in.length + ' India · ' + w.us.length + ' US', ' wide',
-      group('in', 'Portfolio · India') + group('us', 'Portfolio · US') +
-      '<div class="setrow wadd"><input type="text" id="wAdd" placeholder="Ticker, e.g. ZOMATO or NVDA" autocomplete="off" autocapitalize="characters">' +
-      '<select id="wGrp"><option value="in">Portfolio · India</option><option value="us">Portfolio · US</option></select>' +
-      '<button data-act="wadd">Add</button></div><small id="wMsg" class="setmsg"></small>' +
-      '<div class="csvimp" id="csvBox">' + csvHTML() + '</div>') +
-    sec_('dev', 'This screen only', [DEV.auto && 'Auto mode', DEV.fx && 'Effects'].filter(Boolean).join(' · ') || 'All off', '',
-      chk('data-dev', 'auto', 'Auto stock mode', DEV.auto, 'Switch to Indian / US stock slides when that market opens') +
-      chk('data-dev', 'fx', 'Effects', DEV.fx, 'Scanlines and background effects') +
-      (XMAS_ON ? chk('data-dev', 'still', 'Calm winter scenery', !!DEV.still, 'Winter themes: keep the scenery, stop the movement') : '') +
-(skOn() ? '' : '<div class="setrow plset"><span>Portfolio slides<small>How your stocks show after the bar boards</small></span><select class="plsel" data-plst="1">' +   // a dropdown: the buttons ran past the box upright (Shivam 9 Dec)
-      (pvOn() ? PV_VIEWS : [['box', '▦ Boxes'], ['ladder', '▭ Range ladder']]).map(([v, l]) => '<option value="' + v + '"' + (plStyle() === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>')) +
-    sec_('data', 'Data', (() => { const xs = RUN.map(([k]) => runs[k]).filter(Boolean), bad = xs.filter(x => !x.ok).length;
-        return !FEED ? 'No data yet' : feedSavedAt ? '<span class="bad">Server unreachable</span>' : bad ? '<span class="bad">' + bad + ' failing</span>' : '<span class="ok">All updating</span>'; })(), ' wide',
-      '<div class="runs">' +
-      RUN.map(([k, l]) => { const x = runs[k]; return '<div class="run"><span class="' + (!x ? '' : x.ok ? 'ok' : 'bad') + '">●</span> ' + l +
-        ' <small>' + (x ? (x.ok ? 'updated ' : 'failed ') + String(x.at || '').slice(11, 16) : 'not yet') + '</small></div>'; }).join('') +
-      '</div><small>' + (FEED ? (feedSavedAt ? 'Showing a saved copy from ' + tm2(feedSavedAt) + ' · server unreachable' : 'Server feed read at ' + tm2(FEED.at)) : 'No data from the server yet') + '</small>') +
-    '</div><div class="setfoot"><small>Tap a section to open it. Changes save as soon as you make them; everything except “This screen only” applies to all your screens.</small><button class="pri" data-act="close">Done</button></div>';
+  const root = document.getElementById('setPanel'), wrap = document.getElementById('setWrap'); wrap.classList.toggle('stn', LOOK === 'retro' || !daylightNow());
+  if (!root.firstChild) root.innerHTML = '<div class="st-h"><b>Settings</b><div class="st-f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="stQ" type="text" enterkeyhint="search" placeholder="Find a setting" aria-label="Find a setting" autocomplete="off" autocorrect="off" spellcheck="false"><div class="st-hits" id="stHits" hidden></div></div><button type="button" class="st-dn" data-act="close">Done</button></div><div class="st-n" id="stNav"></div><div class="st-p" id="stPane"></div>';
+  root.className = 'st ' + (SX.home ? 'home' : 'sec'); let g = ''; const nav = document.getElementById('stNav'), pn = document.getElementById('stPane'), ny = nav.scrollTop, y = pn.scrollTop, A = document.activeElement;
+  nav.innerHTML = ST_ORD.map(k => { const q = ST_SEC[k], h = q.g !== g ? '<em>' + (g = q.g) + '</em>' : ''; return h + '<button type="button" class="st-i' + (q.wd ? ' wd' : '') + '" data-go="' + k + '" aria-current="' + (k === SX.cur) + '" style="--c:' + q.c + '"><span class="st-ic">' + stI(q.i) + '</span><b>' + q.t + '</b><span class="st-pv">' + q.p() + '</span><small>' + esc(q.s()) + '</small></button>'; }).join(''); nav.scrollTop = ny;
+  if (A && A.type === 'time' && pn.contains(A)) { const b = pn.querySelector('.st-nb'); if (b) b.innerHTML = stNight(74); return; }      // the phone's time wheel is open: don't pull it away
+  const same = pn.dataset.sec === SX.cur + SX.mk, keep = same ? [...pn.querySelectorAll('input[id]')].filter(e => e.type !== 'file').map(e => [e.id, e.value]) : [], foc = same && A && pn.contains(A) && A.id && A.type !== 'file' ? [A.id, A.selectionStart, A.selectionEnd] : null, q = ST_SEC[SX.cur];
+  pn.innerHTML = '<div class="st-ti"><button type="button" class="st-bk" data-act="back" aria-label="All settings">' + stI('<path d="M15 5l-7 7 7 7"/>') + '</button><b>' + q.t + '</b>' + (q.g === 'Check' ? '' : '<span class="st-sc">' + q.g + '</span>') + '</div>' + q.h(); pn.dataset.sec = SX.cur + SX.mk; pn.scrollTop = same ? y : 0;
+  keep.forEach(([id, v]) => { const e = document.getElementById(id); if (e) e.value = v; }); if (foc) { const e = document.getElementById(foc[0]); if (e) { e.focus({ preventScroll: true }); try { e.setSelectionRange(foc[1], foc[2]); } catch (x) {} } }
 }
+function stGo(k, id) { SX.cur = k; SX.home = false; SX.q = ''; if (CSVI && k !== 'stocks') CSVI = null; const pn = document.getElementById('stPane'); if (pn) pn.dataset.sec = ''; renderSettings(); if (k === 'devs' && !DEVS) devicesCall(null, true);
+  if (id) { const e = document.getElementById('st-' + id); if (e) { e.scrollIntoView({ block: 'center' }); e.classList.add('st-hl'); } } }
 (function () {
-  const wrap = document.getElementById('setWrap'), panel = document.getElementById('setPanel');
-  document.getElementById('csvPop').addEventListener('click', e => {
+  const wrap = document.getElementById('setWrap'), panel = document.getElementById('setPanel'), $ = id => document.getElementById(id);
+  $('csvPop').addEventListener('click', e => {
     const b = e.target.closest('[data-csv]'); if (!b || b.disabled) return;
     if (b.dataset.csv === 'close') e.currentTarget.hidden = true; else csvSave(b.dataset.csv);
   });
-  const close = () => { CSVI = null; document.getElementById('csvPop').hidden = true; wrap.hidden = true; if (setNeedsReload) { setNeedsReload = false; location.reload(); } };
-  document.getElementById('gearBtn').addEventListener('click', e => {
-    e.stopPropagation(); document.getElementById('viewMenu').classList.remove('open'); renderSettings(); wrap.hidden = false;
+  const close = () => { CSVI = null; $('csvPop').hidden = true; $('setToast').hidden = true; wrap.hidden = true; panel.innerHTML = ''; if (setNeedsReload) { setNeedsReload = false; location.reload(); } };
+  $('gearBtn').addEventListener('click', e => {
+    e.stopPropagation(); $('viewMenu').classList.remove('open'); Object.assign(SX, { cur: 'slides', home: true, slot: 0, mk: 'in', q: '' }); panel.innerHTML = ''; renderSettings(); wrap.hidden = false; if (!DEVS) devicesCall(null, true);
   });
-  wrap.addEventListener('click', e => { e.stopPropagation(); if (e.target === wrap) close(); });
-  panel.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.sec) d.open ? SET_OPEN.add(d.dataset.sec) : SET_OPEN.delete(d.dataset.sec); }, true);
-  panel.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'cityIn') panel.querySelector('[data-act="city"]').click();
-    if (e.key === 'Enter' && e.target.id === 'wAdd') panel.querySelector('[data-act="wadd"]').click(); });
+  $('setToast').lastElementChild.addEventListener('click', () => { const f = setUndo; $('setToast').hidden = true; setUndo = null; if (f) f(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !wrap.hidden) { e.stopPropagation(); if (!$('csvPop').hidden) $('csvPop').hidden = true; else close(); } });
+  // a change that goes to all screens, with undo; the message waits until the server has it
+  const save = async (body, say, back) => { if (await saveShared(body)) { setMsg(say, false, back && (async () => { if (await saveShared(back)) setMsg('Put back.'); })); return true; } return false; };
+  const saveDev = () => { try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {} };
+  const sure = b => { if (b.classList.contains('sure')) return true; panel.querySelectorAll('.sure').forEach(x => { x.classList.remove('sure'); x.textContent = x.dataset.t; }); b.dataset.t = b.textContent; b.textContent = 'Tap again to confirm'; b.classList.add('sure'); setTimeout(() => { if (b.isConnected && b.classList.contains('sure')) { b.classList.remove('sure'); b.textContent = b.dataset.t; } }, 4000); return false; };
+  const find = () => { const v = $('stQ').value.trim().toLowerCase(), h = $('stHits'); if (!v) { h.hidden = true; return; } const w = v.split(/\s+/), L = stIndex().filter(q => w.every(x => (q[0] + ' ' + q[3] + ' ' + ST_SEC[q[1]].t).toLowerCase().includes(x))).slice(0, 6); h.hidden = false; h.innerHTML = L.map(q => '<button type="button" data-hit="' + q[1] + '" data-id="' + q[2] + '">' + q[0] + '<small>in ' + ST_SEC[q[1]].t + '</small></button>').join('') || '<p>Nothing by that name. Try “city”, “news” or “PIN”.</p>'; };
+  panel.addEventListener('input', e => { if (e.target.id === 'stQ') find(); else if (e.target.id === 'stFil') { SX.q = e.target.value; renderSettings(); } });
+  panel.addEventListener('focusout', e => { if (e.target.type === 'time') setTimeout(() => { if (!wrap.hidden) renderSettings(); }, 50); });
+  panel.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = { cityIn: '[data-act="city"]', wAdd: '[data-act="wadd"]', pinNew: '[data-act="pinchange"]', stQ: '[data-hit]' }[e.target.id], x = b && panel.querySelector(b); if (x) x.click(); });
   panel.addEventListener('change', e => {
     const el = e.target;
-    if (el.id === 'csvFile') { csvStart(el.files && el.files[0], document.getElementById('csvGrp').value); el.value = ''; return; }
-    if (el.id === 'csvGrp') return;
-    if (el.dataset.plst) { pvSetView(el.value); return; }
-    if (el.dataset.set) {
-      let v = el.type === 'checkbox' ? (el.checked ? 'TRUE' : 'FALSE') : el.value;
-      if (el.type === 'time' && !v) return;
-      const set = { [el.dataset.set]: v };
-      if (/^Currency/.test(el.dataset.set)) {           // three different currencies: swap if this one is already shown
-        const all = [...panel.querySelectorAll('select[data-set^="Currency"]')], prev = FX_LIST.slice();
-        const i = all.indexOf(el), other = all.find((x, k) => k !== i && x.value === v);
-        if (other) other.value = prev[i] || prev[0];
-        all.forEach(x => { set[x.dataset.set] = x.value; });
-      }
-      saveShared({ set });
-    } else if (el.dataset.dev) {
-      DEV[el.dataset.dev] = el.checked; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {}
-      document.body.classList.toggle('nofx', !DEV.fx);
-      if (el.dataset.dev === 'auto' && DEV.auto) { lastAuto = null; autoView(); }
-      if (el.dataset.dev === 'still') xStill();
-    }
+    if (el.id === 'csvFile') { csvStart(el.files && el.files[0], SX.mk); el.value = ''; return; }
+    if (el.dataset.set && el.value) { const k = el.dataset.set, was = /starts/.test(k) ? MODES.night : MODES.day; if (was === el.value) return; const other = /starts/.test(k) ? MODES.day : MODES.night; if (other === el.value) { el.value = was; return setMsg('The start and the end can’t be the same time.', true); } save({ set: { [k]: el.value } }, 'Night clock ' + (/starts/.test(k) ? 'starts' : 'ends') + ' at ' + st12(el.value), { set: { [k]: was } }); }
   });
-  panel.addEventListener('click', async e => {
-    const b = e.target.closest('[data-act]'), act = b && b.dataset.act; if (!act) return;
-    if (act === 'close') close();
-    else if (act === 'plist') { DEV.plst = b.dataset.v; try { localStorage.setItem('deskTickerDev', JSON.stringify(DEV)); } catch (x) {}
-      panel.querySelectorAll('[data-act="plist"]').forEach(x => x.classList.toggle('on', x === b)); setTimeout(() => location.reload(), 300); }   // boxes and ladder are different slides: rebuild
-    else if (act === 'csvpick') document.getElementById('csvFile').click();
-    else if (act === 'csvask') csvAsk();
+  wrap.addEventListener('click', async e => {
+    e.stopPropagation(); if (e.target === wrap) return close();
+    const b = e.target.closest('button'); if (!b || !panel.contains(b)) { if (!e.target.closest('.st-f') && $('stHits')) $('stHits').hidden = true; return; }
+    const d = b.dataset, act = d.act;
+    if (d.go) stGo(d.go);
+    else if (d.hit) { $('stQ').value = ''; find(); $('stQ').blur(); stGo(d.hit, d.id); }
+    else if (d.show) { const on = stOn(d.show), n = SHOWS.find(x => x[0] === d.show)[1]; save({ set: { [d.show]: on ? 'FALSE' : 'TRUE' } }, n + (on ? ' is off' : ' is on'), { set: { [d.show]: on ? 'TRUE' : 'FALSE' } }); }
+    else if (d.sec) { const was = SLIDE_SECONDS; if (+d.sec !== +was) save({ set: { 'Seconds per slide': d.sec } }, 'Each slide stays ' + d.sec + ' seconds', { set: { 'Seconds per slide': String(was) } }); }
+    else if (d.slot) { SX.slot = +d.slot; renderSettings(); }
+    else if (d.cur) { const F = stFx(), N = F.slice(), as = l => ({ set: { 'Currency 1': l[0], 'Currency 2': l[1], 'Currency 3': l[2] } }); N[SX.slot] = d.cur; save(as(N), CUR[F[SX.slot]][1] + ' changed to ' + CUR[d.cur][1], as(F)); }
+    else if (d.mk) { if (CSVI) CSVI = null; SX.mk = d.mk; SX.q = ''; renderSettings(); }
+    else if (d.dev) { const k = d.dev; DEV[k] = !DEV[k]; saveDev(); document.body.classList.toggle('nofx', !DEV.fx); if (k === 'auto' && DEV.auto) { lastAuto = null; autoView(); } if (k === 'still') xStill(); renderSettings(); }
+    else if (d.pf) pvSetView(d.pf);
+    else if (d.themeTo) { if (d.themeTo === LOOK) return; try { localStorage.setItem('deskTickerLook', d.themeTo); } catch (x) {} location.reload(); }
+    else if (act === 'close') close();
+    else if (act === 'back') { SX.home = true; CSVI = null; renderSettings(); }
+    else if (act === 'csvpick') $('csvFile').click();
+    else if (act === 'csvask') { $('setToast').hidden = true; csvAsk(); }
     else if (act === 'csvcancel') { CSVI = null; csvRedraw(); }
     else if (act === 'csvundo') {
       const u = csvUndo(); if (!u) { renderSettings(); return; }
       const w = workingWatch(); w[u.g] = u.list;
-      if (await saveShared({ watch: w })) { try { localStorage.removeItem(CSV_UNDO_KEY); } catch (x) {} renderSettings(); csvSay('Import undone · the list is back as it was'); }
+      if (await saveShared({ watch: w })) { try { localStorage.removeItem(CSV_UNDO_KEY); } catch (x) {} renderSettings(); setMsg('Import undone. The list is back as it was.'); }
     }
     else if (act === 'devload') devicesCall();
-    else if (act === 'devdel') devicesCall({ remove: b.dataset.id });
-    else if (act === 'devothers') devicesCall({ removeOthers: true });
+    else if (act === 'devdel') { if (sure(b) && await devicesCall({ remove: d.id })) setMsg('Device removed. It needs the PIN to open the app again.'); }
+    else if (act === 'devothers') { if (sure(b) && await devicesCall({ removeOthers: true })) setMsg('All other devices are signed out.'); }
     else if (act === 'pinchange') {
-      const o = (document.getElementById('pinOld').value || '').trim(), n = (document.getElementById('pinNew').value || '').trim();
+      const o = ($('pinOld').value || '').trim(), n = ($('pinNew').value || '').trim();
       if (!/^\d{6,8}$/.test(n)) return setMsg('The new PIN needs 6 digits.', true);
-      if (await devicesCall({ pin: o, newPin: n })) setMsg('PIN changed. Unlocked devices stay unlocked.');
+      if (await devicesCall({ pin: o, newPin: n })) { $('pinOld').value = $('pinNew').value = ''; setMsg('PIN changed. Unlocked devices stay unlocked.'); }
     }
     else if (act === 'city') {
-      const q = (document.getElementById('cityIn').value || '').trim(); if (!q) return setMsg('Type a city first.', true);
+      const q = ($('cityIn').value || '').trim(); if (!q) return setMsg('Type a city first.', true);
       setMsg('Looking up ' + q + '…');
       try {
         const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=' + encodeURIComponent(q))).json(), x = g.results && g.results[0];
@@ -5946,21 +5919,17 @@ function renderSettings() {
         const have = list.find(y => Math.abs(y.lat - pl.lat) < 0.03 && Math.abs(y.lon - pl.lon) < 0.03);
         if (!have && list.length >= 12) return setMsg('You can save up to 12 cities. Remove one first.', true);
         if (!have && !(await saveShared({ places: list.concat([pl]) }))) return;   // saveShared says why it failed
-        const u = have || pl; useCity(u.lat, u.lon, u.name, u.city);
-        setMsg((have ? u.name.split(',')[0] + ' was already saved · ' : 'Saved · ') + 'this screen now shows ' + u.name.split(',')[0]);
+        const u = have || pl; if ($('cityIn')) $('cityIn').value = ''; useCity(u.lat, u.lon, u.name, u.city);
+        setMsg(u.name.split(',')[0] + (have ? ' was already saved' : ' saved') + '. This screen now shows it.');
       } catch (err) { setMsg('Couldn’t look that up just now. Try again.', true); }
     }
-    else if (act === 'placeuse') { const x = placesList()[+b.dataset.i]; if (x) useCity(x.lat, x.lon, x.name, x.city); }
-    else if (act === 'placedel') {
-      const list = placesList(), x = list[+b.dataset.i]; if (!x) return;
-      if (!confirm('Remove ' + x.name.split(',')[0] + ' from saved cities? Screens showing it keep it until you pick another.')) return;
-      saveShared({ places: list.filter((y, k) => k !== +b.dataset.i) });
-    }
+    else if (act === 'placeuse') { const x = placesList()[+d.i], o = LOC.mode === 'fixed' && LOC.lat != null ? { ...LOC } : null; if (x && !isHerePlace(x)) { useCity(x.lat, x.lon, x.name, x.city); setMsg('This screen now shows ' + x.name.split(',')[0], false, o && (() => useCity(o.lat, o.lon, o.name, o.city))); } }
+    else if (act === 'placedel') { const list = placesList().slice(), x = list[+d.i]; if (x) save({ places: list.filter((y, k) => k !== +d.i) }, x.name.split(',')[0] + ' removed', { places: list }); }
     else if (act === 'locsaved') {
       if (LOC.mode === 'fixed') return;
       const x = placesList()[0];
       if (x) useCity(x.lat, x.lon, x.name, x.city);
-      else { setMsg('Add a city below first.', true); const el = document.getElementById('cityIn'); if (el) el.focus(); }
+      else { setMsg('Add a city below first.', true); if ($('cityIn')) $('cityIn').focus(); }
     }
     else if (act === 'locfollow') {
       if (LOC.mode === 'follow') return;
@@ -5968,20 +5937,20 @@ function renderSettings() {
       saveLoc({ mode: 'follow' }); renderSettings(); setMsg('Finding where you are…'); checkLocation(true);
     }
     else if (act === 'wdel') {
-      const w = workingWatch(); w[b.dataset.g] = w[b.dataset.g].filter(x => x.sym !== b.dataset.sym);
-      saveShared({ watch: w });
+      const w = workingWatch(), was = { ...w, in: w.in.slice(), us: w.us.slice() }, x = w[SX.mk].find(y => y.sym === d.sym); if (!x) return; w[SX.mk] = w[SX.mk].filter(y => y.sym !== d.sym);
+      save({ watch: w }, x.name + ' removed', { watch: was });
     }
     else if (act === 'wadd') {
-      const q = (document.getElementById('wAdd').value || '').trim().toUpperCase(), g = document.getElementById('wGrp').value;
-      if (!q) return setMsg('Type a ticker first, e.g. ZOMATO or NVDA.', true);
+      const q = ($('wAdd').value || '').trim().toUpperCase(), g = SX.mk;
+      if (!q) return setMsg('Type a ticker first, like ' + (g === 'us' ? 'NVDA' : 'TITAN') + '.', true);
       setMsg('Looking up ' + q + '…');
       let x = null;
       try { x = await (await srv('/v2/lookup?q=' + encodeURIComponent(q) + '&mkt=' + (g === 'us' ? 'us' : 'in'))).json(); } catch (err) {}
       if (!x || !x.sym) return setMsg('Couldn’t find ' + q + (g === 'us' ? ' on US exchanges.' : ' on NSE or BSE.') + ' Check the ticker.', true);
-      const w = workingWatch();
-      if ([...w.in, ...w.large, ...w.us].some(y => y.sym === x.sym)) return setMsg(x.name + ' is already in your portfolio list.', true);
-      w[g].push({ sym: x.sym, name: x.name, tick: x.tick });
-      saveShared({ watch: w });
+      const w = workingWatch(), was = { ...w, in: w.in.slice(), us: w.us.slice() };
+      if ([...w.in, ...w.large, ...w.us].some(y => y.sym === x.sym)) return setMsg(x.name + ' is already in your list.', true);
+      w[g].push({ sym: x.sym, name: x.name, tick: x.tick }); if ($('wAdd')) $('wAdd').value = '';
+      save({ watch: w }, x.name + ' added. It shows after Done.', { watch: was });
     }
   });
 })();
