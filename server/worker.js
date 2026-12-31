@@ -1574,30 +1574,37 @@ async function saveSettings(env, body) {
 }
 // my week (31 Dec 2026): goals and tasks for one week (Monday to Sunday), plus a short record of past weeks. Private like the vision board.
 // 'wk' = { start, goals: [{ id, t }], tasks: [{ id, g, t, d, s }], past: [...], prev }; d = day 0 to 6, s = 0 to do, 1 doing, 2 done.
+// A task on several days is one task per day with the same r; the ones that come back every week are kept in rep: [{ id: r, t, g, m, k }], m = days as bits (Monday = 1).
 // Screens send small steps, not the whole week, so two screens can't wipe each other's changes.
 const WK_ID = /^[a-z0-9]{6,16}$/, WK_MON = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && new Date(x + 'T00:00:00Z').getUTCDay() === 1, wkInt = (v, n) => Number.isInteger(v) && v >= 0 && v <= n;
 const wkTxt = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
 // changes Google still has to hear about once the task itself has left the week; they wait 20 seconds so Undo can take them back
 const wkOut = (w, op, x) => { w.out = [...(w.out || []).filter(q => q.id !== x.id), { op, id: x.id, gid: x.gid, b: x.b, at: Date.now() }].slice(-60); };
 function wkStep(w, o) {                 // one step; returns a message when it can't be done
-  const T = w.tasks, G = w.goals;
-  if (o.op === 'begin') { if (!WK_MON(o.start)) return 'bad week'; if (!w.start || (!T.length && !G.length)) w.start = o.start; return; }
+  const T = w.tasks, G = w.goals, R = w.rep || (w.rep = []);
+  if (o.op === 'begin') { if (!WK_MON(o.start)) return 'bad week'; if (!w.start || (!T.length && !G.length && !R.length)) w.start = o.start; return; }
   if (o.op === 'goal') { if (!WK_ID.test(o.id)) return 'bad goal'; const t = wkTxt(o.t, 40), g = G.find(x => x.id === o.id); if (!t) return 'A goal needs a name.'; if (g) g.t = t; else { if (G.length >= 5) return 'Five goals is the most for one week.'; G.push({ id: o.id, t }); } return; }
-  if (o.op === 'delgoal') { w.goals = G.filter(x => x.id !== o.id); T.forEach(x => { if (x.g === o.id) x.g = ''; }); return; }
+  if (o.op === 'delgoal') { w.goals = G.filter(x => x.id !== o.id); [...T, ...R].forEach(x => { if (x.g === o.id) x.g = ''; }); return; }
+  if (o.op === 'rep') { const t = wkTxt(o.t, 60), n = m => m.toString(2).split('1').length - 1; if (!WK_ID.test(o.id) || !wkInt(o.m, 127) || !o.m) return 'bad days'; if (!t) return 'Type the task first.';
+    if (R.reduce((a, x) => a + (x.id === o.id ? 0 : n(x.m)), n(o.m)) > 40) return 'Weekly tasks can fill forty places at most.';
+    let x = R.find(q => q.id === o.id); if (!x) R.push(x = { id: o.id }); x.t = t; x.g = G.some(g => g.id === o.g) ? o.g : ''; x.m = o.m; if (typeof o.k === 'boolean') x.k = o.k; return; }
+  if (o.op === 'delrep') { w.rep = R.filter(x => x.id !== o.id); return; }
   if (o.op === 'task') { if (!WK_ID.test(o.id)) return 'bad task'; let x = T.find(y => y.id === o.id); const t = o.t === undefined ? (x ? x.t : '') : wkTxt(o.t, 60); if (!t) return 'Type the task first.';
     if (!x) { if (T.length >= 40) return 'Forty tasks is the most for one week.'; x = { id: o.id, g: '', t, d: 0, s: 0 }; const z = (w.out || []).find(q => q.id === o.id); if (z) { x.gid = z.gid; x.b = z.b; w.out = w.out.filter(q => q !== z); } T.push(x); }      // Undo of a delete: it is still the same Google task
-    x.t = t; if (o.g !== undefined) x.g = G.some(g => g.id === o.g) ? o.g : ''; if (wkInt(o.d, 6)) x.d = o.d; if (wkInt(o.s, 2)) x.s = o.s;
+    x.t = t; if (o.g !== undefined) x.g = G.some(g => g.id === o.g) ? o.g : ''; if (wkInt(o.d, 6)) x.d = o.d; if (wkInt(o.s, 2)) x.s = o.s; if (WK_ID.test(o.r)) x.r = o.r;
     if (typeof o.k === 'boolean') { if (!o.k && x.gid) { wkOut(w, 'del', x); delete x.gid; delete x.b; } x.k = o.k; } return; }
   if (o.op === 'deltask') { const x = T.find(q => q.id === o.id); if (x && x.gid) wkOut(w, 'del', x); w.tasks = T.filter(q => q !== x); return; }
   if (o.op === 'review') {               // close the week: every unfinished task goes to next week (0), was done (1) or is dropped (2)
     if (w.start !== o.from || !WK_MON(o.start) || o.start <= w.start) return 'This week was already reviewed.';
-    const to = o.to || {}, how = x => x.s === 2 ? 1 : wkInt(to[x.id], 2) ? to[x.id] : 0, n = k => T.filter(x => how(x) === k).length, used = G.filter(g => T.some(x => x.g === g.id));
+    const to = o.to || {}, day = wkInt(o.day, 6) ? o.day : 0, how = x => x.s === 2 ? 1 : R.some(q => q.id === x.r) ? (to[x.id] === 1 ? 1 : 2) : wkInt(to[x.id], 2) ? to[x.id] : 0, n = k => T.filter(x => how(x) === k).length, used = G.filter(g => T.some(x => x.g === g.id));
     const rec = { start: w.start, plan: T.length, done: n(1), moved: n(0), dropped: n(2), goals: used.length, reached: used.filter(g => T.every(x => x.g !== g.id || how(x) === 1)).length };
     w.prev = { at: Date.now(), start: w.start, goals: G, tasks: T }; T.forEach(x => { if (x.gid && x.s < 2 && how(x)) wkOut(w, how(x) === 1 ? 'done' : 'del', x); });
     if (T.length) w.past = [...w.past.filter(x => x.start !== rec.start), rec].slice(-52);
     const moved = T.filter(x => how(x) === 0), keep = Array.isArray(o.keep) ? o.keep : [];
-    w.goals = G.filter(g => keep.includes(g.id) || moved.some(x => x.g === g.id)).map(g => ({ ...g })); w.tasks = moved.map(x => ({ ...x, d: wkInt(o.day, 6) ? o.day : 0, s: 0 })); w.start = o.start; return; }
-  if (o.op === 'unreview') { const p = w.prev; if (!p || Date.now() - p.at > 15 * 60e3) return 'It’s too late to undo that.'; w.past = w.past.filter(x => x.start !== p.start); w.start = p.start; w.goals = p.goals; w.tasks = p.tasks; w.out = (w.out || []).filter(q => !p.tasks.some(x => x.id === q.id)); delete w.prev; return; }
+    w.goals = G.filter(g => keep.includes(g.id) || moved.some(x => x.g === g.id) || R.some(x => x.g === g.id)).map(g => ({ ...g })); w.tasks = moved.map(x => ({ ...x, d: x.r ? Math.max(day, x.d) : day, s: 0 }));
+    for (const q of R) for (let d = day; d < 7; d++) if (q.m >> d & 1) w.tasks.push({ id: rnd(5), g: q.g, t: q.t, d, s: 0, r: q.id, ...(typeof q.k === 'boolean' ? { k: q.k } : {}) });      // the weekly ones come back on their days
+    w.start = o.start; return; }
+  if (o.op === 'unreview') { const p = w.prev; if (!p || Date.now() - p.at > 15 * 60e3) return 'It’s too late to undo that.'; w.past = w.past.filter(x => x.start !== p.start); w.start = p.start; w.goals = p.goals; w.tasks = p.tasks; w.out = (w.out || []).filter(q => !p.tasks.some(x => x.id === q.id)); T.forEach(x => { if (x.gid && !p.tasks.some(y => y.id === x.id)) wkOut(w, 'del', x); }); delete w.prev; return; }
   return 'unknown step';
 }
 const wkRead = async env => { const d = (await dbGet(env, ['wk'])).wk; return { w: { start: null, goals: [], tasks: [], past: [], ...(d?.v || {}) }, at: d?.at || 0 }; };
@@ -1608,7 +1615,7 @@ async function wkWrite(env, w, at) {
   return q.meta && q.meta.changes ? now : 0;
 }
 async function weekApi(env, body, ctx) {
-  const on = !!(await dbGet(env, ['g'])).g?.v?.rt, show = (w, at) => ({ start: w.start, goals: w.goals, tasks: w.tasks.map(x => ({ id: x.id, g: x.g, t: x.t, d: x.d, s: x.s, k: on && x.k !== false })), past: w.past, google: on, at });
+  const on = !!(await dbGet(env, ['g'])).g?.v?.rt, show = (w, at) => ({ start: w.start, goals: w.goals, tasks: w.tasks.map(x => ({ id: x.id, g: x.g, t: x.t, d: x.d, s: x.s, ...(x.r ? { r: x.r } : {}), k: on && x.k !== false })), rep: (w.rep || []).map(x => ({ id: x.id, t: x.t, g: x.g, m: x.m, k: on && x.k !== false })), past: w.past, google: on, at });
   if (!body) { const { w, at } = await wkRead(env); return [200, show(w, at)]; }
   if (!Array.isArray(body.ops) || !body.ops.length || body.ops.length > 60) return [400, { error: 'Nothing to save.' }];
   for (let n = 0; n < 6; n++) {
@@ -1649,14 +1656,14 @@ async function gReturn(env, u, ctx) {
   if (!String(j.scope || '').split(' ').includes('https://www.googleapis.com/auth/tasks')) { fetch('https://oauth2.googleapis.com/revoke', gForm({ token: j.refresh_token })).catch(() => {}); return gPage('One box was missed', 'Tap Connect again and tick the box for your tasks on Google’s page.'); }
   let email = ''; try { email = String(JSON.parse(atob(j.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '').slice(0, 80); } catch (e) {}
   await dbPut(env, 'g', { rt: await gSeal(env, j.refresh_token), tk: await gSeal(env, j.access_token), exp: Date.now() + (j.expires_in - 120) * 1000, email, list: '', at: 0, err: '' });
-  for (let n = 0; n < 6; n++) { const { w, at } = await wkRead(env); w.tasks.forEach(x => { x.k = true; delete x.gid; delete x.b; }); w.out = []; if (await wkWrite(env, w, at)) break; }      // this week's tasks go along; saved even when empty, so every screen hears of the connection
+  for (let n = 0; n < 6; n++) { const { w, at } = await wkRead(env); w.tasks.forEach(x => { x.k = true; delete x.gid; delete x.b; }); (w.rep || []).forEach(x => { x.k = true; }); w.out = []; if (await wkWrite(env, w, at)) break; }      // this week's tasks go along; saved even when empty, so every screen hears of the connection
   if (ctx) ctx.waitUntil(gSync(env).catch(() => {}));
   return gPage('Google Tasks is connected', 'Close this page and go back to Desk Ticker.', true);
 }
 async function gOff(env, keep) {
   const g = await gGet(env); if (g?.rt) { try { await fetch('https://oauth2.googleapis.com/revoke', gForm({ token: await gOpen(env, g.rt) })); } catch (e) {} }
   await env.DB.prepare("DELETE FROM kv WHERE k IN ('g', 'g_state')").bind().run();
-  for (let n = 0; n < 6; n++) { const { w, at } = await wkRead(env); if (!at) break; if (!keep) w.tasks = w.tasks.filter(x => !x.k); w.tasks.forEach(x => { delete x.k; delete x.gid; delete x.b; }); w.out = []; if (await wkWrite(env, w, at)) break; }
+  for (let n = 0; n < 6; n++) { const { w, at } = await wkRead(env); if (!at) break; if (!keep) { w.tasks = w.tasks.filter(x => !x.k); w.rep = (w.rep || []).filter(x => x.k === false); } (w.rep || []).forEach(x => { delete x.k; }); w.tasks.forEach(x => { delete x.k; delete x.gid; delete x.b; }); w.out = []; if (await wkWrite(env, w, at)) break; }
 }
 async function gToken(env, g) {
   if (g.tk && g.exp > Date.now()) return gOpen(env, g.tk);
