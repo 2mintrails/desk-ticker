@@ -1608,13 +1608,14 @@ async function wkWrite(env, w, at) {
   return q.meta && q.meta.changes ? now : 0;
 }
 async function weekApi(env, body, ctx) {
-  const on = !!(await dbGet(env, ['g'])).g?.v?.rt, show = (w, at) => ({ start: w.start, goals: w.goals, tasks: w.tasks.map(x => ({ id: x.id, g: x.g, t: x.t, d: x.d, s: x.s, k: !!(on && x.k) })), past: w.past, google: on, at });
+  const on = !!(await dbGet(env, ['g'])).g?.v?.rt, show = (w, at) => ({ start: w.start, goals: w.goals, tasks: w.tasks.map(x => ({ id: x.id, g: x.g, t: x.t, d: x.d, s: x.s, k: on && x.k !== false })), past: w.past, google: on, at });
   if (!body) { const { w, at } = await wkRead(env); return [200, show(w, at)]; }
   if (!Array.isArray(body.ops) || !body.ops.length || body.ops.length > 60) return [400, { error: 'Nothing to save.' }];
   for (let n = 0; n < 6; n++) {
     const { w, at } = await wkRead(env), old = JSON.parse(JSON.stringify(w));
     for (const o of body.ops) { const e = wkStep(w, o || {}); if (e) return [400, { error: e, week: show(old, at) }]; }
     if (w.prev && Date.now() - w.prev.at > 15 * 60e3) delete w.prev;
+    if (on) w.tasks.forEach(x => { if (x.k === undefined) x.k = true; });      // added on a screen that didn't know about the connection yet: it goes to Google like any other
     const t = await wkWrite(env, w, at); if (!t) continue;
     if (on && ctx) ctx.waitUntil(gSync(env).catch(() => {}));
     return [200, show(w, t)];
@@ -1648,7 +1649,7 @@ async function gReturn(env, u, ctx) {
   if (!String(j.scope || '').split(' ').includes('https://www.googleapis.com/auth/tasks')) { fetch('https://oauth2.googleapis.com/revoke', gForm({ token: j.refresh_token })).catch(() => {}); return gPage('One box was missed', 'Tap Connect again and tick the box for your tasks on Google’s page.'); }
   let email = ''; try { email = String(JSON.parse(atob(j.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '').slice(0, 80); } catch (e) {}
   await dbPut(env, 'g', { rt: await gSeal(env, j.refresh_token), tk: await gSeal(env, j.access_token), exp: Date.now() + (j.expires_in - 120) * 1000, email, list: '', at: 0, err: '' });
-  for (let n = 0; n < 6; n++) { const { w, at } = await wkRead(env); if (!w.tasks.length) break; w.tasks.forEach(x => { x.k = true; delete x.gid; delete x.b; }); w.out = []; if (await wkWrite(env, w, at)) break; }      // this week's tasks go along
+  for (let n = 0; n < 6; n++) { const { w, at } = await wkRead(env); w.tasks.forEach(x => { x.k = true; delete x.gid; delete x.b; }); w.out = []; if (await wkWrite(env, w, at)) break; }      // this week's tasks go along; saved even when empty, so every screen hears of the connection
   if (ctx) ctx.waitUntil(gSync(env).catch(() => {}));
   return gPage('Google Tasks is connected', 'Close this page and go back to Desk Ticker.', true);
 }
@@ -1684,7 +1685,7 @@ async function gSync(env) {
     // 1. what left the week here
     for (const o of w.out || []) { if (now - o.at < 20e3) { continue; } if (!room()) break; if (by.has(o.gid)) await (o.op === 'del' ? api('DELETE', '/lists/' + g.list + '/tasks/' + o.gid) : api('PATCH', '/lists/' + g.list + '/tasks/' + o.gid, { status: 'completed' })); done.push(o.id); }
     // 2. tasks in the week that belong in Google
-    for (const x of w.tasks) { if (!x.k || !S) continue; const me = { t: x.t, day: gDay(S, x.d), done: x.s === 2 };
+    for (const x of w.tasks) { if (x.k === false || !S) continue; const me = { t: x.t, day: gDay(S, x.d), done: x.s === 2 };
       if (!x.gid) { const twin = P.L.find(q => !used.has(q.id) && see(q).t === me.t && see(q).day === me.day); if (!twin && !room()) break;      // the same task is already there (an earlier try was cut off): link it, don't make a second one
         const q = twin || await api('POST', '/lists/' + g.list + '/tasks', { title: x.t, due: me.day + 'T00:00:00.000Z', status: me.done ? 'completed' : 'needsAction' }); if (!q) continue; used.add(q.id); fix.set(x.id, { gid: q.id, b: twin ? see(q) : me }); continue; }
       const q = by.get(x.gid); if (!q) { if (P.all) fix.set(x.id, { gone: true }); continue; }
@@ -1699,7 +1700,7 @@ async function gSync(env) {
     // 4. write it all into the week as it is now
     if (fix.size || add.length || done.length) for (let n = 0; n < 6; n++) { const f = await wkRead(env), W = f.w; if (!W.start) { const p = istParts(), t = Date.UTC(p.y, p.mo - 1, p.d); W.start = new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); }
       for (const [id, c] of fix) { const x = W.tasks.find(q => q.id === id), o = snap.get(id); if (!x) { if (c.gid) wkOut(W, 'del', { id, gid: c.gid, b: c.b }); continue; } if (c.gone) { if (x.t === o.t && x.d === o.d && x.s === o.s) W.tasks = W.tasks.filter(q => q !== x); else { delete x.gid; delete x.b; } continue; }
-        if (c.gid) x.gid = c.gid; if (c.b) x.b = c.b; for (const k of ['t', 'd', 's']) if (c[k] !== undefined && x[k] === o[k]) x[k] = c[k]; }
+        if (c.gid) { x.gid = c.gid; if (x.k === undefined) x.k = true; } if (c.b) x.b = c.b; for (const k of ['t', 'd', 's']) if (c[k] !== undefined && x[k] === o[k]) x[k] = c[k]; }
       for (const x of add) if (W.tasks.length < 40 && !W.tasks.some(q => q.gid === x.gid)) W.tasks.push(x);
       W.out = (W.out || []).filter(q => !done.includes(q.id)); const t = await wkWrite(env, W, f.at); if (t) { again = f.at !== at; break; } }
     g.err = g.why = ''; g.at = Date.now();
