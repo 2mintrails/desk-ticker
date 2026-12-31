@@ -1631,7 +1631,7 @@ const gKey = async env => crypto.subtle.importKey('raw', await crypto.subtle.dig
 async function gSeal(env, t) { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64(iv) + '.' + b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await gKey(env), new TextEncoder().encode(t))); }
 async function gOpen(env, t) { const [iv, d] = t.split('.').map(unb64); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await gKey(env), d)); }
 const gGet = async env => (await dbGet(env, ['g'])).g?.v || null, gForm = o => ({ method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString() });
-async function gState(env) { const g = await gGet(env); return { ready: !!(env.GOOGLE_ID && env.GOOGLE_SECRET), on: !!g?.rt, email: g?.email || '', at: g?.at || 0, err: g?.err || '' }; }
+async function gState(env) { const g = await gGet(env); return { ready: !!(env.GOOGLE_ID && env.GOOGLE_SECRET), on: !!g?.rt, email: g?.email || '', at: g?.at || 0, err: g?.err || '', why: g?.err ? g.why || '' : '' }; }
 async function gStart(env, u) {
   if (!env.GOOGLE_ID || !env.GOOGLE_SECRET) return [400, { error: 'Google isn’t set up for Desk Ticker yet.' }];
   const st = rnd(24); await dbPut(env, 'g_state', { h: await sha256(st), at: Date.now() });
@@ -1664,13 +1664,16 @@ async function gToken(env, g) {
   g.tk = await gSeal(env, j.access_token); g.exp = Date.now() + (j.expires_in - 120) * 1000; return j.access_token;
 }
 const gDay = (start, d) => new Date(Date.parse(start + 'T00:00:00Z') + d * 864e5).toISOString().slice(0, 10);
+// why Google refused, as a short code for Settings (never task text): 'api' = the Tasks service is switched off in the Google project
+async function gWhy(r) { const j = await r.json().catch(() => ({})), e = j.error || {}, c = String(e.errors?.[0]?.reason || e.status || '').replace(/[^A-Za-z_]/g, '').slice(0, 40), x = new Error('google ' + r.status);
+  x.why = r.status + (c ? ' ' + c : ''); x.api = r.status === 403 && (/accessNotConfigured/.test(c) || JSON.stringify(e.details || '').includes('SERVICE_DISABLED')); return x; }
 async function gSync(env) {
   const g = await gGet(env); if (!g?.rt || !env.GOOGLE_ID) return 'off';
   const now = Date.now(), lock = await env.DB.prepare("INSERT INTO kv (k, v, at) VALUES ('g_lock', '1', ?) ON CONFLICT(k) DO UPDATE SET at = excluded.at WHERE kv.at < ?").bind(now, now - 45e3).run();
   if (!(lock.meta && lock.meta.changes)) return 'busy';
   let calls = 0, note = 'ok', again = false;
   try {
-    const tk = await gToken(env, g), api = async (m, p, b) => { calls++; const r = await fetch(G_API + p, { method: m, headers: { Authorization: 'Bearer ' + tk, ...(b ? { 'Content-Type': 'application/json' } : {}) }, ...(b ? { body: JSON.stringify(b) } : {}) }); if (r.status === 404 || r.status === 410) return null; if (r.status === 401) { g.exp = 0; throw new Error('google 401'); } if (!r.ok) throw new Error('google ' + r.status); return r.status === 204 ? {} : r.json(); };
+    const tk = await gToken(env, g), api = async (m, p, b) => { calls++; const r = await fetch(G_API + p, { method: m, headers: { Authorization: 'Bearer ' + tk, ...(b ? { 'Content-Type': 'application/json' } : {}) }, ...(b ? { body: JSON.stringify(b) } : {}) }); if (r.status === 404 || r.status === 410) return null; if (r.status === 401) { g.exp = 0; throw new Error('google 401'); } if (!r.ok) throw await gWhy(r); return r.status === 204 ? {} : r.json(); };
     const pull = async () => { const L = []; let pg = '', n = 0; do { const j = await api('GET', '/lists/' + encodeURIComponent(g.list) + '/tasks?maxResults=100&showCompleted=true&showHidden=true' + (pg ? '&pageToken=' + encodeURIComponent(pg) : '')); if (!j) return null; L.push(...(j.items || [])); pg = j.nextPageToken || ''; } while (pg && ++n < 6); return { L, all: !pg }; };
     let P = g.list ? await pull() : null, fresh = false;
     if (!P) { const all = (await api('GET', '/users/@me/lists?maxResults=100'))?.items || [], l = all.find(x => x.title === G_LIST) || await api('POST', '/users/@me/lists', { title: G_LIST }); g.list = l.id; fresh = true; P = await pull(); if (!P) throw new Error('google list'); }
@@ -1699,8 +1702,8 @@ async function gSync(env) {
         if (c.gid) x.gid = c.gid; if (c.b) x.b = c.b; for (const k of ['t', 'd', 's']) if (c[k] !== undefined && x[k] === o[k]) x[k] = c[k]; }
       for (const x of add) if (W.tasks.length < 40 && !W.tasks.some(q => q.gid === x.gid)) W.tasks.push(x);
       W.out = (W.out || []).filter(q => !done.includes(q.id)); const t = await wkWrite(env, W, f.at); if (t) { again = f.at !== at; break; } }
-    g.err = ''; g.at = Date.now();
-  } catch (e) { note = e.message || 'failed'; g.err = note === 'signin' ? 'signin' : 'wait'; }
+    g.err = g.why = ''; g.at = Date.now();
+  } catch (e) { note = e.message || 'failed'; g.err = note === 'signin' ? 'signin' : e.api ? 'api' : 'wait'; g.why = e.why || (/^google/.test(note) ? note.slice(7) : 'no answer'); }
   const cur = await gGet(env); if (cur && cur.rt === g.rt) await dbPut(env, 'g', g);      // unless it was disconnected meanwhile
   await env.DB.prepare("UPDATE kv SET at = 0 WHERE k = 'g_lock'").bind().run();
   return again && note === 'ok' ? gSync(env) : note;
