@@ -1677,11 +1677,20 @@ const gDay = (start, d) => new Date(Date.parse(start + 'T00:00:00Z') + d * 864e5
 // why Google refused, as a short code for Settings (never task text): 'api' = the Tasks service is switched off in the Google project
 async function gWhy(r) { const j = await r.json().catch(() => ({})), e = j.error || {}, c = String(e.errors?.[0]?.reason || e.status || '').replace(/[^A-Za-z_]/g, '').slice(0, 40), x = new Error('google ' + r.status);
   x.why = r.status + (c ? ' ' + c : ''); x.api = r.status === 403 && (/accessNotConfigured/.test(c) || JSON.stringify(e.details || '').includes('SERVICE_DISABLED')); return x; }
+// the list at Google in day order (its phone widget follows that order): which open tasks to move, and after which one. Only the ones out of place;
+// tasks on the same day keep the order they have there, new ones go last. late to soon, no date at the end
+function gMoves(L, news = []) {
+  const open = L.filter(q => q.status !== 'completed' && !q.deleted && !q.parent && q.position).sort((a, b) => a.position < b.position ? -1 : a.position > b.position ? 1 : 0), day = q => q.due ? q.due.slice(0, 10) : '9999', nw = q => news.indexOf(q.id);
+  const want = open.map((q, i) => ({ q, i })).sort((a, b) => day(a.q) < day(b.q) ? -1 : day(a.q) > day(b.q) ? 1 : nw(a.q) < 0 && nw(b.q) < 0 ? a.i - b.i : nw(a.q) - nw(b.q)), best = [], from = [];
+  want.forEach((x, i) => { best[i] = 1; from[i] = -1; for (let j = 0; j < i; j++) if (want[j].i < x.i && best[j] + 1 > best[i]) { best[i] = best[j] + 1; from[i] = j; } });
+  const stay = new Set(); let k = best.indexOf(Math.max(0, ...best)); while (k >= 0) { stay.add(k); k = from[k]; }
+  return { sig: open.map(q => q.id + day(q)).join(), moves: want.flatMap((x, i) => stay.has(i) ? [] : [[x.q.id, i ? want[i - 1].q.id : '']]) };
+}
 async function gSync(env) {
   const g = await gGet(env); if (!g?.rt || !env.GOOGLE_ID) return 'off';
   const now = Date.now(), lock = await env.DB.prepare("INSERT INTO kv (k, v, at) VALUES ('g_lock', '1', ?) ON CONFLICT(k) DO UPDATE SET at = excluded.at WHERE kv.at < ?").bind(now, now - 45e3).run();
   if (!(lock.meta && lock.meta.changes)) return 'busy';
-  let calls = 0, note = 'ok', again = false;
+  let calls = 0, note = 'ok', again = false, moved = false; const news = [];
   try {
     const tk = await gToken(env, g), api = async (m, p, b) => { calls++; const r = await fetch(G_API + p, { method: m, headers: { Authorization: 'Bearer ' + tk, ...(b ? { 'Content-Type': 'application/json' } : {}) }, ...(b ? { body: JSON.stringify(b) } : {}) }); if (r.status === 404 || r.status === 410) return null; if (r.status === 401) { g.exp = 0; throw new Error('google 401'); } if (!r.ok) throw await gWhy(r); return r.status === 204 ? {} : r.json(); };
     const pull = async () => { const L = []; let pg = '', n = 0; do { const j = await api('GET', '/lists/' + encodeURIComponent(g.list) + '/tasks?maxResults=100&showCompleted=true&showHidden=true' + (pg ? '&pageToken=' + encodeURIComponent(pg) : '')); if (!j) return null; L.push(...(j.items || [])); pg = j.nextPageToken || ''; } while (pg && ++n < 6); return { L, all: !pg }; };
@@ -1696,13 +1705,13 @@ async function gSync(env) {
     // 2. tasks in the week that belong in Google
     for (const x of w.tasks) { if (x.k === false || !S) continue; const me = { t: x.t, day: gDay(S, x.d), done: x.s === 2 };
       if (!x.gid) { const twin = P.L.find(q => !used.has(q.id) && see(q).t === me.t && see(q).day === me.day); if (!twin && !room()) break;      // the same task is already there (an earlier try was cut off): link it, don't make a second one
-        const q = twin || await api('POST', '/lists/' + g.list + '/tasks', { title: x.t, due: me.day + 'T00:00:00.000Z', status: me.done ? 'completed' : 'needsAction' }); if (!q) continue; used.add(q.id); fix.set(x.id, { gid: q.id, b: twin ? see(q) : me }); continue; }
+        const q = twin || await api('POST', '/lists/' + g.list + '/tasks', { title: x.t, due: me.day + 'T00:00:00.000Z', status: me.done ? 'completed' : 'needsAction' }); if (!q) continue; if (!twin) news.push(q.id); used.add(q.id); fix.set(x.id, { gid: q.id, b: twin ? see(q) : me }); continue; }
       const q = by.get(x.gid); if (!q) { if (P.all) fix.set(x.id, { gone: true }); continue; }
       const it = see(q), b = x.b || it, send = {}, set = {}, nb = { ...it };      // each part on its own: whoever changed it wins; if both did, this side does
       if (me.t !== b.t) { if (me.t !== it.t) send.title = me.t; nb.t = me.t; } else if (it.t && it.t !== b.t) set.t = it.t;
       if (me.day !== b.day) { if (me.day !== it.day) send.due = me.day + 'T00:00:00.000Z'; nb.day = me.day; } else if (it.day !== b.day) { const n = dayNo(it.day); if (n != null && n >= 0 && n <= 6) set.d = n; else if (n != null && n > 6) { fix.set(x.id, { gone: true }); continue; } }      // moved past this week at Google: it leaves this week
       if (me.done !== b.done) { if (me.done !== it.done) send.status = me.done ? 'completed' : 'needsAction'; nb.done = me.done; } else if (it.done !== b.done) set.s = it.done ? 2 : 0;
-      if (Object.keys(send).length) { if (!room()) continue; if (!await api('PATCH', '/lists/' + g.list + '/tasks/' + x.gid, send)) continue; }
+      if (Object.keys(send).length) { if (!room()) continue; if (!await api('PATCH', '/lists/' + g.list + '/tasks/' + x.gid, send)) continue; if (send.due) moved = true; }
       if (Object.keys(set).length || JSON.stringify(nb) !== JSON.stringify(x.b)) fix.set(x.id, { ...set, b: nb }); }
     // 3. open tasks added at Google
     for (const q of P.L) { const it = see(q); if (used.has(q.id) || it.done || !it.t || q.deleted) continue; const n = dayNo(it.day); if (S && n != null && n > 6) continue; add.push({ id: rnd(5), g: '', t: it.t, d: n == null ? td : Math.max(0, n), s: 0, k: true, gid: q.id, b: it }); }
@@ -1712,6 +1721,8 @@ async function gSync(env) {
         if (c.gid) { x.gid = c.gid; if (x.k === undefined) x.k = true; } if (c.b) x.b = c.b; for (const k of ['t', 'd', 's']) if (c[k] !== undefined && x[k] === o[k]) x[k] = c[k]; }
       for (const x of add) if (W.tasks.length < 40 && !W.tasks.some(q => q.gid === x.gid)) W.tasks.push(x);
       W.out = (W.out || []).filter(q => !done.includes(q.id)); const t = await wkWrite(env, W, f.at); if (t) { again = f.at !== at; break; } }
+    // 5. day order. A nicety: if Google refuses, the sync itself still counts; and the same order is never tried twice, so it can't go round in circles
+    try { const L = (news.length || moved) && room() ? (await pull())?.L || [] : P.L, M = gMoves(L, news); if (M.moves.length && M.sig !== g.ord) { let all = true; for (const [id, prev] of M.moves) { if (!room()) { all = false; break; } await api('POST', '/lists/' + g.list + '/tasks/' + id + '/move' + (prev ? '?previous=' + encodeURIComponent(prev) : '')); } if (all) g.ord = M.sig; } } catch (e) {}
     g.err = g.why = ''; g.at = Date.now();
   } catch (e) { note = e.message || 'failed'; g.err = note === 'signin' ? 'signin' : e.api ? 'api' : 'wait'; g.why = e.why || (/^google/.test(note) ? note.slice(7) : 'no answer'); }
   const cur = await gGet(env); if (cur && cur.rt === g.rt) await dbPut(env, 'g', g);      // unless it was disconnected meanwhile
