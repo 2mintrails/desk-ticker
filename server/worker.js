@@ -1153,6 +1153,8 @@ const istDayOf = t => new Date(t + 5.5 * 3600e3).toISOString().slice(0, 10);
 const barAt = (bars, t) => { let b = null; for (const x of bars) { if (x.t < t) b = x; else break; } return b && t - b.t < 4 * 86400e3 ? b.c : null; };
 const asiaToday = (bars, t) => { const d0 = Date.parse(new Date(t).toISOString().slice(0, 10) + 'T00:00:00Z'), prev = barAt(bars, d0), now = barAt(bars, t);
   return bars.some(b => b.t >= d0 && b.t < t) && prev && now ? now / prev - 1 : null; };
+// prices came through, but none from today: that exchange has a holiday (asked from 7:30 am, half an hour after Hong Kong opens)
+const notToday = (bars, t) => !!bars && bars.length > 0 && !bars.some(b => b.t >= Date.parse(new Date(t).toISOString().slice(0, 10) + 'T00:00:00Z') && b.t < t);
 const pctOf = (a, b) => a && b ? (b / a - 1) * 100 : null;
 // every real opening call, kept for good: { in: { day: [predicted %, actual %, direction 1/0/null, zone 1/0/null] }, us: {...} }. Only calls that were really shown; never the model's practice runs (29 Dec 2026)
 function keepCalls(hist, k, log) { const h = hist[k] = hist[k] || {}; for (const [day, c] of Object.entries(log)) if (!h[day] && c.p != null && c.open != null && c.prev) h[day] = [+(c.p * 100).toFixed(3), +((c.open / c.prev - 1) * 100).toFixed(3), c.dirOk == null ? null : c.dirOk ? 1 : 0, c.inZone == null ? null : c.inZone ? 1 : 0]; }
@@ -1203,7 +1205,7 @@ async function jobOutlook(env, t = Date.now()) {
       lean, line: head + (drivers.length ? ': ' + drivers.join(', ') + '.' : '.'),
       pred: pr != null ? +(pr * 100).toFixed(2) : null, model: useB ? 'B' : 'A',
       zone: pr != null && useB ? [Math.round(prev * (1 + pr - M.k * m.sd)), Math.round(prev * (1 + pr + M.k * m.sd))] : null,
-      early: !useB,
+      early: !useB, shut: min >= 450 ? [['^N225', 'Japan'], ['^HSI', 'Hong Kong']].filter(([y]) => notToday(H[y]?.bars, t)).map(x => x[1]) : [],      // no zone without both: say which one has a holiday
       vix: vix ? { v: +vix.toFixed(2), c: vprev ? +(vix - vprev).toFixed(2) : null, lo: Math.round(prev - half), hi: Math.round(prev + half) } : null,
     });
     if (pr != null) log[today] = { ...(log[today] || {}), p: pr, prev, model: out.model, lo: out.zone?.[0] ?? null, hi: out.zone?.[1] ?? null, vlo: out.vix?.lo ?? null, vhi: out.vix?.hi ?? null };

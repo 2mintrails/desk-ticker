@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
-<meta name="ticker-version" content="v25.89-2026-12-31">
+<meta name="ticker-version" content="v25.90-2027-01-01">
 <title>Desk Ticker</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -3360,7 +3360,7 @@ function renderOutlook() {
     const chips = chip('US close', g('S&P 500').v, g('S&P 500').good) + chip('US futures', g('US futures').v, g('US futures').good) + chip('Nikkei', g('Nikkei').v, g('Nikkei').good) +
       chip('Hang Seng', g('Hang Seng').v, g('Hang Seng').good) + chip('Crude', g('Brent crude').v, g('Brent crude').good) +
       chip('₹', g('USD / INR').v, g('USD / INR').good, g('USD / INR').v == null ? '' : (g('USD / INR').v > 0 ? 'weaker ' : 'firmer ') + Math.abs(g('USD / INR').v).toFixed(1) + '%');
-    IN += call(o, 'Today', 'Nifty', chips, evNote(false)) + (o.zone ? '' : '<div class="c">The opening zone appears after 7 am, once Asia is trading</div>') + ev(false);
+    IN += call(o, 'Today', 'Nifty', chips, evNote(false)) + (o.zone ? '' : '<div class="c">' + noZone(o.shut) + '</div>') + ev(false);
   } else if (inOpen) IN += '<div><div class="k">Now</div><div class="t">Market open · live on the Nifty 50 slide</div></div>';
   else IN += '<div><div class="k">Next session</div><div class="t">The opening call comes ' + callAt(inNext && zoneTime(inNext, 2, 30, 'Asia/Kolkata')) + '.</div>' + ev(false) + '</div>';
   IN += '</div>';
@@ -3449,6 +3449,9 @@ function istParts() {
 }
 /* ---------- DAY CHARTS (Nifty 50, S&P 500) ----------
    Each screen records the live price every time it refreshes, so the line builds through the session. */
+// why the India opening zone isn't there: it needs today's prices from both Japan and Hong Kong
+function noZone(shut) { const L = shut || [], d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })), m = d.getHours() * 60 + d.getMinutes();
+  return L.length ? 'No opening zone today: ' + L.join(' and ') + (L.length > 1 ? ' are' : ' is') + ' closed' : m < 450 ? 'The opening zone appears after 7 am, once Asia is trading' : 'The opening zone is waiting for prices from Asia'; }
 const istTime = d => d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit', timeZone:'Asia/Kolkata' }).replace(/\s?(am|pm)/i, ' $1').toLowerCase();
 const CHARTS = {
   nifty: { svg:'sparkSvg', lbl:'sparkLbl', key:'deskTickerNiftyIntra', tz:'Asia/Kolkata', start:555, len:375, hol: d => NSE_HOLIDAYS.has(d),
@@ -4868,7 +4871,7 @@ function skOutlook() {
   const one = us => { const u = us ? o.us || {} : o; if (us && (!u.mode || u.mode === 'off')) return null; const isOpen = us ? nyseOpen() : nseOpen(), nd = nextOpenDay(us ? 'us' : 'in', now), at = nd ? (us ? zoneTime(nd, 9, 30, 'America/New_York') : zoneTime(nd, 9, 15, 'Asia/Kolkata')) : null, left = at ? Math.max(1, Math.round((at - now) / 6e4)) : null;
     const m = { us, n: us ? '🇺🇸 US' : '🇮🇳 India', ix: us ? 'S&P 500' : 'Nifty', open: isOpen, at, st: isOpen ? 'Open now' : left == null ? 'Closed' : left < 60 ? 'Opens in ' + left + ' min' : left < 720 ? 'Opens in ' + Math.floor(left / 60) + ' h' + (left % 60 ? ' ' + left % 60 + ' min' : '') : 'Opens ' + dn(at) + ', ' + tm(at), sc: u.score && u.score.n ? u.score : null };
     if (u.mode === 'morning' && !isOpen && u.line) { const i = u.line.indexOf(': '), q = u.cues || [], g = (n, l, f) => { const x = q.find(c => c.n === n); return x && x.v != null ? [l, f ? -x.v : x.v, x.good || 0] : null; };
-      m.call = { h: (i > 0 ? u.line.slice(0, i) : u.line).replace(/\.$/, ''), w: i > 0 ? cap(u.line.slice(i + 2).replace(/\.$/, '')) : '', prev: u.prev, z: u.zone && u.prev ? u.zone : null, lean: u.lean || 0, q: (us ? [g('S&P futures', 'S&P futures'), g('Europe', 'Europe'), g('Nikkei', 'Nikkei')] : [g('S&P 500', 'US close'), g('US futures', 'US futures'), g('Nikkei', 'Nikkei'), g('Hang Seng', 'Hang Seng'), g('Brent crude', 'Crude'), g('USD / INR', 'Rupee', 1)]).filter(Boolean) }; }
+      m.call = { h: (i > 0 ? u.line.slice(0, i) : u.line).replace(/\.$/, ''), w: i > 0 ? cap(u.line.slice(i + 2).replace(/\.$/, '')) : '', prev: u.prev, z: u.zone && u.prev ? u.zone : null, shut: u.shut, lean: u.lean || 0, q: (us ? [g('S&P futures', 'S&P futures'), g('Europe', 'Europe'), g('Nikkei', 'Nikkei')] : [g('S&P 500', 'US close'), g('US futures', 'US futures'), g('Nikkei', 'Nikkei'), g('Hang Seng', 'Hang Seng'), g('Brent crude', 'Crude'), g('USD / INR', 'Rupee', 1)]).filter(Boolean) }; }
     const L = u.last; if (L && L.chg != null) { const x = md[us ? 'us' : 'in'], dd = x && x.at ? new Date(x.at).toLocaleDateString('en-CA', { timeZone: us ? 'America/New_York' : 'Asia/Kolkata' }) : '', why = x && x.final && !x.redo && dd === L.day ? String(x.why || x.trend || '').trim() : '';
       const gap = Math.round((Date.parse(day(now)) - Date.parse(L.day)) / 864e5), wd = new Date(L.day + 'T12:00:00Z').toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' }), st = L.openChg == null ? '' : Math.abs(L.openChg) < .1 ? ' after a flat start' : L.openChg > 0 ? ' after a higher start' : ' after a lower start';
       m.last = { k: us ? (gap <= 1 ? 'Last night' : wd) : gap === 0 ? 'Today' : gap === 1 ? 'Yesterday' : wd, c: L.chg, p: L.close, t: (Math.abs(L.chg) < .05 ? 'Ended flat' : L.chg > 0 ? 'Ended up' : 'Ended down') + st + '.' + (why ? ' ' + why.replace(/\.?$/, '.') : ''), dir: L.call ? L.call.dirOk : null, zone: L.call ? L.call.inZone : null, called: !!L.call }; }
@@ -5049,7 +5052,7 @@ function skView() {
       const e = Math.max(0, Math.min(P ? 20 : 8, best.slack / 3)), { f, chh, l, a } = best, rl = best.rl + e, ct = best.ct + 2 * e; head(top, x, yh, wi, 1); l.forEach((v, i) => tx(v, x, a + i * f * 1.22, f, '#fff', 700)); if (c.w) fit(c.w, x, best.b, 13.5, wi, wd, 600);
       if (c.z) { const lo = Math.min(c.prev, c.z[0]), hi = Math.max(c.prev, c.z[1]), pad = (hi - lo) * .2 || 1, X = v => x + wi * (v - lo + pad) / (hi - lo + 2 * pad), pz = X(c.prev); tx('Likely opening zone', x, rl, 12, wd); tx(nf(top, c.z[0]) + ' to ' + nf(top, c.z[1]), x + wi, rl + 1, 15.5, '#fff', 700, 'end', num);
         S += `<rect x="${x}" y="${rl + 18}" width="${wi}" height="8" rx="4" fill="rgba(255,255,255,.24)"/><rect x="${X(c.z[0])}" y="${rl + 15}" width="${X(c.z[1]) - X(c.z[0])}" height="14" rx="7" fill="#fff"/><rect x="${pz - 1.5}" y="${rl + 10}" width="3" height="24" rx="1.5" fill="#0f2036" stroke="#fff" stroke-width="1.5"/>`; const lb = 'Last close ' + nf(top, c.prev), lw = ixTw(lb, 11.5, 600); tx(lb, Math.max(x, Math.min(x + wi - lw, pz - lw / 2)), rl + 48, 11.5, wd); }
-      else fit(top.us ? 'The opening zone comes with S&P futures' : 'The opening zone appears after 7 am, once Asia is trading', x, rl - 2, 12, wi, wd, 600);
+      else fit(top.us ? 'The opening zone comes with S&P futures' : noZone(top.call.shut), x, rl - 2, 12, wi, wd, 600);
       const cw = (wi - 14) / 3, sl = chh < 34; c.q.forEach((q, i) => { const a1 = x + i % 3 * (cw + 7), b1 = ct + (i / 3 | 0) * (chh + 7), v = pc1({ d: q[1] }), fv = sl ? 12 : 14.5; S += `<rect x="${a1}" y="${b1}" width="${cw}" height="${chh}" rx="11" fill="rgba(255,255,255,.15)"/><circle cx="${a1 + (sl ? 9 : 13)}" cy="${b1 + (sl ? chh / 2 : chh * .34)}" r="4" fill="${q[2] > 0 ? '#6ee7b7' : q[2] < 0 ? '#fda4af' : '#cbd5e1'}"/>`;
         if (sl) { let fn = 11; while (fn > 8.5 && ixTw(q[0], fn, 600) + ixTw(v, fv, 700) + 28 > cw) fn -= .25; tx(q[0], a1 + 17, b1 + chh / 2 + 4, fn, wd); tx(v, a1 + cw - 6, b1 + chh / 2 + 4.3, fv, '#fff', 700, 'end', num); } else { tx(q[0], a1 + 22, b1 + chh * .34 + 4, 11.5, wd); tx(v, a1 + 10, b1 + chh * .84, fv, '#fff', 700, 'start', num); } });
       const cb = ct + rows * (chh + 7) - 7, lg = cb + (P ? 21 : 16) + e * .3, room = !(top.ev && lg > yb - 14); if (rows && room) { S += `<circle cx="${x + 4}" cy="${lg - 4}" r="4" fill="#6ee7b7"/><circle cx="${x + 54}" cy="${lg - 4}" r="4" fill="#fda4af"/>`; tx('helps', x + 12, lg, 11.5, wd); tx('hurts', x + 62, lg, 11.5, wd); }
