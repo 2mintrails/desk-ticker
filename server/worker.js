@@ -565,15 +565,17 @@ async function jobLocal(env) {
 // to the screen's position, remembered for 30 days. Only runs when a screen is set to that city (Shivam 10 Dec).
 const NEWS_ED = { DE: 'de', AT: 'de', CH: 'de', FR: 'fr', BE: 'fr', ES: 'es', MX: 'es', AR: 'es', IT: 'it', NL: 'nl', PT: 'pt', BR: 'pt', JP: 'ja',
   US: 'en', GB: 'en', IE: 'en', CA: 'en', AU: 'en', NZ: 'en', SG: 'en', AE: 'en', ZA: 'en', MY: 'en', PH: 'en', PK: 'en', NG: 'en', KE: 'en' };
+// the lookup fails now and then: up to three tries
+const geoFind = async (name, lang) => { let err; for (let k = 0; k < 3; k++) try { return (await get('https://geocoding-api.open-meteo.com/v1/search?count=5&language=' + lang + '&name=' + encodeURIComponent(name), { json: true })).results || []; } catch (e) { err = e; await new Promise(r => setTimeout(r, 400)); } throw err; };
 async function cityPlace(env, name, lat, lon) {
   const key = 'place1_' + name.toLowerCase().replace(/[^a-z]/g, ''), c = (await dbGet(env, [key]))[key];
   if (c && Date.now() - c.at < 30 * 864e5) return c.v;
   const near = r => (r || []).sort((a, b) => Math.hypot(a.latitude - lat, a.longitude - lon) - Math.hypot(b.latitude - lat, b.longitude - lon))[0];
-  const best = near((await get('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name=' + encodeURIComponent(name), { json: true })).results);
+  const best = near(await geoFind(name, 'en'));
   if (!best || Math.hypot(best.latitude - lat, best.longitude - lon) > 1.5) return null;          // not the place the screen is at
   const cc = best.country_code || '', lang = NEWS_ED[cc] || 'en';
   let local = best.name;
-  if (lang !== 'en') try { const l = (await get('https://geocoding-api.open-meteo.com/v1/search?count=5&language=' + lang + '&name=' + encodeURIComponent(name), { json: true })).results || [];
+  if (lang !== 'en') try { const l = await geoFind(name, lang);
     local = (l.find(r => r.id === best.id) || best).name; } catch (e) {}
   const v = { cc, lang: NEWS_ED[cc] ? lang : 'en', local, ed: !!NEWS_ED[cc] };
   await dbPut(env, key, v); return v;
@@ -582,12 +584,12 @@ async function localHere(env, lat, lon, cityName) {
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return { city: '', items: [] };
   let plan = localPlan(lat, lon, cityName); if (!plan) return { city: '', items: [] };
   if (plan.slug) try { const pl = await cityPlace(env, plan.city, lat, lon); if (pl && pl.cc && pl.cc !== 'IN') plan = { city: plan.city, abroad: pl }; }
-    catch (e) { if (lat < 6 || lat > 37.6 || lon < 68 || lon > 97.5) plan = { city: plan.city, abroad: { cc: '', lang: 'en', local: plan.city, ed: false } }; }      // the lookup is down: still not an Indian city
+    catch (e) { if (lat < 6 || lat > 37.6 || lon < 68 || lon > 97.5) plan = { city: plan.city, abroad: lat > 22.6 && lat < 26.3 && lon > 51.4 && lon < 56.5 ? { cc: 'AE', lang: 'en', local: plan.city, ed: true } : { cc: '', lang: 'en', local: plan.city, ed: false } }; }      // the lookup is down: still not an Indian city
   const key = 'local11_' + plan.city.toLowerCase().replace(/[^a-z]/g, ''), c = (await dbGet(env, [key]))[key];
   if (c && Date.now() - c.at < 15 * 60e3) return { ...c.v, at: c.at };
   const { top } = await localNews(plan, env);
   if (!top.length && c && c.v.items.length && Date.now() - c.at < 6 * 3600e3) return { ...c.v, at: c.at };   // feeds failed: keep the last list for a while
-  const v = { city: plan.city, items: top.map(i => ({ t: i.text, u: i.link, at: i.at })), ...(top.trNote ? { tr: top.trNote } : {}) };
+  const v = { city: plan.city, ...(plan.abroad ? { cc: plan.abroad.cc || '?' } : {}), items: top.map(i => ({ t: i.text, u: i.link, at: i.at })), ...(top.trNote ? { tr: top.trNote } : {}) };
   await dbPut(env, key, v);
   return { ...v, at: Date.now() };
 }
