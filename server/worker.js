@@ -368,15 +368,21 @@ function isNews(t, anyLang) {
   if (/\b(special|quiz|horoscope|rashifal|lucky (number|colour)|wishes|greetings|images|messages)\s*:/i.test(t)) return false;
   return true;
 }
+// Bing News search as a feed, last 24 hours (2 Jan 2027: Google News began refusing servers with HTTP 503, which emptied the local news of every city abroad).
+// Its times are Los Angeles time labelled GMT (checked on 15 stories against the papers' own feeds), so they are put right here; its links hide the paper's address in &url=
+const bingNews = (q, lang, cc) => 'https://www.bing.com/news/search?q=' + encodeURIComponent(q) + '&format=rss&setlang=' + lang + '&cc=' + cc + '&qft=interval%3d%227%22';
+const laShift = t => { const d = new Date(t); return t - Date.parse(d.toLocaleString('sv-SE', { timeZone: 'America/Los_Angeles' }).replace(' ', 'T') + 'Z'); };
+const bingFix = (it, x) => { const s = decode((it.match(/<News:Source>([\s\S]*?)<\/News:Source>/i) || [])[1] || '').replace(/\s+(on|via) MSN$/i, '').trim(), u = (x.link.match(/[?&]url=([^&]+)/) || [])[1]; let link = x.link; try { if (u) link = decodeURIComponent(u); } catch (e) {} return { ...x, source: s || x.source, link, t: x.t ? Math.min(Date.now(), x.t + laShift(x.t)) : 0 }; };
 async function readFeed(url, src, anyLang) {
   try {
-    const xml = await get(url);
+    const bing = url.startsWith('https://www.bing.com/news/'), xml = await get(url);
     return (xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || []).map(it => {
       let title = decode(tag(it, 'title')), source = src;
       if (!source) { const k = title.lastIndexOf(' - '); if (k > 20) { source = title.slice(k + 3); title = title.slice(0, k); } }
       if (source && title.endsWith(' - ' + source)) title = title.slice(0, -(source.length + 3));
       title = title.replace(/\s*\|\s*Latest News.*$/i, '');
-      return { title, source, link: decode(tag(it, 'link')), t: Date.parse(decode(tag(it, 'pubDate'))) || 0, ...(anyLang ? { desc: decode(tag(it, 'description')).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 260) } : {}) };
+      const x = { title, source, link: decode(tag(it, 'link')), t: Date.parse(decode(tag(it, 'pubDate'))) || 0, ...(anyLang ? { desc: decode(tag(it, 'description')).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 260) } : {}) };
+      return bing ? bingFix(it, x) : x;
     }).filter(x => x.title && isNews(x.title, anyLang) && !BLOCK.some(b => (x.source || '').toLowerCase().startsWith(b.toLowerCase())));
   } catch (e) { return []; }
 }
@@ -448,16 +454,24 @@ function localPlan(lat, lon, cityName) {
   const slug = name.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
   return { city: name, feeds, slug, match: new RegExp('(?<![A-Za-z])' + reEsc(name) + '(?![A-Za-z])', 'i') };
 }
+const PAPERS_ABROAD = { AE: [['https://www.khaleejtimes.com/api/v1/collections/uae.rss', 'Khaleej Times'], ['https://gulfnews.com/stories.rss?collection=uae', 'Gulf News'],
+  ['https://www.thenationalnews.com/arc/outboundfeeds/rss/category/news/uae/?outputType=xml', 'The National']] };
 async function localNews(plan, env) {
   if (plan.abroad) {   // outside India: Google News for that country, in its language (Munich → Germany, German, "München"), translated to English
     const a = plan.abroad, q = encodeURIComponent((a.ed ? a.local : plan.city) + ' when:1d');
     const url = a.ed ? 'https://news.google.com/rss/search?q=' + q + '&hl=' + a.lang + '&gl=' + a.cc + '&ceid=' + a.cc + ':' + a.lang
       : 'https://news.google.com/rss/search?q=' + q + '&hl=en-US&gl=US&ceid=US:en';                 // no edition in its language: English news naming the city
-    const found = (await readFeed(url, '', true)).filter(x => !/live (departures|arrivals)|flight (status|tracker)|weather forecast|wetter(vorhersage)?\b|horoscope|horoskop/i.test(x.title) && !/flightradar|flightaware/i.test(x.source || ''));   // listings, not news
-    let top = pickTop(found, { keep: 8, per: 2, ageH: 24 });
+    const B = a.ed ? bingNews(a.local, a.lang, a.cc) : bingNews(plan.city, 'en', 'US'), own = PAPERS_ABROAD[a.cc] || [];
+    const lists = await Promise.all([readFeed(url, '', true), readFeed(B, '', true), ...own.map(([u, s]) => readFeed(u, s, true))]);
+    const found = lists.flat().filter(x => !/live (departures|arrivals)|flight (status|tracker)|weather forecast|wetter(vorhersage)?\b|horoscope|horoskop/i.test(x.title) && !/flightradar|flightaware/i.test(x.source || ''));   // listings, not news
+    let top;
+    if (own.length) {   // the country's own papers too: stories that name the city first, then the rest of the country
+      const nm = new RegExp('(?<![A-Za-z])' + reEsc(plan.city) + '(?![A-Za-z])', 'i'); top = pickTop(found.filter(x => nm.test(x.title)), { keep: 8, per: 3, ageH: 24 });
+      if (top.length < 8) { const have = new Set(top.map(x => x.text.toLowerCase().slice(0, 40))); top = top.concat(pickTop(found.filter(x => !nm.test(x.title)), { keep: 8 - top.length, per: 3, ageH: 24 }).filter(x => !have.has(x.text.toLowerCase().slice(0, 40)))); }
+    } else top = pickTop(found, { keep: 8, per: 2, ageH: 24 });
     if (env && a.lang !== 'en') top = await toEnglish(env, top, a.lang);
     else top = top.map(({ desc, src, ...x }) => x);
-    return { top, note: 'Google News ' + a.cc + '/' + a.lang + ', ' + found.length + ' read' + (top.trNote ? '; translated: ' + top.trNote : '') };
+    return { top, note: 'Google ' + lists[0].length + ', Bing ' + lists[1].length + (own.length ? ', papers ' + lists.slice(2).map(l => l.length).join('+') : '') + ' (' + a.cc + '/' + a.lang + ')' + (top.trNote ? '; translated: ' + top.trNote : '') };
   }
   const lists = await Promise.all(plan.feeds.map(([u, s]) => readFeed(u, s)));
   const items = plan.match ? lists.flat().filter(x => plan.match.test(x.title)) : lists.flat();
@@ -477,7 +491,7 @@ async function cityFeeds(env, slug) {
   // Google News in Hindi for the city, last day: Jagran, Dainik Bhaskar, Navbharat Live, refreshed all day (Amar Ujala's city RSS lags ~5 h and
   // Live Hindustan dropped some city feeds, e.g. HTTP 410 for Aligarh; Shivam 10 Dec). No source name: each item's paper comes from its title.
   const out = [['https://www.amarujala.com/rss/' + slug + '.xml', 'Amar Ujala'],
-    ['https://news.google.com/rss/search?q=' + encodeURIComponent(slug.replace(/-/g, ' ')) + '+when:1d&hl=hi&gl=IN&ceid=IN:hi', '']];
+    ['https://news.google.com/rss/search?q=' + encodeURIComponent(slug.replace(/-/g, ' ')) + '+when:1d&hl=hi&gl=IN&ceid=IN:hi', ''], [bingNews(slug.replace(/-/g, ' '), 'hi', 'IN'), '']];
   if (!env) return out;
   const key = 'lhstate2_' + slug.replace(/-/g, ''), c = (await dbGet(env, [key]))[key];
   let st = c && Date.now() - c.at < 7 * 864e5 ? c.v.state : undefined;
@@ -567,8 +581,9 @@ async function cityPlace(env, name, lat, lon) {
 async function localHere(env, lat, lon, cityName) {
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return { city: '', items: [] };
   let plan = localPlan(lat, lon, cityName); if (!plan) return { city: '', items: [] };
-  if (plan.slug) try { const pl = await cityPlace(env, plan.city, lat, lon); if (pl && pl.cc && pl.cc !== 'IN') plan = { city: plan.city, abroad: pl }; } catch (e) {}
-  const key = 'local10_' + plan.city.toLowerCase().replace(/[^a-z]/g, ''), c = (await dbGet(env, [key]))[key];
+  if (plan.slug) try { const pl = await cityPlace(env, plan.city, lat, lon); if (pl && pl.cc && pl.cc !== 'IN') plan = { city: plan.city, abroad: pl }; }
+    catch (e) { if (lat < 6 || lat > 37.6 || lon < 68 || lon > 97.5) plan = { city: plan.city, abroad: { cc: '', lang: 'en', local: plan.city, ed: false } }; }      // the lookup is down: still not an Indian city
+  const key = 'local11_' + plan.city.toLowerCase().replace(/[^a-z]/g, ''), c = (await dbGet(env, [key]))[key];
   if (c && Date.now() - c.at < 15 * 60e3) return { ...c.v, at: c.at };
   const { top } = await localNews(plan, env);
   if (!top.length && c && c.v.items.length && Date.now() - c.at < 6 * 3600e3) return { ...c.v, at: c.at };   // feeds failed: keep the last list for a while
